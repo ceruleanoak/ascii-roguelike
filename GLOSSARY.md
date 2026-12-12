@@ -3587,11 +3587,24 @@ identity, not standard programming terms.
   (`{ chance, reveals }` — the per-visit chance of one Hidden Descent, and the Reveals that may
   open it); `keyGate` (`{ pushChance }` — the per-visit chance that the Skull Key's door gets a
   Push Rock alternative: a hidden `push` edge from the same floor to the same floor, on another
-  footprint, under a gate rock); `pressure` (`{ enemiesPerBasement, depthPerBasement }` — what
+  footprint, under a gate rock); `spurs` (`{ count, depth, keyBias }` — see Spur); `pressure` (`{ enemiesPerBasement, depthPerBasement }` — what
   each Basement below B-1 adds to a floor's enemy count and spawn depth); `trapRoomRewards` (the
   weapons the Trap Room may give). Every recipe
   is batch-checked by `npm run check:graphs` (`tools/check-dungeon-graphs.mjs`).
 - **Not:** a Dungeon Graph (the concrete layout one visit rolls from it); a crafting recipe.
+
+### Spur
+- **Definition:** A dead-end wing of a Dungeon Graph: one or two corridor floors hanging off the
+  Entrance or a corridor, before the Skull Key's door, whose doors lead only deeper into the
+  wing. Its last floor holds the Skull Key more often than any other floor, and a Simple Key
+  when it doesn't, so a dead end always pays for the walk.
+- **In code:** rolled last by `buildDungeonGraph` from the recipe's `spurs` (`count` 0-2,
+  `depth` 1-2, `keyBias` 0-1); nodes `spur1`, or `spur1a` → `spur1b`, Floor Kind `corridor`
+  with `spur: true` and `spurEnd` on the last. `DungeonSystem.rollVisit` biases
+  `keySkullNode` onto a Spur end; `DungeonFloorGenerator._generateCorridor` drops the Simple
+  Key. `validateGraph` fails a Spur door that leads out of the Spur.
+- **Not:** a side room (the Trial or Trap Room, each its own Floor Kind with its own reward);
+  a Hidden Descent (a shortcut, not a dead end); a corridor on the way to the Branch.
 
 ### Dungeon Graph
 - **Definition:** The concrete layout of one visit to a Dungeon, rolled from the zone's Dungeon

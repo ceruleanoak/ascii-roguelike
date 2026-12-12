@@ -670,6 +670,12 @@ export class DungeonFloorGenerator {
     this._addDecor(backgroundObjects, pickOpenCell, rows, cols);
     this._addTombs(backgroundObjects, pickOpenCell, rows, cols);
     this._placeSkullIfDue(ctx.nodeId, { backgroundObjects, pickOpenCell, rows, cols });
+    // A Spur's end that doesn't hold the Skull Key holds a Simple Key, for
+    // the Lock Blocks templates seal caches with: a dead end always pays.
+    if (ctx.node.spurEnd && this.game.dungeonSystem.interiorState.keySkullNode !== ctx.nodeId) {
+      const cell = pickOpenCell(6, rows - 5, 3, cols - 4);
+      if (cell) this._placeSimpleKeys(templateItems, [cell]);
+    }
 
     const up = this._makeGraphStairsUp(ctx, false);
     backgroundObjects.push(up.obj);

@@ -15,6 +15,8 @@ Each zone's recipe is built from the same vocabulary (GLOSSARY: Dungeon Recipe, 
 - **`branchPuzzle`**: what opens the Branch's door to the Pyramid. `panels` (Green) is the floor-panel companion puzzle. `triggers` (Yellow: the `circuit` timed switches; Cyan: the `still_pond` Push Rocks) opens it once every trigger on the floor is active. `clear` (Red: `forge_vents`; Gray: `ossuary`) opens it once the floor holds no enemies and no standing Spawn Vent. A templated Branch draws from the templates tagged `kinds: ["branch"]` and its zone.
 - **Floor templates** may name `zones` and `kinds`. Untagged templates fit every zone and the entrance, corridor and Trap Room. Zone templates: Red `lava_rivers`, Yellow `storm_drain`, Cyan `frozen_lanes`, Gray `chasm_walk`, Green `key_cache`.
 - **`pressure`**: per Basement below B-1, `enemiesPerBasement` extra enemies (floored) and `depthPerBasement` steps of spawn depth. Green/Yellow 0.5/1, Red 1/2, Cyan 0/2 (fewer, tougher), Gray 1/1. Values are first guesses, to playtest.
+- **`spurs`** (Spur, GLOSSARY): dead-end wings off the Entrance or a corridor. Green 0-1 × 1 floor, key bias 0.5; Yellow 1 × 1, 0.5; Red 0-1 × 1, 0.3 (stays linear); Cyan 1-2 × 1-2, 0.7 (the Scholar's dungeon rewards looking everywhere); Gray 1 × 2, 1 (the key always waits at the end of a long dead end). A Spur end without the Skull Key holds a Simple Key.
+- **Green's Branch** draws `hedge_court` (two panels in hedged bays and a Shutter cache) when it fits, and the bare panel floor otherwise.
 - **`trapRoomRewards`**: the weapons a zone's Trap Room can give (`check:data` checks they are weapons). Gray draws from the other zones' pools.
 
 ## Placeholders (same in every draft)

@@ -33,11 +33,12 @@ function seededRng(seed) {
 
 // A short name for the corridor layer a graph rolled, for the coverage line.
 function layerName(graph) {
-  const corridors = Object.values(graph.nodes).filter(n => n.kind === 'corridor').length;
+  const corridors = Object.values(graph.nodes).filter(n => n.kind === 'corridor' && !n.spur).length;
+  const spurs = Object.values(graph.nodes).filter(n => n.spurEnd).length;
   const intoBranch = graph.edges.filter(e => e.to === 'branch' && !e.hidden).length;
   const hidden = graph.edges.some(e => e.hidden && e.reveal !== 'push') ? '+hidden' : '';
   const push = graph.edges.some(e => e.reveal === 'push') ? '+push' : '';
-  return `${corridors} ${intoBranch > 1 ? 'triangle' : 'chain'}${hidden}${push}`;
+  return `${corridors} ${intoBranch > 1 ? 'triangle' : 'chain'}${hidden}${push}${spurs ? `+${spurs}spur` : ''}`;
 }
 
 let failed = false;

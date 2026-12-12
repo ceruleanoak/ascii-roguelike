@@ -3,7 +3,7 @@
 // which floor leads where.
 //
 // Graph shape:
-//   nodes: { [id]: { kind, upDir, puzzle?, template?, boss? } }
+//   nodes: { [id]: { kind, upDir, puzzle?, template?, boss?, spur?, spurEnd? } }
 //   edges: [{ from, dir, to, reveal, hidden? }]
 //
 //   kind    a Floor Kind (src/systems/dungeonFloorKinds.js)
@@ -33,7 +33,11 @@
 // to), appearing when its Reveal fires. On a `keyGate.pushChance` roll, the
 // Skull Key's door gets a Push Rock alternative: a second, hidden way from the
 // same corridor into the Branch, on a free footprint, under a gate rock — so
-// the edge opens with the key or the push.
+// the edge opens with the key or the push. A recipe with `spurs` then hangs
+// 0-2 Spurs off the Entrance or a corridor: a dead-end wing of one or two
+// corridor floors (open doors, nothing onward), whose last floor holds the
+// Skull Key more often than any other (DungeonSystem.rollVisit, keyBias) and
+// a Simple Key when it doesn't.
 //
 // Pure (no game state, no imports beyond the Floor Kind table) so check:data,
 // the dungeon editor and the game all build and validate graphs the same way.
@@ -100,6 +104,13 @@ export function validateRecipe(recipe) {
     if (!Array.isArray(rewards) || !rewards.length || rewards.some(c => typeof c !== 'string' || !c)) {
       errors.push('trapRoomRewards must be a non-empty list of item chars');
     }
+  }
+  if (recipe.spurs !== undefined) {
+    const { count, depth, keyBias } = recipe.spurs ?? {};
+    const range = (r, lo, hi) => Array.isArray(r) && Number.isInteger(r[0]) && Number.isInteger(r[1]) && lo <= r[0] && r[0] <= r[1] && r[1] <= hi;
+    if (!range(count, 0, 2)) errors.push('spurs.count must be [min, max] with 0 <= min <= max <= 2');
+    if (!range(depth, 1, 2)) errors.push('spurs.depth must be [min, max] with 1 <= min <= max <= 2');
+    if (!(keyBias >= 0 && keyBias <= 1)) errors.push('spurs.keyBias must be between 0 and 1');
   }
   if (recipe.pressure !== undefined) {
     const { enemiesPerBasement, depthPerBasement } = recipe.pressure ?? {};
@@ -186,6 +197,27 @@ export function buildDungeonGraph(recipe, rng = Math.random) {
     const keyEdge = edges.find(e => e.reveal === 'key');
     const free = [...DIRS, ...DIAGONALS].filter(dir => !edges.some(e => e.from === keyEdge.from && e.dir === dir));
     if (free.length) edges.push({ from: keyEdge.from, dir: pick(free), to: keyEdge.to, reveal: 'push', hidden: true });
+  }
+
+  // Spurs (GLOSSARY): rolled after everything else, and only by a recipe that
+  // has them, so a recipe without spurs draws the same graphs from the same
+  // seed. Each hangs off a floor before the Skull Key's door (the Entrance or
+  // a corridor), so its end can hold the key. Ids: spur1, or spur1a → spur1b.
+  if (recipe.spurs) {
+    const roll = ([lo, hi]) => lo + Math.floor(rng() * (hi - lo + 1));
+    const count = roll(recipe.spurs.count);
+    for (let s = 1; s <= count; s++) {
+      const hosts = ['entrance', ...corridors].filter(id => freeDirs(id).length > 0);
+      if (!hosts.length) break;
+      const length = roll(recipe.spurs.depth);
+      let from = pick(hosts);
+      for (let d = 1; d <= length; d++) {
+        const id = length === 1 ? `spur${s}` : `spur${s}${'ab'[d - 1]}`;
+        addNode(id, 'corridor', { spur: true, spurEnd: d === length });
+        link(from, id, 'open');
+        from = id;
+      }
+    }
   }
 
   const graph = { nodes, edges };
@@ -288,6 +320,10 @@ export function validateGraph(graph) {
   for (const id of ids) if (!reachable.has(id)) errors.push(`${id}: unreachable from the Entrance`);
   if (graph.edges.some(e => e.reveal === 'key') && skullKeyNodes(graph).length === 0) {
     errors.push('no floor before the Skull Key door can hold the key');
+  }
+  // A Spur is a dead end: its doors lead only deeper into the same Spur.
+  for (const e of graph.edges) {
+    if (graph.nodes[e.from]?.spur && !graph.nodes[e.to]?.spur) errors.push(`${e.from}: a Spur's door leads out of it, to ${e.to}`);
   }
   const intoPyramid = graph.edges.filter(e => graph.nodes[e.to]?.kind === 'pyramid');
   if (intoPyramid.some(e => e.reveal === 'open')) errors.push('the way to the Pyramid must be puzzle-locked');

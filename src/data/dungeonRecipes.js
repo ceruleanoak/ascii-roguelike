@@ -25,6 +25,10 @@
 //                 harder each Basement below B-1 gets: extra enemies per
 //                 Basement (fractions accumulate) and zone depths added to
 //                 the enemy pick (DungeonFloorGenerator._enemyCount/_enemyDepth)
+//   spurs         { count, depth, keyBias } — how many Spurs (0-2) a visit
+//                 hangs off the Entrance or a corridor, how many floors
+//                 each runs (1-2), and the chance the Skull Key lies at a
+//                 Spur's end (dungeonGraphBuilder, DungeonSystem.rollVisit)
 //
 // Yellow, Red, Cyan and Gray are drafts awaiting the user's revision
 // (claudedocs/dungeon-recipes.md). Their `boss` ('green') is a placeholder

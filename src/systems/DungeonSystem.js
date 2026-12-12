@@ -142,8 +142,12 @@ export class DungeonSystem {
     }
 
     const keyFloors = skullKeyNodes(graph);
+    // A Spur's end (dungeonGraphBuilder) takes the Skull Key on a keyBias
+    // roll, so a dead end is usually worth walking; else any floor may.
+    const spurEnds = keyFloors.filter(id => graph.nodes[id].spurEnd);
+    const pool = spurEnds.length && Math.random() < (recipe.spurs?.keyBias ?? 0) ? spurEnds : keyFloors;
     state.graph = graph;
-    state.keySkullNode = keyFloors[Math.floor(Math.random() * keyFloors.length)] ?? null;
+    state.keySkullNode = pool[Math.floor(Math.random() * pool.length)] ?? null;
   }
 
   // ─── Floor Generation (delegated) ─────────────────────────────────────────
