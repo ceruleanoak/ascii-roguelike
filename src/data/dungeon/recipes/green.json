@@ -9,6 +9,7 @@
   "hidingPlace": "bones",
   "heroCache": { "kinds": ["timed"], "chance": 0.4 },
   "crusherLane": { "chance": 1, "crushers": [3, 6] },
+  "crusherDoorway": { "chance": 1, "count": [1, 2] },
   "spurs": { "count": [0, 1], "depth": [1, 1], "keyBias": 0.5 },
   "pressure": { "enemiesPerBasement": 0.5, "depthPerBasement": 1 },
   "trapRoomRewards": ["⫯", "∻", "⊤", "↿"]

@@ -130,6 +130,14 @@ export function validateRecipe(recipe) {
       errors.push('crusherLane.crushers must be [min, max] with 1 <= min <= max');
     }
   }
+  if (recipe.crusherDoorway !== undefined) {
+    const { chance, count } = recipe.crusherDoorway ?? {};
+    if (!(chance >= 0 && chance <= 1)) errors.push('crusherDoorway.chance must be between 0 and 1');
+    if (!(Array.isArray(count) && Number.isInteger(count[0]) && Number.isInteger(count[1])
+      && count[0] >= 1 && count[0] <= count[1])) {
+      errors.push('crusherDoorway.count must be [min, max] with 1 <= min <= max');
+    }
+  }
   if (recipe.spurs !== undefined) {
     const { count, depth, keyBias } = recipe.spurs ?? {};
     const range = (r, lo, hi) => Array.isArray(r) && Number.isInteger(r[0]) && Number.isInteger(r[1]) && lo <= r[0] && r[0] <= r[1] && r[1] <= hi;

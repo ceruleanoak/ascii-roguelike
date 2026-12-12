@@ -20,6 +20,11 @@ import { BackgroundObject } from '../entities/BackgroundObject.js';
  * tunnel and opens nothing sideways), and that saves real walking: the way
  * round must be at least SHORTCUT_GAIN cells longer than the lane. A lane is
  * only ever a shortcut, so a floor never needs it.
+ *
+ * A Crusher Doorway (placeCrusherDoorways) is a lone Crusher in a doorway the
+ * floor already has, a gap one cell wide in a wall. It is an obstacle, not a
+ * shortcut: its beat holds open long enough for anyone to walk through on
+ * time, and each doorway keeps its own beat.
  */
 
 // One animation frame of the beat (s). Every phase is a whole number of them.
@@ -36,7 +41,11 @@ const LANE_SPEED = 160;
 const LANE_GRACE = 0.1;
 // The way round must be at least this many cells longer than the lane.
 const SHORTCUT_GAIN = 8;
-// Lanes keep this far (cells, Chebyshev) from the stairs and the exit.
+// A Crusher Doorway's open part (frames). Walking through from a cell back,
+// the body is in the jaws for ~0.6s armed, and nearer 1s when the floor slows
+// the walk; 1.0s open plus the 0.2s tell lets that walker through on time.
+const DOORWAY_OPEN_FRAMES = 10;
+// Lanes and doorways keep this far (cells, Chebyshev) from the stairs and the exit.
 const STAIRS_CLEARANCE = 3;
 
 const DAMAGE = 1;
@@ -58,13 +67,30 @@ const DIRS = [{ dr: 0, dc: 1 }, { dr: 1, dc: 0 }];
  * rect of cells it must not touch (a Hero Cache's patch). Returns the lane
  * entry, or null.
  */
-export function placeCrusherLane(spec, { collisionMap, backgroundObjects, reachable, reservedCells, rows, cols, avoid = [], keepOut = null, phase = Math.random() }) {
-  const [minLen, maxLen] = spec.crushers;
-  const candidates = [];
-  const blocked = (r, c) => reservedCells?.has?.(`${r},${c}`)
+// The cells no Crusher may take: a reserved footprint (the floor's descents,
+// `reservedCells`, a list of { row, col }) or the cell beside one, where the
+// player lands; near the stairs or the exit; inside `keepOut`; or under an
+// object already placed.
+function blockedCells({ backgroundObjects, reservedCells = [], avoid = [], keepOut = null }) {
+  return (r, c) => reservedCells.some(f => Math.max(Math.abs(f.row - r), Math.abs(f.col - c)) <= 1)
     || avoid.some(a => Math.max(Math.abs(a.row - r), Math.abs(a.col - c)) <= STAIRS_CLEARANCE)
     || (keepOut && r >= keepOut.minRow && r <= keepOut.maxRow && c >= keepOut.minCol && c <= keepOut.maxCol)
     || backgroundObjects.some(o => !o.destroyed && Math.round(o.position.y / GRID.CELL_SIZE) === r && Math.round(o.position.x / GRID.CELL_SIZE) === c);
+}
+
+function shuffle(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+export function placeCrusherLane(spec, opts) {
+  const { collisionMap, backgroundObjects, reachable, rows, cols, phase = Math.random() } = opts;
+  const [minLen, maxLen] = spec.crushers;
+  const candidates = [];
+  const blocked = blockedCells(opts);
   const wall = (r, c) => r > 0 && c > 0 && r < rows - 1 && c < cols - 1 && collisionMap[r][c];
 
   for (const key of reachable) {
@@ -87,11 +113,7 @@ export function placeCrusherLane(spec, { collisionMap, backgroundObjects, reacha
   }
 
   // Shuffle, then take the first that saves enough walking.
-  for (let i = candidates.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
-  }
-  for (const lane of candidates) {
+  for (const lane of shuffle(candidates)) {
     const around = pathLength(collisionMap, backgroundObjects, lane.near, lane.far, rows, cols);
     if (around == null || around < lane.cells.length + 1 + SHORTCUT_GAIN) continue;
     return cutLane(lane, { collisionMap, backgroundObjects, phase });
@@ -99,10 +121,53 @@ export function placeCrusherLane(spec, { collisionMap, backgroundObjects, reacha
   return null;
 }
 
-function cutLane(lane, { collisionMap, backgroundObjects, phase }) {
+/**
+ * Set Crusher Doorways in the floor's one-cell gaps: a reachable cell with
+ * two cells of wall on both sides and reachable floor ahead and behind. `spec` is the
+ * recipe's crusherDoorway ({ chance, count: [min, max] }); the other options
+ * are placeCrusherLane's. A doorway leaves `reachable`, so nothing is placed
+ * in the jaws. Returns the doorways' lane entries (possibly none).
+ */
+export function placeCrusherDoorways(spec, opts) {
+  const { collisionMap, backgroundObjects, reachable } = opts;
+  const blocked = blockedCells(opts);
+  const open = (r, c) => reachable.has(`${r},${c}`);
+  const shut = (r, c) => collisionMap[r]?.[c] === true;
+  const candidates = [];
+  for (const key of reachable) {
+    const [r, c] = key.split(',').map(Number);
+    if (blocked(r, c)) continue;
+    // Passage running down (walls left and right) or across (walls above and
+    // below). The wall runs on two cells either side, so the gap is a doorway
+    // in a wall, not a slot beside a lone pillar.
+    if (shut(r, c - 1) && shut(r, c - 2) && shut(r, c + 1) && shut(r, c + 2) && open(r - 1, c) && open(r + 1, c)) {
+      candidates.push({ row: r, col: c, axis: 'v' });
+    } else if (shut(r - 1, c) && shut(r - 2, c) && shut(r + 1, c) && shut(r + 2, c) && open(r, c - 1) && open(r, c + 1)) {
+      candidates.push({ row: r, col: c, axis: 'h' });
+    }
+  }
+  const [min, max] = spec.count;
+  const want = min + Math.floor(Math.random() * (max - min + 1));
+  const doorways = [];
+  for (const cell of shuffle(candidates)) {
+    if (doorways.length >= want) break;
+    // Two doorways never stand side by side.
+    if (doorways.some(d => Math.abs(d.cells[0].row - cell.row) + Math.abs(d.cells[0].col - cell.col) < 3)) continue;
+    reachable.delete(`${cell.row},${cell.col}`);
+    const near = cell.axis === 'v' ? { row: cell.row - 1, col: cell.col } : { row: cell.row, col: cell.col - 1 };
+    const far = cell.axis === 'v' ? { row: cell.row + 1, col: cell.col } : { row: cell.row, col: cell.col + 1 };
+    doorways.push(cutLane({ near, far, cells: [{ row: cell.row, col: cell.col }], axis: cell.axis },
+      { collisionMap, backgroundObjects, phase: Math.random(), openFrames: DOORWAY_OPEN_FRAMES }));
+  }
+  return doorways;
+}
+
+// `openFrames`, when given, fixes the open part of the beat (a doorway's);
+// otherwise it is sized to the lane's length.
+function cutLane(lane, { collisionMap, backgroundObjects, phase, openFrames: fixedOpen = null }) {
   const cs = GRID.CELL_SIZE;
   const window = ((lane.cells.length + 1) * cs) / LANE_SPEED + LANE_GRACE;
-  const openFrames = Math.max(1, Math.round(window / FRAME) - READY_FRAMES);
+  const openFrames = fixedOpen ?? Math.max(1, Math.round(window / FRAME) - READY_FRAMES);
   const beatFrames = openFrames + READY_FRAMES + CRUSH_FRAMES;
   const crushers = lane.cells.map(({ row, col }) => {
     collisionMap[row][col] = false;

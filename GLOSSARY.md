@@ -3675,14 +3675,23 @@ identity, not standard programming terms.
   ever a shortcut: the way round always exists, at least 8 cells longer.
 - **In code:** the recipe's `crusherLane` (`{ chance, crushers: [min, max] }`, Green only);
   `placeCrusherLane` (`src/systems/dungeonCrusherLanes.js`) from
-  `DungeonFloorGenerator._placeCrusherLane` on Entrance and corridor floors, kept in
+  `DungeonFloorGenerator._placeCrushers` on Entrance and corridor floors, kept in
   `floor.crusherLanes`; `DungeonPuzzleSystem.update` ticks it through `updateCrusherLanes`. The
   `crusher_hall` floor template is the Green room made for one.
 - **Not:** a Trap (placed by the player or the room's TrapSystem); a Hero Cache (a pocket with a
   prize, not a way through).
 
+### Crusher Doorway
+- **Definition:** A lone Crusher in a doorway a Green Dungeon floor already has, a gap one
+  cell wide in a wall. An obstacle, not a shortcut: its jaws hold open for 1.0s, long enough to
+  walk through on time, and each doorway keeps its own beat.
+- **In code:** the recipe's `crusherDoorway` (`{ chance, count: [min, max] }`, Green only);
+  `placeCrusherDoorways` (`src/systems/dungeonCrusherLanes.js`) from
+  `DungeonFloorGenerator._placeCrushers`, kept in `floor.crusherLanes` as one-Crusher lanes.
+- **Not:** a Crusher Lane (a tunnel cut as a shortcut, sized to one held slide); a Cache Door.
+
 ### Crusher
-- **Definition:** One cell of a Crusher Lane: a pair of jaws set in the tunnel's walls. Its beat
+- **Definition:** One cell of a Crusher Lane or a Crusher Doorway: a pair of jaws set in the tunnel's walls. Its beat
   is played in frames, never eased: open (the jaws back in the walls) for most of it, ready (the
   jaws out, the tell), then two crush frames, which are the whole damage window, and straight
   back to open. Whatever stands in it as it closes, player or enemy, takes 1 damage and is left
