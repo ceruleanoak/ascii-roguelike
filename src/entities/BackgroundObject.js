@@ -44,6 +44,12 @@ export class BackgroundObject {
     // Variant identity — decouples behavior from render char
     // If typeId is provided, use variant data as primary data source
     this.typeId = options.typeId || null;
+    // Key carriers: an object that drops a key when broken or opened — a
+    // room's vault key (dropsKey) or a Dungeon's Hiding Place
+    // (dropsDungeonKey, dungeonHidingPlaces.js), the key being keyChar.
+    this.dropsKey = false;
+    this.dropsDungeonKey = false;
+    this.keyChar = null;
     this._variantData = null;
     if (this.typeId) {
       const base = BACKGROUND_OBJECT_VARIANTS[this.typeId];

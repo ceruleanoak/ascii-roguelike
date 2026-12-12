@@ -66,6 +66,9 @@ const TRAP_ROOM_HOSTS = ['branch', 'corridor'];
 export const DESCENT_ID_FOR = { N: 'north', W: 'west', E: 'east', NW: 'northwest', NE: 'northeast' };
 
 /** Recipe shape errors (empty array when the recipe is usable). */
+// The ways a zone's Dungeon hides its keys (dungeonHidingPlaces.js).
+export const HIDING_PLACES = ['bones', 'crystal', 'pushRock', 'stillness', 'tomb'];
+
 export function validateRecipe(recipe) {
   const errors = [];
   if (!recipe || typeof recipe !== 'object') return ['recipe is not an object'];
@@ -104,6 +107,9 @@ export function validateRecipe(recipe) {
     if (!Array.isArray(rewards) || !rewards.length || rewards.some(c => typeof c !== 'string' || !c)) {
       errors.push('trapRoomRewards must be a non-empty list of item chars');
     }
+  }
+  if (recipe.hidingPlace !== undefined && !HIDING_PLACES.includes(recipe.hidingPlace)) {
+    errors.push(`hidingPlace must be one of ${HIDING_PLACES.join(', ')}`);
   }
   if (recipe.spurs !== undefined) {
     const { count, depth, keyBias } = recipe.spurs ?? {};

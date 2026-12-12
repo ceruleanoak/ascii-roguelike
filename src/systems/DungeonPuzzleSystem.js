@@ -5,6 +5,7 @@ import { ITEMS, ITEM_TYPES } from '../data/items.js';
 import { paintDescentVisual, paintStairsUpVisual } from '../data/dungeonFloorTemplates.js';
 import { fireStrikesTorch } from './torchIgnition.js';
 import { tickTriggers, overlapsCell, setTriggerVisual } from './triggerMachine.js';
+import { updateHidingPlaces } from './dungeonHidingPlaces.js';
 import { tagInteriorPlane } from './PlaneSystem.js';
 import { Item } from '../entities/Item.js';
 import { BOMB_CHAR } from './BombBagSystem.js';
@@ -63,6 +64,11 @@ export class DungeonPuzzleSystem {
     // Trigger Blocks and emit its 'triggers' Reveal.
     if (floor.kind !== 'puzzleRoom') this._updateFloorTriggers(floor, dt);
     this._updateGateRock(floor, dt);
+    // The zone's Hiding Places (dungeonHidingPlaces.js): a Push Rock leaned
+    // aside, or a still moment near the spot, uncovers what it hid.
+    for (const entry of updateHidingPlaces(this.game, floor, dt, this._pushWorld(floor))) {
+      if (entry.place === 'stillness') this._spawnUnlockEffect({ position: { x: entry.col * GRID.CELL_SIZE, y: entry.row * GRID.CELL_SIZE } });
+    }
   }
 
   /**

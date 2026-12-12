@@ -3,6 +3,7 @@ import { BackgroundObject } from '../entities/BackgroundObject.js';
 import { setTriggerVisual } from './triggerMachine.js';
 import { placeTemplateFixtures } from './dungeonFixtures.js';
 import { createPushRock } from './PushRock.js';
+import { hideItem, rollHiddenLoot, HIDDEN_LOOT_CHANCE } from './dungeonHidingPlaces.js';
 import { tooClose } from '../data/dungeon/fixtureSchema.js';
 import { Enemy } from '../entities/Enemy.js';
 import { Item } from '../entities/Item.js';
@@ -87,6 +88,8 @@ const BRANCH_PANEL_ROW = 11;
 // proofs one floor may spend finding spots for them before settling for fewer.
 const UNBREAKABLE_ROCKS_MIN = 2;
 const UNBREAKABLE_ROCKS_MAX = 4;
+// Tombs on each floor of a zone whose Hiding Place is the Tomb (Gray).
+const TOMB_HIDING_PLACE_COUNT = 3;
 const UNBREAKABLE_ROCK_PROOFS = 12;
 const BRANCH_PANEL_A_COL = 7;
 const BRANCH_PANEL_B_COL = 17;
@@ -206,11 +209,9 @@ export class DungeonFloorGenerator {
       return !templateItems.some(near) && !backgroundObjects.some(obj => obj.char !== '~' && near(obj));
     };
 
-    if (unbreakableRocks) {
-      this._scatterUnbreakableRocks({
-        templateName, diagonals, gateRockCell, collisionMap, backgroundObjects, reservedCells, isSpaced, rows, cols,
-      });
-    }
+    const cavernRocks = !unbreakableRocks ? [] : this._scatterUnbreakableRocks({
+      templateName, diagonals, gateRockCell, collisionMap, backgroundObjects, reservedCells, isSpaced, rows, cols,
+    });
 
     // Everything placed on this floor must stand where the player can reach
     // it. A template may wall off a walkable pocket (open.json's sealed
@@ -252,7 +253,7 @@ export class DungeonFloorGenerator {
       return null;
     };
 
-    return { cols, rows, collisionMap, backgroundObjects, templateItems, pickOpenCell, spawnCells, spawnVents, fixtures };
+    return { cols, rows, collisionMap, backgroundObjects, templateItems, pickOpenCell, spawnCells, spawnVents, fixtures, cavernRocks };
   }
 
   // A copy of collisionMap with every solid background object's cell marked
@@ -280,7 +281,7 @@ export class DungeonFloorGenerator {
   _scatterUnbreakableRocks({ templateName, diagonals, gateRockCell, collisionMap, backgroundObjects, reservedCells, isSpaced, rows, cols }) {
     const proof = extraRocks => proveFloorLayout(templateName, diagonals, { gateRock: gateRockCell, extraRocks });
     const base = proof([]);
-    if (!base.ok) return;
+    if (!base.ok) return [];
     const unreached = base.regions.unreached.length;
     const reachable = this._reachableCells(this._withSolidObjects(collisionMap, backgroundObjects),
       rows, cols, STAIRS_UP_ROW, STAIRS_COL);
@@ -292,6 +293,7 @@ export class DungeonFloorGenerator {
       && !backgroundObjects.some(o => o.position.x === col * GRID.CELL_SIZE && o.position.y === row * GRID.CELL_SIZE)));
     const want = UNBREAKABLE_ROCKS_MIN + Math.floor(Math.random() * (UNBREAKABLE_ROCKS_MAX - UNBREAKABLE_ROCKS_MIN + 1));
     const placed = [];
+    const rocks = [];
     let proofs = 0;
     for (const cell of candidates) {
       if (placed.length >= want || proofs >= UNBREAKABLE_ROCK_PROOFS) break;
@@ -301,8 +303,11 @@ export class DungeonFloorGenerator {
       if (!result.ok || result.regions.unreached.length !== unreached) continue;
       if (base.regions.triggersSolvable && !result.regions.triggersSolvable) continue;
       placed.push(cell);
-      backgroundObjects.push(BackgroundObject.createVariant('cavern_rock', cell.col * GRID.CELL_SIZE, cell.row * GRID.CELL_SIZE));
+      const rock = BackgroundObject.createVariant('cavern_rock', cell.col * GRID.CELL_SIZE, cell.row * GRID.CELL_SIZE);
+      backgroundObjects.push(rock);
+      rocks.push(rock);
     }
+    return rocks;
   }
 
   // BFS-reachable interior cells from (startRow, startCol), 4-connected,
@@ -430,16 +435,21 @@ export class DungeonFloorGenerator {
   // One Tomb ('T' — stateful container, see BackgroundObject.openTomb and
   // InteractionSystem's 'openTomb' effect branch) per eligible floor.
   // Unconditional placement, same "always exactly one" shape as
-  // _placeSkullIfDue's single bone pile, but every eligible floor gets one
+  // _hideKeys' single Skull Key, but every eligible floor gets one
   // rather than one per dungeon visit. Called from the same 3 numbered-floor
   // generators that call _addDecor (Entrance/Corridor/Branch) — Pyramid is a
   // bare static edifice with zero enemies (_generatePyramid) and the side
   // rooms (Trap Room/Puzzle Room) are bespoke authored layouts, so neither
   // calls _addDecor either; Tomb placement follows that same footprint.
-  _addTombs(backgroundObjects, pickOpenCell, rows, cols) {
-    const cell = pickOpenCell(6, rows - 5, 2, cols - 3);
-    if (!cell) return;
-    backgroundObjects.push(new BackgroundObject('T', cell.col * GRID.CELL_SIZE, cell.row * GRID.CELL_SIZE));
+  // One Tomb a floor; where the zone hides its keys in Tombs, a row of them,
+  // so the one that holds the key is a choice (and each a risk).
+  _addTombs(backgroundObjects, pickOpenCell, rows, cols, zone) {
+    const count = getDungeonRecipe(zone)?.hidingPlace === 'tomb' ? TOMB_HIDING_PLACE_COUNT : 1;
+    for (let i = 0; i < count; i++) {
+      const cell = pickOpenCell(6, rows - 5, 2, cols - 3);
+      if (!cell) return;
+      backgroundObjects.push(new BackgroundObject('T', cell.col * GRID.CELL_SIZE, cell.row * GRID.CELL_SIZE));
+    }
   }
 
   _spawnEnemies(count, depth, zone, { collisionMap, backgroundObjects, pickOpenCell, rows, cols, spawnCells }) {
@@ -574,28 +584,51 @@ export class DungeonFloorGenerator {
     return ctx.upFrom ? { node: ctx.upFrom } : null;
   }
 
-  // One key-carrying bone pile ('8', the existing Bones background object —
-  // NOT a bespoke glyph; 'Ω' was already claimed by the hut Cauldron, see
-  // resolved-bugs.md) per dungeon visit — floor chosen at entry
-  // (interiorState.keySkullNode, see DungeonSystem.rollVisit). Only
-  // placed while the key hasn't already been obtained or spent this run. It
-  // renders identically to ordinary Bones decor — dropsDungeonKey (set on
-  // the instance, mirrors obj.dropsKey's K-room pattern) is what makes THIS
-  // one grant the key on destruction, same "which one is it?" find as the K
-  // room's vault key. keyChar is the real Item it spawns on destruction
-  // (InteractionSystem.handleObjectEffect) — '⚿', distinct from the '8'
-  // decor char so the held item itself reads as a key, not a bone.
-  _placeSkullIfDue(nodeId, { backgroundObjects, pickOpenCell, rows, cols }) {
+  // The keys a floor hides, the zone's way (its recipe's Hiding Place —
+  // dungeonHidingPlaces.js): the visit's one Skull Key, on the floor
+  // DungeonSystem.rollVisit chose, while it hasn't been taken or spent this
+  // run; a Spur end's Simple Key when the Skull Key lies elsewhere; and, where
+  // the way needs a tick (a lean, a still moment), sometimes one ordinary drop,
+  // so the secret turns up before the key needs it. Green's bone pile renders
+  // like any Bones decor ('8', not a bespoke glyph — 'Ω' is the hut Cauldron,
+  // resolved-bugs.md): the same "which one is it?" find as the K room's vault
+  // key. Returns the floor's Hiding Place entries.
+  _hideKeys(ctx, { backgroundObjects, pickOpenCell, rows, cols, cavernRocks, collisionMap }) {
     const game = this.game;
     const state = game.dungeonSystem.interiorState;
-    if (hasKeyItem(game.inventorySystem, '⚿') || state.keyUsed) return;
-    if (state.keySkullNode !== nodeId) return;
-    const cell = pickOpenCell(6, rows - 5, 3, cols - 4);
-    if (!cell) return;
-    const skull = new BackgroundObject('8', cell.col * GRID.CELL_SIZE, cell.row * GRID.CELL_SIZE);
-    skull.dropsDungeonKey = true;
-    skull.keyChar = '⚿';
-    backgroundObjects.push(skull);
+    const place = getDungeonRecipe(ctx.zone)?.hidingPlace ?? 'bones';
+    const hides = [];
+    const skullDue = state.keySkullNode === ctx.nodeId && !hasKeyItem(game.inventorySystem, '⚿') && !state.keyUsed;
+    if (skullDue) hides.push('⚿');
+    else if (ctx.node.spurEnd) hides.push(SIMPLE_KEY_CHAR);
+    if ((place === 'pushRock' || place === 'stillness') && Math.random() < HIDDEN_LOOT_CHANCE) {
+      const loot = rollHiddenLoot();
+      if (loot) hides.push(loot);
+    }
+    const entries = [];
+    for (const itemChar of hides) {
+      const where = { backgroundObjects, cell: null, rock: null };
+      if (place === 'pushRock') {
+        // A proven Cavern Rock in open ground (every neighbour clear) turns
+        // into the Push Rock, so the lean can't wall a passage shut.
+        const open = (r, c) => !collisionMap[r]?.[c] && !backgroundObjects.some(o =>
+          !o.destroyed && o.data?.solid && Math.round(o.position.x / GRID.CELL_SIZE) === c && Math.round(o.position.y / GRID.CELL_SIZE) === r);
+        const clearAround = (r, c) => [-1, 0, 1].every(dr => [-1, 0, 1].every(dc => (dr === 0 && dc === 0) || open(r + dr, c + dc)));
+        const rockCell = rock => ({ r: Math.round(rock.position.y / GRID.CELL_SIZE), c: Math.round(rock.position.x / GRID.CELL_SIZE) });
+        where.rock = cavernRocks.find(rock => backgroundObjects.includes(rock) && clearAround(rockCell(rock).r, rockCell(rock).c)) ?? null;
+        if (!where.rock) {
+          for (let tries = 0; tries < 12 && !where.cell; tries++) {
+            const cell = pickOpenCell(6, rows - 5, 3, cols - 4);
+            if (cell && clearAround(cell.row, cell.col)) where.cell = cell;
+          }
+        }
+      } else {
+        where.cell = pickOpenCell(6, rows - 5, 3, cols - 4);
+      }
+      const entry = hideItem(place, itemChar, where);
+      if (entry) entries.push(entry);
+    }
+    return entries;
   }
 
   // ── Floors by node ─────────────────────────────────────────────────────
@@ -634,15 +667,15 @@ export class DungeonFloorGenerator {
 
   _generateEntrance(ctx) {
     const { depth, zone } = ctx;
-    const { cols, rows, collisionMap, backgroundObjects, templateItems, pickOpenCell, spawnCells, spawnVents, fixtures } = this._buildScaffold({
+    const { cols, rows, collisionMap, backgroundObjects, templateItems, pickOpenCell, spawnCells, spawnVents, fixtures, cavernRocks } = this._buildScaffold({
       depth, zone, kind: 'entrance', diagonals: ctx.diagonals, wantsTriggers: ctx.wantsTriggers,
       gateRockDir: ctx.gateRockDir, unbreakableRocks: true,
     });
     // The ∩ door goes down first, so the decor below is spaced from it.
     backgroundObjects.push(new BackgroundObject('∩', STAIRS_COL * GRID.CELL_SIZE, EXIT_ROW * GRID.CELL_SIZE));
     this._addDecor(backgroundObjects, pickOpenCell, rows, cols);
-    this._addTombs(backgroundObjects, pickOpenCell, rows, cols);
-    this._placeSkullIfDue(ctx.nodeId, { backgroundObjects, pickOpenCell, rows, cols });
+    this._addTombs(backgroundObjects, pickOpenCell, rows, cols, ctx.zone);
+    const hidingPlaces = this._hideKeys(ctx, { backgroundObjects, pickOpenCell, rows, cols, cavernRocks, collisionMap });
 
     const descents = this._makeGraphDescents(ctx, backgroundObjects);
 
@@ -656,26 +689,20 @@ export class DungeonFloorGenerator {
       viewport: this._makeViewport(cols, rows),
       exitRow: EXIT_ROW, exitCol: STAIRS_COL,
       stairsUpRow: null, stairsUpCol: null, stairsUpObj: null, stairsUpLocked: false, ascendTo: null,
-      descents,
+      descents, hidingPlaces,
       ...fixtures,
     };
   }
 
   _generateCorridor(ctx) {
     const { depth, zone } = ctx;
-    const { cols, rows, collisionMap, backgroundObjects, templateItems, pickOpenCell, spawnCells, spawnVents, fixtures } = this._buildScaffold({
+    const { cols, rows, collisionMap, backgroundObjects, templateItems, pickOpenCell, spawnCells, spawnVents, fixtures, cavernRocks } = this._buildScaffold({
       depth, zone, kind: 'corridor', diagonals: ctx.diagonals, wantsTriggers: ctx.wantsTriggers,
       gateRockDir: ctx.gateRockDir, unbreakableRocks: true,
     });
     this._addDecor(backgroundObjects, pickOpenCell, rows, cols);
-    this._addTombs(backgroundObjects, pickOpenCell, rows, cols);
-    this._placeSkullIfDue(ctx.nodeId, { backgroundObjects, pickOpenCell, rows, cols });
-    // A Spur's end that doesn't hold the Skull Key holds a Simple Key, for
-    // the Lock Blocks templates seal caches with: a dead end always pays.
-    if (ctx.node.spurEnd && this.game.dungeonSystem.interiorState.keySkullNode !== ctx.nodeId) {
-      const cell = pickOpenCell(6, rows - 5, 3, cols - 4);
-      if (cell) this._placeSimpleKeys(templateItems, [cell]);
-    }
+    this._addTombs(backgroundObjects, pickOpenCell, rows, cols, ctx.zone);
+    const hidingPlaces = this._hideKeys(ctx, { backgroundObjects, pickOpenCell, rows, cols, cavernRocks, collisionMap });
 
     const up = this._makeGraphStairsUp(ctx, false);
     backgroundObjects.push(up.obj);
@@ -696,7 +723,7 @@ export class DungeonFloorGenerator {
       exitRow: null, exitCol: null,
       stairsUpRow: up.row, stairsUpCol: up.col, stairsUpObj: up.obj, stairsUpLocked: false,
       ascendTo: this._ascendToFor(ctx),
-      descents,
+      descents, hidingPlaces,
       ...fixtures,
     };
   }
@@ -737,8 +764,8 @@ export class DungeonFloorGenerator {
     backgroundObjects.push(panelBObj);
 
     this._addDecor(backgroundObjects, pickOpenCell, rows, cols);
-    this._addTombs(backgroundObjects, pickOpenCell, rows, cols);
-    // No _placeSkullIfDue here — the Skull Key only drops on a floor kind
+    this._addTombs(backgroundObjects, pickOpenCell, rows, cols, ctx.zone);
+    // No _hideKeys here — the Skull Key only drops on a floor kind
     // that holds it (FLOOR_KINDS.holdsSkullKey) and is reachable before the
     // door it opens, which leads *into* the Branch.
 
@@ -797,7 +824,7 @@ export class DungeonFloorGenerator {
       panels = { panelAObj, panelBObj, puzzleSolved: false };
     }
     this._addDecor(backgroundObjects, pickOpenCell, rows, cols);
-    this._addTombs(backgroundObjects, pickOpenCell, rows, cols);
+    this._addTombs(backgroundObjects, pickOpenCell, rows, cols, ctx.zone);
 
     const up = this._makeGraphStairsUp(ctx, false);
     backgroundObjects.push(up.obj);

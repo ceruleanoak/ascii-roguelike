@@ -808,6 +808,12 @@ export class InteractionSystem {
       // container takes. It is never destroyed, so it's exempt from the
       // destroyAfterAnimation branch below.
       obj.openTomb();
+      // A Tomb that is the zone's Hiding Place (dungeonHidingPlaces.js) gives
+      // up its key as it opens; what else waits inside still rolls below.
+      if (obj.dropsDungeonKey) {
+        this.game.lootSystem.spawnItemDrop(obj.keyChar, obj.position.x, obj.position.y, null, obj);
+        obj.dropsDungeonKey = false;
+      }
     } else {
       obj.destroyAfterAnimation = true;
       obj._playAnimation('crack');

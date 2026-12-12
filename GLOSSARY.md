@@ -3593,6 +3593,22 @@ identity, not standard programming terms.
   is batch-checked by `npm run check:graphs` (`tools/check-dungeon-graphs.mjs`).
 - **Not:** a Dungeon Graph (the concrete layout one visit rolls from it); a crafting recipe.
 
+### Hiding Place
+- **Definition:** The one way a zone's Dungeon hides its keys, the same on every visit: Green in
+  a bone pile among the bones (the tutorial: strike it), Yellow in a Crystal among the crystals,
+  Red under a rock that gives to a lean among the stubborn ones (the key lies on the cell it
+  left, as the Ocean room's Flippers do), Cyan nowhere until the player stands still near the
+  spot, Gray in one of a floor's several Tombs. The Skull Key, a Spur end's Simple Key and, in Red
+  and Cyan, sometimes a floor's ordinary drop are all hidden this way, so the secret is learned
+  before the key needs it.
+- **In code:** the recipe's `hidingPlace` (`bones` | `crystal` | `pushRock` | `stillness` |
+  `tomb`, `HIDING_PLACES` in `dungeonGraphBuilder.js`). `DungeonFloorGenerator._hideKeys` places
+  each hidden item through `hideItem` (`src/systems/dungeonHidingPlaces.js`). Containers carry
+  `dropsDungeonKey`/`keyChar` (`InteractionSystem` drops it when broken, or opened for a Tomb).
+  `pushRock` and `stillness` come back as entries on the floor's `hidingPlaces`, which
+  `DungeonPuzzleSystem.update` advances through `updateHidingPlaces`.
+- **Not:** a Reveal (what opens a descent); a template's `K` Simple Key (always in plain sight).
+
 ### Spur
 - **Definition:** A dead-end wing of a Dungeon Graph: one or two corridor floors hanging off the
   Entrance or a corridor, before the Skull Key's door, whose doors lead only deeper into the
@@ -3601,8 +3617,8 @@ identity, not standard programming terms.
 - **In code:** rolled last by `buildDungeonGraph` from the recipe's `spurs` (`count` 0-2,
   `depth` 1-2, `keyBias` 0-1); nodes `spur1`, or `spur1a` → `spur1b`, Floor Kind `corridor`
   with `spur: true` and `spurEnd` on the last. `DungeonSystem.rollVisit` biases
-  `keySkullNode` onto a Spur end; `DungeonFloorGenerator._generateCorridor` drops the Simple
-  Key. `validateGraph` fails a Spur door that leads out of the Spur.
+  `keySkullNode` onto a Spur end; `DungeonFloorGenerator._hideKeys` hides the Simple Key the
+  zone's way (Hiding Place). `validateGraph` fails a Spur door that leads out of the Spur.
 - **Not:** a side room (the Trial or Trap Room, each its own Floor Kind with its own reward);
   a Hidden Descent (a shortcut, not a dead end); a corridor on the way to the Branch.
 

@@ -29,6 +29,9 @@
 //                 hangs off the Entrance or a corridor, how many floors
 //                 each runs (1-2), and the chance the Skull Key lies at a
 //                 Spur's end (dungeonGraphBuilder, DungeonSystem.rollVisit)
+//   hidingPlace   the zone's Hiding Place: how its floors hide the Skull
+//                 Key and a Spur's Simple Key — bones | crystal | pushRock |
+//                 stillness | tomb (dungeonHidingPlaces.js)
 //
 // Yellow, Red, Cyan and Gray are drafts awaiting the user's revision
 // (claudedocs/dungeon-recipes.md). Their `boss` ('green') is a placeholder

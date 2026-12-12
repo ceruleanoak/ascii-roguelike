@@ -6,6 +6,7 @@
   "sideRooms": { "trial": "corridor", "trapRoom": ["corridor"] },
   "diagonals": { "chance": 0.5, "reveals": ["clear"] },
   "keyGate": { "pushChance": 0.5 },
+  "hidingPlace": "pushRock",
   "spurs": { "count": [0, 1], "depth": [1, 1], "keyBias": 0.3 },
   "pressure": { "enemiesPerBasement": 1, "depthPerBasement": 2 },
   "trapRoomRewards": ["‡", "⟘", "ᚠ", "⫫"]

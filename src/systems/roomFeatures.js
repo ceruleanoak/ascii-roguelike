@@ -1387,7 +1387,7 @@ export function buildVaultUnlockExtras(zoneType, { centerCol, minCol, maxCol, ma
   // Green zone: the key rock stands just south of the cage (K room retired
   // — this replaces the separate Key Room letter with a rock right at the
   // Vault door). Same 'dropsKey'/'keyChar' contract as the dungeon's Skull
-  // Key bone pile (DungeonFloorGenerator._placeSkullIfDue).
+  // Key bone pile (the Dungeon counterpart: DungeonFloorGenerator._hideKeys).
   if (unlockConfig.method === 'key' && unlockConfig.dropsKeyRock) {
     const rockCol = centerCol;
     const rockRow = Math.min(maxRow + 2, GRID.ROWS - 2);
