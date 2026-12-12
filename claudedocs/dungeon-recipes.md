@@ -10,9 +10,17 @@ Each zone's recipe is built from the same vocabulary (GLOSSARY: Dungeon Recipe, 
 - the chance of a Hidden Descent and which Reveals may open it,
 - the chance the Skull Key's door gets a gate-rock alternative (`keyGate.pushChance`).
 
+## Zone Branch puzzles, pressure and Trap Room rewards (2026-12-11)
+
+- **`branchPuzzle`**: what opens the Branch's door to the Pyramid. `panels` (Green) is the floor-panel companion puzzle. `triggers` (Yellow: the `circuit` timed switches; Cyan: the `still_pond` Push Rocks) opens it once every trigger on the floor is active. `clear` (Red: `forge_vents`; Gray: `ossuary`) opens it once the floor holds no enemies and no standing Spawn Vent. A templated Branch draws from the templates tagged `kinds: ["branch"]` and its zone.
+- **Floor templates** may name `zones` and `kinds`. Untagged templates fit every zone and the entrance, corridor and Trap Room. Zone templates: Red `lava_rivers`, Yellow `storm_drain`, Cyan `frozen_lanes`, Gray `chasm_walk`, Green `key_cache`.
+- **`pressure`**: per Basement below B-1, `enemiesPerBasement` extra enemies (floored) and `depthPerBasement` steps of spawn depth. Green/Yellow 0.5/1, Red 1/2, Cyan 0/2 (fewer, tougher), Gray 1/1. Values are first guesses, to playtest.
+- **`trapRoomRewards`**: the weapons a zone's Trap Room can give (`check:data` checks they are weapons). Gray draws from the other zones' pools.
+
 ## Placeholders (same in every draft)
 
-- **`branchPuzzle: "panels"`**: every zone still uses Green's floor-panel NPC puzzle to reach the Pyramid. Each zone's own sub-solve is still to be designed (out of scope for the rework). The slot is reserved, so swapping a zone's puzzle in only means adding a new Reveal and changing this one field.
+
+
 - **`boss: "green"`**: every Vault still holds the Hoardmaw (ADR backlog row 61).
 
 ## Summary

@@ -3580,12 +3580,16 @@ identity, not standard programming terms.
   Green's). Fields: `boss`; `corridors: [min, max]` (1-3); `shapes` (weights for `chain` —
   corridors in a row, the last one's Branch door taking the Skull Key — and `triangle` — the
   last two corridors both lead into the Branch and to each other, the first one's Branch door
-  keyed and the long way round open, so the loop is the key's bypass); `branchPuzzle`;
+  keyed and the long way round open, so the loop is the key's bypass); `branchPuzzle` (`panels`,
+  the floor-panel companion puzzle; `triggers`; or `clear` — the Reveal on the Branch's Pyramid
+  door, the Branch drawing a template tagged for its zone and the `branch` Floor Kind);
   `sideRooms` (`trial: 'corridor'`, `trapRoom`: the Floor Kinds it may hang off); `diagonals`
   (`{ chance, reveals }` — the per-visit chance of one Hidden Descent, and the Reveals that may
   open it); `keyGate` (`{ pushChance }` — the per-visit chance that the Skull Key's door gets a
   Push Rock alternative: a hidden `push` edge from the same floor to the same floor, on another
-  footprint, under a gate rock). Every recipe
+  footprint, under a gate rock); `pressure` (`{ enemiesPerBasement, depthPerBasement }` — what
+  each Basement below B-1 adds to a floor's enemy count and spawn depth); `trapRoomRewards` (the
+  weapons the Trap Room may give). Every recipe
   is batch-checked by `npm run check:graphs` (`tools/check-dungeon-graphs.mjs`).
 - **Not:** a Dungeon Graph (the concrete layout one visit rolls from it); a crafting recipe.
 

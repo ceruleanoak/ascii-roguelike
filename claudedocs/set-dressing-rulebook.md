@@ -379,6 +379,8 @@ templates have no `decor[]`, and `_addDecor` (`src/systems/DungeonFloorGenerator
 | bombable, chambers, crossroads, face, open, pillar_rows, separated, sewer, twin_halls | 99-100% | Fail |
 | barred_cache, separated_zones, scatter_blocks, ribs | 91-95% | Fail |
 | mild_maze | 74% left-right, 74% top-bottom, 99% rotational | Part |
+| Zone templates (2026-12-11): chasm_walk (gray), ossuary (gray Branch), frozen_lanes (cyan) | 99-100% | Fail |
+| Zone templates (2026-12-11): lava_rivers (red), circuit (yellow Branch), still_pond (cyan Branch), storm_drain (yellow), key_cache (green), forge_vents (red Branch) | 85-92% | Fail |
 | Puzzles: boomerang, torch, whip | 100% | Fail |
 | Puzzle: bomb | 95% | Fail |
 | Puzzle: hammer | 63% | Part |
