@@ -122,6 +122,14 @@ export function validateRecipe(recipe) {
     if (watched !== undefined && typeof watched !== 'boolean') errors.push('heroCache.watched must be true or false');
     if (prize !== undefined && prize !== 'blessing') errors.push("heroCache.prize, when set, must be 'blessing'");
   }
+  if (recipe.crusherLane !== undefined) {
+    const { chance, crushers } = recipe.crusherLane ?? {};
+    if (!(chance >= 0 && chance <= 1)) errors.push('crusherLane.chance must be between 0 and 1');
+    if (!(Array.isArray(crushers) && Number.isInteger(crushers[0]) && Number.isInteger(crushers[1])
+      && crushers[0] >= 1 && crushers[0] <= crushers[1])) {
+      errors.push('crusherLane.crushers must be [min, max] with 1 <= min <= max');
+    }
+  }
   if (recipe.spurs !== undefined) {
     const { count, depth, keyBias } = recipe.spurs ?? {};
     const range = (r, lo, hi) => Array.isArray(r) && Number.isInteger(r[0]) && Number.isInteger(r[1]) && lo <= r[0] && r[0] <= r[1] && r[1] <= hi;

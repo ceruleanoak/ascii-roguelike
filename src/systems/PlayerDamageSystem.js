@@ -49,8 +49,11 @@ export const PlayerDamageSystem = {
       return false;
     }
 
-    // Can't take damage during invulnerability frames
-    if (player.invulnerabilityTimer > 0) {
+    // Can't take damage during invulnerability frames, unless the source
+    // `ignoresIframes`: a Crusher's jaws (dungeonCrusherLanes.js) are escaped
+    // only by not being in them, so no roll, hide or after-hit window covers
+    // them. God mode and the scripted walks above still do.
+    if (player.invulnerabilityTimer > 0 && !damageSource.ignoresIframes) {
       // Active dodge roll: signal as a roll-dodge so call sites can show DODGE text
       if (player.dodgeRoll.active && player.dodgeRoll.type !== 'whirlwind') {
         return { dodged: true, roll: true };

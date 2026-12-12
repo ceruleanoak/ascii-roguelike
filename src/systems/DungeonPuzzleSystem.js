@@ -7,6 +7,7 @@ import { fireStrikesTorch } from './torchIgnition.js';
 import { tickTriggers, overlapsCell, setTriggerVisual } from './triggerMachine.js';
 import { updateHidingPlaces } from './dungeonHidingPlaces.js';
 import { updateHeroCaches } from './dungeonHeroCaches.js';
+import { updateCrusherLanes } from './dungeonCrusherLanes.js';
 import { collectArrowBundles } from './QuiverRefill.js';
 import { tagInteriorPlane } from './PlaneSystem.js';
 import { Item } from '../entities/Item.js';
@@ -77,6 +78,9 @@ export class DungeonPuzzleSystem {
     for (const { row, col } of updateHeroCaches(this.game, floor, dt)) {
       this._spawnUnlockEffect({ position: { x: col * GRID.CELL_SIZE, y: row * GRID.CELL_SIZE } });
     }
+    // The floor's Crusher Lanes (dungeonCrusherLanes.js): their beat, and the
+    // close that hurts whatever stands in the jaws.
+    updateCrusherLanes(this.game, floor, dt);
   }
 
   /**

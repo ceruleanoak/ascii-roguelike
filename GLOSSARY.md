@@ -3666,6 +3666,33 @@ identity, not standard programming terms.
 - **Not:** a Hiding Place (where the zone hides its keys); a Vault (blink-passable, locked);
   the Trial or Trap Room (side floors of their own).
 
+### Crusher Lane
+- **Definition:** A shortcut on a Green Dungeon floor: a straight tunnel one cell wide cut
+  through a thick wall that the floor otherwise makes you walk round, every cell of it a
+  Crusher. All of a lane's Crushers close together on one beat, and between two closes there is
+  just time to cross in one held slide, so the Ranger takes the short way; walking or an armed
+  roll gets caught, and rolling empty-handed is the other heroes' way through. A lane is only
+  ever a shortcut: the way round always exists, at least 8 cells longer.
+- **In code:** the recipe's `crusherLane` (`{ chance, crushers: [min, max] }`, Green only);
+  `placeCrusherLane` (`src/systems/dungeonCrusherLanes.js`) from
+  `DungeonFloorGenerator._placeCrusherLane` on Entrance and corridor floors, kept in
+  `floor.crusherLanes`; `DungeonPuzzleSystem.update` ticks it through `updateCrusherLanes`. The
+  `crusher_hall` floor template is the Green room made for one.
+- **Not:** a Trap (placed by the player or the room's TrapSystem); a Hero Cache (a pocket with a
+  prize, not a way through).
+
+### Crusher
+- **Definition:** One cell of a Crusher Lane: a pair of jaws set in the tunnel's walls. Its beat
+  is played in frames, never eased: open (the jaws back in the walls) for most of it, ready (the
+  jaws out, the tell), then two crush frames, which are the whole damage window, and straight
+  back to open. Whatever stands in it as it closes, player or enemy, takes 1 damage and is left
+  dizzy. A close is escaped only by not being in it: no roll, hide or after-hit window covers it.
+- **In code:** the `crusher` BackgroundObject variant (`GameConfig.js`, walkable), drawn by the
+  `crusher` custom sprite (`src/rendering/sprites/crusherSprite.js`) from the instance's
+  `crusherFrame` (`open`/`ready`/`crush1`/`crush2`) and `crusherAxis`. Its hit to the player
+  passes `ignoresIframes` to `PlayerDamageSystem.applyDamage`. SFX `crusher_slam` (placeholder).
+- **Not:** the Bone Crusher (a weapon).
+
 ### Sentry Eye
 - **Definition:** An eye that guards a Hero Cache's prize. It sees the player within a few cells,
   rolling or not, and only hiding or the Moss Cloak gets by it. Held in view a moment, the

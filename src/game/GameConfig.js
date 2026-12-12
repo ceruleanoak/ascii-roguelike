@@ -1705,6 +1705,23 @@ export const BACKGROUND_OBJECT_VARIANTS = {
       default: { animation: 'bounce', message: null }
     }
   },
+  // A Crusher: one cell of a Green Crusher Lane (src/systems/dungeonCrusherLanes.js),
+  // jaws set in the tunnel's walls that close on the lane's beat. Walkable; the
+  // frame it shows is the instance's crusherFrame, drawn by its customSprite.
+  'crusher': {
+    char: '▦',
+    name: 'Crusher',
+    color: '#6f8f6f',
+    bulletInteraction: 'pass-through',
+    flammability: 'none',
+    conductivity: 'none',
+    indestructible: true,
+    hp: null,
+    customSprite: 'crusher',
+    interactions: {
+      default: { animation: 'none', message: null }
+    }
+  },
   // A Gray cache's prize: touched, it raises max HP and one stat for the run.
   'cache_blessing': {
     char: '♥',

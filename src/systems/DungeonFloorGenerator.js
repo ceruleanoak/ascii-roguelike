@@ -6,6 +6,7 @@ import { createPushRock } from './PushRock.js';
 import { rollAsleep } from '../entities/enemySleep.js';
 import { hideItem, rollHiddenLoot, HIDDEN_LOOT_CHANCE } from './dungeonHidingPlaces.js';
 import { placeHeroCache } from './dungeonHeroCaches.js';
+import { placeCrusherLane } from './dungeonCrusherLanes.js';
 import { tooClose } from '../data/dungeon/fixtureSchema.js';
 import { Enemy } from '../entities/Enemy.js';
 import { Item } from '../entities/Item.js';
@@ -618,6 +619,23 @@ export class DungeonFloorGenerator {
     return cache;
   }
 
+  // The floor's Crusher Lane (dungeonCrusherLanes.js), when the zone's recipe
+  // names one and the floor rolls it: cut after the Hero Cache, whose patch
+  // it keeps out of, and before decor, so the tunnel's mouths are found while
+  // the floor is still bare. The tunnel's cells never join `reachable`, so
+  // nothing is placed in the jaws. Returns the lane entry or null.
+  _placeCrusherLane(ctx, scaffold, heroCache) {
+    const spec = getDungeonRecipe(ctx.zone)?.crusherLane;
+    if (!spec || Math.random() >= spec.chance) return null;
+    const { collisionMap, backgroundObjects, reachable, reservedCells, rows, cols } = scaffold;
+    const c = heroCache?.entry;
+    return placeCrusherLane(spec, {
+      collisionMap, backgroundObjects, reachable, reservedCells, rows, cols,
+      avoid: [{ row: STAIRS_UP_ROW, col: STAIRS_COL }, { row: EXIT_ROW, col: STAIRS_COL }],
+      keepOut: c ? { minRow: c.row - 4, maxRow: c.row + 4, minCol: c.col - 4, maxCol: c.col + 4 } : null,
+    });
+  }
+
   // The keys a floor hides, the zone's way (its recipe's Hiding Place —
   // dungeonHidingPlaces.js): the visit's one Skull Key, on the floor
   // DungeonSystem.rollVisit chose, while it hasn't been taken or spent this
@@ -709,6 +727,7 @@ export class DungeonFloorGenerator {
     // The ∩ door goes down first, so the decor below is spaced from it.
     backgroundObjects.push(new BackgroundObject('∩', STAIRS_COL * GRID.CELL_SIZE, EXIT_ROW * GRID.CELL_SIZE));
     const heroCache = this._placeHeroCache(ctx, scaffold);
+    const crusherLane = this._placeCrusherLane(ctx, scaffold, heroCache);
     this._addDecor(backgroundObjects, pickOpenCell, rows, cols);
     this._addTombs(backgroundObjects, pickOpenCell, rows, cols, ctx.zone);
     const hidingPlaces = this._hideKeys(ctx, { backgroundObjects, pickOpenCell, rows, cols, cavernRocks, collisionMap });
@@ -729,6 +748,7 @@ export class DungeonFloorGenerator {
       descents, hidingPlaces,
       heroCache: heroCache?.entry ?? null,
       sealedRegions: heroCache?.sealedRegion ? [heroCache.sealedRegion] : [],
+      crusherLanes: crusherLane ? [crusherLane] : [],
       ...fixtures,
     };
   }
@@ -741,6 +761,7 @@ export class DungeonFloorGenerator {
     });
     const { cols, rows, collisionMap, backgroundObjects, templateItems, pickOpenCell, spawnCells, spawnVents, fixtures, cavernRocks } = scaffold;
     const heroCache = this._placeHeroCache(ctx, scaffold);
+    const crusherLane = this._placeCrusherLane(ctx, scaffold, heroCache);
     this._addDecor(backgroundObjects, pickOpenCell, rows, cols);
     this._addTombs(backgroundObjects, pickOpenCell, rows, cols, ctx.zone);
     const hidingPlaces = this._hideKeys(ctx, { backgroundObjects, pickOpenCell, rows, cols, cavernRocks, collisionMap });
@@ -768,6 +789,7 @@ export class DungeonFloorGenerator {
       descents, hidingPlaces,
       heroCache: heroCache?.entry ?? null,
       sealedRegions: heroCache?.sealedRegion ? [heroCache.sealedRegion] : [],
+      crusherLanes: crusherLane ? [crusherLane] : [],
       ...fixtures,
     };
   }
