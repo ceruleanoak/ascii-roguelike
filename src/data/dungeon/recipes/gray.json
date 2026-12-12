@@ -8,6 +8,7 @@
   "keyGate": { "pushChance": 0 },
   "hidingPlace": "tomb",
   "heroCache": { "kinds": ["sealed", "timed"], "watched": true, "prize": "blessing", "chance": 0.5 },
+  "crusherLane": { "chance": 1, "crushers": [3, 6] },
   "crusherDoorway": { "chance": 1, "count": [1, 2], "minBasement": 2 },
   "spurs": { "count": [1, 1], "depth": [2, 2], "keyBias": 1 },
   "pressure": { "enemiesPerBasement": 1, "depthPerBasement": 1 },

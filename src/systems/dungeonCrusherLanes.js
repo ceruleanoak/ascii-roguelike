@@ -2,7 +2,7 @@ import { GRID } from '../game/GameConfig.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
 
 /**
- * Crusher Lanes (GLOSSARY): a shortcut on a Green Dungeon floor. A straight
+ * Crusher Lanes (GLOSSARY): a shortcut on a Green or Gray Dungeon floor. A straight
  * tunnel one cell wide is cut through a wall the floor would otherwise make
  * you walk around, and every cell of it is a Crusher, a pair of jaws set in
  * the tunnel's walls. All of a lane's Crushers close together, on one beat.

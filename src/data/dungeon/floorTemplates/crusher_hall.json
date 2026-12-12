@@ -1,13 +1,14 @@
 {
-  "_comment": "Green: a thick wall cuts the south landing off from the hall, the way round one narrow gap at the east end. The wall is made for a Crusher Lane (dungeonCrusherLanes.js) to tunnel through: the short way is through the jaws, the long way is the walk round.",
+  "_comment": "Green and Gray: a thick wall cuts the south landing off from the hall, the way round one narrow gap at the east end. The wall is made for a Crusher Lane (dungeonCrusherLanes.js) to tunnel through: the short way is through the jaws, the long way is the walk round.",
   "zones": [
-    "green"
+    "green",
+    "gray"
   ],
   "kinds": [
     "entrance",
     "corridor"
   ],
-  "weight": 2,
+  "weight": 5,
   "grid": [
     "########################",
     "#......................#",

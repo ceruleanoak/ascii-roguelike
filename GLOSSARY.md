@@ -3667,17 +3667,17 @@ identity, not standard programming terms.
   the Trial or Trap Room (side floors of their own).
 
 ### Crusher Lane
-- **Definition:** A shortcut on a Green Dungeon floor: a straight tunnel one cell wide cut
+- **Definition:** A shortcut on a Green or Gray Dungeon floor: a straight tunnel one cell wide cut
   through a thick wall that the floor otherwise makes you walk round, every cell of it a
   Crusher. All of a lane's Crushers close together on one beat, and between two closes there is
   just time to cross in one held slide, so the Ranger takes the short way; walking or an armed
   roll gets caught, and rolling empty-handed is the other heroes' way through. A lane is only
   ever a shortcut: the way round always exists, at least 8 cells longer.
-- **In code:** the recipe's `crusherLane` (`{ chance, crushers: [min, max] }`, Green only);
+- **In code:** the recipe's `crusherLane` (`{ chance, crushers: [min, max] }`, Green and Gray);
   `placeCrusherLane` (`src/systems/dungeonCrusherLanes.js`) from
   `DungeonFloorGenerator._placeCrushers` on Entrance and corridor floors, kept in
   `floor.crusherLanes`; `DungeonPuzzleSystem.update` ticks it through `updateCrusherLanes`. The
-  `crusher_hall` floor template is the Green room made for one.
+  `crusher_hall` floor template (Green and Gray) is the room made for one.
 - **Not:** a Trap (placed by the player or the room's TrapSystem); a Hero Cache (a pocket with a
   prize, not a way through).
 
