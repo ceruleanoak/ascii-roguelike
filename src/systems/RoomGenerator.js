@@ -1,5 +1,6 @@
 import { GRID, ROOM_TYPES, BACKGROUND_OBJECTS, WALL_STRUCTURES, WATER_STRUCTURES } from '../game/GameConfig.js';
 import { ENEMIES, getRandomEnemy, getZoneRandomEnemy } from '../data/enemies.js';
+import { rollAsleep } from '../entities/enemySleep.js';
 import { ZONES, applyZoneCombatModifiers } from '../data/zones.js';
 import { LETTER_TEMPLATES } from '../data/letterTemplates.js';
 import { dressYards } from './yardDressing.js';
@@ -709,6 +710,7 @@ export class RoomGenerator {
       const enemy = new Enemy(enemyChar, pos.x, pos.y, this.currentDepth);
       enemy.setCollisionMap(room.collisionMap);
       enemy.setBackgroundObjects(room.backgroundObjects);
+      rollAsleep(enemy);
       this.addEnemyToRoom(room, enemy);
     }
 

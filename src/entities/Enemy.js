@@ -867,7 +867,9 @@ export class Enemy {
     FlockMechanic.updateRoost(this);
 
     // ── Rest state: dormant until player enters close proximity ─────────────
-    if (this.state === 'rest') {
+    // A spine Dormant (an ambusher, a sleeper) wakes in enemyStates/dormant.js;
+    // this branch is left serving the roost, which sets 'rest' outside the spine.
+    if (this.state === 'rest' && this.stateMachine.current !== 'dormant') {
       this.targetVelocity = { vx: 0, vy: 0 };
       if (!inSamePlane(this, this.target)) return { dotDamage: dotDamageEvents };
       // Ambushers use their configured wakeRadius; others use default 4-cell radius
@@ -2021,6 +2023,7 @@ export class Enemy {
 
     this.hp -= amount;
     if (this.hp < 0) this.hp = 0;
+    if (amount > 0) this.stateMachine?.noteDamage();
 
     // 2-frame grace from enemy-on-enemy speed collisions — see field comment
     // in the constructor and PhysicsSystem.resolveSpeedCollisions.

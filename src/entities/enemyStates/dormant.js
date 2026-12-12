@@ -12,11 +12,22 @@
 import { GRID } from '../../game/GameConfig.js';
 import { moveStill } from '../enemyMovement.js';
 
+// A sleeper's Z: one every SNORE_SECONDS (enemy timers tick double-seconds).
+const SNORE_SECONDS = 1.6;
+const SNORE_COLOR = '#aaccff';
+
 export default {
   id: 'dormant',
 
   update(enemy, ctx, machine) {
     moveStill(enemy);
+    // A sleeper (Asleep, enemySleep.js) breathes Z's: each drifts up and to
+    // the side, growing as it fades.
+    if (machine.configFor('dormant')?.asleep && Math.floor(machine.timer / SNORE_SECONDS)
+        !== Math.floor((machine.timer - machine.dt) / SNORE_SECONDS)) {
+      enemy.game?.combatSystem?.createDamageNumber('z', enemy.position.x + GRID.CELL_SIZE * 0.3,
+        enemy.position.y - GRID.CELL_SIZE * 0.4, SNORE_COLOR, 0.6, 1.6, { driftX: 9, growTo: 1.4 });
+    }
   },
 
   next(enemy, ctx, machine) {
@@ -24,17 +35,21 @@ export default {
     const wake = cfg.wake ?? {};
     // Damage wakes it regardless of distance, if the enemy declares that — an
     // ambusher shot from across the room should not keep sleeping.
-    if (wake.onDamage && enemy.lastDamageTime === machine.elapsed) {
+    if (wake.onDamage && machine.wounded) {
       return { id: 'approach', cause: 'woken by damage' };
     }
     const radius = wake.radius ?? GRID.CELL_SIZE * 4;
-    if (ctx.distance < radius && ctx.samePlane) {
+    // A sleeper sleeps through a Cyan Rogue slipping by hidden.
+    const unheard = cfg.asleep && enemy.target?.dodgeRoll?.hideTimer > 0;
+    if (ctx.distance < radius && ctx.samePlane && !unheard) {
       return { id: 'approach', cause: `target within ${Math.round(radius)}px` };
     }
     return null;
   },
 
   exit(enemy, ctx, machine) {
+    // A sleeper wakes plain: the burst and the rage are the ambush's.
+    if (machine.configFor('dormant')?.asleep) return;
     // Waking is what arms the burst — the one-shot speed window that makes the
     // ambush worth the wait. The burst's own numbers live on Approach, which is
     // where they are spent; only the arming belongs here, because waking is the

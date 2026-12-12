@@ -149,6 +149,9 @@ export class EnemyStateMachine {
     this.current = this.resolve('dormant') ?? 'alert';
     this.timer = 0;
     this.elapsed = 0;
+    // The last frame's dt, for a State that acts on a cadence (a sleeper's Z's).
+    this.dt = 0;
+    this.wounded = false;
     // A bounded ring the sandbox reads for its transition log. The machine owns
     // it so nothing has to be added to Enemy.js to make transitions observable —
     // EnemyDebug's console STATE line fires once per frame at the end of
@@ -156,6 +159,23 @@ export class EnemyStateMachine {
     this.log = [];
     this.interrupt = null;
     STATES[this.current]?.enter?.(enemy, null, this);
+  }
+
+  // Asleep (enemySleep.js): this one Enemy starts in Dormant on `config`
+  // though its data declares none. The declaration is copied onto this
+  // machine, never written into the shared ENEMIES data.
+  fallAsleep(enemy, config) {
+    // Called at spawn, before the machine has run a frame, so there is no
+    // State to exit yet.
+    this.declared = { ...this.declared, dormant: config };
+    this.current = 'dormant';
+    this.timer = 0;
+  }
+
+  // Enemy.takeDamage reports each hit here; Dormant's `wake.onDamage` reads
+  // `wounded` on the machine's next frame, which then clears it.
+  noteDamage() {
+    this.wounded = true;
   }
 
   // The config an enemy authored for a State, or null if it does not declare it.
@@ -221,6 +241,7 @@ export class EnemyStateMachine {
   update(enemy, dt, ctx) {
     this.timer += dt;
     this.elapsed += dt;
+    this.dt = dt;
 
     const hit = this.checkInterrupts(enemy);
     if (hit) {
@@ -237,6 +258,7 @@ export class EnemyStateMachine {
     const state = STATES[this.current];
     state?.update?.(enemy, ctx, this);
     const to = state?.next?.(enemy, ctx, this);
+    this.wounded = false;
     if (!to) return;
 
     // The State just entered acts on the frame it was entered. Without this the

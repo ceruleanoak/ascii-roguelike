@@ -144,6 +144,10 @@ export class CombatSystem {
 
       dmgNum.timer += deltaTime;
       dmgNum.y -= dmgNum.riseSpeed * deltaTime;
+      dmgNum.x += (dmgNum.driftX ?? 0) * deltaTime;
+      if (dmgNum.growTo != null) {
+        dmgNum.scale = dmgNum.startScale + (dmgNum.growTo - dmgNum.startScale) * Math.min(1, dmgNum.timer / dmgNum.duration);
+      }
       dmgNum.alpha = Math.max(0, 1 - (dmgNum.timer / dmgNum.duration));
 
       if (dmgNum.timer >= dmgNum.duration) {
@@ -1935,7 +1939,9 @@ export class CombatSystem {
     return createExplosionImpl(this, x, y, radius, damage, enemies, backgroundObjects, damageMin, sourcePlane, label);
   }
 
-  createDamageNumber(damage, x, y, color, scale = 1, duration = 1.0) {
+  // `motion` is optional: driftX (px/s sideways, beside the rise) and growTo
+  // (the scale it reaches as it fades) — a sleeper's Z (enemyStates/dormant.js).
+  createDamageNumber(damage, x, y, color, scale = 1, duration = 1.0, { driftX = 0, growTo = null } = {}) {
     this.damageNumbers.push(tagInteriorPlane(this.game, {
       value: damage,
       x: x + GRID.CELL_SIZE / 2,
@@ -1944,6 +1950,9 @@ export class CombatSystem {
       timer: 0,
       duration,
       riseSpeed: 30,  // pixels per second
+      driftX,
+      startScale: scale,
+      growTo,
       color: color,
       scale: scale
     }));

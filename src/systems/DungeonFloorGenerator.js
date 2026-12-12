@@ -3,6 +3,7 @@ import { BackgroundObject } from '../entities/BackgroundObject.js';
 import { setTriggerVisual } from './triggerMachine.js';
 import { placeTemplateFixtures } from './dungeonFixtures.js';
 import { createPushRock } from './PushRock.js';
+import { rollAsleep } from '../entities/enemySleep.js';
 import { hideItem, rollHiddenLoot, HIDDEN_LOOT_CHANCE } from './dungeonHidingPlaces.js';
 import { tooClose } from '../data/dungeon/fixtureSchema.js';
 import { Enemy } from '../entities/Enemy.js';
@@ -482,6 +483,7 @@ export class DungeonFloorGenerator {
       enemy.setCollisionMap(collisionMap);
       enemy.setBackgroundObjects(backgroundObjects);
       applyZoneCombatModifiers(enemy, zone);
+      rollAsleep(enemy);
       enemies.push(enemy);
     }
     return enemies;

@@ -514,9 +514,24 @@ identity, not standard programming terms.
   out of, so a stunned ambusher stays asleep instead of the interrupt destroying the ambush.
 - **In code:** `src/entities/enemyStates/dormant.js`; wake condition is
   `data.states.dormant.wake` (`onDamage`, `radius`); declared by default only by the `ambusher`
-  movement-style preset.
+  movement-style preset, and per instance by an Asleep Enemy. `Enemy.takeDamage` reports a hit
+  through `EnemyStateMachine.noteDamage()` (`machine.wounded`, cleared each frame).
 - **Not:** the REST Game State (unrelated); the Sniper's private `hidden` sub-state or the
   Flock's `perch` (candidates to fold in later, not yet migrated).
+
+### Asleep
+- **Definition:** An Enemy that spawned Dormant by chance, not by design: an uncommon roll
+  (8%) for ordinary random spawns in rooms and on Dungeon floors. It breathes Z's (a small `z`
+  that drifts up and aside and grows as it fades), wakes when struck or when the player comes
+  within 2.5 cells, and wakes plain (no ambush burst or rage). A hidden Cyan Rogue passes
+  unheard. Until it wakes it counts as undetected, so stealth crits and backstabs land.
+- **In code:** `src/entities/enemySleep.js` (`rollAsleep`, `SLEEP_CHANCE`, `ASLEEP_DORMANT`) →
+  `EnemyStateMachine.fallAsleep()`, which copies a Dormant config (`asleep: true`) onto the one
+  machine; the Z's come from `enemyStates/dormant.js` via `createDamageNumber`'s `driftX`/`growTo`.
+  Rolled in `RoomGenerator`'s random spawn loop and `DungeonFloorGenerator._spawnEnemies`; never for
+  bosses, flocks, phalanxes, set pieces, or an Enemy that already declares Dormant.
+- **Not:** the `sleep` Status Effect (Drowse Oil, the Sleep spell, the Sleep Bomb), which an awake
+  Enemy is put into and which shows Pips, not Z's; an ambusher's Dormant (by design, wakes enraged).
 
 ### Alert
 - **Definition:** Aware the target may be nearby but not committed to engaging it — the
