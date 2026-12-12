@@ -5,7 +5,10 @@
 // The full glyph vocabulary (Bombable Wall, Lock Block, Simple Key,
 // Shutter, ...) lives in dungeon/tiles.js.
 //
-// Besides `weight` and `grid`, a template may carry a `spawners` fixture
+// Besides `weight` and `grid`, a template may name `zones` (the zones whose
+// Dungeons may draw it, e.g. ["red"]; absent = every zone) and `kinds` (the
+// Floor Kinds it serves; absent = TEMPLATE_DEFAULT_KINDS — a Branch draws
+// only templates that name "branch"). It may carry a `spawners` fixture
 // list — Spawn Vents, [{ row, col, enemyChar, maxAlive, interval }] (see
 // getTemplateSpawners below). A standing Vent keeps the floor's Shutters
 // shut, so the Progression Solver requires every Vent to be reachable from
@@ -151,6 +154,12 @@ export const DUNGEON_FLOOR_TEMPLATES = Object.fromEntries(
 const DIAGONAL_SETS = [['NW'], ['NE'], DIAGONAL_DIRS];
 const diagonalKey = dirs => [...dirs].sort().join('+');
 
+// The Floor Kinds a template serves when it names none of its own (`kinds`):
+// the templated numbered floors and the Trap Room. A Branch draws a template
+// only when the template names 'branch' — a Branch template is built around
+// the zone's sub-solve (DungeonFloorGenerator._generateBranch).
+export const TEMPLATE_DEFAULT_KINDS = ['entrance', 'corridor', 'trapRoom'];
+
 const TEMPLATE_WEIGHTS = Object.entries(TEMPLATE_DATA)
   .filter(([name, data]) => {
     const { ok, errors } = proveTemplate(data, 'floor', FOOTPRINT_CONTRACT);
@@ -160,6 +169,12 @@ const TEMPLATE_WEIGHTS = Object.entries(TEMPLATE_DATA)
   .map(([name, data]) => ({
     name,
     weight: data.weight,
+    // Which zones' Dungeons may draw it (null = every zone), and which Floor
+    // Kinds (TEMPLATE_DEFAULT_KINDS when the template names none).
+    zones: Array.isArray(data.zones) ? new Set(data.zones) : null,
+    kinds: new Set(Array.isArray(data.kinds) ? data.kinds : TEMPLATE_DEFAULT_KINDS),
+    // Spawn Vents it stands — what a Branch whose Reveal is 'clear' needs.
+    hasVents: (data.spawners ?? []).length > 0,
     // Its triggers can all be made active, so a floor whose node has a
     // 'triggers' Reveal can draw it (pickRandomTemplateName's `triggers`).
     solvesTriggers: !!proveTemplate(data, 'floor', FOOTPRINT_CONTRACT).regions.triggersSolvable,
@@ -191,13 +206,20 @@ function hostsGateRock(name, dir, diagonals) {
  * footprints; null when none can (the floor goes bare). `triggers` narrows
  * it to templates whose triggers can all be made active; null when none fit.
  * `gateRock` (a footprint dir) narrows it to templates proven to take a gate
- * rock there; null when none can.
+ * rock there; null when none can. `zone` and `kind` narrow it to the
+ * templates a zone's Dungeon and a Floor Kind may draw (a template's own
+ * `zones` and `kinds` fields); `vents` to templates that stand Spawn Vents.
  */
-export function pickRandomTemplateName(excludeNames = null, diagonals = [], { triggers = false, gateRock = null } = {}) {
+export function pickRandomTemplateName(excludeNames = null, diagonals = [], { triggers = false, gateRock = null, zone = null, kind = null, vents = false } = {}) {
   let pool = diagonals.length
     ? TEMPLATE_WEIGHTS.filter(t => t.hosts.has(diagonalKey(diagonals)))
     : TEMPLATE_WEIGHTS;
+  // `zone`: only templates shared by every zone or tagged for this one.
+  // `kind`: only templates that serve this Floor Kind.
+  if (zone) pool = pool.filter(t => !t.zones || t.zones.has(zone));
+  if (kind) pool = pool.filter(t => t.kinds.has(kind));
   if (triggers) pool = pool.filter(t => t.solvesTriggers);
+  if (vents) pool = pool.filter(t => t.hasVents);
   if (gateRock) pool = pool.filter(t => hostsGateRock(t.name, gateRock, diagonals));
   if (pool.length === 0) return null;
   if (excludeNames && excludeNames.size > 0) pool = pool.filter(t => !excludeNames.has(t.name));

@@ -5,5 +5,7 @@
   "branchPuzzle": "panels",
   "sideRooms": { "trial": "corridor", "trapRoom": ["branch", "corridor"] },
   "diagonals": { "chance": 0.5, "reveals": ["clear", "triggers"] },
-  "keyGate": { "pushChance": 0.33 }
+  "keyGate": { "pushChance": 0.33 },
+  "pressure": { "enemiesPerBasement": 0.5, "depthPerBasement": 1 },
+  "trapRoomRewards": ["⫯", "∻", "⊤", "↿"]
 }

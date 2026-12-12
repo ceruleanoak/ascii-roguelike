@@ -398,8 +398,19 @@ function solveFloor(map, contract, fixtures, errors, warnings, diagonals = []) {
   // What the base kit reaches once the Shutters open — and, when every
   // trigger can be made active, the Trigger Blocks too: what they wall off
   // is optional reward, not a sealed pocket.
-  const { labels } = triggersSolvable
-    ? { labels: labelRegions(map, i => startRocks.has(i) || fixedSolid.has(i) || (tileSolid(i) && tiles[i] !== 'S' && tiles[i] !== 'T')) }
+  // A Lock Block counts as open too when the floor itself holds a Simple Key
+  // for every Lock Block, and each key lies where the player can reach it
+  // with the Shutters open: a key-and-lock cache is optional reward.
+  const lockCount = tiles.filter(t => t === 'L').length;
+  const keysOpenLocks = lockCount > 0 && (() => {
+    const { labels: base } = baseGeometry(startRocks);
+    const home = base[points[0].index];
+    return tiles.filter((t, i) => t === 'K' && base[i] === home).length >= lockCount;
+  })();
+  const stillShut = i => tileSolid(i) && tiles[i] !== 'S'
+    && !(triggersSolvable && tiles[i] === 'T') && !(keysOpenLocks && tiles[i] === 'L');
+  const { labels } = triggersSolvable || keysOpenLocks
+    ? { labels: labelRegions(map, i => startRocks.has(i) || fixedSolid.has(i) || stillShut(i)) }
     : baseGeometry(startRocks);
   const anchor = labels[points[0].index];
   const unreached = [];

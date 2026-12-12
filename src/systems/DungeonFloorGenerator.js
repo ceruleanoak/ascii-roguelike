@@ -30,6 +30,7 @@ import FOOTPRINT_CONTRACT from '../data/dungeon/footprintContract.json';
 import { footprintCellFor, DIAGONAL_DIRS } from '../data/dungeon/footprints.js';
 import { FLOOR_KINDS } from './dungeonFloorKinds.js';
 import { edgesFrom, edgeInto, DESCENT_ID_FOR } from './dungeonGraphBuilder.js';
+import { getDungeonRecipe } from '../data/dungeonRecipes.js';
 
 /**
  * DungeonFloorGenerator — content for every dungeon floor and side room
@@ -68,7 +69,9 @@ const INTERIOR_ROWS = 24;
 // the north. The Vault uses no template, so the reserved South footprint
 // costs it nothing.
 const VAULT_STAIRS_UP_ROW = 3;
-const TRAP_ROOM_REWARD_POOL = ['‡', '⟘', 'ⲯ', '⇒']; // Flame Sword, Maul, Trident, Sky Bow
+// The Trap Room's reward when the zone's Dungeon Recipe names no
+// trapRoomRewards of its own: Flame Sword, Maul, Trident, Sky Bow.
+const TRAP_ROOM_REWARD_POOL = ['‡', '⟘', 'ⲯ', '⇒'];
 
 // Branch's companion-panel puzzle — position mirrors the pre-rework 5-floor
 // system's SWITCH_ROW/SWITCH_A_COL/SWITCH_B_COL (git-archaeology, bug #209).
@@ -115,7 +118,11 @@ export class DungeonFloorGenerator {
   // alternative to the Skull Key — which a gate rock covers; the template is
   // drawn from those proven to take it there (bare scaffold when none can).
   // `unbreakableRocks`: scatter Cavern Rocks (_scatterUnbreakableRocks).
-  _buildScaffold({ useTemplate = true, extraReservedCells = [], depth = 1, zone = 'gray', diagonals = [], wantsTriggers = false, gateRockDir = null, unbreakableRocks = false } = {}) {
+  // `kind`: the Floor Kind being built — the template is drawn from those
+  // that serve it and the zone (a template's `kinds` and `zones`).
+  // `wantsVents`: the floor's way on opens on 'clear', so it draws from the
+  // templates that stand Spawn Vents (a Branch whose sub-solve is 'clear').
+  _buildScaffold({ useTemplate = true, extraReservedCells = [], depth = 1, zone = 'gray', kind = 'corridor', diagonals = [], wantsTriggers = false, wantsVents = false, gateRockDir = null, unbreakableRocks = false } = {}) {
     const cols = INTERIOR_COLS;
     const rows = INTERIOR_ROWS;
     const collisionMap = [];
@@ -138,9 +145,10 @@ export class DungeonFloorGenerator {
       // A floor with a descent behind its 'triggers' Reveal draws from the
       // templates whose triggers can all be solved; when none fits, any
       // template will do and generateNode falls those descents back to 'clear'.
-      const gateRock = gateRockDir;
-      templateName = (wantsTriggers && pickRandomTemplateName(used, diagonals, { triggers: true, gateRock }))
-        || pickRandomTemplateName(used, diagonals, { gateRock });
+      const pick = extra => pickRandomTemplateName(used, diagonals, { gateRock: gateRockDir, zone, kind, ...extra });
+      templateName = (wantsTriggers && pick({ triggers: true }))
+        || (wantsVents && pick({ vents: true }))
+        || pick({});
       if (templateName) {
         used.add(templateName);
         applyTemplateToCollisionMap(collisionMap, templateName, reservedCells);
@@ -456,6 +464,39 @@ export class DungeonFloorGenerator {
     return enemies;
   }
 
+  // ─── Difficulty Progression ──────────────────────────────────────────────
+  // Each Floor Kind's B-1 enemy count, [min, max]. A floor deeper than B-1
+  // adds the recipe's pressure.enemiesPerBasement for every Basement below
+  // the Entrance, and draws its enemies from pressure.depthPerBasement zone
+  // depths further on (tougher spawn bands, the Enemy depth stat multiplier),
+  // so going down always costs more than the floor above.
+  static ENEMY_COUNTS = {
+    entrance: [2, 4], corridor: [3, 5], branch: [4, 6], trapRoom: [5, 7],
+  };
+
+  _pressure(ctx) {
+    const pressure = getDungeonRecipe(ctx.zone)?.pressure ?? {};
+    return {
+      enemiesPerBasement: pressure.enemiesPerBasement ?? 0,
+      depthPerBasement: pressure.depthPerBasement ?? 0,
+    };
+  }
+
+  /** Basements below the Entrance (B-1 → 0). */
+  _basementsDown(ctx) {
+    return Math.max(0, (ctx.node?.basement ?? 1) - 1);
+  }
+
+  _enemyCount(kind, ctx) {
+    const [min, max] = DungeonFloorGenerator.ENEMY_COUNTS[kind];
+    const base = min + Math.floor(Math.random() * (max - min + 1));
+    return base + Math.floor(this._basementsDown(ctx) * this._pressure(ctx).enemiesPerBasement);
+  }
+
+  _enemyDepth(ctx) {
+    return ctx.depth + this._basementsDown(ctx) * this._pressure(ctx).depthPerBasement;
+  }
+
   _makeViewport(cols, rows) {
     const interiorPxW = cols * GRID.CELL_SIZE;
     const interiorPxH = rows * GRID.CELL_SIZE;
@@ -592,7 +633,7 @@ export class DungeonFloorGenerator {
   _generateEntrance(ctx) {
     const { depth, zone } = ctx;
     const { cols, rows, collisionMap, backgroundObjects, templateItems, pickOpenCell, spawnCells, spawnVents, fixtures } = this._buildScaffold({
-      depth, zone, diagonals: ctx.diagonals, wantsTriggers: ctx.wantsTriggers,
+      depth, zone, kind: 'entrance', diagonals: ctx.diagonals, wantsTriggers: ctx.wantsTriggers,
       gateRockDir: ctx.gateRockDir, unbreakableRocks: true,
     });
     // The ∩ door goes down first, so the decor below is spaced from it.
@@ -603,7 +644,7 @@ export class DungeonFloorGenerator {
 
     const descents = this._makeGraphDescents(ctx, backgroundObjects);
 
-    const enemies = this._spawnEnemies(2 + Math.floor(Math.random() * 3), depth, zone,
+    const enemies = this._spawnEnemies(this._enemyCount('entrance', ctx), this._enemyDepth(ctx), zone,
       { collisionMap, backgroundObjects, pickOpenCell, rows, cols, spawnCells });
 
     return {
@@ -621,7 +662,7 @@ export class DungeonFloorGenerator {
   _generateCorridor(ctx) {
     const { depth, zone } = ctx;
     const { cols, rows, collisionMap, backgroundObjects, templateItems, pickOpenCell, spawnCells, spawnVents, fixtures } = this._buildScaffold({
-      depth, zone, diagonals: ctx.diagonals, wantsTriggers: ctx.wantsTriggers,
+      depth, zone, kind: 'corridor', diagonals: ctx.diagonals, wantsTriggers: ctx.wantsTriggers,
       gateRockDir: ctx.gateRockDir, unbreakableRocks: true,
     });
     this._addDecor(backgroundObjects, pickOpenCell, rows, cols);
@@ -636,7 +677,7 @@ export class DungeonFloorGenerator {
     // visit's Trial (North, open — a quick low-tier grab) or the Trap Room.
     const descents = this._makeGraphDescents(ctx, backgroundObjects);
 
-    const enemies = this._spawnEnemies(3 + Math.floor(Math.random() * 3), depth, zone,
+    const enemies = this._spawnEnemies(this._enemyCount('corridor', ctx), this._enemyDepth(ctx), zone,
       { collisionMap, backgroundObjects, pickOpenCell, rows, cols, spawnCells });
 
     return {
@@ -653,6 +694,7 @@ export class DungeonFloorGenerator {
   }
 
   _generateBranch(ctx) {
+    if (ctx.node.puzzle !== 'panels') return this._generateTemplatedBranch(ctx);
     const { depth, zone } = ctx;
     // Bare 'open' layout — no wall template. Matches the pre-rework 5-floor
     // system's floor 2 (git-archaeology, bug #209: "companion-panel floor
@@ -699,7 +741,7 @@ export class DungeonFloorGenerator {
     // gauntlet with a tier-2 reward on clear).
     const descents = this._makeGraphDescents(ctx, backgroundObjects);
 
-    const enemies = this._spawnEnemies(4 + Math.floor(Math.random() * 3), depth, zone,
+    const enemies = this._spawnEnemies(this._enemyCount('branch', ctx), this._enemyDepth(ctx), zone,
       { collisionMap, backgroundObjects, pickOpenCell, rows, cols, spawnCells });
 
     return {
@@ -714,6 +756,46 @@ export class DungeonFloorGenerator {
       // The zone's sub-solve on this floor (Dungeon Recipe branchPuzzle).
       puzzle: ctx.node.puzzle,
       panelAObj, panelBObj, puzzleSolved: false,
+    };
+  }
+
+  // A Branch whose sub-solve isn't Green's panels (Dungeon Recipe
+  // branchPuzzle): the floor is a zone template built around the puzzle —
+  // 'triggers' draws one whose triggers can all be made active (the Pyramid
+  // opens when they are), 'clear' one that stands Spawn Vents (the Pyramid
+  // opens once they are broken and the floor is cleared). Both Reveals are
+  // the generic floor events DungeonPuzzleSystem already emits on any floor,
+  // so the Branch needs no puzzle tick of its own. A zone with no fitting
+  // Branch template gets any template the zone may draw, and generateNode
+  // falls a 'triggers' Pyramid door back to 'clear', so the way on always
+  // opens.
+  _generateTemplatedBranch(ctx) {
+    const { depth, zone } = ctx;
+    const puzzle = ctx.node.puzzle;
+    const { cols, rows, collisionMap, backgroundObjects, templateItems, pickOpenCell, spawnCells, spawnVents, fixtures } = this._buildScaffold({
+      depth, zone, kind: 'branch', diagonals: ctx.diagonals,
+      wantsTriggers: puzzle === 'triggers', wantsVents: puzzle === 'clear',
+    });
+    this._addDecor(backgroundObjects, pickOpenCell, rows, cols);
+    this._addTombs(backgroundObjects, pickOpenCell, rows, cols);
+
+    const up = this._makeGraphStairsUp(ctx, false);
+    backgroundObjects.push(up.obj);
+    const descents = this._makeGraphDescents(ctx, backgroundObjects);
+    const enemies = this._spawnEnemies(this._enemyCount('branch', ctx), this._enemyDepth(ctx), zone,
+      { collisionMap, backgroundObjects, pickOpenCell, rows, cols, spawnCells });
+
+    return {
+      type: 'DUNGEON_FLOOR',
+      gridCols: cols, gridRows: rows, collisionMap, backgroundObjects, enemies,
+      items: templateItems, ingredients: [], npcs: [], doors: [], tombGhosts: [], spawnVents,
+      viewport: this._makeViewport(cols, rows),
+      exitRow: null, exitCol: null,
+      stairsUpRow: up.row, stairsUpCol: up.col, stairsUpObj: up.obj, stairsUpLocked: false,
+      ascendTo: this._ascendToFor(ctx),
+      descents,
+      puzzle,
+      ...fixtures,
     };
   }
 
@@ -844,13 +926,13 @@ export class DungeonFloorGenerator {
   // 4429455) now that 'trapRoom' names this room instead.
   generateTrapRoom(ctx) {
     const { depth, zone } = ctx;
-    const { cols, rows, collisionMap, backgroundObjects, templateItems, pickOpenCell, spawnCells, spawnVents, fixtures } = this._buildScaffold({ depth, zone, diagonals: ctx.diagonals, wantsTriggers: ctx.wantsTriggers });
+    const { cols, rows, collisionMap, backgroundObjects, templateItems, pickOpenCell, spawnCells, spawnVents, fixtures } = this._buildScaffold({ depth, zone, kind: 'trapRoom', diagonals: ctx.diagonals, wantsTriggers: ctx.wantsTriggers });
 
     // Locked exit until every enemy is cleared — DungeonPuzzleSystem unlocks it.
     const stairsUpObj = this._makeStairsUp(true);
     backgroundObjects.push(stairsUpObj);
 
-    const enemies = this._spawnEnemies(5 + Math.floor(Math.random() * 3), depth, zone,
+    const enemies = this._spawnEnemies(this._enemyCount('trapRoom', ctx), this._enemyDepth(ctx), zone,
       { collisionMap, backgroundObjects, pickOpenCell, rows, cols, spawnCells });
 
     // Reward must be reachable from the room's entry point (the up-stairs the
@@ -865,7 +947,8 @@ export class DungeonFloorGenerator {
       6, rows - 5, 3, cols - 4, STAIRS_UP_ROW, STAIRS_COL
     );
     // Shares the Spawned Items list with the surface rooms (spawnedItems.js).
-    const rewardChar = pickUnspawnedItem(this.game, TRAP_ROOM_REWARD_POOL);
+    const rewardPool = getDungeonRecipe(zone)?.trapRoomRewards ?? TRAP_ROOM_REWARD_POOL;
+    const rewardChar = pickUnspawnedItem(this.game, rewardPool);
     markItemSpawned(this.game, rewardChar);
     const rewardItem = Object.assign(
       new Item(rewardChar, rewardCell.col * GRID.CELL_SIZE, rewardCell.row * GRID.CELL_SIZE),

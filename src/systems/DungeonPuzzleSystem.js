@@ -90,7 +90,7 @@ export class DungeonPuzzleSystem {
   // Compass (⌖) — dungeon-only beep, once per arrival, narrowed (2026-08-25) to exactly the
   // two dungeon secrets it's meant to flag: the skull key (wherever
   // interiorState.keySkullNode rolled it — a floor before the key's door) and the Branch's
-  // companion-panel puzzle. Generic floor loot (Pyramid slots, Puzzle Room
+  // sub-solve (the companion panels, or a zone's triggers or clear). Generic floor loot (Pyramid slots, Puzzle Room
   // triggers, plain chests) no longer beeps. The full Explore-mode mechanic
   // (secret-reveal beep + directional arrow) lives in CompassSystem.js.
   updateCompassBeep(floor) {
@@ -104,7 +104,10 @@ export class DungeonPuzzleSystem {
     const skullPending = floor.nodeId === state?.keySkullNode
       && !state.keyUsed
       && !hasKeyItem(game.inventorySystem, '⚿', game);
-    const branchPending = floor.puzzle === 'panels' && !floor.puzzleSolved;
+    // The Branch's sub-solve is pending while its Pyramid door is still shut,
+    // whichever puzzle the zone's recipe gave it (panels, triggers, clear).
+    const branchPending = floor.kind === 'branch'
+      && floor.descents.some(d => d.destination?.node === 'pyramid' && d.locked);
 
     if (!skullPending && !branchPending) { this._compassBeepFloor = null; return; }
     if (this._compassBeepFloor === floor) return;

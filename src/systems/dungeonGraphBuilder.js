@@ -49,7 +49,11 @@ const HIDDEN_REVEALS = ['clear', 'triggers', 'push'];
 // What a recipe's diagonals may roll: 'push' needs a gate rock, which only
 // the key gate places.
 const DIAGONAL_REVEALS = ['clear', 'triggers'];
-const BRANCH_PUZZLES = ['panels'];
+// The Branch's sub-solve, which is also the Reveal on its Pyramid door:
+// 'panels' is Green's companion panel puzzle; 'triggers' and 'clear' are the
+// floor's own triggers or enemies and Spawn Vents, on a zone template built
+// for it (DungeonFloorGenerator._generateTemplatedBranch).
+const BRANCH_PUZZLES = ['panels', 'triggers', 'clear'];
 const SHAPES = ['chain', 'triangle'];
 const TRAP_ROOM_HOSTS = ['branch', 'corridor'];
 
@@ -90,6 +94,17 @@ export function validateRecipe(recipe) {
   if (recipe.keyGate !== undefined) {
     const { pushChance } = recipe.keyGate ?? {};
     if (!(pushChance >= 0 && pushChance <= 1)) errors.push('keyGate.pushChance must be between 0 and 1');
+  }
+  if (recipe.trapRoomRewards !== undefined) {
+    const rewards = recipe.trapRoomRewards;
+    if (!Array.isArray(rewards) || !rewards.length || rewards.some(c => typeof c !== 'string' || !c)) {
+      errors.push('trapRoomRewards must be a non-empty list of item chars');
+    }
+  }
+  if (recipe.pressure !== undefined) {
+    const { enemiesPerBasement, depthPerBasement } = recipe.pressure ?? {};
+    if (!(enemiesPerBasement >= 0)) errors.push('pressure.enemiesPerBasement must be a number >= 0');
+    if (!(Number.isInteger(depthPerBasement) && depthPerBasement >= 0)) errors.push('pressure.depthPerBasement must be an integer >= 0');
   }
   return errors;
 }

@@ -2,8 +2,10 @@
   "boss": "green",
   "corridors": [2, 3],
   "shapes": { "chain": 2, "triangle": 1 },
-  "branchPuzzle": "panels",
+  "branchPuzzle": "triggers",
   "sideRooms": { "trial": "corridor", "trapRoom": ["branch"] },
   "diagonals": { "chance": 0.75, "reveals": ["triggers"] },
-  "keyGate": { "pushChance": 0.33 }
+  "keyGate": { "pushChance": 0.33 },
+  "pressure": { "enemiesPerBasement": 0, "depthPerBasement": 2 },
+  "trapRoomRewards": ["⇒", "ⲯ", "⍖", "⍑"]
 }

@@ -335,6 +335,17 @@ for (const [mode, dir] of [['floor', 'floorTemplates'], ['puzzle', 'puzzleTempla
   }
 }
 
+// ── Dungeon Recipe rewards name real weapons ───────────────────────────────
+// A Trap Room's reward (trapRoomRewards) is spawned by char; a stale char
+// would spawn nothing where the player was promised a weapon.
+const recipeDir = join(root, 'src/data/dungeon/recipes');
+for (const file of readdirSync(recipeDir).filter(f => f.endsWith('.json'))) {
+  const recipe = JSON.parse(readFileSync(join(recipeDir, file), 'utf8'));
+  for (const char of recipe.trapRoomRewards ?? []) {
+    if (ITEMS[char]?.type !== ITEM_TYPES.WEAPON) fail(`dungeon recipe ${file}: trapRoomRewards '${char}' is not a weapon in ITEMS`);
+  }
+}
+
 // ── Spells are never item or ingredient names ──────────────────────────────
 // The pickup box teaches the player every item's and ingredient's name; a
 // Spell keyed to one of those words would make the name a command (and TAKE

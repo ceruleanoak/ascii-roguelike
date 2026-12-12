@@ -9,18 +9,26 @@
 //   corridors     [min, max] corridors between the Entrance and the Branch
 //   shapes        { chain: weight } — how the corridor layer connects
 //   branchPuzzle  the Reveal on the Branch → Pyramid edge (the zone's
-//                 sub-solve; 'panels' is Green's floor-panel NPC puzzle)
+//                 sub-solve): 'panels' (Green's floor-panel NPC puzzle),
+//                 'triggers' (every trigger on a Branch template made
+//                 active) or 'clear' (a Branch template's Spawn Vents
+//                 broken and its enemies beaten)
 //   sideRooms     { trial: host kind, trapRoom: [host kinds] } — which floor
 //                 kind each side room hangs off, rolled per visit
 //   diagonals     { chance, reveals } — the per-visit chance of one Hidden
 //                 Descent, and the Reveals that may open it
 //   keyGate       { pushChance } — the per-visit chance of a gate rock
 //                 beside the Skull Key's door (a hidden 'push' edge)
+//   trapRoomRewards  the weapons a Trap Room may leave for clearing it
+//                 (item chars; npm run check:data checks each is a weapon)
+//   pressure      { enemiesPerBasement, depthPerBasement } — how much
+//                 harder each Basement below B-1 gets: extra enemies per
+//                 Basement (fractions accumulate) and zone depths added to
+//                 the enemy pick (DungeonFloorGenerator._enemyCount/_enemyDepth)
 //
 // Yellow, Red, Cyan and Gray are drafts awaiting the user's revision
-// (claudedocs/dungeon-recipes.md). Their `branchPuzzle` ('panels') and
-// `boss` ('green') are placeholders until each zone's own puzzle and boss
-// are designed.
+// (claudedocs/dungeon-recipes.md). Their `boss` ('green') is a placeholder
+// until each zone's own boss is designed.
 
 import { validateRecipe } from '../systems/dungeonGraphBuilder.js';
 
