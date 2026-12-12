@@ -2740,8 +2740,8 @@ export const ITEMS = {
     color: '#8b4513'
   },
   // Arrow Bundle: lies on Dungeon floors, where no new room refills the
-  // quiver. Walked over with a bow short of arrows, it tops every quick-slot
-  // bow up by refillsArrows and is gone; it never goes into the inventory
+  // quiver. Walked over it is always taken, topping every quick-slot bow that
+  // is short up by refillsArrows (nothing, if none is); it never goes into the inventory
   // (QuiverRefill.collectArrowBundles).
   [ARROW_BUNDLE_CHAR]: {
     rarity: 'common',

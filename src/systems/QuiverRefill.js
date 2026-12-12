@@ -31,17 +31,17 @@ export function announceQuiverFull(game, fletch) {
   );
 }
 
-// Arrow Bundles (ITEMS[ARROW_BUNDLE_CHAR]): walked over while a quick-slot
-// bow is short of arrows, a bundle tops each such bow up by its
-// refillsArrows (never past the quiver) and is gone. A bundle no bow needs
-// stays where it lies. Ticked on Dungeon floors (DungeonPuzzleSystem.update),
-// where floors don't refill the quiver the way a new room does.
+// Arrow Bundles (ITEMS[ARROW_BUNDLE_CHAR]): walked over, a bundle is always
+// taken. It tops each quick-slot bow that is short of arrows up by its
+// refillsArrows (never past the quiver); with no bow short it does nothing,
+// but is taken all the same. Ticked on Dungeon floors
+// (DungeonPuzzleSystem.update), where floors don't refill the quiver the way
+// a new room does.
 export function collectArrowBundles(game) {
   const player = game.player;
   if (!player || player.isDead) return;
   const bows = (player.quickSlots || []).filter(slot =>
     slot?.data?.weaponType === 'BOW' && slot.maxUses !== null && slot.usesRemaining < slot.maxUses);
-  if (!bows.length) return;
   for (let i = game.items.length - 1; i >= 0; i--) {
     const bundle = game.items[i];
     if (!bundle.data?.refillsArrows || !canReachLoot(game, player, bundle)) continue;
@@ -56,7 +56,7 @@ export function collectArrowBundles(game) {
     game.items.splice(i, 1);
     bundle.consumed = true;
     game.physicsSystem.removeEntity?.(bundle);
-    game.combatSystem?.createDamageNumber?.(`+${added}`, bundle.position.x, bundle.position.y, bundle.data.color);
+    if (added > 0) game.combatSystem?.createDamageNumber?.(`+${added}`, bundle.position.x, bundle.position.y, bundle.data.color);
     return;
   }
 }

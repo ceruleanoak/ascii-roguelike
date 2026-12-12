@@ -3526,7 +3526,8 @@ identity, not standard programming terms.
 ### Arrow Bundle
 - **Definition:** A bundle of arrows lying on a Dungeon floor. Dungeon floors don't refill the
   quiver the way a new room does, so on most Entrance and corridor floors one waits. Walked
-  over while a bow is short of arrows, it tops each bow up and is gone; it is never carried.
+  over it is always taken: it tops up each bow that is short of arrows, and with none short it
+  does nothing but is gone all the same. It is never carried.
 - **In code:** `ARROW_BUNDLE_CHAR` (`➶`) in `src/data/items.js`, `refillsArrows: 5`; placed by
   `DungeonFloorGenerator._placeArrowBundle`, collected by `QuiverRefill.collectArrowBundles`
   (ticked from `DungeonPuzzleSystem.update`); `InventorySystem.tryPickupItem` skips it.
