@@ -8,7 +8,7 @@ import { tooClose } from '../data/dungeon/fixtureSchema.js';
 import { Enemy } from '../entities/Enemy.js';
 import { Item } from '../entities/Item.js';
 import { BOMB_BAG_CHAR } from './BombBagSystem.js';
-import { SIMPLE_KEY_CHAR, ITEMS } from '../data/items.js';
+import { SIMPLE_KEY_CHAR, ARROW_BUNDLE_CHAR, ITEMS } from '../data/items.js';
 import { getZoneRandomEnemy } from '../data/enemies.js';
 import { applyZoneCombatModifiers } from '../data/zones.js';
 import {
@@ -90,6 +90,8 @@ const UNBREAKABLE_ROCKS_MIN = 2;
 const UNBREAKABLE_ROCKS_MAX = 4;
 // Tombs on each floor of a zone whose Hiding Place is the Tomb (Gray).
 const TOMB_HIDING_PLACE_COUNT = 3;
+// The chance an Entrance or corridor floor holds an Arrow Bundle.
+const ARROW_BUNDLE_CHANCE = 0.7;
 const UNBREAKABLE_ROCK_PROOFS = 12;
 const BRANCH_PANEL_A_COL = 7;
 const BRANCH_PANEL_B_COL = 17;
@@ -404,6 +406,15 @@ export class DungeonFloorGenerator {
 
   // Simple Key cells ('K') — a real key Item on each, picked up into the key
   // item inventory like the Skull Key.
+  // An Arrow Bundle (QuiverRefill.collectArrowBundles) on most Entrance and
+  // corridor floors: no floor of a Dungeon refills the quiver the way a new
+  // room does, so a bow would run dry by the second or third floor.
+  _placeArrowBundle(items, pickOpenCell, rows, cols) {
+    if (Math.random() >= ARROW_BUNDLE_CHANCE) return;
+    const cell = pickOpenCell(6, rows - 5, 3, cols - 4);
+    if (cell) items.push(Object.assign(new Item(ARROW_BUNDLE_CHAR, cell.col * GRID.CELL_SIZE, cell.row * GRID.CELL_SIZE), { hutPlane: true }));
+  }
+
   _placeSimpleKeys(items, cells) {
     for (const { row, col } of cells) {
       items.push(Object.assign(new Item(SIMPLE_KEY_CHAR, col * GRID.CELL_SIZE, row * GRID.CELL_SIZE), { hutPlane: true }));
@@ -676,6 +687,7 @@ export class DungeonFloorGenerator {
     this._addDecor(backgroundObjects, pickOpenCell, rows, cols);
     this._addTombs(backgroundObjects, pickOpenCell, rows, cols, ctx.zone);
     const hidingPlaces = this._hideKeys(ctx, { backgroundObjects, pickOpenCell, rows, cols, cavernRocks, collisionMap });
+    this._placeArrowBundle(templateItems, pickOpenCell, rows, cols);
 
     const descents = this._makeGraphDescents(ctx, backgroundObjects);
 
@@ -703,6 +715,7 @@ export class DungeonFloorGenerator {
     this._addDecor(backgroundObjects, pickOpenCell, rows, cols);
     this._addTombs(backgroundObjects, pickOpenCell, rows, cols, ctx.zone);
     const hidingPlaces = this._hideKeys(ctx, { backgroundObjects, pickOpenCell, rows, cols, cavernRocks, collisionMap });
+    this._placeArrowBundle(templateItems, pickOpenCell, rows, cols);
 
     const up = this._makeGraphStairsUp(ctx, false);
     backgroundObjects.push(up.obj);

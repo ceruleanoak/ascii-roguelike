@@ -8,6 +8,8 @@ export const SHED_KEY_CHAR = '⟜';
 // The Simple Key's char, shared by the dungeon generator ('K' template cells)
 // and the Lock Block check (DungeonPuzzleSystem._tryOpenLockBlock).
 export const SIMPLE_KEY_CHAR = '⚩';
+// Arrow Bundle: found on Dungeon floors, never carried (QuiverRefill.collectArrowBundles).
+export const ARROW_BUNDLE_CHAR = '➶';
 
 export const ITEM_TYPES = {
   WEAPON: 'WEAPON',
@@ -2736,6 +2738,18 @@ export const ITEMS = {
     bonusArrows: 3,
     passiveIndicator: 'QUIVER FULL',
     color: '#8b4513'
+  },
+  // Arrow Bundle: lies on Dungeon floors, where no new room refills the
+  // quiver. Walked over with a bow short of arrows, it tops every quick-slot
+  // bow up by refillsArrows and is gone; it never goes into the inventory
+  // (QuiverRefill.collectArrowBundles).
+  [ARROW_BUNDLE_CHAR]: {
+    rarity: 'common',
+    char: ARROW_BUNDLE_CHAR,
+    name: 'Arrow Bundle',
+    type: ITEM_TYPES.CONSUMABLE,
+    refillsArrows: 5,
+    color: '#c8a060'
   },
   'T': {
     rarity: 'uncommon',

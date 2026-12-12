@@ -3508,6 +3508,16 @@ identity, not standard programming terms.
 - **Not:** the Skull Key (opens the Corridor's West descent), the Skeleton Key, or a universal
   key (`opensAnyLock`).
 
+### Arrow Bundle
+- **Definition:** A bundle of arrows lying on a Dungeon floor. Dungeon floors don't refill the
+  quiver the way a new room does, so on most Entrance and corridor floors one waits. Walked
+  over while a bow is short of arrows, it tops each bow up and is gone; it is never carried.
+- **In code:** `ARROW_BUNDLE_CHAR` (`➶`) in `src/data/items.js`, `refillsArrows: 5`; placed by
+  `DungeonFloorGenerator._placeArrowBundle`, collected by `QuiverRefill.collectArrowBundles`
+  (ticked from `DungeonPuzzleSystem.update`); `InventorySystem.tryPickupItem` skips it.
+- **Not:** the Fletch of Arrows (a worn passive that overfills the quiver on room entry); a
+  stuck arrow picked back up (+1, the bow's own shot).
+
 ### Shutter
 - **Definition:** A solid dungeon block that opens for good once its floor has no live enemies
   and no standing Spawn Vent. Every Shutter on the floor opens at the same moment. It is the

@@ -1,4 +1,5 @@
 import { GRID } from '../game/GameConfig.js';
+import { canReachLoot } from './PlaneSystem.js';
 
 // New room = fresh arrows: every quick-slot bow, gun (and wand) refills in
 // full, ending any reload in progress, then a worn Fletch of Arrows tops each
@@ -28,4 +29,34 @@ export function announceQuiverFull(game, fletch) {
   game.combatSystem?.createDamageNumber?.(
     data.passiveIndicator, player.position.x, player.position.y - GRID.CELL_SIZE, data.color, 1, 1.2
   );
+}
+
+// Arrow Bundles (ITEMS[ARROW_BUNDLE_CHAR]): walked over while a quick-slot
+// bow is short of arrows, a bundle tops each such bow up by its
+// refillsArrows (never past the quiver) and is gone. A bundle no bow needs
+// stays where it lies. Ticked on Dungeon floors (DungeonPuzzleSystem.update),
+// where floors don't refill the quiver the way a new room does.
+export function collectArrowBundles(game) {
+  const player = game.player;
+  if (!player || player.isDead) return;
+  const bows = (player.quickSlots || []).filter(slot =>
+    slot?.data?.weaponType === 'BOW' && slot.maxUses !== null && slot.usesRemaining < slot.maxUses);
+  if (!bows.length) return;
+  for (let i = game.items.length - 1; i >= 0; i--) {
+    const bundle = game.items[i];
+    if (!bundle.data?.refillsArrows || !canReachLoot(game, player, bundle)) continue;
+    if (game.physicsSystem.getDistance(player, bundle) >= GRID.CELL_SIZE) continue;
+    let added = 0;
+    for (const bow of bows) {
+      const gain = Math.min(bundle.data.refillsArrows, bow.maxUses - bow.usesRemaining);
+      bow.usesRemaining += gain;
+      if (bow.cooldownTimer > 1000) bow.cooldownTimer = 0; // clear the depletion lock, as a picked-up arrow does
+      added = Math.max(added, gain);
+    }
+    game.items.splice(i, 1);
+    bundle.consumed = true;
+    game.physicsSystem.removeEntity?.(bundle);
+    game.combatSystem?.createDamageNumber?.(`+${added}`, bundle.position.x, bundle.position.y, bundle.data.color);
+    return;
+  }
 }

@@ -422,6 +422,7 @@ export class InventorySystem {
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
       if (!canReachLoot(this.game, player, item)) continue; // Other-Plane / other-layer items are unreachable
+      if (item.data?.refillsArrows) continue; // An Arrow Bundle is walked over, never carried (QuiverRefill)
       if (item.pickupReadyAt && item.pickupReadyAt > now) continue; // Recently swapped — wait
       const distance = physicsSystem.getDistance(player, item);
 
