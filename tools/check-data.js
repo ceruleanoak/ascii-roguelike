@@ -335,6 +335,46 @@ for (const [mode, dir] of [['floor', 'floorTemplates'], ['puzzle', 'puzzleTempla
   }
 }
 
+// ── Floor triggers can always all be made active ───────────────────────────
+// A floor whose way on opens on 'triggers' (a Hidden Descent, or a Yellow or
+// Cyan Branch's Pyramid door) falls back to 'clear' only when it drew no
+// triggers at all. A template that stands triggers it can't all activate,
+// under any diagonal set it hosts, would leave that door shut for good.
+const floorTemplateDir = join(root, 'src/data/dungeon/floorTemplates');
+const floorTemplates = Object.fromEntries(readdirSync(floorTemplateDir).filter(f => f.endsWith('.json'))
+  .map(f => [f, JSON.parse(readFileSync(join(floorTemplateDir, f), 'utf8'))]));
+for (const [file, data] of Object.entries(floorTemplates)) {
+  if (!(data.triggers ?? []).length) continue;
+  for (const dirs of [[], ['NW'], ['NE'], ['NW', 'NE']]) {
+    const proof = proveTemplate(data, 'floor', footprintContract, ITEMS, dirs);
+    if (dirs.length && !proof.ok) continue; // doesn't host these diagonals
+    if (!proof.regions.triggersSolvable) {
+      fail(`floor template ${file}: its triggers can't all be made active${dirs.length ? ` with ${dirs.join('+')} descents` : ''} — a 'triggers' door on it never opens`);
+    }
+  }
+}
+
+// ── Every zone's Branch can stand its puzzle ───────────────────────────────
+// A templated Branch draws from templates tagged kinds:["branch"] for its
+// zone: 'triggers' needs one whose triggers are solvable, 'clear' one that
+// stands Spawn Vents, 'panels' one pair of floor panels. Without one the
+// Branch goes bare.
+const branchCandidates = zone => Object.values(floorTemplates)
+  .filter(t => (t.kinds ?? []).includes('branch') && (!t.zones || t.zones.includes(zone)));
+for (const file of readdirSync(join(root, 'src/data/dungeon/recipes')).filter(f => f.endsWith('.json'))) {
+  const recipe = JSON.parse(readFileSync(join(root, 'src/data/dungeon/recipes', file), 'utf8'));
+  const zone = file.replace('.json', '');
+  const pool = branchCandidates(zone);
+  // 'panels' needs exactly two triggers, both floor panels (the panel pair
+  // DungeonFloorGenerator._generateTemplatedBranch hands to the companion tick).
+  const fits = recipe.branchPuzzle === 'triggers' ? pool.filter(t => (t.triggers ?? []).length)
+    : recipe.branchPuzzle === 'clear' ? pool.filter(t => (t.spawners ?? []).length)
+    : pool.filter(t => (t.triggers ?? []).length === 2 && t.triggers.every(tr => tr.kind === 'panel'));
+  if (!fits.length) {
+    fail(`dungeon recipe ${file}: branchPuzzle '${recipe.branchPuzzle}' but no Branch template for ${zone} stands it`);
+  }
+}
+
 // ── Dungeon Recipe rewards name real weapons ───────────────────────────────
 // A Trap Room's reward (trapRoomRewards) is spawned by char; a stale char
 // would spawn nothing where the player was promised a weapon.

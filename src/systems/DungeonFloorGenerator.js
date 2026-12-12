@@ -122,7 +122,9 @@ export class DungeonFloorGenerator {
   // that serve it and the zone (a template's `kinds` and `zones`).
   // `wantsVents`: the floor's way on opens on 'clear', so it draws from the
   // templates that stand Spawn Vents (a Branch whose sub-solve is 'clear').
-  _buildScaffold({ useTemplate = true, extraReservedCells = [], depth = 1, zone = 'gray', kind = 'corridor', diagonals = [], wantsTriggers = false, wantsVents = false, gateRockDir = null, unbreakableRocks = false } = {}) {
+  // `wantsPanels`: only a template whose triggers are one pair of floor panels
+  // will do (Green's companion-panel Branch), with no fallback to any other.
+  _buildScaffold({ useTemplate = true, extraReservedCells = [], depth = 1, zone = 'gray', kind = 'corridor', diagonals = [], wantsTriggers = false, wantsVents = false, wantsPanels = false, gateRockDir = null, unbreakableRocks = false } = {}) {
     const cols = INTERIOR_COLS;
     const rows = INTERIOR_ROWS;
     const collisionMap = [];
@@ -146,7 +148,7 @@ export class DungeonFloorGenerator {
       // templates whose triggers can all be solved; when none fits, any
       // template will do and generateNode falls those descents back to 'clear'.
       const pick = extra => pickRandomTemplateName(used, diagonals, { gateRock: gateRockDir, zone, kind, ...extra });
-      templateName = (wantsTriggers && pick({ triggers: true }))
+      templateName = wantsPanels ? pick({ panels: true }) : (wantsTriggers && pick({ triggers: true }))
         || (wantsVents && pick({ vents: true }))
         || pick({});
       if (templateName) {
@@ -694,7 +696,9 @@ export class DungeonFloorGenerator {
   }
 
   _generateBranch(ctx) {
-    if (ctx.node.puzzle !== 'panels') return this._generateTemplatedBranch(ctx);
+    if (ctx.node.puzzle !== 'panels' || this._panelTemplateFits(ctx)) return this._generateTemplatedBranch(ctx);
+    // No panel template fits this visit (all used, or none hosts its
+    // diagonals): the bare companion-panel floor below.
     const { depth, zone } = ctx;
     // Bare 'open' layout — no wall template. Matches the pre-rework 5-floor
     // system's floor 2 (git-archaeology, bug #209: "companion-panel floor
@@ -759,8 +763,8 @@ export class DungeonFloorGenerator {
     };
   }
 
-  // A Branch whose sub-solve isn't Green's panels (Dungeon Recipe
-  // branchPuzzle): the floor is a zone template built around the puzzle —
+  // A templated Branch (Dungeon Recipe branchPuzzle): the floor is a zone
+  // template built around the puzzle —
   // 'triggers' draws one whose triggers can all be made active (the Pyramid
   // opens when they are), 'clear' one that stands Spawn Vents (the Pyramid
   // opens once they are broken and the floor is cleared). Both Reveals are
@@ -769,13 +773,23 @@ export class DungeonFloorGenerator {
   // Branch template gets any template the zone may draw, and generateNode
   // falls a 'triggers' Pyramid door back to 'clear', so the way on always
   // opens.
+  // 'panels' (Green) draws a template whose only triggers are one pair of
+  // floor panels: they become the Branch's panelAObj/panelBObj, run by the
+  // companion-panel tick (DungeonPuzzleSystem._updateBranchPanels), and leave
+  // the floor's own trigger list so they never emit 'triggers' as well.
   _generateTemplatedBranch(ctx) {
     const { depth, zone } = ctx;
     const puzzle = ctx.node.puzzle;
     const { cols, rows, collisionMap, backgroundObjects, templateItems, pickOpenCell, spawnCells, spawnVents, fixtures } = this._buildScaffold({
       depth, zone, kind: 'branch', diagonals: ctx.diagonals,
-      wantsTriggers: puzzle === 'triggers', wantsVents: puzzle === 'clear',
+      wantsTriggers: puzzle === 'triggers', wantsVents: puzzle === 'clear', wantsPanels: puzzle === 'panels',
     });
+    let panels = {};
+    if (puzzle === 'panels') {
+      const [panelAObj, panelBObj] = fixtures.triggers.filter(t => t.kind === 'panel');
+      fixtures.triggers = fixtures.triggers.filter(t => t.kind !== 'panel');
+      panels = { panelAObj, panelBObj, puzzleSolved: false };
+    }
     this._addDecor(backgroundObjects, pickOpenCell, rows, cols);
     this._addTombs(backgroundObjects, pickOpenCell, rows, cols);
 
@@ -796,7 +810,15 @@ export class DungeonFloorGenerator {
       descents,
       puzzle,
       ...fixtures,
+      ...panels,
     };
+  }
+
+  // Whether a companion-panel template is still free for this visit's Branch:
+  // the same pool _buildScaffold's `wantsPanels` pick draws from.
+  _panelTemplateFits(ctx) {
+    const used = this.game.dungeonSystem.interiorState.templatesUsed;
+    return !!pickRandomTemplateName(used, ctx.diagonals, { zone: ctx.zone, kind: 'branch', panels: true });
   }
 
   _generatePyramid(ctx) {

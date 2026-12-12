@@ -175,6 +175,9 @@ const TEMPLATE_WEIGHTS = Object.entries(TEMPLATE_DATA)
     kinds: new Set(Array.isArray(data.kinds) ? data.kinds : TEMPLATE_DEFAULT_KINDS),
     // Spawn Vents it stands — what a Branch whose Reveal is 'clear' needs.
     hasVents: (data.spawners ?? []).length > 0,
+    // Exactly two triggers, both floor panels — what Green's companion-panel
+    // Branch needs (one panel for the player, one for a Companion).
+    panelPair: (data.triggers ?? []).length === 2 && data.triggers.every(t => t.kind === 'panel'),
     // Its triggers can all be made active, so a floor whose node has a
     // 'triggers' Reveal can draw it (pickRandomTemplateName's `triggers`).
     solvesTriggers: !!proveTemplate(data, 'floor', FOOTPRINT_CONTRACT).regions.triggersSolvable,
@@ -208,9 +211,10 @@ function hostsGateRock(name, dir, diagonals) {
  * `gateRock` (a footprint dir) narrows it to templates proven to take a gate
  * rock there; null when none can. `zone` and `kind` narrow it to the
  * templates a zone's Dungeon and a Floor Kind may draw (a template's own
- * `zones` and `kinds` fields); `vents` to templates that stand Spawn Vents.
+ * `zones` and `kinds` fields); `vents` to templates that stand Spawn Vents; `panels` to
+ * templates whose only triggers are one pair of floor panels.
  */
-export function pickRandomTemplateName(excludeNames = null, diagonals = [], { triggers = false, gateRock = null, zone = null, kind = null, vents = false } = {}) {
+export function pickRandomTemplateName(excludeNames = null, diagonals = [], { triggers = false, gateRock = null, zone = null, kind = null, vents = false, panels = false } = {}) {
   let pool = diagonals.length
     ? TEMPLATE_WEIGHTS.filter(t => t.hosts.has(diagonalKey(diagonals)))
     : TEMPLATE_WEIGHTS;
@@ -220,6 +224,7 @@ export function pickRandomTemplateName(excludeNames = null, diagonals = [], { tr
   if (kind) pool = pool.filter(t => t.kinds.has(kind));
   if (triggers) pool = pool.filter(t => t.solvesTriggers);
   if (vents) pool = pool.filter(t => t.hasVents);
+  if (panels) pool = pool.filter(t => t.panelPair);
   if (gateRock) pool = pool.filter(t => hostsGateRock(t.name, gateRock, diagonals));
   if (pool.length === 0) return null;
   if (excludeNames && excludeNames.size > 0) pool = pool.filter(t => !excludeNames.has(t.name));
