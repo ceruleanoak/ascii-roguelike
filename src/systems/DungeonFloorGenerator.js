@@ -639,8 +639,11 @@ export class DungeonFloorGenerator {
     const lane = recipe?.crusherLane && Math.random() < recipe.crusherLane.chance
       ? placeCrusherLane(recipe.crusherLane, opts) : null;
     if (lane) lanes.push(lane);
-    if (recipe?.crusherDoorway && Math.random() < recipe.crusherDoorway.chance) {
-      lanes.push(...placeCrusherDoorways(recipe.crusherDoorway, opts));
+    // Doorways start at the recipe's minBasement (B-2 and down: the Entrance
+    // has none).
+    const doorway = recipe?.crusherDoorway;
+    if (doorway && (ctx.node?.basement ?? 1) >= (doorway.minBasement ?? 1) && Math.random() < doorway.chance) {
+      lanes.push(...placeCrusherDoorways(doorway, opts));
     }
     return lanes;
   }

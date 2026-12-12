@@ -131,8 +131,11 @@ export function validateRecipe(recipe) {
     }
   }
   if (recipe.crusherDoorway !== undefined) {
-    const { chance, count } = recipe.crusherDoorway ?? {};
+    const { chance, count, minBasement } = recipe.crusherDoorway ?? {};
     if (!(chance >= 0 && chance <= 1)) errors.push('crusherDoorway.chance must be between 0 and 1');
+    if (minBasement !== undefined && !(Number.isInteger(minBasement) && minBasement >= 1)) {
+      errors.push('crusherDoorway.minBasement must be a whole number, 1 or more');
+    }
     if (!(Array.isArray(count) && Number.isInteger(count[0]) && Number.isInteger(count[1])
       && count[0] >= 1 && count[0] <= count[1])) {
       errors.push('crusherDoorway.count must be [min, max] with 1 <= min <= max');

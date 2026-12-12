@@ -3682,10 +3682,10 @@ identity, not standard programming terms.
   prize, not a way through).
 
 ### Crusher Doorway
-- **Definition:** A lone Crusher in a doorway a Green Dungeon floor already has, a gap one
-  cell wide in a wall. An obstacle, not a shortcut: its jaws hold open for 1.0s, long enough to
+- **Definition:** A lone Crusher in a doorway a Green or Gray Dungeon floor already has, a gap
+  one cell wide in a wall, from Basement B-2 down (the Entrance has none). An obstacle, not a shortcut: its jaws hold open for 1.0s, long enough to
   walk through on time, and each doorway keeps its own beat.
-- **In code:** the recipe's `crusherDoorway` (`{ chance, count: [min, max] }`, Green only);
+- **In code:** the recipe's `crusherDoorway` (`{ chance, count: [min, max], minBasement }`, Green and Gray);
   `placeCrusherDoorways` (`src/systems/dungeonCrusherLanes.js`) from
   `DungeonFloorGenerator._placeCrushers`, kept in `floor.crusherLanes` as one-Crusher lanes.
 - **Not:** a Crusher Lane (a tunnel cut as a shortcut, sized to one held slide); a Cache Door.
