@@ -152,6 +152,7 @@ export class EnemyStateMachine {
     // The last frame's dt, for a State that acts on a cadence (a sleeper's Z's).
     this.dt = 0;
     this.wounded = false;
+    this.alarmed = false;
     // A bounded ring the sandbox reads for its transition log. The machine owns
     // it so nothing has to be added to Enemy.js to make transitions observable —
     // EnemyDebug's console STATE line fires once per frame at the end of
@@ -176,6 +177,12 @@ export class EnemyStateMachine {
   // `wounded` on the machine's next frame, which then clears it.
   noteDamage() {
     this.wounded = true;
+  }
+
+  // A Sentry Eye's alarm (dungeonHeroCaches.raiseAlarm): an Asleep enemy reads
+  // `alarmed` on its next frame and wakes; an authored Dormant one sleeps on.
+  noteAlarm() {
+    this.alarmed = true;
   }
 
   // The config an enemy authored for a State, or null if it does not declare it.
@@ -259,6 +266,7 @@ export class EnemyStateMachine {
     state?.update?.(enemy, ctx, this);
     const to = state?.next?.(enemy, ctx, this);
     this.wounded = false;
+    this.alarmed = false;
     if (!to) return;
 
     // The State just entered acts on the frame it was entered. Without this the

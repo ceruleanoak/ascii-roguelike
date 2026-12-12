@@ -3647,6 +3647,57 @@ identity, not standard programming terms.
 - **Not:** a side room (the Trial or Trap Room, each its own Floor Kind with its own reward);
   a Hidden Descent (a shortcut, not a dead end); a corridor on the way to the Branch.
 
+### Hero Cache
+- **Definition:** A walled pocket on some Dungeon floors, with a prize at its centre that only
+  the zone's own hero takes easily. Yellow's is sealed, a wall ring with one Bombable Wall or a
+  ring of Chasm: the Mage blinks in. Green's is timed, a ring with a Cache Door that a Race
+  Button opens for one held slide's run. Cyan's is watched, an open prize between two Sentry
+  Eyes: the Rogue's hide gets past them. Gray's is a sealed or timed pocket with Sentry Eyes
+  inside, and holds a Cache Blessing in place of an item. Red has none; its secrets lie under
+  its Push Rocks.
+- **In code:** the recipe's `heroCache` (`{ kinds, chance, watched?, prize? }`, kinds
+  `HERO_CACHE_KINDS` in `dungeonGraphBuilder.js`); placed by `placeHeroCache`
+  (`src/systems/dungeonHeroCaches.js`) from `DungeonFloorGenerator._placeHeroCache` on Entrance
+  and corridor floors, and kept as `floor.heroCache`. A timed pocket also gives the floor a
+  non-blink-passable `sealedRegions` rect, so the Mage can't blink into it.
+  `DungeonPuzzleSystem.update` ticks it through `updateHeroCaches`. The prize is an elite-tier
+  item.
+- **Not:** a Hiding Place (where the zone hides its keys); a Vault (blink-passable, locked);
+  the Trial or Trap Room (side floors of their own).
+
+### Sentry Eye
+- **Definition:** An eye that guards a Hero Cache's prize. It sees the player within a few cells,
+  rolling or not, and only hiding or the Moss Cloak gets by it. Held in view a moment, the
+  prize is gone and the eyes cry out, waking anything Asleep on the floor and sending every
+  enemy to where the player was seen.
+- **In code:** the `sentry_eye` Background Object variant (`o`); `sees(eye, player, { cells,
+  seesRolls: true })` from `WatcherEye.js`; `SENTRY.watched` / `SENTRY.gray` (notice cells,
+  react seconds) in `dungeonHeroCaches.js`; `raiseAlarm` calls `EnemyStateMachine.noteAlarm()`
+  (Dormant's `asleep` wakes on it) and sets each enemy's last known position.
+- **Not:** the Watcher Eye (a red Barricade's trigger, blind to a roll).
+
+### Cache Door
+- **Definition:** The door in a timed Hero Cache's ring. Striking the Race Button opens it for
+  one held slide's run from the button through the door; it shuts when time runs out unless
+  the player is already inside, and the button can be struck again. Clearing the floor does not
+  open it.
+- **In code:** the `cache_door` Background Object variant (`+`); `openDoor`/`shutDoor` in
+  `dungeonHeroCaches.js`, with the clock `(cells + RACE_ENTRY_CELLS) × CELL_SIZE / RACE_SPEED +
+  RACE_GRACE`. The button stands `RACE_CELLS` path cells from the doorway, or the cache isn't
+  placed.
+- **Not:** a Shutter (opens when the floor is cleared); the Foot Race (a red Barricade's race
+  to a flag).
+
+### Cache Blessing
+- **Definition:** A Gray Hero Cache's prize: a heart that, touched, gives +1 max HP (and heals
+  to full) and +1 armor or +1 damage, whichever the player has had less of from Blessings. It
+  lasts the rest of the run.
+- **In code:** the `cache_blessing` Background Object variant (`♥`); `grantBlessing` in
+  `dungeonHeroCaches.js`; `player.cacheArmorBonus` (folded in by `EquipmentEffectsSystem`)
+  and `player.cacheDamageBonus` (by `CharacterSystem.applyGreenDamageModifier`), both reset with
+  the Player.
+- **Not:** a Well blessing (a coin toss's); a Fountain treasure.
+
 ### Dungeon Graph
 - **Definition:** The concrete layout of one visit to a Dungeon, rolled from the zone's Dungeon
   Recipe when the player first goes in and kept for as long as the D-room lasts. Each floor is a

@@ -38,6 +38,9 @@ export default {
     if (wake.onDamage && machine.wounded) {
       return { id: 'approach', cause: 'woken by damage' };
     }
+    if (cfg.asleep && machine.alarmed) {
+      return { id: 'approach', cause: 'woken by an alarm' };
+    }
     const radius = wake.radius ?? GRID.CELL_SIZE * 4;
     // A sleeper sleeps through a Cyan Rogue slipping by hidden.
     const unheard = cfg.asleep && enemy.target?.dodgeRoll?.hideTimer > 0;

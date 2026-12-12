@@ -68,6 +68,8 @@ export const DESCENT_ID_FOR = { N: 'north', W: 'west', E: 'east', NW: 'northwest
 /** Recipe shape errors (empty array when the recipe is usable). */
 // The ways a zone's Dungeon hides its keys (dungeonHidingPlaces.js).
 export const HIDING_PLACES = ['bones', 'crystal', 'pushRock', 'stillness', 'tomb'];
+// Hero Cache kinds (dungeonHeroCaches.js).
+export const HERO_CACHE_KINDS = ['sealed', 'timed', 'watched'];
 
 export function validateRecipe(recipe) {
   const errors = [];
@@ -110,6 +112,15 @@ export function validateRecipe(recipe) {
   }
   if (recipe.hidingPlace !== undefined && !HIDING_PLACES.includes(recipe.hidingPlace)) {
     errors.push(`hidingPlace must be one of ${HIDING_PLACES.join(', ')}`);
+  }
+  if (recipe.heroCache !== undefined) {
+    const { kinds, chance, watched, prize } = recipe.heroCache ?? {};
+    if (!Array.isArray(kinds) || !kinds.length || !kinds.every(k => HERO_CACHE_KINDS.includes(k))) {
+      errors.push(`heroCache.kinds must be a non-empty list of ${HERO_CACHE_KINDS.join(', ')}`);
+    }
+    if (!(chance >= 0 && chance <= 1)) errors.push('heroCache.chance must be between 0 and 1');
+    if (watched !== undefined && typeof watched !== 'boolean') errors.push('heroCache.watched must be true or false');
+    if (prize !== undefined && prize !== 'blessing') errors.push("heroCache.prize, when set, must be 'blessing'");
   }
   if (recipe.spurs !== undefined) {
     const { count, depth, keyBias } = recipe.spurs ?? {};

@@ -103,6 +103,7 @@ export class EquipmentEffectsSystem {
     // at the pool, because this function zeroes defense on every equip — a bonus
     // set outside this function is erased the next time armor changes.
     player.defense += player.fountainArmorBonus;
+    player.defense += player.cacheArmorBonus; // Gray Hero Cache Blessings, the same way
 
     // Apply passive consumable bonuses (Lucky Coin, Tooth Necklace, Gem Necklaces). luckBlessed (well ritual) is separate, untouched here.
     player.luckActive = false;

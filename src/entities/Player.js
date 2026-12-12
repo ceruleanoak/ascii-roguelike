@@ -231,6 +231,8 @@ export class Player {
     // a non-elemental treasure to the pool. Also booleans, also non-stacking.
     this.fountainSprintBlessed = false; // Diamond: unarmed sprint speed even while armed
     this.fountainArmorBonus = 0;        // Onyx: +1 defense, folded in on every equip recompute
+    this.cacheArmorBonus = 0;           // Gray Hero Cache Blessings: +1 defense each, folded in like Onyx's
+    this.cacheDamageBonus = 0;          // Gray Hero Cache Blessings: +1 damage each
     // Boots: armed move-speed multiplier while equipped (1 = no Boots).
     // Recomputed by EquipmentEffectsSystem on every equip change.
     this.bootsSprintMult = 1;
@@ -688,6 +690,8 @@ export class Player {
     // Reset fairy fountain treasure blessings
     this.fountainSprintBlessed = false;
     this.fountainArmorBonus = 0;
+    this.cacheArmorBonus = 0;
+    this.cacheDamageBonus = 0;
     this.bootsSprintMult = 1;
 
     // Reset armor properties

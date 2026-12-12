@@ -113,13 +113,21 @@ export function strikeWatcherEye(obj, byPlayer) {
   return true;
 }
 
-function sees(eye, player) {
+/**
+ * Whether an eye at `eye.position` sees the player: within `cells` (cell
+ * centre to cell centre) and not hidden or cloaked, the exemptions
+ * enemyVision gives. A Watcher Eye is blind to a roll too, which is what
+ * makes it a mastery gate; a Sentry Eye (dungeonHeroCaches.js) passes
+ * `seesRolls`, so only the Cyan hide gets by it.
+ */
+export function sees(eye, player, { cells = NOTICE_CELLS, seesRolls = false } = {}) {
   if (!player?.position) return false;
-  if (player.dodgeRoll?.active || player.hidden || player.mossCloakActive) return false;
+  if (player.hidden || player.mossCloakActive) return false;
+  if (!seesRolls && player.dodgeRoll?.active) return false;
   const cs = GRID.CELL_SIZE;
   const dx = (player.position.x + cs / 2) - (eye.position.x + cs / 2);
   const dy = (player.position.y + cs / 2) - (eye.position.y + cs / 2);
-  const reach = NOTICE_CELLS * cs;
+  const reach = cells * cs;
   return dx * dx + dy * dy <= reach * reach;
 }
 

@@ -6,6 +6,7 @@ import { paintDescentVisual, paintStairsUpVisual } from '../data/dungeonFloorTem
 import { fireStrikesTorch } from './torchIgnition.js';
 import { tickTriggers, overlapsCell, setTriggerVisual } from './triggerMachine.js';
 import { updateHidingPlaces } from './dungeonHidingPlaces.js';
+import { updateHeroCaches } from './dungeonHeroCaches.js';
 import { collectArrowBundles } from './QuiverRefill.js';
 import { tagInteriorPlane } from './PlaneSystem.js';
 import { Item } from '../entities/Item.js';
@@ -70,6 +71,11 @@ export class DungeonPuzzleSystem {
     collectArrowBundles(this.game);
     for (const entry of updateHidingPlaces(this.game, floor, dt, this._pushWorld(floor))) {
       if (entry.place === 'stillness') this._spawnUnlockEffect({ position: { x: entry.col * GRID.CELL_SIZE, y: entry.row * GRID.CELL_SIZE } });
+    }
+    // The floor's Hero Cache (dungeonHeroCaches.js): its race door, its
+    // Sentry Eyes, and its prize.
+    for (const { row, col } of updateHeroCaches(this.game, floor, dt)) {
+      this._spawnUnlockEffect({ position: { x: col * GRID.CELL_SIZE, y: row * GRID.CELL_SIZE } });
     }
   }
 

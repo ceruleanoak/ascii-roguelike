@@ -653,6 +653,7 @@ export class CharacterSystem {
     let baseBonus = 0;
     if (game.player.damageBonusTimer > 0) baseBonus += game.player.damageBonusAmount;
     if (game.player.wellDamageBlessed) baseBonus += 1; // red well coin blessing
+    baseBonus += game.player.cacheDamageBonus; // Gray Hero Cache Blessings
 
     // Frog Coin passive: +1 damage per coin equipped in a consumable slot,
     // while the player is wet (its requiresWet). The one consumable exempt

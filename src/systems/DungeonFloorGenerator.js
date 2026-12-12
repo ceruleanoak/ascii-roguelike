@@ -5,6 +5,7 @@ import { placeTemplateFixtures } from './dungeonFixtures.js';
 import { createPushRock } from './PushRock.js';
 import { rollAsleep } from '../entities/enemySleep.js';
 import { hideItem, rollHiddenLoot, HIDDEN_LOOT_CHANCE } from './dungeonHidingPlaces.js';
+import { placeHeroCache } from './dungeonHeroCaches.js';
 import { tooClose } from '../data/dungeon/fixtureSchema.js';
 import { Enemy } from '../entities/Enemy.js';
 import { Item } from '../entities/Item.js';
@@ -256,7 +257,7 @@ export class DungeonFloorGenerator {
       return null;
     };
 
-    return { cols, rows, collisionMap, backgroundObjects, templateItems, pickOpenCell, spawnCells, spawnVents, fixtures, cavernRocks };
+    return { cols, rows, collisionMap, backgroundObjects, templateItems, pickOpenCell, spawnCells, spawnVents, fixtures, cavernRocks, reachable, reservedCells };
   }
 
   // A copy of collisionMap with every solid background object's cell marked
@@ -597,6 +598,26 @@ export class DungeonFloorGenerator {
     return ctx.upFrom ? { node: ctx.upFrom } : null;
   }
 
+  // The floor's Hero Cache (dungeonHeroCaches.js), when the zone's recipe
+  // names one and the floor rolls it: placed straight after the scaffold, so
+  // its open 7×7 patch is found before decor, Tombs and keys fill the floor,
+  // and taken out of `reachable` (and the template's spawn cells) so nothing
+  // after it lands inside. Returns { entry, sealedRegion } or null.
+  _placeHeroCache(ctx, scaffold) {
+    const spec = getDungeonRecipe(ctx.zone)?.heroCache;
+    if (!spec || Math.random() >= spec.chance) return null;
+    const { collisionMap, backgroundObjects, templateItems, reachable, reservedCells, rows, cols, pickOpenCell, spawnCells } = scaffold;
+    const cache = placeHeroCache(spec, {
+      collisionMap, backgroundObjects, items: templateItems, reachable, reservedCells, rows, cols, pickOpenCell,
+      avoid: [{ row: STAIRS_UP_ROW, col: STAIRS_COL }, { row: EXIT_ROW, col: STAIRS_COL }],
+    });
+    if (cache) {
+      const kept = spawnCells.filter(({ row, col }) => reachable.has(`${row},${col}`));
+      spawnCells.splice(0, spawnCells.length, ...kept);
+    }
+    return cache;
+  }
+
   // The keys a floor hides, the zone's way (its recipe's Hiding Place —
   // dungeonHidingPlaces.js): the visit's one Skull Key, on the floor
   // DungeonSystem.rollVisit chose, while it hasn't been taken or spent this
@@ -680,12 +701,14 @@ export class DungeonFloorGenerator {
 
   _generateEntrance(ctx) {
     const { depth, zone } = ctx;
-    const { cols, rows, collisionMap, backgroundObjects, templateItems, pickOpenCell, spawnCells, spawnVents, fixtures, cavernRocks } = this._buildScaffold({
+    const scaffold = this._buildScaffold({
       depth, zone, kind: 'entrance', diagonals: ctx.diagonals, wantsTriggers: ctx.wantsTriggers,
       gateRockDir: ctx.gateRockDir, unbreakableRocks: true,
     });
+    const { cols, rows, collisionMap, backgroundObjects, templateItems, pickOpenCell, spawnCells, spawnVents, fixtures, cavernRocks } = scaffold;
     // The ∩ door goes down first, so the decor below is spaced from it.
     backgroundObjects.push(new BackgroundObject('∩', STAIRS_COL * GRID.CELL_SIZE, EXIT_ROW * GRID.CELL_SIZE));
+    const heroCache = this._placeHeroCache(ctx, scaffold);
     this._addDecor(backgroundObjects, pickOpenCell, rows, cols);
     this._addTombs(backgroundObjects, pickOpenCell, rows, cols, ctx.zone);
     const hidingPlaces = this._hideKeys(ctx, { backgroundObjects, pickOpenCell, rows, cols, cavernRocks, collisionMap });
@@ -704,16 +727,20 @@ export class DungeonFloorGenerator {
       exitRow: EXIT_ROW, exitCol: STAIRS_COL,
       stairsUpRow: null, stairsUpCol: null, stairsUpObj: null, stairsUpLocked: false, ascendTo: null,
       descents, hidingPlaces,
+      heroCache: heroCache?.entry ?? null,
+      sealedRegions: heroCache?.sealedRegion ? [heroCache.sealedRegion] : [],
       ...fixtures,
     };
   }
 
   _generateCorridor(ctx) {
     const { depth, zone } = ctx;
-    const { cols, rows, collisionMap, backgroundObjects, templateItems, pickOpenCell, spawnCells, spawnVents, fixtures, cavernRocks } = this._buildScaffold({
+    const scaffold = this._buildScaffold({
       depth, zone, kind: 'corridor', diagonals: ctx.diagonals, wantsTriggers: ctx.wantsTriggers,
       gateRockDir: ctx.gateRockDir, unbreakableRocks: true,
     });
+    const { cols, rows, collisionMap, backgroundObjects, templateItems, pickOpenCell, spawnCells, spawnVents, fixtures, cavernRocks } = scaffold;
+    const heroCache = this._placeHeroCache(ctx, scaffold);
     this._addDecor(backgroundObjects, pickOpenCell, rows, cols);
     this._addTombs(backgroundObjects, pickOpenCell, rows, cols, ctx.zone);
     const hidingPlaces = this._hideKeys(ctx, { backgroundObjects, pickOpenCell, rows, cols, cavernRocks, collisionMap });
@@ -739,6 +766,8 @@ export class DungeonFloorGenerator {
       stairsUpRow: up.row, stairsUpCol: up.col, stairsUpObj: up.obj, stairsUpLocked: false,
       ascendTo: this._ascendToFor(ctx),
       descents, hidingPlaces,
+      heroCache: heroCache?.entry ?? null,
+      sealedRegions: heroCache?.sealedRegion ? [heroCache.sealedRegion] : [],
       ...fixtures,
     };
   }

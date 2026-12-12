@@ -1671,6 +1671,54 @@ export const BACKGROUND_OBJECT_VARIANTS = {
       default: { animation: 'shake', message: null }
     }
   },
+  // Hero Cache pieces (src/systems/dungeonHeroCaches.js). A Sentry Eye watches
+  // a Cyan or Gray cache and raises the floor when it sees the player; like a
+  // Watcher Eye it is a wall's data and is painted per instance as it looks.
+  'sentry_eye': {
+    char: 'o',
+    name: 'Sentry Eye',
+    color: '#66e0ff',
+    bulletInteraction: 'block',
+    flammability: 'none',
+    conductivity: 'none',
+    indestructible: true,
+    hp: null,
+    solid: true,
+    interactions: {
+      default: { animation: 'shake', message: null }
+    }
+  },
+  // The door of a Green or Gray timed cache: shut until its Race Button is
+  // struck, and shut again when the clock runs out with the player outside.
+  'cache_door': {
+    char: '+',
+    name: 'Cache Door',
+    color: '#88cc66',
+    bulletInteraction: 'block',
+    flammability: 'none',
+    conductivity: 'none',
+    indestructible: true,
+    coversWall: true,
+    hp: null,
+    solid: true,
+    interactions: {
+      default: { animation: 'bounce', message: null }
+    }
+  },
+  // A Gray cache's prize: touched, it raises max HP and one stat for the run.
+  'cache_blessing': {
+    char: '♥',
+    name: 'Cache Blessing',
+    color: '#ff5577',
+    bulletInteraction: 'pass-through',
+    flammability: 'none',
+    conductivity: 'none',
+    indestructible: true,
+    hp: null,
+    interactions: {
+      default: { animation: 'none', message: null }
+    }
+  },
   // Electric Pole — an anchor, not an obstacle. Two flank a circuit Barricade's
   // plug, one of them already live; a tripline strung between them carries the
   // current across and the plug gives way.
