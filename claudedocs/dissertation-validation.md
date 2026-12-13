@@ -21,7 +21,7 @@ Every number below comes from those passes. The raw reports, scripts and data st
 
 ## The finding that reframes the draft
 
-On three claims (subtraction, recognition, grammar), the record shows **the author's values stated more sharply than the game currently embodies them.** The history is overwhelmingly additive:
+On two claims (subtraction, grammar), and in the roster that predates the recognition convention, the record shows **the author's values stated more sharply than the game currently embodies them.** The history is overwhelmingly additive:
 - about 1 player-facing cut for every 20 content additions;
 - 1,230 commits that add source lines against 84 that remove them.
 
@@ -50,13 +50,16 @@ That is honest, and it transfers to other designers. *[Synthesis: mine. Author t
 - **Timing:** no cuts before August. October had 15: the weapon prune and the blue-zone retirement.
 - **Rewrite:** subtraction is the scarce, *cued* act. The record shows the additive default under a designer who values cutting, working with a collaborator for whom addition is easy.
 
-### 3. Recognition is the wiring: **Direction, not state**
-- **Roster:** 61 enemy entries use 57 distinct glyphs. Only 4 entries are same-glyph variants (Plague Rat, Maze Rat, Fire Bat, Mire Toad). Same-family variants mostly get a *new* glyph: Slime `o` → Giant Slime `M`, Goblin `G` → Brute `B`.
-- **Load per zone:** a player meets 10–19 distinct enemy glyphs per zone. Only each zone's opening band is small (2 glyphs).
-- **Letter collisions:** 24 enemy glyphs double as ingredient letters, 15 as background objects, and 22 lower/upper-case pairs are unrelated (t Tortoise / T Troll).
-- **The insight this exposes:** ASCII's cast is *itself* a hard memory budget. There are 52 letters shared across enemies, ingredients and dressing. Every new glyph spends from it, and collisions are what overspending costs. This is stronger than the original claim and specific to the medium.
-- **Outside sources:** silhouette readability holds up (Valve TF2, 2007/2008). Norman (1999) classifies "recolor = tougher" as a *learned convention*, not an intuition. Nothing credible shows recolors help recognition, so the game has to teach the convention.
-- **Beta action:** the roster is the clearest target for the subtraction the author describes.
+### 3. Recognition is the wiring: **Holds as a decision; the roster predates it**
+- **The decision.** On 2026-08-02 the author made it a convention: **glyph = family, color = tier.** When the author was offered a new letter for a tougher Rat, they declined: "instead of a net new char, better to use existing with a green color. Player needs to associate enemy type with the character, a mild memory reward." `displayChar` exists to support it. This was a major enemy-design decision. It is a pure-roguelike call: a full reset means the glyph is the only thing the player carries between runs.
+- **Author's observation (playtest).** A player who can't reliably recall which enemy a glyph is carries more memory load and faces a harder game. So glyph confusion is a difficulty cost, not just cosmetic.
+- **What the roster measures** is how much of it is older than the convention, not a failure of the claim:
+  - 61 entries use 57 glyphs. Only 4 follow the convention (Plague Rat, Maze Rat, Fire Bat, Mire Toad).
+  - Several same-family variants still have their own letters: Slime `o` → Giant Slime `M`, Goblin `G` → Brute `B`, Duelist `d` → Frozen Duelist `D`. These are candidates to fold back into the family glyph.
+  - **The opposite failure is worse:** unrelated enemies that look alike. In cyan, **`x` Steam Specter and `X` Ice Wraith** share a zone and differ only by letter case. The author calls this "legitimately a problem" (logged as bug #604). There are 22 unrelated lower/upper-case pairs in all (t Tortoise / T Troll …). Separately, 24 enemy glyphs are also ingredient letters and 15 are also background-object glyphs.
+- **The insight this exposes:** ASCII's cast is *itself* a hard memory budget. The convention spends it well: one letter per family. Collisions are the cost of overspending it.
+- **Outside sources:** silhouette readability holds up (Valve TF2, 2007/2008). Norman (1999) would classify color-as-tier as a *learned convention*, so the game has to teach it. The draft should say the run teaches it: the same glyph, met again in a new color, hits harder.
+- **Beta action:** sweep the roster against the convention. Fold variants into their family glyph and split case-pairs that share a zone (starting with x/X).
 
 ### 4. Silence keeps the player deciding: **Holds, narrowed**
 - **Few forced stops:** 7 modals that freeze the world, plus Scripted Event lines that lock the player. NPC dialogue does not freeze the world (walk away and it closes). Narrator text is almost entirely answers to words the player typed.
@@ -123,7 +126,7 @@ Presented as open. Classification is a large continuing investment that the beta
 |---|---|
 | Memory is the budget | **Thesis.** Externally grounded. Separate intrinsic from extraneous load. |
 | Subtraction | **Cued, scarce, decisive.** The additive record is evidence *for* the thesis about defaults. |
-| Recognition | **ASCII's cast is a hard memory budget.** The roster is the overspend and the beta target. |
+| Recognition | **Glyph = family, color = tier** (ratified 2026-08-02). ASCII's cast is a hard memory budget. Pre-convention variants and same-zone case-pairs (x/X) are the beta sweep. |
 | Silence | **Don't take the moment.** Opt-in stops are decisions. Name the complexity boundary. |
 | Loop first | **True early (89%), then co-equal.** The Blue Prince parallel holds. |
 | Contrast | **Open experiment.** |
