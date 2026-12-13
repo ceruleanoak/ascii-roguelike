@@ -172,7 +172,7 @@ The project's most consistent habit is turning a value into one concrete mechani
 | Glyphs carry category | Raw ingredients are letters or digits, crafted items are Unicode symbols, enemies are printable ASCII | Encoding rule[^enc] |
 | Recipes are costly memory | Elemental weapons stop at tier 2. Guns and poison were pruned. An upgrade adds an effect *or* damage, never both | Mental-load audit; cuts landed one commit per weapon family[^mental] |
 | Rules beat arbitrary pairs | "Tier-1 + elemental gem → tier-2 of that element"; "same + same = bigger" | Recipe data[^mental] |
-| Order is knowledge | The same two ingredients make different items depending on slot order | Recipe lookup tries exact order first[^slot] |
+| Order is knowledge | The lookup can give two items per pair by slot order; as of 2026-12-13 no recipe uses it (validation) | Recipe lookup tries exact order first[^slot] |
 | No gambling in crafting | Every tier-1 same+same pair has an explicit result | Recipe data[^t2] |
 | Learning beats reflex | The anti-dodge ring has a safe inner disc. It teaches *"a place rather than a frame count."* A timed two-pulse melee was rejected | Design doc, "unbuilt by choice"[^ecd] |
 | Found items are not shortcuts | No recipe for a found weapon: *"A recipe would turn that discovery into a shortcut."* | Recipe gap analysis[^gap] |
