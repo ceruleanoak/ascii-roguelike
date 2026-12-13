@@ -14,27 +14,26 @@ Every number below comes from those passes. The raw reports, scripts and data st
 **Verdicts:**
 - **Holds:** the evidence supports the claim as written.
 - **Holds, narrowed:** true in a smaller form than written.
-- **Direction, not state:** the author's stated intent, which the current game does not yet show.
 - **No instrument:** nothing in the record can test it yet.
 
 ---
 
 ## The finding that reframes the draft
 
-On two claims (subtraction, grammar), and in the roster that predates the recognition convention, the record shows **the author's values stated more sharply than the game currently embodies them.** The history is overwhelmingly additive:
-- about 1 player-facing cut for every 20 content additions;
-- 1,230 commits that add source lines against 84 that remove them.
+**Most of the subtraction can't be seen in the record.** The author practices minimalism *before* the commit: candidate features, enemies and words that were never added leave no trace in git. So the cut-to-add ratio (about 1:20) measures only the visible part, the backlog cut after the fact. It doesn't measure the restraint. *(Author, 2026-12-13.)*
 
-The enemy roster uses almost one glyph per enemy. Only 17% of recipes follow a written rule.
+The visible part is the clean-up of content from before minimalism was the rule:
+- **The weapon inventory is being pared back slowly.** It is the source of most cuts, including the one-day weapon prune in October, 15 of the 28 cuts.
+- **The enemy ledger is the large job still ahead.** 61 entries use 57 glyphs, and only 4 follow the glyph = family convention.
+- **Recipe grammar** is in the same position: 17% of recipes follow a written rule.
 
-This does not refute the thesis. It is what the thesis predicts. Adams et al. (*Nature*, 2021) show that people systematically overlook subtractive changes unless something cues them to subtract. That holds even for a designer who values subtraction. It holds more when the collaborator is an AI, which tends toward longer, additive output (Saito et al., 2023; GitClear, 2024). The project's own cuts arrived only when an audit cued them: 15 of 28 cuts landed in October, most in the one-day weapon prune.
+Outside research explains why the visible part arrives in bursts. Adams et al. (*Nature*, 2021) show that people overlook subtractive changes unless something cues them. An AI collaborator adds to that pull, since it tends toward longer, additive output (Saito et al., 2023; GitClear, 2024).
 
-**Consequence for the draft.** It cannot claim the game *is* subtractive. It can claim something more useful:
-1. Subtraction has to be **cued**. Audits, budgets and gates are the cues.
-2. The record measures how far the default pulls the other way.
-3. The beta is where the stated values get applied to the roster and the recipes.
-
-That is honest, and it transfers to other designers. *[Synthesis: mine. Author to ratify.]*
+**Consequence for the draft.**
+1. Subtraction works in two places:
+   - **proactive**, as choosing not to add. Git can't see this, so it rests on the author's account and on the rules that encode it (the mental-load weapon rules, glyph = family, silence over words);
+   - **reactive**, as cutting what's already there. This is cued by audits and slow, and the record shows it.
+2. The enemy ledger and the weapon inventory are where the draft shows the reactive work, both what's done and what's left.
 
 ---
 
@@ -45,10 +44,13 @@ That is honest, and it transfers to other designers. *[Synthesis: mine. Author t
 - **Qualifier:** NN/g separates *extraneous* load (waste) from *intrinsic* load (the challenge itself). Not every cost should be cut; some memory load *is* the game. The draft should say which is which.
 - **Gap:** there is no recall measurement. A cross-run recall test would be the instrument.
 
-### 2. Subtraction: **Direction, not state** (see above)
-- **Cuts:** about 28 player-facing cuts (net −2,444 / +658 source lines) against about 552 content additions.
-- **Timing:** no cuts before August. October had 15: the weapon prune and the blue-zone retirement.
-- **Rewrite:** subtraction is the scarce, *cued* act. The record shows the additive default under a designer who values cutting, working with a collaborator for whom addition is easy.
+### 2. Subtraction: **Holds; mostly invisible to measurement**
+- **Proactive (choosing not to add):** not measurable from git. The evidence is the rules that block addition: the mental-load weapon rules, glyph = family, silence over words. Stated by the author.
+- **Reactive (cutting what exists):**
+  - About 28 player-facing cuts (net −2,444 / +658 source lines) against about 552 content additions.
+  - None before August. October had 15 (the weapon prune and the blue-zone retirement).
+  - Still to do: the enemy ledger (large) and the weapon inventory (in progress).
+- **Rewrite:** restraint is the main act and leaves no trace. Cleaning up the backlog is the visible, cued and slow part.
 
 ### 3. Recognition is the wiring: **Holds as a decision; the roster predates it**
 - **The decision.** On 2026-08-02 the author made it a convention: **glyph = family, color = tier.** When the author was offered a new letter for a tougher Rat, they declined: "instead of a net new char, better to use existing with a green color. Player needs to associate enemy type with the character, a mild memory reward." `displayChar` exists to support it. This was a major enemy-design decision. It is a pure-roguelike call: a full reset means the glyph is the only thing the player carries between runs.
@@ -86,22 +88,22 @@ Presented as open. Classification is a large continuing investment that the beta
 - **Outside sources:** loss aversion (Kahneman & Tversky, 1979) gives the mechanism. In DayZ, permadeath felt *positive only when the loss felt meaningful* (Carter & Allison, 2017). That qualifies the claim: stakes are felt, but whether feeling them is good depends on whether the loss reads as earned.
 - **Instrument to add:** a retreat event in the ledger (depth and zone when the player chooses to return to REST). This would be the first measurement of the threshold.
 
-### 8. The shepherd: **Holds, narrowed**
-- **Fences work once they cover the whole family:**
+### 8. Gates, budgets and human judgment: **Holds, narrowed**
+- **Gates work once they cover the whole family:**
 
-  | Family | Before | After its *final* fence |
+  | Family | Before | After its *final* gate |
   |---|---|---|
   | layer leak | 9.6% of reports | 3.6% |
   | reset | 4.9% | 2.1% |
   | data | 4.7% | 1.3% |
 
-  Earlier, partial fences did little. The worst layer-leak month came *after* two guards were already in place.
-- **Fences rarely catch later work:** each check found its batch of bugs on the day it was built, then held them. Escapes came through blind spots:
+  Earlier, partial gates did little. The worst layer-leak month came *after* two guards were already in place.
+- **Gates rarely catch later work:** each check found its batch of bugs on the day it was built, then held them. Escapes came through blind spots:
   - the frame gate checks that a declaration exists, not that it is correct;
   - the reset registry only covers `game.*`/`player.*`;
   - the layer guard is a regex that misses `?.`. That gap is now logged as bug #603, with 30 reads passing.
 - **Prose rules also work, until new code arrives.** Key-object bugs went to zero once their fix pattern was written down. Clock and damage-number bugs fell too. The two prose families that rose (input routing, rest-parity) are where the October–November feature work landed.
-- **Rewrite:** prose holds stable ground; fences hold ground that is still being built on.
+- **Rewrite:** prose holds stable ground; gates hold ground that is still being built on.
 - **Every bug raises a design question: narrowed.** 10 of 30 sampled bugs (33%) changed a rule, mechanic, data shape or UI decision. Rewrite: about a third of bugs carry a design question, so the discipline is to ask every time.
 - **Budgets give determinism: holds, with seams.**
   - There were 5 real budget raises, none after July, and 3 of them give no reason.
@@ -125,14 +127,13 @@ Presented as open. Classification is a large continuing investment that the beta
 | Claim | Draft treatment |
 |---|---|
 | Memory is the budget | **Thesis.** Externally grounded. Separate intrinsic from extraneous load. |
-| Subtraction | **Cued, scarce, decisive.** The additive record is evidence *for* the thesis about defaults. |
+| Subtraction | **Proactive restraint (invisible) plus reactive clean-up (enemy ledger, weapons).** Visible cuts arrive when an audit cues them. |
 | Recognition | **Glyph = family, color = tier** (ratified 2026-08-02). ASCII's cast is a hard memory budget. Pre-convention variants and same-zone case-pairs (x/X) are the beta sweep. |
 | Silence | **Don't take the moment.** Opt-in stops are decisions. Name the complexity boundary. |
 | Loop first | **True early (89%), then co-equal.** The Blue Prince parallel holds. |
 | Contrast | **Open experiment.** |
 | Stakes | **Mechanism grounded, threshold unmeasured.** Propose the instrument. |
-| Shepherd | **Full-scope fences hold growing ground; prose holds stable ground.** A third of bugs are design questions. Budgets give determinism within the inverted U. |
+| Gates and budgets | **Full-scope gates hold growing ground; prose holds stable ground.** A third of bugs are design questions. Budgets give determinism within the inverted U. |
 
 **Before drafting, the author needs to decide:**
-1. Ratify the reframing finding: the values are a direction the record has not yet reached, and the draft argues from that gap.
-2. Whether the draft proposes beta actions (roster subtraction, the R1 sweep, the retreat instrument), or only describes.
+1. Whether the draft proposes beta actions (roster subtraction, the R1 sweep, the retreat instrument), or only describes.

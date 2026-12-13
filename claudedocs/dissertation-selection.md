@@ -28,7 +28,7 @@ Every enemy, recipe and mechanic is a recurring charge on the player's memory. T
 - **V-ext:** cognitive-load research in UX and learning.
 
 ### 2. Subtraction
-The designer's main tool, and the collaborator's hardest act. An AI defaults to adding: words, scope, features, explanations. Most of the author's corrections are subtractions.
+Mostly proactive: choosing not to add, which leaves no trace in the record. The visible part is cleaning up what came before, in the enemy ledger (large, ahead) and the weapon inventory (being pared back). It is the collaborator's hardest act. An AI defaults to adding: words, scope, features, explanations. Most of the author's corrections are subtractions.
 - **V-data:** what share of the author's corrections and reversals remove something?
 
 ### 3. Recognition is the wiring
@@ -54,12 +54,12 @@ The push and pull of a good game is felt. In a dungeon there is always a thresho
 - **V-data:** the death ledger (depth at death, with cheat runs filtered out). Is turning back logged anywhere?
 - **V-play:** the threshold itself.
 
-### 8. The shepherd: specificity, fences, budgets
-- **Judgment stays human.** *Design is specific; AI is general and intent-driven.* So the designer's main work is the dull work of gatekeeping and herding. Like a shepherd, the work stays focused on one area at a time, and each area has fences. Making rules operational, so they run without the designer, speeds the work up.
+### 8. Gates and budgets: judgment stays human
+- **Judgment stays human.** *Design is specific; AI is general and intent-driven.* So the designer's main work is the dull work of gatekeeping. Making a rule operational, as a gate that runs without the designer, speeds the work up.
 - **Declaration beats enumeration.** Registries where each item declares itself, instead of hand-kept lists.
 - **Every bug raises a design question.** Even a single one.
 - **Budgets drive decisions.** *Determinism is essential.* The project has to move decisions along without the designer constantly correcting. When the budget mandate persists, most decisions become obvious.
-- **V-data:** bug-family recurrence before and after each fence (gate or registry). Budget history: extractions against raises, and whether decisions followed without intervention.
+- **V-data:** bug-family recurrence before and after each gate or registry. Budget history: extractions against raises, and whether decisions followed without intervention.
 - **V-ext:** game-development practice on budgets and constraints (performance, memory and content budgets; design pillars as filters).
 
 ---
@@ -81,7 +81,7 @@ The push and pull of a good game is felt. In a dungeon there is always a thresho
 5. **Secrets and the loop-first bet.**
 6. **Contrast is communication.** The open experiment.
 7. **Stakes are felt.**
-8. **The shepherd.** Fences, budgets, determinism.
+8. **Gates and budgets.** Judgment stays human; determinism.
 9. **Lifting it out.** Each claim as a question a designer with different values would answer differently.
 
 **Appendix:** the evidence record.
