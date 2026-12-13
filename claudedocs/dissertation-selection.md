@@ -2,7 +2,7 @@
 
 **Status:** selection ratified by the author on 2026-12-13. The validation layer is next.
 **Pipeline:** selection (this doc) → validation → first draft.
-**Evidence record:** `design-dissertation.md` is the inventory the draft will cite. It is not the draft.
+**Evidence record:** `dissertation-evidence.md` is the inventory the draft will cite. It is not the draft.
 
 Quotes in italics are the author's words from the ratification pass. Each claim ends with the validation it still needs:
 - **V-data:** a git, bug-log or data analysis.
