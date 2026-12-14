@@ -1,3 +1,4 @@
+import { beginDelve, noteDelveFloor, endDelve } from './delveLog.js';
 import { GRID } from '../game/GameConfig.js';
 import { freezeSurfaceRoom, thawSurfaceRoom, isInteriorActive } from './PlaneSystem.js';
 import { NORTH_ROW, STAIRS_COL } from '../data/dungeonFloorTemplates.js';
@@ -228,6 +229,7 @@ export class DungeonSystem {
 
     this.rollVisit();
     const entrance = this.ensureFloorGenerated('entrance');
+    beginDelve(game);
 
     // Enter from exterior: spawn near the ∩ exit door.
     const spawn = { x: entrance.exitCol * GRID.CELL_SIZE, y: (entrance.exitRow - 2) * GRID.CELL_SIZE };
@@ -298,6 +300,7 @@ export class DungeonSystem {
     game.trapSystem.resetTrapsForNewRoom();
 
     game.activeFloor = floor;
+    noteDelveFloor(game, floor);
     game.dungeonCurrentFloor = floor.nodeId;
 
     game.player.setCollisionMap(floor.collisionMap);
@@ -449,6 +452,7 @@ export class DungeonSystem {
     // Hand the floor its loot, traps and enemies back before clearing the
     // globals, so re-entering the same D room finds it as it was left.
     this.stashActiveFloor();
+    endDelve(game, 'climbedOut');
 
     // Restore exterior position
     if (game.player.dungeonExitPosition) {

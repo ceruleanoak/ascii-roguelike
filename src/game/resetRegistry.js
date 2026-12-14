@@ -453,6 +453,18 @@ export const RESET_REGISTRY = [
     why: 'New run → new ledger run id.',
   },
   {
+    path: 'delve',
+    scope: 'run',
+    value: null,
+    why: 'The Delve in progress (delveLog.js) belongs to the run that entered the Dungeon.',
+  },
+  {
+    path: 'delves',
+    scope: 'run',
+    fresh: () => [],
+    why: 'Finished Delves are recorded per run for the death ledger.',
+  },
+  {
     path: 'cheatUsed',
     scope: 'run',
     call: (game) => { game.cheatUsed = !!game.cheatMenu.godMode; },

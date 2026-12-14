@@ -24,7 +24,8 @@ export function formatElapsed(ms) {
  * and the arcade demo (which routes through EXPLORE, never REST) never starts
  * one.
  *
- * Sole consumer: InventoryOverlay draws `format()` in the box's top-right.
+ * Consumers: InventoryOverlay draws `format()` in the box's top-right; the
+ * death ledger records `getElapsedMs()` as each death's run length (runMs).
  */
 export class RunTimerSystem {
   constructor() {

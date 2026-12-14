@@ -3736,6 +3736,18 @@ identity, not standard programming terms.
   the Player.
 - **Not:** a Well blessing (a coin toss's); a Fountain treasure.
 
+### Delve
+- **Definition:** One trip into a Dungeon, from walking in at the door to climbing out by the
+  Entrance stairs or dying inside. A Delve reaches a deepest basement; whether the player climbed
+  out there or died there is what the death ledger reads to find where players turn back.
+- **In code:** `src/systems/delveLog.js` — `game.delve` (`{ zone, zoneDepth, basement,
+  deepestBasement }`, the Delve in progress) and `game.delves` (finished Delves this run, each with
+  `outcome: 'climbedOut' | 'died'`), both run-scoped in `RESET_REGISTRY`. DungeonSystem begins one
+  on entry, notes each floor activated and ends it on exit; `captureDeath` ends it on a true death
+  and records `delve` and `delves`.
+- **Not:** a Dungeon visit's Dungeon Graph (the floors, which outlast a Delve: re-entering the same
+  D room starts a new Delve over the same floors); zone depth.
+
 ### Dungeon Graph
 - **Definition:** The concrete layout of one visit to a Dungeon, rolled from the zone's Dungeon
   Recipe when the player first goes in and kept for as long as the D-room lasts. Each floor is a

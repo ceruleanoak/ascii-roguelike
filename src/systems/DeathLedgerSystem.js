@@ -5,6 +5,7 @@
 // to claudedocs/death-ledger.jsonl).
 
 import { CHARACTER_TYPES } from '../data/characters.js';
+import { endDelve } from './delveLog.js';
 
 const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbyInq93Ldkax78sERsdlu20DAvaDSMaNdIFbCkIVTkAnwZ2iNroKgYMXRglFGvD6KLT/exec';
 
@@ -52,6 +53,8 @@ export function captureDeath(game, { event = 'death', revivedBy = null } = {}) {
   const player = game.player;
   const inv = game.inventorySystem;
   const cause = deathCauseOf(player._lastDamageCause);
+  // A true death ends the Delve in progress; a revive leaves the player in it.
+  const delve = event === 'death' ? endDelve(game, 'died') : (game.delve ? { ...game.delve } : null);
 
   const record = {
     timestamp: new Date().toISOString(),
@@ -63,9 +66,15 @@ export function captureDeath(game, { event = 'death', revivedBy = null } = {}) {
     killedBy: cause
       ? { name: cause.name, char: cause.char, tier: cause.tier }
       : null,
+    // Run length: real time from the run's first REST entry (RunTimerSystem).
+    runMs: Math.round(game.runTimerSystem?.getElapsedMs() ?? 0),
     zoneDepths: { ...game.zoneDepths },
     currentZone: game.zoneSystem?.currentZone ?? null,
     currentDepth: game.getCurrentZoneDepth?.() ?? 0,
+    // The Delve this death happened in (null outside a Dungeon), and every
+    // Delve of the run so far, climbed out of or died in (delveLog.js).
+    delve,
+    delves: (game.delves ?? []).map(d => ({ ...d })),
     stats: {
       hp: player.hp,
       maxHp: player.maxHp,
