@@ -472,6 +472,9 @@ export class ConsumableTriggerSystem {
         if (cd.overheal) overheal(player, amount, cd.overheal);
         else player.heal(amount);
         this.game.combatSystem.showHeal(amount, player.position.x, player.position.y, player);
+        // Food also quickens the step for a moment: any hero's way to win a
+        // Hero Cache's race without the Ranger's slide.
+        if (cd.eatSpeedSeconds) player.applySpeedBoost(cd.eatSpeedSeconds);
         break;
       }
       case 'fairyHeal':

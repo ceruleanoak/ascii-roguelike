@@ -2,6 +2,9 @@ import { COLORS, GRID } from '../game/GameConfig.js';
 import { isPotionIngredient } from './alchemy.js';
 import { INGREDIENTS } from './ingredients.js';
 
+// Seconds of quickened step (Player.applySpeedBoost) after eating food.
+const EAT_SPEED_SECONDS = 5;
+
 // Item types
 // The Shed Key's char, shared by the Errand reward and the Shed door check.
 export const SHED_KEY_CHAR = '⟜';
@@ -2253,6 +2256,7 @@ export const ITEMS = {
     type: ITEM_TYPES.CONSUMABLE,
     effect: 'heal',
     amount: 2,
+    eatSpeedSeconds: EAT_SPEED_SECONDS,
     oneShot: true,
     stackable: true, // shares one quick slot by count — see InventorySystem.mergeStackableConsumable
     autoTriggerHP: 0.18,
@@ -2267,6 +2271,7 @@ export const ITEMS = {
     type: ITEM_TYPES.CONSUMABLE,
     effect: 'heal',
     amount: 1,
+    eatSpeedSeconds: EAT_SPEED_SECONDS,
     oneShot: true,
     stackable: true, // shares one quick slot by count — see InventorySystem.mergeStackableConsumable
     color: '#e8d8c0'
@@ -2280,6 +2285,7 @@ export const ITEMS = {
     type: ITEM_TYPES.CONSUMABLE,
     effect: 'heal',
     amount: 3,
+    eatSpeedSeconds: EAT_SPEED_SECONDS,
     oneShot: true,
     stackable: true, // shares one quick slot by count — see InventorySystem.mergeStackableConsumable
     color: '#f0b080'
@@ -2320,6 +2326,7 @@ export const ITEMS = {
     type: ITEM_TYPES.CONSUMABLE,
     effect: 'heal',
     amount: 1,
+    eatSpeedSeconds: EAT_SPEED_SECONDS,
     oneShot: true,
     autoTriggerHP: 0,
     fireBerryLight: true,
@@ -3070,6 +3077,7 @@ export const ITEMS = {
     type: ITEM_TYPES.CONSUMABLE,
     effect: 'heal',
     amount: 2,
+    eatSpeedSeconds: EAT_SPEED_SECONDS,
     manualOnly: true,
     oneShot: true,
     stackable: true, // shares one quick slot by count — see InventorySystem.mergeStackableConsumable
@@ -3103,6 +3111,7 @@ export const ITEMS = {
     type: ITEM_TYPES.CONSUMABLE,
     effect: 'heal',
     amount: 1,
+    eatSpeedSeconds: EAT_SPEED_SECONDS,
     oneShot: true,
     stackable: true,
     feed: true,
@@ -3120,6 +3129,7 @@ export const ITEMS = {
     type: ITEM_TYPES.CONSUMABLE, bottle: true,
     effect: 'heal',
     amount: 3,
+    eatSpeedSeconds: EAT_SPEED_SECONDS,
     oneShot: true,
     leavesBottle: true,
     pawnValue: 0,
@@ -3136,6 +3146,7 @@ export const ITEMS = {
     type: ITEM_TYPES.CONSUMABLE,
     effect: 'heal',
     amount: 5,
+    eatSpeedSeconds: EAT_SPEED_SECONDS,
     overheal: 5,
     oneShot: true,
     stackable: true,
@@ -3154,6 +3165,7 @@ export const ITEMS = {
     type: ITEM_TYPES.CONSUMABLE,
     effect: 'heal',
     amount: 2,
+    eatSpeedSeconds: EAT_SPEED_SECONDS,
     oneShot: true,
     stackable: true,
     autoTriggerHP: 0.18,

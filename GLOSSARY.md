@@ -3656,14 +3656,17 @@ identity, not standard programming terms.
   Button opens for one held slide's run. Cyan's is watched, an open prize between two Sentry
   Eyes: the Rogue's hide gets past them. Gray's is a sealed or timed pocket with Sentry Eyes
   inside, and holds a Cache Blessing in place of an item. Red has none; its secrets lie under
-  its Push Rocks.
+  its Push Rocks. Each has a way in for any hero: a bomb opens the Bombable Wall, food eaten
+  before the race (a few seconds of quicker step) wins it on foot without a weapon in hand, and a
+  sight-blocking cloud laid across a Sentry Eye's gaze hides the player from it.
 - **In code:** the recipe's `heroCache` (`{ kinds, chance, watched?, prize? }`, kinds
   `HERO_CACHE_KINDS` in `dungeonGraphBuilder.js`); placed by `placeHeroCache`
   (`src/systems/dungeonHeroCaches.js`) from `DungeonFloorGenerator._placeHeroCache` on Entrance
   and corridor floors, and kept as `floor.heroCache`. A timed pocket also gives the floor a
   non-blink-passable `sealedRegions` rect, so the Mage can't blink into it.
   `DungeonPuzzleSystem.update` ticks it through `updateHeroCaches`. The prize is an elite-tier
-  item.
+  item. Food's quicker step is the `eatSpeedSeconds` field on its ITEMS entry, applied with
+  `Player.applySpeedBoost` by ConsumableTriggerSystem's `'heal'` effect.
 - **Not:** a Hiding Place (where the zone hides its keys); a Vault (blink-passable, locked);
   the Trial or Trap Room (side floors of their own).
 
