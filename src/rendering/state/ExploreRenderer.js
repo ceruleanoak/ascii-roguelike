@@ -988,13 +988,13 @@ export class ExploreRenderer {
         );
         this.renderer.fgCtx.restore();
       } else if (enemy.char === 'B') {
-        // Goblin Brute — hulking chief reads as visibly larger than its pack.
+        // Goblin Brute — his pack's G (displayChar), drawn big: size = tier.
         this.renderer.fgCtx.save();
         this.renderer.fgCtx.font = `${Math.round(GRID.CELL_SIZE * 1.8)}px 'Unifont', monospace`;
         this.renderer[drawMethod](
           enemy.position.x + GRID.CELL_SIZE / 2 + shakeX,
           enemy.position.y + GRID.CELL_SIZE / 2 + shakeY,
-          enemy.char,
+          enemy.displayChar,
           displayColor
         );
         this.renderer.fgCtx.restore();

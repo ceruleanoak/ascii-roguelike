@@ -759,6 +759,9 @@ export const ENEMIES = {
 
   'B': {
     char: 'B',
+    // Reads as his pack's letter, drawn big (size = tier, like the Giant
+    // Slime's huge o) — see Enemy.js's `displayChar` field.
+    displayChar: 'G',
     name: 'Goblin Brute',
     description: 'A hulking goblin chief. Bashes with a stone hammer and calls his pack.',
     spellDescription: 'RALLIES. CHARGES. SMASHES.',
