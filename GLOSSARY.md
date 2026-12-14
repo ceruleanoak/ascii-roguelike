@@ -2526,8 +2526,8 @@ identity, not standard programming terms.
   within six cells of it; berries a Shrub shakes loose don't tame. Feed the player didn't put
   down is just food: a rat that hasn't noticed the player goes and eats it and stays wild,
   breaking off the moment it spots the player. Carried in a quick slot, Feed makes wild rats
-  and crows Smitten. Feed can also have its own SPACE effect: Bread (⌬) has none, while the Sandwich
-  (☰, Bread + Meat) heals 3 when eaten. The Forest Berry (⁖) is Feed for rats alone: a 1-in-10
+  and crows Smitten. Feed can also have its own SPACE effect: Bread (⌬) heals 2 when eaten, the Sandwich
+  (☰, Bread + Meat) heals 5. The Forest Berry (⁖) is Feed for rats alone: a 1-in-10
   Shrub holds three of them, and crows pass them by.
 - **In code:** the `feed: true` flag on the item's data in `src/data/items.js`; test it with
   `isFeed(item)` (`src/systems/feed.js`), or `isCrowFeed(item)` for what a crow will eat

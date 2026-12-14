@@ -3055,7 +3055,7 @@ export const ITEMS = {
     potionModifier: 'primal'
   },
 
-  // Bread: SPACE eats it for +1 HP; SHIFT (TossSystem) throws it to the
+  // Bread: SPACE eats it for +2 HP; SHIFT (TossSystem) throws it to the
   // ground like any other armed consumable, which is the entire feeding
   // mechanic. Idle crows in the room — fed or not — seek the nearest
   // dropped bread; eating it flips them to 'fed' (won't flee player proximity)
@@ -3069,7 +3069,7 @@ export const ITEMS = {
     name: 'Bread',
     type: ITEM_TYPES.CONSUMABLE,
     effect: 'heal',
-    amount: 1,
+    amount: 2,
     manualOnly: true,
     oneShot: true,
     stackable: true, // shares one quick slot by count — see InventorySystem.mergeStackableConsumable
@@ -3135,7 +3135,7 @@ export const ITEMS = {
     name: 'Sandwich',
     type: ITEM_TYPES.CONSUMABLE,
     effect: 'heal',
-    amount: 3,
+    amount: 5,
     overheal: 5,
     oneShot: true,
     stackable: true,
