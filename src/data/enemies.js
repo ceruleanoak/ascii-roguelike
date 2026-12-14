@@ -1817,7 +1817,10 @@ export const ENEMIES = {
       damage: 2,
       status: 'freeze',
       statusDuration: 1.5,
-      deathDelay: 1.0
+      // Real seconds (EnemyUpdateSystem ticks dyingTimer with raw deltaTime).
+      // Walking out of the 56px circle from melee range takes ~0.7s at the
+      // armed walk (~89 px/s), so 1.0 left no time to notice the blink.
+      deathDelay: 1.8
     },
     elementalAffinity: {
       resistance: { 'stun': 0.6, 'poison': 0.8 },
