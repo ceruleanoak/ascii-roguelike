@@ -9,6 +9,8 @@ import { freezeExpiredTrailTile } from './IceTrail.js';
 import { enemyDistance, enemyInRadius, enemyVisualAnchor } from './enemyHitTest.js';
 
 const MAX_GOO_BLOBS = 20;
+// Each piece is a full physics entity, so the oldest leave when a floor piles up past this (#607).
+const MAX_DEBRIS = 150;
 const IDLE_ECHO_DURATION = 0.5; // seconds — must match the radius/alpha envelope in RestRenderer
 
 // A melee swing bats a settled goo blob along. GOO_BLOB_MAX_SPEED is a ceiling,
@@ -986,6 +988,9 @@ export class WorldEffectsSystem {
       piece.setCollisionMap(enemy.collisionMap);
       game.debris.push(piece);
       game.physicsSystem.addEntity(piece);
+    }
+    if (game.debris.length > MAX_DEBRIS) {
+      game.physicsSystem.removeEntities(game.debris.splice(0, game.debris.length - MAX_DEBRIS));
     }
   }
 

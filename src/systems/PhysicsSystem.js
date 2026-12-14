@@ -97,6 +97,13 @@ export class PhysicsSystem {
     }
   }
 
+  // Drop many entities at once (one pass, not an indexOf per entity).
+  removeEntities(list) {
+    if (!list.length) return;
+    const gone = new Set(list);
+    this.entities = this.entities.filter(e => !gone.has(e));
+  }
+
   clear() {
     this.entities = [];
   }

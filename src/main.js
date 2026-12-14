@@ -1824,6 +1824,8 @@ class Game {
     this.puddles = [];
     this.enemyShockwaves = [];
     this.sniperBeams = [];
+    // Debris pieces are physics entities too; left registered they keep simulating unseen (#607).
+    if (this.debris) this.physicsSystem.removeEntities(this.debris);
     this.debris = [];
     this.particles = [];
     this.steamClouds = [];
