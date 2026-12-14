@@ -99,6 +99,9 @@ export class GameOverRenderer {
     // same moment the "GAME OVER" text appears, rather than the two being
     // superimposed instantly.
     if (holdInterior) {
+      // Gray mist is surface scenery: drawn first, so the PiP's veil and
+      // panel cover it as they do in EXPLORE (ExploreRenderer's renderMist).
+      game.grayZoneSystem?.renderMistDeath(this.renderer.fgCtx, game);
       // Delegate to the matching interior overlay (hut/dungeon/maze — see
       // InteriorOverlay/ADR-0001) so the death explosion renders at the
       // correct PIP position instead of the frozen, empty surface room.
@@ -142,7 +145,7 @@ export class GameOverRenderer {
     // Gray zone: the mist swallows the death site — the vision hole lingers
     // over the body (death effects stay visible), then closes; the death text
     // waits until the mist has fully taken the field.
-    game.grayZoneSystem?.renderMistDeath(this.renderer.fgCtx, game);
+    if (!holdInterior) game.grayZoneSystem?.renderMistDeath(this.renderer.fgCtx, game);
     const mistSwallowing = game.grayZoneSystem?.isSwallowing() ?? false;
     if (mistSwallowing) return;
 

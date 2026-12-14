@@ -302,8 +302,10 @@ export class GrayZoneSystem {
   /**
    * Death-screen mist. While the swallow runs, the normal field renders with
    * its (shrinking) vision hole around the body so the death effects stay
-   * visible; once closed, the screen is only mist. Interior deaths skip the
-   * hole phase — player coords are interior-space — and cut to full mist.
+   * visible; once closed, the screen is only mist. An Interior death draws
+   * the same field over the surface Room (GameOverRenderer puts it under the
+   * PiP while the PiP holds), its hole at the door the player went in by
+   * (_surfacePosition) — the outside shown after the hold still wears its mist.
    */
   renderMistDeath(ctx, game) {
     if (game.currentRoom?.zone !== 'gray') return;
@@ -313,7 +315,6 @@ export class GrayZoneSystem {
       return;
     }
 
-    if (isInteriorActive(game)) return; // PiP owns the view until closed
     this.renderMist(ctx, game);
   }
 
