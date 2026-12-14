@@ -3669,10 +3669,11 @@ identity, not standard programming terms.
 ### Crusher Lane
 - **Definition:** A shortcut on a Green or Gray Dungeon floor: a straight tunnel one cell wide cut
   through a thick wall that the floor otherwise makes you walk round, every cell of it a
-  Crusher. All of a lane's Crushers close together on one beat, and between two closes there is
-  just time to cross in one held slide, so the Ranger takes the short way; walking or an armed
-  roll gets caught, and rolling empty-handed is the other heroes' way through. A lane is only
-  ever a shortcut: the way round always exists, at least 8 cells longer.
+  Crusher. A lane's Crushers close one after another, mouth to mouth, each 0.2s after the one
+  before, so a close ripples down the tunnel at about walking pace. Any hero crosses with timing:
+  walk in behind the ripple, or step in from the far mouth the moment it has passed; the beat
+  holds open long enough for a walk against it. A lane is only ever a shortcut: the way round
+  always exists, at least 8 cells longer.
 - **In code:** the recipe's `crusherLane` (`{ chance, crushers: [min, max] }`, Green and Gray);
   `placeCrusherLane` (`src/systems/dungeonCrusherLanes.js`) from
   `DungeonFloorGenerator._placeCrushers` on Entrance and corridor floors, kept in
@@ -3688,7 +3689,7 @@ identity, not standard programming terms.
 - **In code:** the recipe's `crusherDoorway` (`{ chance, count: [min, max], minBasement }`, Green and Gray);
   `placeCrusherDoorways` (`src/systems/dungeonCrusherLanes.js`) from
   `DungeonFloorGenerator._placeCrushers`, kept in `floor.crusherLanes` as one-Crusher lanes.
-- **Not:** a Crusher Lane (a tunnel cut as a shortcut, sized to one held slide); a Cache Door.
+- **Not:** a Crusher Lane (a tunnel cut as a shortcut, its Crushers closing in a ripple); a Cache Door.
 
 ### Crusher
 - **Definition:** One cell of a Crusher Lane or a Crusher Doorway: a pair of jaws set in the tunnel's walls. Its beat

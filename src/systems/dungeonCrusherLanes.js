@@ -5,11 +5,11 @@ import { BackgroundObject } from '../entities/BackgroundObject.js';
  * Crusher Lanes (GLOSSARY): a shortcut on a Green or Gray Dungeon floor. A straight
  * tunnel one cell wide is cut through a wall the floor would otherwise make
  * you walk around, and every cell of it is a Crusher, a pair of jaws set in
- * the tunnel's walls. All of a lane's Crushers close together, on one beat.
- * Between two closes there is just time to cross the lane in one held slide,
- * so the Ranger takes the shortcut and anyone walking takes the long way or a
- * hit. Whatever stands in a Crusher as it closes, the player or an enemy, is
- * hurt and left dizzy.
+ * the tunnel's walls. A lane's Crushers close one after another, near mouth
+ * to far mouth, each STAGGER_FRAMES after the one before, so a close ripples
+ * down the tunnel. Anyone can cross on time: walk in behind the ripple, or
+ * step in from the far mouth the moment it has passed. Whatever stands in a
+ * Crusher as it closes, the player or an enemy, is hurt and left dizzy.
  *
  * The beat is played in frames, not eased: OPEN (the jaws back in the walls)
  * for most of it, one READY step (the jaws out, the tell), then the two CRUSH
@@ -31,14 +31,18 @@ import { BackgroundObject } from '../entities/BackgroundObject.js';
 const FRAME = 0.1;
 const READY_FRAMES = 2;
 const CRUSH_FRAMES = 2;
-// The open part of the beat is sized like the Hero Cache race clock: the run
-// through the lane (its Crushers plus the cell stepped out onto) over
-// LANE_SPEED px/s, plus LANE_GRACE, and READY counts as open. From a
-// standing start at the mouth the Ranger's armed slide crosses 6 cells in
-// ~0.55s; walking armed takes ~1.2s, the quickest other armed roll ~0.87s and
-// the quickest empty-handed roll ~0.65s (lane-speed check, 2026-12-12).
-const LANE_SPEED = 160;
-const LANE_GRACE = 0.1;
+// Each Crusher in a lane closes this many frames after the one before it:
+// about one cell at the armed walk, so the ripple moves at walking pace.
+const STAGGER_FRAMES = 2;
+// The open part of the beat is sized for a walker against the ripple, the
+// harder way: in at the far mouth just after its close, then each cell nearer
+// the start closes a STAGGER sooner. That is the run through the lane (its
+// Crushers plus the cell stepped out onto) at WALK_SPEED px/s, plus the
+// stagger it walks into, plus LANE_GRACE; READY counts as open. Walking with
+// the ripple needs less. The armed walk is ~89 px/s (bug #493 measurement);
+// WALK_SPEED leaves room for a floor that slows it.
+const WALK_SPEED = 80;
+const LANE_GRACE = 0.4;
 // The way round must be at least this many cells longer than the lane.
 const SHORTCUT_GAIN = 8;
 // A Crusher Doorway's open part (frames). Walking through from a cell back,
@@ -166,7 +170,8 @@ export function placeCrusherDoorways(spec, opts) {
 // otherwise it is sized to the lane's length.
 function cutLane(lane, { collisionMap, backgroundObjects, phase, openFrames: fixedOpen = null }) {
   const cs = GRID.CELL_SIZE;
-  const window = ((lane.cells.length + 1) * cs) / LANE_SPEED + LANE_GRACE;
+  const window = ((lane.cells.length + 1) * cs) / WALK_SPEED
+    + (lane.cells.length - 1) * STAGGER_FRAMES * FRAME + LANE_GRACE;
   const openFrames = fixedOpen ?? Math.max(1, Math.round(window / FRAME) - READY_FRAMES);
   const beatFrames = openFrames + READY_FRAMES + CRUSH_FRAMES;
   const crushers = lane.cells.map(({ row, col }) => {
@@ -184,8 +189,10 @@ function cutLane(lane, { collisionMap, backgroundObjects, phase, openFrames: fix
     beatFrames,
     // Lanes on one floor don't share a beat.
     clock: phase * beatFrames * FRAME,
-    slam: 0,
-    struck: null, // the bodies hit by the close in progress
+    // Per Crusher, by index: how many closes it has made, and the bodies hit
+    // by its close in progress (null while it is open).
+    slams: crushers.map(() => 0),
+    struck: crushers.map(() => null),
   };
 }
 
@@ -215,9 +222,10 @@ function pathLength(collisionMap, backgroundObjects, a, b, rows, cols) {
   return null;
 }
 
-/** Which frame of the beat a lane is on: 'open' | 'ready' | 'crush1' | 'crush2'. */
-function frameOf(lane) {
-  const f = Math.floor(lane.clock / FRAME) % lane.beatFrames;
+/** Which frame of the beat a lane's i-th Crusher is on: 'open' | 'ready' | 'crush1' | 'crush2'. */
+function frameOf(lane, i) {
+  const n = lane.beatFrames;
+  const f = (((Math.floor(lane.clock / FRAME) - i * STAGGER_FRAMES) % n) + n) % n;
   if (f < lane.openFrames) return 'open';
   if (f < lane.openFrames + READY_FRAMES) return 'ready';
   return f === lane.openFrames + READY_FRAMES ? 'crush1' : 'crush2';
@@ -232,27 +240,28 @@ function inJaws(obj, body) {
 }
 
 /**
- * Advance the floor's Crusher Lanes: step each beat, paint the frame, and on
- * the first CRUSH frame of a beat hurt and daze whatever is in the jaws. A
- * body is struck once per close, even across both CRUSH frames.
+ * Advance the floor's Crusher Lanes: step each beat, paint each Crusher's
+ * frame, and on a Crusher's first CRUSH frame hurt and daze whatever is in
+ * its jaws. A body is struck once per close, even across both CRUSH frames.
  */
 export function updateCrusherLanes(game, floor, dt) {
   const lanes = floor.crusherLanes;
   if (!lanes?.length) return;
   for (const lane of lanes) {
     lane.clock += dt;
-    const frame = frameOf(lane);
-    for (const obj of lane.crushers) obj.crusherFrame = frame;
-    if (frame === 'open' || frame === 'ready') { lane.struck = null; continue; }
-    if (!lane.struck) {
-      lane.struck = new Set();
-      lane.slam++;
-      game.audioSystem?.playSFX?.('crusher_slam');
-    }
-    for (const obj of lane.crushers) {
+    lane.crushers.forEach((obj, i) => {
+      const frame = frameOf(lane, i);
+      obj.crusherFrame = frame;
+      if (frame === 'open' || frame === 'ready') { lane.struck[i] = null; return; }
+      if (!lane.struck[i]) {
+        lane.struck[i] = new Set();
+        lane.slams[i]++;
+        game.audioSystem?.playSFX?.('crusher_slam');
+      }
+      const struck = lane.struck[i];
       const player = game.player;
-      if (player && !lane.struck.has(player) && inJaws(obj, player)) {
-        lane.struck.add(player);
+      if (player && !struck.has(player) && inJaws(obj, player)) {
+        struck.add(player);
         const result = player.takeDamage(DAMAGE, { type: 'crush', cause: CAUSE, ignoresIframes: true });
         // Only a landed hit dazes: PlayerDamageSystem returns { damaged } for
         // one (true when it kills), and false or a dodge/block/immune note
@@ -260,14 +269,14 @@ export function updateCrusherLanes(game, floor, dt) {
         if (result?.damaged) player.applyStatusEffect('dizzy', DIZZY_SECONDS);
       }
       for (const enemy of floor.enemies ?? []) {
-        if (enemy.hp <= 0 || lane.struck.has(enemy) || !inJaws(obj, enemy)) continue;
-        lane.struck.add(enemy);
-        const hit = enemy.takeDamage(DAMAGE, `crusher:${lane.slam}`);
+        if (enemy.hp <= 0 || struck.has(enemy) || !inJaws(obj, enemy)) continue;
+        struck.add(enemy);
+        const hit = enemy.takeDamage(DAMAGE, `crusher:${i}:${lane.slams[i]}`);
         if (hit !== false) {
           game.combatSystem?.createDamageNumber(DAMAGE, enemy.position.x, enemy.position.y, '#ff4444');
           if (enemy.shouldApplyStatusEffect('dizzy')) enemy.applyStatusEffect('dizzy', DIZZY_SECONDS);
         }
       }
-    }
+    });
   }
 }
