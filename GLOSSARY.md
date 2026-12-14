@@ -154,8 +154,8 @@ identity, not standard programming terms.
 
 ### Flood Panel
 - **Definition:** A dark floor plate in a deep Maze, all but invisible until torch light (a
-  carried Torch or a lit Maze Torch fixture) reaches it. Each fires once when the player walks
-  onto it; a dodge roll passes over it. The first one fired opens the Wellspring and the flood
+  carried Torch or a lit Maze Torch fixture) reaches it. Each fires once when the player steps on
+  its middle (the centre half of the cell); a dodge roll passes over it. The first one fired opens the Wellspring and the flood
   rises there — never at the panel — spreading cell by cell along the corridors as deep water
   until the Maze is full; each later one speeds the spread. The flood snuffs every Maze Torch
   fixture it reaches and, being deep water, DOUSES a carried Torch.

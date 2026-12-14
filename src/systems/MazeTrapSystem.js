@@ -46,6 +46,7 @@ const CS = GRID.CELL_SIZE;
 export const MAZE_TRAP_MIN_DEPTH = 6;
 
 const FLOOD_PANEL_COUNT    = 3;
+const FLOOD_PANEL_PRESS_HALF = CS / 4; // player centre within this of the panel centre presses it
 const FLOOD_PANEL_MIN_DIST = 4;    // corridor steps from the entrance — not underfoot on arrival
 const FLOOD_BASE_RATE      = 2;    // cells flooded per second once the Wellspring opens
 const FLOOD_RATE_MULT      = 1.75; // each later Flood Panel multiplies the rate
@@ -131,10 +132,14 @@ export class MazeTrapSystem {
   _checkFloodPanels(mi) {
     const player = this.game.player;
     if (player.dodgeRoll?.active) return; // a roll passes over a panel
-    const col = Math.floor((player.position.x + CS / 2) / CS);
-    const row = Math.floor((player.position.y + CS / 2) / CS);
+    const px = player.position.x + CS / 2;
+    const py = player.position.y + CS / 2;
     for (const panel of mi.floodPanels) {
-      if (panel.triggered || panel.col !== col || panel.row !== row) continue;
+      if (panel.triggered) continue;
+      // Only the panel's middle presses it: a roll that ends on its edge, or
+      // a step that clips a corner, doesn't fire it.
+      if (Math.abs(px - (panel.col * CS + CS / 2)) > FLOOD_PANEL_PRESS_HALF
+        || Math.abs(py - (panel.row * CS + CS / 2)) > FLOOD_PANEL_PRESS_HALF) continue;
       panel.triggered = true;
       const { flood } = mi;
       if (flood.open) {
