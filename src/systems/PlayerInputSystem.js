@@ -133,7 +133,11 @@ export const PlayerInputSystem = {
       ?? (PHYSICS.PLAYER_ACCELERATION * player.getSprintMultiplier());
     const baseAcceleration = accelBase;
     const batAccel = player.batFormTimer > 0 ? 1.8 : 1.0; // Bat form: noticeably faster acceleration
-    const acceleration = baseAcceleration * (1 + player.speedBoost - player.speedPenalty) * batAccel;
+    // A timed speed boost (Speed Potion, food) scales acceleration as well as
+    // the cap: friction holds walking well under the cap, so raising only the
+    // cap changed nothing on foot (#493). Bat form keeps its own batAccel.
+    const boostAccel = player.speedBoostTimer > 0 && !(player.batFormTimer > 0) ? player.speedBoostMultiplier : 1;
+    const acceleration = baseAcceleration * (1 + player.speedBoost - player.speedPenalty) * batAccel * boostAccel;
     let targetAx = 0;
     let targetAy = 0;
 

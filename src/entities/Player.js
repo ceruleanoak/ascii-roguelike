@@ -7,6 +7,9 @@ import { PlayerInputSystem } from '../systems/PlayerInputSystem.js';
 import { initParry } from './enemyMechanics/ParryMechanic.js';
 import { pickupIntoLoadout } from '../systems/characterLoadout.js';
 
+// A timed speed boost's multiplier on walking speed and top speed.
+const SPEED_BOOST_MULTIPLIER = 1.5;
+
 const INVULNERABILITY_DURATION = 1.0;
 const BLINK_FREQUENCY = 0.1;
 const SPAWN_FADE_DURATION = 0.9;
@@ -205,7 +208,7 @@ export class Player {
 
     // Timed buffs
     this.speedBoostTimer = 0;
-    this.speedBoostMultiplier = 1.5;
+    this.speedBoostMultiplier = SPEED_BOOST_MULTIPLIER;
     this.firingSlowTimer = 0; // Slows movement while/just after firing a gun
     this.batFormTimer = 0; // Shadow Robe: 2-second bat form (char → '^', speed boost)
     // Luck: passive when Lucky Coin is equipped (luckActive), permanent at half-power
@@ -406,7 +409,12 @@ export class Player {
   isBurning() { return this.statusEffects.burn.active; }
   isPoisoned() { return this.statusEffects.poison.active; }
 
-  applySpeedBoost(duration) { this.speedBoostTimer = Math.max(this.speedBoostTimer, duration); }
+  // A timed speed boost (Speed Potion, food). Sets the multiplier too, since
+  // the Shadow Robe's bat form leaves its own 2.5 behind on the same timer.
+  applySpeedBoost(duration, multiplier = SPEED_BOOST_MULTIPLIER) {
+    this.speedBoostTimer = Math.max(this.speedBoostTimer, duration);
+    this.speedBoostMultiplier = multiplier;
+  }
   applyStoneSkin(duration) {
     this.stoneSkinTimer = Math.max(this.stoneSkinTimer, duration);
   }
