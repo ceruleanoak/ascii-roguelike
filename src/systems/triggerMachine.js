@@ -44,7 +44,7 @@ import { readWatcherEye } from './WatcherEye.js';
 //           'permanent'.
 export function readTrigger(trigger, dt, player, companions = [], world = null) {
   if (trigger.kind === 'push') return readPushRock(trigger, dt, player, world);
-  if (trigger.kind === 'eye') return readWatcherEye(trigger, dt, player);
+  if (trigger.kind === 'eye') return readWatcherEye(trigger, dt, player, world);
 
   if (trigger.kind === 'switch') {
     const hit = !!trigger.glitterHit;
@@ -107,7 +107,8 @@ export function setTriggerVisual(trigger, active) {
  * like the rocks around it. And the Watcher Eye paints itself, because it has
  * three looks (open, shut, struck) where a switch has two.
  *
- * `world` is passed through to the 'push' read only (see readPushRock).
+ * `world` is passed through to the 'push' read (see readPushRock) and the
+ * 'eye' read, which takes its sight-blocking `clouds` (see WatcherEye.sees).
  */
 export function tickTriggers(triggers, dt, player, companions = [], world = null) {
   for (const trigger of triggers) {

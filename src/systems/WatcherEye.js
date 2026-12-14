@@ -1,5 +1,6 @@
 import { GRID } from '../game/GameConfig.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
+import { isInteriorActive } from './PlaneSystem.js';
 
 /**
  * WatcherEye — the Watcher Eye trigger kind ('eye'): an eye set in front of a
@@ -73,7 +74,7 @@ export function createWatcherEye(col, row) {
  * triggerMachine's per-kind read for 'eye'. True on the frame a strike lands
  * on it open — a one-time pulse, held forever by the permanent activation.
  */
-export function readWatcherEye(eye, dt, player) {
+export function readWatcherEye(eye, dt, player, world = null) {
   if (eye.active) return false;
   if (eye.eyeStruck) {
     eye.eyeStruck = false;
@@ -82,7 +83,7 @@ export function readWatcherEye(eye, dt, player) {
     return true;
   }
 
-  if (sees(eye, player)) {
+  if (sees(eye, player, { clouds: world?.clouds })) {
     eye.eyeAwayTimer = 0;
     eye.eyeWatchTimer += dt;
     if (!eye.eyeShut && eye.eyeWatchTimer >= REACT_SECONDS) {
@@ -115,20 +116,46 @@ export function strikeWatcherEye(obj, byPlayer) {
 
 /**
  * Whether an eye at `eye.position` sees the player: within `cells` (cell
- * centre to cell centre) and not hidden or cloaked, the exemptions
- * enemyVision gives. A Watcher Eye is blind to a roll too, which is what
- * makes it a mastery gate; a Sentry Eye (dungeonHeroCaches.js) passes
- * `seesRolls`, so only the Cyan hide gets by it.
+ * centre to cell centre), not hidden or cloaked, the exemptions enemyVision
+ * gives, and with no sight-blocking cloud on the line between them. A Watcher
+ * Eye is blind to a roll too, which is what makes it a mastery gate; a Sentry
+ * Eye (dungeonHeroCaches.js) passes `seesRolls`, so only the Cyan hide gets
+ * by it — or a cloud laid across its gaze.
+ *
+ * `clouds` are `game.steamClouds` ({x, y, radius}): steam, the Smoke Bomb's
+ * smoke and the Bloom Mantle's pollen, the clouds that already block enemy
+ * sight in enemyVision.hasVision. Any hero can lay one, which is what makes a
+ * cloud the cross-hero way past an eye. Explosion smoke and dust are particles
+ * and block nothing, as they block no enemy. The caller passes only the
+ * clouds of the eye's own world (eyeClouds).
  */
-export function sees(eye, player, { cells = NOTICE_CELLS, seesRolls = false } = {}) {
+export function sees(eye, player, { cells = NOTICE_CELLS, seesRolls = false, clouds = null } = {}) {
   if (!player?.position) return false;
   if (player.hidden || player.mossCloakActive) return false;
   if (!seesRolls && player.dodgeRoll?.active) return false;
   const cs = GRID.CELL_SIZE;
-  const dx = (player.position.x + cs / 2) - (eye.position.x + cs / 2);
-  const dy = (player.position.y + cs / 2) - (eye.position.y + cs / 2);
+  const ex = eye.position.x + cs / 2, ey = eye.position.y + cs / 2;
+  const px = player.position.x + cs / 2, py = player.position.y + cs / 2;
+  const dx = px - ex, dy = py - ey;
   const reach = cells * cs;
-  return dx * dx + dy * dy <= reach * reach;
+  if (dx * dx + dy * dy > reach * reach) return false;
+  return !clouds?.some(cloud => segmentMeetsCircle(ex, ey, px, py, cloud.x, cloud.y, cloud.radius));
+}
+
+/** The sight-blocking clouds in the world the player stands in: an
+ * Interior's (tagged hutPlane) or the surface Room's. */
+export function eyeClouds(game) {
+  const inside = isInteriorActive(game);
+  return (game.steamClouds ?? []).filter(cloud => !!cloud.hutPlane === inside);
+}
+
+// Whether the segment (ax, ay)–(bx, by) passes within r of (cx, cy).
+function segmentMeetsCircle(ax, ay, bx, by, cx, cy, r) {
+  const sx = bx - ax, sy = by - ay;
+  const lenSq = sx * sx + sy * sy;
+  const t = lenSq ? Math.max(0, Math.min(1, ((cx - ax) * sx + (cy - ay) * sy) / lenSq)) : 0;
+  const qx = ax + sx * t - cx, qy = ay + sy * t - cy;
+  return qx * qx + qy * qy <= r * r;
 }
 
 function paintEye(eye, struck = false) {

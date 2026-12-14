@@ -2,7 +2,7 @@ import { GRID } from '../game/GameConfig.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
 import { Item } from '../entities/Item.js';
 import { readTrigger, setTriggerVisual, overlapsCell } from './triggerMachine.js';
-import { sees } from './WatcherEye.js';
+import { eyeClouds, sees } from './WatcherEye.js';
 import { generateEnemyDrops, isIngredient, ITEMS } from '../data/items.js';
 
 /**
@@ -367,7 +367,10 @@ export function updateHeroCaches(game, floor, dt) {
     return flashes;
   }
 
-  if (entry.eyes.length && entry.eyes.some(eye => sees(eye, player, { cells: entry.sentry.cells, seesRolls: true }))) {
+  // A cloud laid across an eye's gaze (smoke, steam, pollen) hides the
+  // player from it: any hero's way past a watched cache (WatcherEye.sees).
+  const clouds = entry.eyes.length ? eyeClouds(game) : null;
+  if (entry.eyes.length && entry.eyes.some(eye => sees(eye, player, { cells: entry.sentry.cells, seesRolls: true, clouds }))) {
     entry.eyeWatch += dt;
     if (entry.eyeWatch >= entry.sentry.react) {
       loseCache(game, entry, floor);

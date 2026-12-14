@@ -3320,7 +3320,8 @@ identity, not standard programming terms.
 - **Definition:** The red roll Barricade's trigger: an eye in the lane in front of a sealed plug.
   It shuts when it sees the player come within three cells, and a melee blow on it while it is
   open is the only thing that lifts the plug. It does not see a player who is rolling, hidden by
-  the Cyan roll or wearing the Moss Cloak. So the dagger's roll-end stab is the answer, and so is
+  the Cyan roll or wearing the Moss Cloak, nor one behind a sight-blocking cloud (steam, the
+  Smoke Bomb's smoke, Bloom Mantle pollen). So the dagger's roll-end stab is the answer, and so is
   walking up unseen. Once shut, it opens again only after the player has been out of its sight
   for a second. Shots, thrown weapons, bombs and rolling rocks leave no mark on it.
 - **In code:** trigger kind `'eye'` (`triggerMachine.readTrigger` → `readWatcherEye`), built by
@@ -3705,11 +3706,13 @@ identity, not standard programming terms.
 
 ### Sentry Eye
 - **Definition:** An eye that guards a Hero Cache's prize. It sees the player within a few cells,
-  rolling or not, and only hiding or the Moss Cloak gets by it. Held in view a moment, the
+  rolling or not, and only hiding, the Moss Cloak or a sight-blocking cloud laid across its gaze
+  (steam, smoke, pollen: any hero's way past) gets by it. Held in view a moment, the
   prize is gone and the eyes cry out, waking anything Asleep on the floor and sending every
   enemy to where the player was seen.
 - **In code:** the `sentry_eye` Background Object variant (`o`); `sees(eye, player, { cells,
-  seesRolls: true })` from `WatcherEye.js`; `SENTRY.watched` / `SENTRY.gray` (notice cells,
+  seesRolls: true, clouds })` from `WatcherEye.js`, with `eyeClouds(game)` (the world's
+  `game.steamClouds`); `SENTRY.watched` / `SENTRY.gray` (notice cells,
   react seconds) in `dungeonHeroCaches.js`; `raiseAlarm` calls `EnemyStateMachine.noteAlarm()`
   (Dormant's `asleep` wakes on it) and sets each enemy's last known position.
 - **Not:** the Watcher Eye (a red Barricade's trigger, blind to a roll).

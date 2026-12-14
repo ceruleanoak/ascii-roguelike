@@ -6,7 +6,7 @@ import { isExitLetterTile } from './ExitSystem.js';
 import { createBurstParticles } from './WorldEffectsSystem.js';
 import { isCellProtected } from './roomFeatures.js';
 import { createPushRock } from './PushRock.js';
-import { createWatcherEye } from './WatcherEye.js';
+import { createWatcherEye, eyeClouds } from './WatcherEye.js';
 import { markDeepLava } from './DeepLava.js';
 
 // Barricades stay out of the first two depths of a zone: the shape has to be
@@ -622,7 +622,8 @@ export class BarricadeSystem {
         collisionMap: room.collisionMap,
         backgroundObjects: room.backgroundObjects,
         isReserved: isExitLetterTile,
-        onMove: () => this.game.renderer?.markBackgroundDirty?.()
+        onMove: () => this.game.renderer?.markBackgroundDirty?.(),
+        clouds: eyeClouds(this.game)
       };
       if (tickTriggers(barricade.triggers, deltaTime, this.game.player, this.game.companionSystem.companions(), world)) {
         this._lift(room, barricade);
