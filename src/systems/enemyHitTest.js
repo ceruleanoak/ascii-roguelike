@@ -31,7 +31,8 @@ export function enemyOverlapsBox(enemy, box) {
 // position (the hitbox's top-left), 'center' the middle of its width/height,
 // 'hitbox' the middle of its getHitbox() rect (the boomerang's seek), a
 // number an offset added to both axes of the position (the consumables'
-// historic +20).
+// historic +20). 'box' (enemyNearestPoint only) the nearest point of its
+// getHitbox() rect — for a walker that must stand at a big body's edge.
 function anchorPoint(enemy, anchor) {
   if (anchor === 'hitbox') {
     const box = enemy.getHitbox();
@@ -64,6 +65,12 @@ function nearestInBox(box, x, y) {
  * when its rect is already out of reach.
  */
 export function enemyNearestPoint(enemy, x, y, anchor = 'corner', maxDist = Infinity) {
+  if (!enemy.overlapsBox && anchor === 'box') {
+    // The nearest point of its hitbox: a body bigger than one cell (the
+    // Giant Slime's goo) is met at its edge, not at its top-left corner.
+    const p = nearestInBox(enemy.getHitbox(), x, y);
+    return { x: p.x, y: p.y, dist: Math.hypot(p.x - x, p.y - y) };
+  }
   if (!enemy.overlapsBox) {
     const p = anchorPoint(enemy, anchor);
     return { x: p.x, y: p.y, dist: Math.hypot(p.x - x, p.y - y) };

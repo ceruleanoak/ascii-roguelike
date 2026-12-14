@@ -43,7 +43,12 @@ const SPEED = 110;                         // > wild rat (50) so it catches up a
 // rat reliably lands the opening hit on whatever it engages. Cooldown itself
 // is on the long side so DPS stays modest, especially in packs: at 0.35s the
 // rats trivialized fights once you had 3+ companions.
-const ATTACK_RANGE = GRID.CELL_SIZE * 1.75;
+// Measured from the rat's centre to the nearest edge of the target's hitbox
+// ('box' anchor), so a big body (Giant Slime) is bitten from outside it.
+const ATTACK_RANGE = GRID.CELL_SIZE * 1.25;
+// Closer than this to the hitbox edge (or inside it) the rat is in the body:
+// it steps back out before biting.
+const BODY_CLEARANCE = GRID.CELL_SIZE * 0.5;
 const ATTACK_COOLDOWN = 1.2;
 const ATTACK_DAMAGE = 1;
 const AGGRO_RANGE = GRID.CELL_SIZE * 9;    // slightly broader than wild rat
@@ -326,7 +331,8 @@ export class NPCRat {
       if (e.tamed) continue;
       if (e.hp <= 0 || e.isDying) continue;
       if ((e.plane ?? 0) !== this.plane) continue;
-      const d = enemyDistance(e, this.position.x, this.position.y) ** 2;
+      const c = this._centre();
+      const d = enemyDistance(e, c.x, c.y, 'box') ** 2;
       if (d < bestDistSq) { bestDistSq = d; best = e; }
     }
     return best;
@@ -334,13 +340,28 @@ export class NPCRat {
 
   _chaseAndAttack(deltaTime) {
     const t = this.target;
-    // Its nearest point — a Great Hand's art rather than its frame (enemyHitTest).
-    const aim = enemyNearestPoint(t, this.position.x, this.position.y);
-    const dist = aim.dist || 1;
+    // Its nearest point — a Great Hand's art rather than its frame, a big
+    // body's edge rather than its corner (enemyHitTest 'box').
+    const c = this._centre();
+    const aim = enemyNearestPoint(t, c.x, c.y, 'box');
+    const dist = aim.dist;
 
+    if (dist < BODY_CLEARANCE) {
+      // In the body — back out, away from its middle, before biting.
+      const box = t.getHitbox?.() ?? { x: t.position.x, y: t.position.y, width: GRID.CELL_SIZE, height: GRID.CELL_SIZE };
+      let ax = c.x - (box.x + box.width / 2), ay = c.y - (box.y + box.height / 2);
+      const len = Math.hypot(ax, ay) || 1;
+      ax /= len; ay /= len;
+      this._steer(this.position.x + ax * GRID.CELL_SIZE * 2, this.position.y + ay * GRID.CELL_SIZE * 2, SPEED);
+      return null;
+    }
     if (dist > ATTACK_RANGE) {
       // Approach
-      this._steer(aim.x, aim.y, SPEED);
+      // Aim the rat's centre a cell short of the edge, on its own side, so
+      // it arrives outside the body rather than half inside it.
+      const ux = (c.x - aim.x) / dist, uy = (c.y - aim.y) / dist;
+      const half = GRID.CELL_SIZE / 2;
+      this._steer(aim.x + ux * GRID.CELL_SIZE - half, aim.y + uy * GRID.CELL_SIZE - half, SPEED);
       return null;
     }
     // In range — stand and bite
@@ -367,6 +388,10 @@ export class NPCRat {
     const d = Math.hypot(point.x - this.position.x, point.y - this.position.y);
     if (d > HOLD_RADIUS) this._steer(point.x, point.y, SPEED * FOLLOW_SPEED_MULT);
     else this._halt();
+  }
+
+  _centre() {
+    return { x: this.position.x + GRID.CELL_SIZE / 2, y: this.position.y + GRID.CELL_SIZE / 2 };
   }
 
   _halt() {
