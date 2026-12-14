@@ -14,6 +14,7 @@ import { PHYSICS } from '../game/GameConfig.js';
 import { WEAPON_TYPES } from '../data/items.js';
 import { attackHitsBox, isSweptStrike } from '../game/Telegraph.js';
 import { inSamePlane } from './PlaneSystem.js';
+import { dodgeWord } from './DamageNumberQueue.js';
 
 // Weapon behavior that lives in player-bound systems (MagicSystem's mana
 // meter, the bat-charge ticker in main.js, the charge-hammer
@@ -133,7 +134,7 @@ export function resolveAttacksOn(game, body, { projectiles, melee, resolved, ski
 export function reportHit(game, body, result, damage, from, knockbackForce) {
   const cs = game.combatSystem;
   const { x, y } = body.position;
-  if (result?.dodged) cs.createDamageNumber(result.lucky ? 'LUCKY DODGE' : 'DODGE', x, y, result.lucky ? '#ffff66' : '#ffff00');
+  if (result?.dodged) cs.createDamageNumber(dodgeWord(result), x, y, result.lucky ? '#ffff66' : '#ffff00');
   else if (result?.blocked) cs.createDamageNumber(result.guard ?? 'BLOCK', x, y, '#aaaaaa');
   else if (result?.immune) cs.createDamageNumber('IMMUNE', x, y, '#00ffff');
   else {

@@ -11,6 +11,12 @@ import { GRID } from '../game/GameConfig.js';
 
 const STAGGER = 0.5;
 
+// The word a dodged hit floats over the player: a dodge that carries its own
+// word (the Ranger's slide: SWERVE) shows it, otherwise LUCKY DODGE or DODGE.
+export function dodgeWord(result) {
+  return result.word ?? (result.lucky ? 'LUCKY DODGE' : 'DODGE');
+}
+
 // Shared dodge/block/reflect damage-number reporting for enemy-initiated hits
 // that bypass the standard attack-object pipeline (sap, sniper beam/dagger).
 // Numbers spawn a cell above the player's head (not at player.position, which
@@ -28,7 +34,7 @@ const STAGGER = 0.5;
 export function reportDamageResult(combatSystem, result, fallbackDamage, player, opts = {}) {
   const dmgY = player.position.y - GRID.CELL_SIZE;
   if (result.dodged) {
-    queueDamageNumber(combatSystem, player, result.lucky ? 'LUCKY DODGE' : 'DODGE',
+    queueDamageNumber(combatSystem, player, dodgeWord(result),
                        player.position.x, dmgY, result.lucky ? '#ffff66' : '#ffff00');
   } else if (result.blocked) {
     queueDamageNumber(combatSystem, player, 'BLOCK', player.position.x, dmgY, '#aaaaaa');

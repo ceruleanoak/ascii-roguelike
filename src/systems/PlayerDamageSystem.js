@@ -9,6 +9,7 @@
 // pattern of a system operating directly on the player it's passed.
 import { PlayerParry, PARRY_REFLECT_FRACTION } from '../entities/enemyMechanics/ParryMechanic.js';
 import { ENEMIES } from '../data/enemies.js';
+import { CHARACTER_TYPES } from '../data/characters.js';
 import { ARMOR_TRAINING } from '../data/items.js';
 
 // What the Weapons Master's Armor Training adds to `kind` ('dodge' chance or
@@ -72,6 +73,11 @@ export const PlayerDamageSystem = {
     // so its prefix wins on overlap.
     if (player.luckDodgeBonus > 0 && Math.random() < player.luckDodgeBonus) {
       return { dodged: true, lucky: true };
+    }
+    // The Ranger's held slide has no i-frames; instead a hit sometimes misses it.
+    const slide = player.continuousRollActive && CHARACTER_TYPES[player.characterType];
+    if (slide?.slideDodgeChance > 0 && Math.random() < slide.slideDodgeChance) {
+      return { dodged: true, lucky: false, word: slide.slideDodgeWord };
     }
     // A source that ignores armor (damageSource.ignoresArmor, the Grasp's
     // Fingers) skips armor's dodge roll here and every cut below.

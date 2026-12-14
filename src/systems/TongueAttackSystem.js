@@ -1,6 +1,7 @@
 import { GRID } from '../game/GameConfig.js';
 import { charmTargetOf } from './charmHits.js';
 import { enemyVisualAnchor } from './enemyHitTest.js';
+import { dodgeWord } from './DamageNumberQueue.js';
 
 // Frog tongue attacks: extend → hold → retract. Extracted out of
 // CombatSystem.js (which still owns spawning via createEnemyAttack and all
@@ -100,7 +101,7 @@ export class TongueAttackSystem {
                 return { playerDead: true, objectEffects: cs.objectDestroyEvents.splice(0), impactEffects: cs.impactEffects.splice(0), newSteamClouds: cs.newSteamClouds.splice(0), polymorphEvents: cs.polymorphEvents.splice(0) };
               }
               if (result?.dodged) {
-                cs.createDamageNumber(result.lucky ? 'LUCKY DODGE' : 'DODGE',
+                cs.createDamageNumber(dodgeWord(result),
                                         player.position.x, player.position.y,
                                         result.lucky ? '#ffff66' : '#ffff00');
               } else if (result !== false) {

@@ -12,7 +12,7 @@ import { SniperMechanic } from '../entities/enemyMechanics/SniperMechanic.js';
 import { ThiefMechanic } from '../entities/enemyMechanics/ThiefMechanic.js';
 import { ReflectShieldMechanic } from '../entities/enemyMechanics/ReflectShieldMechanic.js';
 import { ParryMechanic, PARRY_REFLECT_FRACTION } from '../entities/enemyMechanics/ParryMechanic.js';
-import { queueDamageNumber as queueDamageNumberImpl, ageDamageTextQueue, reportDamageResult as reportDamageResultImpl } from './DamageNumberQueue.js';
+import { queueDamageNumber as queueDamageNumberImpl, ageDamageTextQueue, reportDamageResult as reportDamageResultImpl, dodgeWord } from './DamageNumberQueue.js';
 import { applyTargetOverrides as applyTargetOverridesImpl } from './enemyTargeting.js';
 import { updateEnemyMeleeAttack, resolveEnemyAttack, attackHitsBox, retireAfterTest } from '../game/Telegraph.js';
 import { conductElectricity as conductElectricityImpl } from './ElectricConduction.js';
@@ -1372,7 +1372,7 @@ export class CombatSystem {
         } else {
           // Handle special results
           if (result.dodged) {
-            this.createDamageNumber(result.lucky ? 'LUCKY DODGE' : 'DODGE',
+            this.createDamageNumber(dodgeWord(result),
                                     player.position.x, player.position.y,
                                     result.lucky ? '#ffff66' : '#ffff00');
           } else if (result.blocked) {
@@ -1489,7 +1489,7 @@ export class CombatSystem {
 
               // Handle special results
               if (result.dodged) {
-                this.createDamageNumber(result.lucky ? 'LUCKY DODGE' : 'DODGE',
+                this.createDamageNumber(dodgeWord(result),
                                         player.position.x, player.position.y,
                                         result.lucky ? '#ffff66' : '#ffff00');
               } else if (result.blocked) {
