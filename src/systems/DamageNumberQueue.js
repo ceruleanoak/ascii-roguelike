@@ -11,10 +11,9 @@ import { GRID } from '../game/GameConfig.js';
 
 const STAGGER = 0.5;
 
-// The word a dodged hit floats over the player: a dodge that carries its own
-// word (the Ranger's slide: SWERVE) shows it, otherwise LUCKY DODGE or DODGE.
+// The word a dodged hit floats over the player: LUCKY DODGE for luck's roll, else DODGE.
 export function dodgeWord(result) {
-  return result.word ?? (result.lucky ? 'LUCKY DODGE' : 'DODGE');
+  return result.lucky ? 'LUCKY DODGE' : 'DODGE';
 }
 
 // Shared dodge/block/reflect damage-number reporting for enemy-initiated hits

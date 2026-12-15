@@ -74,17 +74,15 @@ export const PlayerDamageSystem = {
     if (player.luckDodgeBonus > 0 && Math.random() < player.luckDodgeBonus) {
       return { dodged: true, lucky: true };
     }
-    // The Ranger's held slide has no i-frames; instead a hit sometimes misses it.
-    const slide = player.continuousRollActive && CHARACTER_TYPES[player.characterType];
-    if (slide?.slideDodgeChance > 0 && Math.random() < slide.slideDodgeChance) {
-      return { dodged: true, lucky: false, word: slide.slideDodgeWord };
-    }
     // A source that ignores armor (damageSource.ignoresArmor, the Grasp's
-    // Fingers) skips armor's dodge roll here and every cut below.
+    // Fingers) skips armor's share of the dodge roll here and every cut below.
     const armored = !damageSource.ignoresArmor;
     // Armor Training's dodge stacks onto the worn armor's.
-    const dodgeChance = player.dodgeChance + armorTrainingBonus(player, 'dodge');
-    if (armored && dodgeChance > 0 && Math.random() < dodgeChance) {
+    // The Ranger's held slide has no i-frames; it adds its own dodge chance instead,
+    // which armor-ignoring hits don't skip (it isn't armor's).
+    const slide = player.continuousRollActive ? CHARACTER_TYPES[player.characterType]?.slideDodgeChance ?? 0 : 0;
+    const dodgeChance = (armored ? player.dodgeChance + armorTrainingBonus(player, 'dodge') : 0) + slide;
+    if (dodgeChance > 0 && Math.random() < dodgeChance) {
       return { dodged: true, lucky: false };
     }
 

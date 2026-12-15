@@ -20,10 +20,8 @@ export const CHARACTER_TYPES = {
     // invulnerability at any point, so distance is the only defense it offers.
     rollInvulnerable: false,
     rollIframes: 0,
-    // ...but while the held slide runs, a hit has this chance to miss outright
-    // (PlayerDamageSystem), shown with slideDodgeWord over the player.
+    // ...but while the held slide runs, it adds this dodge chance (PlayerDamageSystem).
     slideDodgeChance: 0.1,
-    slideDodgeWord: 'SWERVE',
     actionCooldownMax: 2.5,   // Shared cooldown for attacks and dodge roll
     // A hit on an enemy that hasn't detected the player is a guaranteed crit
     // (CritRoll.rollCrit); one on an enemy that has takes this penalty.
