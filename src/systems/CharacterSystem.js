@@ -108,8 +108,9 @@ export class CharacterSystem {
     if (!player.isStaffBlocking) return;
     player.isStaffBlocking = false;
 
-    const room = this.game.currentRoom;
-    if (room && room.enemies) {
+    // The player's own layer: inside a hut or dungeon floor, its enemies.
+    const enemies = this.game._activeEnemies?.() || [];
+    if (enemies.length) {
       const C = GRID.CELL_SIZE;
       const px = player.position.x + C / 2;
       const py = player.position.y + C / 2;
@@ -118,7 +119,7 @@ export class CharacterSystem {
       const radiusSq = radius * radius;
       const force = 250; // ~1 cell of knockback at default 0.2s duration
 
-      for (const enemy of room.enemies) {
+      for (const enemy of enemies) {
         if (!enemy || enemy.dead) continue;
         const ex = enemy.position.x + (enemy.width || C) / 2;
         const ey = enemy.position.y + (enemy.height || C) / 2;
