@@ -585,6 +585,18 @@ export const RESET_REGISTRY = [
     why: 'Wings give one guaranteed dodge per room; a new room gives it back.',
   },
   {
+    path: 'player.damageBonusTimer',
+    scope: 'room',
+    value: 0,
+    why: 'Battle Elixir damage lasts until room exit (its timer is Infinity).',
+  },
+  {
+    path: 'player.damageBonusAmount',
+    scope: 'room',
+    value: 0,
+    why: 'Pairs with player.damageBonusTimer.',
+  },
+  {
     path: 'consumeSystem.reset',
     scope: 'room',
     call: (game) => game.consumeSystem.reset(),

@@ -397,8 +397,10 @@ export class ConsumableTriggerSystem {
         return false;
       }
       case 'damageBuff': {
+        // A permanentUntilRoomExit buff (Battle Elixir) has no duration, so the
+        // old duration gate refused even a manual drink (inbox 2026-12-14).
+        if (manual) return { windup: THROW_DURATION, effectType: 'damageBuff' };
         if (cd.duration && !cd.passive) {
-          if (manual) return { windup: THROW_DURATION, effectType: 'damageBuff' };
           const px = player.position.x + 20, py = player.position.y + 20;
           for (const enemy of enemies) {
             if (enemyDistance(enemy, px, py, 20) <= (cd.autoTrigger?.range ?? 80)) {
@@ -525,7 +527,21 @@ export class ConsumableTriggerSystem {
       }
       case 'damageBuff': {
         const p = params();
-        player.applyDamageBuff(cd.duration, p?.damageBonus ?? cd.damageBonus ?? 2);
+        // Until room exit: an endless timer the room Reset Scope clears
+        // (player.damageBonusTimer in RESET_REGISTRY).
+        const duration = cd.duration ?? (cd.permanentUntilRoomExit ? Infinity : 8);
+        player.applyDamageBuff(duration, p?.damageBonus ?? cd.damageBonus ?? 2);
+        const cs = this.game.combatSystem;
+        if (cd.damageWord) {
+          cs.createDamageNumber(cd.damageWord, player.position.x, player.position.y - GRID.CELL_SIZE, cd.color, 1, 1.2);
+        }
+        // Battle Elixir also quickens the step, timed like a Haste potion: the
+        // speed timer is shared with the Shadow Robe's bat form, so it can't
+        // be endless.
+        if (cd.speedSeconds) {
+          player.applySpeedBoost(cd.speedSeconds);
+          cs.createDamageNumber(cd.speedWord, player.position.x, player.position.y - GRID.CELL_SIZE * 2, cd.color, 1, 1.2);
+        }
         break;
       }
       case 'panic_blind': {

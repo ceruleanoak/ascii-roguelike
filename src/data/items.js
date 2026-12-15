@@ -2386,6 +2386,7 @@ export const ITEMS = {
     rarity: 'uncommon',
     char: 'u', name: 'Battle Elixir', type: ITEM_TYPES.CONSUMABLE, bottle: true,
     effect: 'damageBuff', permanentUntilRoomExit: true, damageBonus: 2, oneShot: true,
+    speedSeconds: 8, damageWord: 'MIGHT', speedWord: 'SWIFT',
     manualOnly: true, color: '#3355ff',
     leavesBottle: true
   },
