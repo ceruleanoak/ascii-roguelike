@@ -132,6 +132,10 @@ export const WaterLavaHitMechanic = {
   // path called into this module at all.
   meltSnow(obj, onHit) {
     if (obj.typeId !== 'snow_deep' || onHit !== 'burn') return;
+    // The cyan Vault switch is buried in this snow: melting it uncovers the
+    // switch exactly as walking on it does (PhysicsSystem._compactSnow), so
+    // canActivateVaultSwitch still sees it once the tile has become water.
+    if (obj.vaultSwitch) obj.compacted = true;
     const variant = BACKGROUND_OBJECT_VARIANTS.water;
     obj.typeId = 'water';
     obj._variantData = { ...variant };
