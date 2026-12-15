@@ -86,6 +86,8 @@ export class InteractionSystem {
       if (attack.weaponSubtype === 'axe') return Math.max(1, Math.floor(attack.damage * 0.5));
     }
     if (attack.isPickaxe && isRock(obj)) return attack.damage * PICKAXE_ROCK_MULT;
+    // A staff's block-release sweep breaks Bones even when it carries no damage.
+    if (attack.breaksBones && obj.char === '8') return Math.max(attack.damage, obj.hp);
     return attack.canSmash ? attack.damage * 2 : attack.damage;
   }
 

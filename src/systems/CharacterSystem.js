@@ -134,6 +134,8 @@ export class CharacterSystem {
 
   // 8-direction melee sweep — fires sequentially around the player to telegraph
   // the block release. Damage is per-weapon via data.blockReleaseDamage (default 0).
+  // Every staff's sweep breaks Bones ('8') whatever that damage: `breaksBones`,
+  // read by InteractionSystem.resolveSmashDamage.
   _spawnStaffBlockSweepVisual(player) {
     if (!this.game.combatSystem) return;
     const C = GRID.CELL_SIZE;
@@ -158,6 +160,7 @@ export class CharacterSystem {
         damage: sweepDamage,
         duration: 0.08,
         delay: i * stepDelay,
+        breaksBones: true,
         color,
         owner: player,
         shooterPlane: player.plane
