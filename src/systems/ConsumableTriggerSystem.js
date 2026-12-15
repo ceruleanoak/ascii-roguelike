@@ -481,7 +481,6 @@ export class ConsumableTriggerSystem {
         // translucent avatar (Player.getVisibilityAlpha) shows it lasting.
         if (cd.invulnSeconds) {
           player.invulnerabilityTimer = Math.max(player.invulnerabilityTimer, cd.invulnSeconds);
-          this.game.combatSystem.createDamageNumber('CHARGED', player.position.x, player.position.y - 14, cd.color);
         }
         break;
       }
@@ -531,16 +530,16 @@ export class ConsumableTriggerSystem {
         // (player.damageBonusTimer in RESET_REGISTRY).
         const duration = cd.duration ?? (cd.permanentUntilRoomExit ? Infinity : 8);
         player.applyDamageBuff(duration, p?.damageBonus ?? cd.damageBonus ?? 2);
+        // Attribute words, not per-item ones: the raised stat's name with '+',
+        // the way an Armor Flavor floats 'SPEED+'.
         const cs = this.game.combatSystem;
-        if (cd.damageWord) {
-          cs.createDamageNumber(cd.damageWord, player.position.x, player.position.y - GRID.CELL_SIZE, cd.color, 1, 1.2);
-        }
+        cs.createDamageNumber('ATTACK+', player.position.x, player.position.y - GRID.CELL_SIZE, cd.color, 1, 1.2);
         // Battle Elixir also quickens the step, timed like a Haste potion: the
         // speed timer is shared with the Shadow Robe's bat form, so it can't
         // be endless.
         if (cd.speedSeconds) {
           player.applySpeedBoost(cd.speedSeconds);
-          cs.createDamageNumber(cd.speedWord, player.position.x, player.position.y - GRID.CELL_SIZE * 2, cd.color, 1, 1.2);
+          cs.createDamageNumber('SPEED+', player.position.x, player.position.y - GRID.CELL_SIZE * 2, cd.color, 1, 1.2);
         }
         break;
       }
