@@ -1,4 +1,4 @@
-import { GRID } from '../game/GameConfig.js';
+import { GRID, COLORS } from '../game/GameConfig.js';
 import { pickRandomCatch } from '../data/fishingTables.js';
 import { Fisherman } from '../entities/Fisherman.js';
 import { sellCatchToFisherman } from './fishermanTrade.js';
@@ -6,6 +6,17 @@ import { sellCatchToFisherman } from './fishermanTrade.js';
 const COIN_ARC_DURATION = 0.55; // matches the well/camp-NPC coin arcs
 const CAST_DELAY = 0.9;  // coin lands → fish appears
 const CUT_DELAY  = 1.2;  // fish on display → fisherman cuts it open
+
+// The cut beat is the player's Sword arc (Item.createMeleeArc), rebuilt here
+// without a CombatSystem attack so it has no hitbox: a '/' at -45°/0°/+45°
+// about the facing, each shown BLADE_HOLD, staggered BLADE_STEP.
+const BLADE_CHAR = '/';
+const BLADE_NATURAL_ANGLE = -Math.PI / 4; // '/' in Item.getMeleeDrawAngle's table
+const BLADE_STEP = 0.05;                   // the Sword's patternSpeed
+const BLADE_HOLD = 0.1;                    // createMeleeArc's per-hit duration
+const BLADE_OFFSETS = [-Math.PI / 4, 0, Math.PI / 4];
+const STRUCK_LINGER = 0.12;                // fish stays flashed white before it opens
+const SWING_DURATION = BLADE_STEP * (BLADE_OFFSETS.length - 1) + BLADE_HOLD + STRUCK_LINGER;
 
 /**
  * FishermanDemoSystem — the hut fisherman's paid lesson.
@@ -21,7 +32,7 @@ const CUT_DELAY  = 1.2;  // fish on display → fisherman cuts it open
 export class FishermanDemoSystem {
   constructor(game) {
     this.game = game;
-    this.state = null; // { phase: 'cast'|'cut', timer, fisherman, fish: {char,color,x,y,drops} }
+    this.state = null; // { phase: 'cast'|'cut'|'swing', timer, fisherman, fish: {char,color,x,y,drops} }
     this.coinAnim = null; // { startX, startY, endX, endY, t, spinPhase, fisherman } — interior coords
   }
 
@@ -31,6 +42,33 @@ export class FishermanDemoSystem {
 
   getCoinAnim() {
     return this.coinAnim;
+  }
+
+  /**
+   * The cut beat's blade arc while the Fisherman swings, or null.
+   * HutInteriorOverlay draws it beside the demoFish marker.
+   */
+  getBladeSwing() {
+    if (this.state?.phase !== 'swing') return null;
+    const { fisherman: f, fish } = this.state;
+    const half = GRID.CELL_SIZE / 2;
+    const cx = f.position.x + half;
+    const cy = f.position.y + half;
+    const facing = Math.atan2(fish.y - f.position.y, fish.x - f.position.x);
+    const elapsed = SWING_DURATION - this.state.timer;
+    const blades = [];
+    BLADE_OFFSETS.forEach((offset, i) => {
+      const start = i * BLADE_STEP;
+      if (elapsed < start || elapsed >= start + BLADE_HOLD) return;
+      const angle = facing + offset;
+      blades.push({
+        x: cx + Math.cos(angle) * GRID.CELL_SIZE,
+        y: cy + Math.sin(angle) * GRID.CELL_SIZE,
+        drawAngle: angle - BLADE_NATURAL_ANGLE
+      });
+    });
+    // The middle blade lands on the fish's cell.
+    return { char: BLADE_CHAR, color: COLORS.ITEM, blades, fishStruck: elapsed >= BLADE_STEP };
   }
 
   /** SPACE dispatch — returns true when the press was consumed. */
@@ -111,8 +149,16 @@ export class FishermanDemoSystem {
       return;
     }
 
-    // 'cut' — the demonstration: ingredients burst out of the fish and land
-    // for normal passive pickup (LootSystem tags them hutPlane automatically).
+    if (this.state.phase === 'cut') {
+      // The blade comes down: the Sword arc sweeps over the fish (getBladeSwing).
+      game.audioSystem?.playSFX?.('attack_blade');
+      this.state.phase = 'swing';
+      this.state.timer = SWING_DURATION;
+      return;
+    }
+
+    // 'swing' done — the demonstration: ingredients burst out of the fish and
+    // land for normal passive pickup (LootSystem tags them hutPlane automatically).
     const fish = this.state.fish;
     const scatter = () => (Math.random() - 0.5) * GRID.CELL_SIZE * 2;
     for (const dropChar of fish.drops) {

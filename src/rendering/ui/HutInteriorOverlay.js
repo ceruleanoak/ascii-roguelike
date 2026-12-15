@@ -287,15 +287,23 @@ export class HutInteriorOverlay {
     // no coin-arc animation, just the shared coin_plink SFX for parity.
 
     // Fisherman coin-demo fish — transient marker beside the NPC while he
-    // demonstrates cutting the catch open.
+    // demonstrates cutting the catch open. On the cut beat his blade sweeps
+    // the player's Sword arc over it and the fish flashes white where it lands
+    // (FishermanDemoSystem.getBladeSwing; no CombatSystem attack involved).
     const demoFish = game.fishermanDemoSystem?.getFishMarker();
+    const bladeSwing = game.fishermanDemoSystem?.getBladeSwing?.();
     if (demoFish) {
-      ctx.fillStyle = demoFish.color;
+      ctx.fillStyle = bladeSwing?.fishStruck ? '#ffffff' : demoFish.color;
       ctx.fillText(
         demoFish.char,
         demoFish.x + GRID.CELL_SIZE / 2,
         demoFish.y + GRID.CELL_SIZE / 2
       );
+    }
+    if (bladeSwing) {
+      for (const blade of bladeSwing.blades) {
+        this.renderer.drawEntityRotated(blade.x, blade.y, bladeSwing.char, bladeSwing.color, blade.drawAngle);
+      }
     }
 
     // ── 9-15. Shared combat Frame Passes, then the player and everything
