@@ -1,4 +1,4 @@
-// Invisible Approach (Ice Wraith): the enemy is Invisible while it closes in,
+// InvisibleApproachMechanic (Ice Wraith): the enemy is Invisible while it closes in,
 // and shows itself to attack.
 //
 // Invisible is the Sniper's own concealment, generalized: `enemy.invisible`
@@ -21,7 +21,7 @@
 // Strike) is produced only inside one of the attack phases above, and this
 // runs from EnemyUpdateSystem right after the enemy's tick, before
 // CombatSystem consumes that tick's result, so a damaging frame is always a
-// visible frame. A new damage path for an Invisible Approach enemy must be
+// visible frame. A new damage path for an enemy with this mechanic must be
 // added to attackUnderWay or it would break that rule.
 
 import { GRID } from '../../game/GameConfig.js';

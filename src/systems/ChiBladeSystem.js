@@ -12,7 +12,7 @@ const REVEAL_ITEM_THRESHOLD = 3;
  * proximity-buzzed by x/X-named equipment, that yields the χ-blade (a
  * universal-key sword) when struck while 3 qualifying items are equipped.
  *
- * XCAVATE, the X room's Completion Spell, brings the blade up without the
+ * XCAVATE, the X room's Gain Wish Spell, brings the blade up without the
  * chain (canExcavate / excavate).
  *
  * Room state lives on the χ BackgroundObject itself (puzzleSignal contract,
@@ -100,7 +100,7 @@ export class ChiBladeSystem {
     this.game.chiBladeFound = true;
   }
 
-  // ── XCAVATE (the X room's Completion Spell) ─────────────────────────────────
+  // ── XCAVATE (the X room's Gain Wish Spell) ─────────────────────────────────
 
   /**
    * XCAVATE may be wished: EXPLORE, out in a Crossroads (not inside one of its

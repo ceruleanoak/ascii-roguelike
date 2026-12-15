@@ -402,7 +402,7 @@ for (const key of Object.keys(SPELLS)) {
 
 // ── Wish Spells carry a known Wish Kind ────────────────────────────────────
 // claudedocs/three-voice-plan.md §8: every Wish Spell is POWER, INFLUENCE or
-// GAIN; the Three's comments, GIVE and the Cursed Spell Sign pool all read it.
+// GAIN; the Three's comments, GIVE and the cursed Spell Sign pool all read it.
 const WISH_KINDS = new Set(['power', 'influence', 'gain']);
 for (const [key, spell] of Object.entries(SPELLS)) {
   if (spell.wish !== undefined && !WISH_KINDS.has(spell.wish)) {

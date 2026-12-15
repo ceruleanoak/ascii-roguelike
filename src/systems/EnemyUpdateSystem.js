@@ -278,7 +278,7 @@ export class EnemyUpdateSystem {
       // Trap-Shy steers this tick's targetVelocity off placed traps; it needs
       // game.placedTraps, which the enemy's own tick doesn't carry.
       TrapShyMechanic.update(enemy);
-      // Invisible Approach reads the attack phase this tick left behind, so a
+      // InvisibleApproachMechanic reads the attack phase this tick left behind, so a
       // tick that produced damage always leaves the enemy visible.
       InvisibleApproachMechanic.update(enemy);
 

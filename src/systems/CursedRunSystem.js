@@ -102,7 +102,7 @@ function isCurseHazard(obj) {
  * scrolls that show one, and the Cursed Belt's doubled depth step.
  *
  * And it owns the curse deepening in the player's own hands: the Curse Clock,
- * the Broken Slot count, Curse Depth, and the Misfires that depth sets —
+ * the broken-slot count, curse depth, and the Misfires that depth sets —
  * dropped or delayed dodges and attacks, and wanders toward hazards
  * (claudedocs/three-voice-plan.md §7b).
  *
@@ -246,10 +246,10 @@ export class CursedRunSystem {
     return { pull, gray: Math.max(0, Math.min(1, gray)) };
   }
 
-  // ── The Curse Clock, Broken Slots and Curse Depth ──────────────────────────
+  // ── The Curse Clock, broken slots and curse depth ──────────────────────────
 
   /**
-   * A Three Room slot cracked (ThreeRoomSystem._crack) — a Broken Slot. The
+   * A Three Room slot cracked (ThreeRoomSystem._crack) — a broken slot. The
    * Curse Clock starts in begin(), whichever way the curse arrived.
    */
   recordCrack() {
@@ -271,12 +271,12 @@ export class CursedRunSystem {
     return this._crackedThreeSlots + (game.wishesUsed || 0);
   }
 
-  /** Rooms explored since the curse began × Broken Slots. 0 on an uncursed run. */
+  /** Rooms explored since the curse began × broken slots. 0 on an uncursed run. */
   curseDepth(game) {
     return game.cursedRun ? this._roomsExplored * this.brokenSlots(game) : 0;
   }
 
-  /** Misfires per minute at the current Curse Depth. */
+  /** Misfires per minute at the current curse depth. */
   misfireRate(game) {
     return MISFIRES_PER_MINUTE_AT_CAP * Math.min(this.curseDepth(game), CURSE_DEPTH_CAP) / CURSE_DEPTH_CAP;
   }

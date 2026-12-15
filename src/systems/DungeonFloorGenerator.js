@@ -621,7 +621,7 @@ export class DungeonFloorGenerator {
 
   // The floor's Crushers (dungeonCrusherLanes.js), as the zone's recipe names
   // them and the floor rolls them: its Crusher Lane (`crusherLane`), then its
-  // Crusher Doorways (`crusherDoorway`). Placed after the Hero Cache, whose
+  // Doorway Crushers (`crusherDoorway`). Placed after the Hero Cache, whose
   // patch they keep out of, and before decor, so the tunnel's mouths and the
   // doorways are found while the floor is still bare. No Crusher cell is left
   // in `reachable`, so nothing is placed in the jaws. Returns the floor's

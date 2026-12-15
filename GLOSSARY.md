@@ -1699,28 +1699,21 @@ identity, not standard programming terms.
 - **Definition:** An Enemy that is not drawn at all. It is still there: still hittable, still
   counted toward room clear. Anything that points the player at enemies passes it over —
   offscreen arrows, LOOKHERE, the camera zoom, and a keen weapon's aim. Its death is always
-  drawn. The Sniper is Invisible while it relocates; the Ice Wraith while it closes in
-  (Invisible Approach).
+  drawn. The Sniper is Invisible while it relocates. The Ice Wraith is Invisible while it closes
+  in and shows itself to attack: it is visible while any attack is under way (a Frost Lunge, a
+  sap latch, a Strike or its windup) and while its target is within its reveal range, so its tell
+  is always seen before its attack, and it deals no damage while Invisible.
 - **In code:** `enemy.invisible`, written only by the mechanic that owns the enemy's
   concealment (`SniperMechanic`'s `hidden` sub-state, `InvisibleApproachMechanic`). Read by
   `ExploreRenderer.renderEnemy` (fades through `stepConcealmentAlpha`) and `isConcealedEnemy`
   (`src/systems/enemyConcealment.js`), which `KeenAim`, `OffscreenEnemyIndicators`,
-  `lookHere` and `CameraZoomSystem` consult. Replaces the Sniper-only `sniperHidden`.
+  `lookHere` and `CameraZoomSystem` consult. Replaces the Sniper-only `sniperHidden`. The Ice Wraith's rule is `InvisibleApproachMechanic`, configured by
+  `data.invisibleApproach` (`enabled`, `revealRange` in px, default 6 cells) and updated from
+  `EnemyUpdateSystem._runEnemyLoop` right after the enemy's tick, before CombatSystem consumes
+  the tick's result, so a damaging tick always leaves the enemy visible.
 - **Not:** intangible (hits land); a disguise (a mimic or a shelled turtle is drawn, as
   something else); tall-grass stealth (a fade from where the enemy stands, not a property of
   the enemy) — though all of these are concealed, the wider `isConcealedEnemy` set.
-
-### Invisible Approach
-- **Definition:** The Ice Wraith is Invisible while it closes in and shows itself to attack. It
-  is visible while any attack is under way (a Frost Lunge, a sap latch, a Strike or its windup)
-  and while its target is within its reveal range, so its tell is always seen before its attack;
-  everywhere else it is Invisible. It deals no damage while Invisible.
-- **In code:** `src/entities/enemyMechanics/InvisibleApproachMechanic.js`, configured by
-  `data.invisibleApproach` (`enabled`, `revealRange` in px, default 6 cells). Updated once per
-  frame from `EnemyUpdateSystem._runEnemyLoop` right after the enemy's tick, before CombatSystem
-  consumes the tick's result, so a damaging tick always leaves the enemy visible.
-- **Not:** an Enemy State; the Sniper's `hidden` sub-state (which travels away from the player
-  rather than toward it).
 
 ### Dart
 - **Definition:** A rapid attack and retreat. The enemy holds still for a short tell, darts at
@@ -2188,7 +2181,10 @@ identity, not standard programming terms.
   (`src/data/spells.js`: LOOKHERE, TAKEALL, GOREST, HARVEST, FIGHT). `ExploreRenderer` decodes
   it through `spectaclesTransform` and repaints the background when the Spectacles go on or
   off.
-  On a Cursed Run every Spell Sign is a Cursed Spell Sign instead.
+  On a Cursed Run every Spell Sign writes a Wish Spell's name instead of the standard pool, for
+  the whole run (same cipher, same Spectacles): the curse teaches the words it made the player
+  pay for. `generateSpellSign(…, { cursed })`, passed `game.cursedRun` by `RoomGenerator`; that
+  pool is `wishSpellNames()` (`src/data/spells.js`).
 - **Not:** a maze cover (one ciphered ingredient letter). Never holds EXITGAME, CLOSEGAME or
   CLOSE.
 
@@ -2200,15 +2196,6 @@ identity, not standard programming terms.
   (`src/data/recipes.js`); read by `CursedRunSystem.dropRateMultiplier()` in
   `LootSystem.spawnLoot`.
 - **Not:** the Lucky Coin (★), which raises every drop's odds on any run.
-
-### Cursed Spell Sign
-- **Definition:** A Spell Sign on a Cursed Run: it writes a Wish Spell's name in place of the
-  standard pool, for the whole run. Same cipher, same Spectacles. The curse teaches the words
-  the curse made the player pay for.
-- **In code:** `generateSpellSign(room, grassClusters, { cursed })` (`src/systems/roomSigns.js`),
-  passed `game.cursedRun` by `RoomGenerator`; the pool is `wishSpellNames()`
-  (`src/data/spells.js`), derived from `SPELLS`.
-- **Not:** a separate sign kind on the room — still `room.spellSign`.
 
 ### Wish
 - **Definition:** The run's currency of three. Spending one permanently destroys a quick slot
@@ -2232,21 +2219,16 @@ identity, not standard programming terms.
 
 ### Wish Kind
 - **Definition:** What a Wish Spell is for — **Power** (combat: PURGE, REVIVE, HEAL, TWOCROWS, MANAFLOW),
-  **Influence** (bending NPCs and enemies), **Gain** (completing a room, e.g. BRIDGE). CONSUME
-  is Power.
-- **In code:** the `wish` field's value: `'power'`, `'influence'` or `'gain'`.
+  **Influence** (bending NPCs and enemies), **Gain** (completing a room). CONSUME is Power.
+  Each Gain spell is tied to one room letter: cast in that room, it completes the room's goal
+  outright, skipping the chain the room normally asks for. BRIDGE builds the Ridge's bridge;
+  XCAVATE brings the χ-blade up out of the Crossroads. Outside its room it answers `...NOTHING.`
+  and asks no wish.
+- **In code:** the `wish` field's value: `'power'`, `'influence'` or `'gain'`. A Gain spell's
+  `refusal` asks the owning system whether the room can be completed and its `effect` completes
+  it there (`ChiBladeSystem.canExcavate` / `excavate`; `RidgeSystem` for BRIDGE). The full
+  per-letter table is `claudedocs/three-voice-plan.md` §8.
 - **Not:** "category", "school", "type".
-
-### Completion Spell
-- **Definition:** A Gain Wish Spell tied to one room letter: cast in that room, it completes the
-  room's goal outright, skipping the chain the room normally asks for. BRIDGE builds the Ridge's
-  bridge; XCAVATE brings the χ-blade up out of the Crossroads. Outside its room it answers
-  `...NOTHING.` and asks no wish.
-- **In code:** a `wishSpell('gain', …)` entry in `SPELLS` whose `refusal` asks the owning
-  system whether the room can be completed and whose `effect` completes it there
-  (`ChiBladeSystem.canExcavate` / `excavate`; `RidgeSystem` for BRIDGE). The full per-letter
-  table is `claudedocs/three-voice-plan.md` §8.
-- **Not:** "cheat spell", "skip", "room spell".
 
 ### Persuade
 - **Definition:** The first Influence Wish Spell. It acts on the nearest NPC in talking range,
@@ -3191,29 +3173,20 @@ identity, not standard programming terms.
   `formatElapsed` with `RunTimerSystem`.
 - **Not:** "curse timer", "doom clock", "second run timer".
 
-### Broken Slot
-- **Definition:** Any slot broken this run, of either kind: a Three Room slot cracked by a wrong
-  offering or by Give, or a quick slot destroyed by a Wish. A wish is just another way of
-  breaking a slot, so wishes spent before the curse began count. At most six (three of each).
-- **In code:** `CursedRunSystem.brokenSlots(game)` — `_crackedThreeSlots` (counted by
-  `recordCrack` from `ThreeRoomSystem._crack`) + `game.wishesUsed`. The quick-slot half is
-  `game.destroyedSlots`.
-- **Not:** "cracked slot" (that is only the Three Room kind — see Cracked Slot), "lost slot".
-
-### Curse Depth
-- **Definition:** Rooms explored since the curse began × Broken Slots. It sets how often a
-  Misfire happens: unnoticed at low depth, more than once a minute at the cap.
-- **In code:** `CursedRunSystem.curseDepth(game)`; the rate is `misfireRate(game)`
-  (`MISFIRES_PER_MINUTE_AT_CAP` × min(depth, `CURSE_DEPTH_CAP`) / cap). 0 on an uncursed run.
-- **Not:** "curse level", "zone depth" (a different count — see Depth).
-
 ### Misfire
 - **Definition:** The player turning on themselves on a Cursed Run: the next dodge or attack is
   dropped or goes off late, or the player wanders on their own toward lava, poisoned water or
-  deep water. Rolled per minute of play at the rate Curse Depth sets.
+  deep water. Rolled per minute of play, at a rate that grows with rooms explored since the curse
+  began × slots broken this run: unnoticed at first, more than once a minute at the cap. A broken
+  slot is either kind: a Cracked Slot, or a quick slot destroyed by a Wish (so wishes spent
+  before the curse began count); at most six, three of each.
 - **In code:** `CursedRunSystem` — `updateCurse` rolls it (`_rollMisfire`); `gateDodge`
   (`CharacterSystem.updateDodge`) and `gateAttack` (`CombatSystem.tryUseHeldWeapon`) take the
-  press; a wander holds the movement keys through `heldKeys` (main.js's held-keys chain).
+  press; a wander holds the movement keys through `heldKeys` (main.js's held-keys chain). The
+  rate is `misfireRate(game)`: `MISFIRES_PER_MINUTE_AT_CAP` × min(`curseDepth(game)`,
+  `CURSE_DEPTH_CAP`) / cap, where `curseDepth` is rooms × `brokenSlots(game)`
+  (`_crackedThreeSlots`, counted by `recordCrack` from `ThreeRoomSystem._crack`, +
+  `game.wishesUsed`; the quick-slot half is `game.destroyedSlots`). 0 on an uncursed run.
 - **Not:** "fumble", "glitch", "confusion" (Dizzy is its own status effect).
 
 ### Undead
@@ -3686,17 +3659,9 @@ identity, not standard programming terms.
 - **Not:** a Trap (placed by the player or the room's TrapSystem); a Hero Cache (a pocket with a
   prize, not a way through).
 
-### Crusher Doorway
-- **Definition:** A lone Crusher in a doorway a Green or Gray Dungeon floor already has, a gap
-  one cell wide in a wall, from Basement B-2 down (the Entrance has none). An obstacle, not a shortcut: its jaws hold open for 1.0s, long enough to
-  walk through on time, and each doorway keeps its own beat.
-- **In code:** the recipe's `crusherDoorway` (`{ chance, count: [min, max], minBasement }`, Green and Gray);
-  `placeCrusherDoorways` (`src/systems/dungeonCrusherLanes.js`) from
-  `DungeonFloorGenerator._placeCrushers`, kept in `floor.crusherLanes` as one-Crusher lanes.
-- **Not:** a Crusher Lane (a tunnel cut as a shortcut, its Crushers closing in a ripple); a Cache Door.
-
 ### Crusher
-- **Definition:** One cell of a Crusher Lane or a Crusher Doorway: a pair of jaws set in the tunnel's walls. Its beat
+- **Definition:** A pair of jaws set in the walls of a one-cell passage: a cell of a Crusher Lane,
+  or a lone Crusher in a doorway. Its beat
   is played in frames, never eased: open (the jaws back in the walls) for most of it, ready (the
   jaws out, the tell), then two crush frames, which are the whole damage window, and straight
   back to open. Whatever stands in it as it closes, player or enemy, takes 1 damage and is left
@@ -3705,7 +3670,13 @@ identity, not standard programming terms.
   `crusher` custom sprite (`src/rendering/sprites/crusherSprite.js`) from the instance's
   `crusherFrame` (`open`/`ready`/`crush1`/`crush2`) and `crusherAxis`. Its hit to the player
   passes `ignoresIframes` to `PlayerDamageSystem.applyDamage`. SFX `crusher_slam` (placeholder).
-- **Not:** the Bone Crusher (a weapon).
+- **In a doorway:** a lone Crusher in a doorway a Green or Gray Dungeon floor already has (a gap
+  one cell wide in a wall), from Basement B-2 down; the Entrance has none. An obstacle, not a
+  shortcut: its jaws hold open for 1.0s, long enough to walk through on time, and each doorway
+  keeps its own beat. The recipe's `crusherDoorway` (`{ chance, count: [min, max], minBasement }`);
+  `placeCrusherDoorways` (`src/systems/dungeonCrusherLanes.js`) from
+  `DungeonFloorGenerator._placeCrushers`, kept in `floor.crusherLanes` as one-Crusher lanes.
+- **Not:** the Bone Crusher (a weapon); a Cache Door.
 
 ### Sentry Eye
 - **Definition:** An eye that guards a Hero Cache's prize. It sees the player within a few cells,

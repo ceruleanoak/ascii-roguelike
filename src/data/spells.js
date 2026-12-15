@@ -350,7 +350,7 @@ export const SPELLS = {
     action: _sitAction,
   },
 
-  // BRIDGE — the Ridge's Completion Spell. Free when the materials are on
+  // BRIDGE — the Ridge's Gain Wish Spell. Free when the materials are on
   // hand; otherwise it costs a wish.
   'BRIDGE': {
     wish: 'gain',
@@ -387,7 +387,7 @@ export const SPELLS = {
     effect: (game) => { game.manaFlow = true; },
   }),
 
-  // Completion Spells (Gain): one per room letter, each completing its room
+  // Gain Wish Spells: one per room letter, each completing its room
   // through the system that owns it (three-voice-plan.md §8, GAIN table).
   // X, the Crossroads: the χ-blade comes up without its chain (#478).
   'XCAVATE': wishSpell('gain', {
@@ -712,7 +712,7 @@ export const SPELLS = {
  * Every Wish Spell's name, one per spell — an alias that shares its entry with
  * another word (CLEANSE is PURGE) is listed by its first name only. With a
  * kind, only that Wish Kind's. Derived from SPELLS, so a new Wish Spell joins
- * GIVE's answers and the Cursed Spell Sign pool by existing.
+ * GIVE's answers and the cursed Spell Sign pool by existing.
  * @param {'power'|'influence'|'gain'} [kind]
  * @returns {string[]}
  */

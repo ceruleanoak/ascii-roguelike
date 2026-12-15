@@ -281,7 +281,7 @@ export class ThreeRoomSystem {
   /** A slot cracks: the frame goes gray (ThreeRoomRenderer) and the run is Cursed. */
   _crack(game, room, slot, { spendWish = true } = {}) {
     slot.threeCracked = true;
-    game.cursedRunSystem.recordCrack(); // a Broken Slot
+    game.cursedRunSystem.recordCrack(); // a broken slot
     this._beginCurse(game, room, { spendWish });
   }
 

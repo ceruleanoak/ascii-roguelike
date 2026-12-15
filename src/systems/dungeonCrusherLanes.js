@@ -21,7 +21,7 @@ import { BackgroundObject } from '../entities/BackgroundObject.js';
  * round must be at least SHORTCUT_GAIN cells longer than the lane. A lane is
  * only ever a shortcut, so a floor never needs it.
  *
- * A Crusher Doorway (placeCrusherDoorways) is a lone Crusher in a doorway the
+ * A doorway Crusher (placeCrusherDoorways) is a lone Crusher in a doorway the
  * floor already has, a gap one cell wide in a wall. It is an obstacle, not a
  * shortcut: its beat holds open long enough for anyone to walk through on
  * time, and each doorway keeps its own beat.
@@ -45,7 +45,7 @@ const WALK_SPEED = 80;
 const LANE_GRACE = 0.4;
 // The way round must be at least this many cells longer than the lane.
 const SHORTCUT_GAIN = 8;
-// A Crusher Doorway's open part (frames). Walking through from a cell back,
+// A doorway Crusher's open part (frames). Walking through from a cell back,
 // the body is in the jaws for ~0.6s armed, and nearer 1s when the floor slows
 // the walk; 1.0s open plus the 0.2s tell lets that walker through on time.
 const DOORWAY_OPEN_FRAMES = 10;
@@ -126,7 +126,7 @@ export function placeCrusherLane(spec, opts) {
 }
 
 /**
- * Set Crusher Doorways in the floor's one-cell gaps: a reachable cell with
+ * Set lone Crushers in the floor's one-cell gaps: a reachable cell with
  * two cells of wall on both sides and reachable floor ahead and behind. `spec` is the
  * recipe's crusherDoorway ({ chance, count: [min, max] }); the other options
  * are placeCrusherLane's. A doorway leaves `reachable`, so nothing is placed
