@@ -3028,7 +3028,7 @@ export const ITEMS = {
   },
 
   // Special potions — crafted at the cauldron from special liquid bottles
-  // Charged Potion: nascent attack speed bonus
+  // Charged Potion: heals 1 and wards the drinker for 8s
   '!': {
     rarity: 'rare',
     char: '!',
@@ -3036,6 +3036,7 @@ export const ITEMS = {
     type: ITEM_TYPES.CONSUMABLE, bottle: true,
     effect: 'heal', amount: 1, oneShot: true,
     autoTriggerHP: 0.12, color: '#ffff88',
+    invulnSeconds: 8,
     leavesBottle: true,
     potionModifier: 'charge'
   },

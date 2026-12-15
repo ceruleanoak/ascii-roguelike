@@ -475,6 +475,12 @@ export class ConsumableTriggerSystem {
         // Food also quickens the step for a moment: any hero's way to win a
         // Hero Cache's race without the Ranger's slide.
         if (cd.eatSpeedSeconds) player.applySpeedBoost(cd.eatSpeedSeconds);
+        // Charged Potion: the charge wards the drinker for a while; the
+        // translucent avatar (Player.getVisibilityAlpha) shows it lasting.
+        if (cd.invulnSeconds) {
+          player.invulnerabilityTimer = Math.max(player.invulnerabilityTimer, cd.invulnSeconds);
+          this.game.combatSystem.createDamageNumber('CHARGED', player.position.x, player.position.y - 14, cd.color);
+        }
         break;
       }
       case 'fairyHeal':
