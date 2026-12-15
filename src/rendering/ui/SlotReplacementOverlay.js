@@ -1,5 +1,4 @@
 import { GRID } from '../../game/GameConfig.js';
-import { spectaclesTransformString, isSpectaclesActive } from '../../data/cipher.js';
 
 /**
  * SlotReplacementOverlay — centered popup for SlotReplacementSystem.
@@ -129,7 +128,7 @@ export class SlotReplacementOverlay {
         ctx.fillText('▼', boxX + boxW / 2, storeY - cs);
       }
       ctx.fillStyle = storeSelected ? '#ffff00' : '#999999';
-      ctx.fillText(spectaclesTransformString('STORE IN CHEST', isSpectaclesActive(game)), boxX + boxW / 2, storeY);
+      ctx.fillText('STORE IN CHEST', boxX + boxW / 2, storeY);
 
       // Small number indicator for STORE option
       ctx.font = `${cs * 0.5}px 'Unifont', monospace`;
@@ -149,7 +148,7 @@ export class SlotReplacementOverlay {
         ctx.fillText('▼', boxX + boxW / 2, dismantleY - cs);
       }
       ctx.fillStyle = dismantleSelected ? '#ffff00' : '#999999';
-      ctx.fillText(spectaclesTransformString('DISMANTLE', isSpectaclesActive(game)), boxX + boxW / 2, dismantleY);
+      ctx.fillText('DISMANTLE', boxX + boxW / 2, dismantleY);
 
       // Small number indicator for DISMANTLE option
       ctx.font = `${cs * 0.5}px 'Unifont', monospace`;

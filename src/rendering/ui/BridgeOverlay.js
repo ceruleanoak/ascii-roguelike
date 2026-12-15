@@ -1,7 +1,6 @@
 import { GRID } from '../../game/GameConfig.js';
 import { INGREDIENTS } from '../../data/items.js';
 import { BRIDGE_MATERIALS } from '../../systems/RidgeSystem.js';
-import { spectaclesTransformString, isSpectaclesActive } from '../../data/cipher.js';
 import { drawModalPanel, modalFadeProgress } from './modalPanel.js';
 
 /**
@@ -93,7 +92,7 @@ export class BridgeOverlay {
     }
     ctx.font = `${cs}px 'Unifont', monospace`;
     ctx.fillStyle = canDonate ? '#ffff00' : '#555555';
-    ctx.fillText(spectaclesTransformString('DONATE', isSpectaclesActive(game)), midX, labelY);
+    ctx.fillText('DONATE', midX, labelY);
 
     ctx.restore();
   }

@@ -2208,10 +2208,11 @@ export const ITEMS = {
   },
 
   // ── Spectacles: cipher decoder, no defense ────────────────────────────────
-  // Occupies the armor slot. While equipped, every spectacles-aware render
-  // call site flips perception both ways: Greek glyphs (maze covers, ciphered
-  // hints) decode to Latin, and Latin text (labels, prompts, item names)
-  // encodes to Greek. Trades all physical protection for cipher decoding.
+  // Occupies the armor slot. While equipped, text in the field (what the
+  // hero sees: exit letters, maze covers, Spell Signs, words on the ground)
+  // flips both ways: Greek decodes to Latin, Latin encodes to Greek. Menus,
+  // the inventory and other UI never translate. Trades all physical
+  // protection for cipher decoding.
   '⊙': {
     rarity: 'epic',
     char: '⊙', name: 'Spectacles', type: ITEM_TYPES.ARMOR,

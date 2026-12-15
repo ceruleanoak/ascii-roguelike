@@ -196,6 +196,10 @@ export function reverseCipher(ch) {
  *
  * Both directions are live: wearing the spectacles relabels Latin surfaces
  * to Greek and decodes Greek surfaces (maze covers, ciphered hints) to Latin.
+ *
+ * Field text only — what the hero sees in the world (exit letters, maze
+ * covers, Spell Signs, words on the ground). Menus, the inventory, shop and
+ * NPC panels, the pickup and dialogue boxes never call this.
  */
 export function spectaclesTransform(ch, active) {
   if (!active) return ch;

@@ -19,7 +19,6 @@
  */
 
 import { GRID, COLORS, GAME_STATES } from '../../game/GameConfig.js';
-import { spectaclesTransformString, isSpectaclesActive } from '../../data/cipher.js';
 import { getPickupCategory } from '../../data/items.js';
 import { ZONE_COLORS } from '../../data/zones.js';
 import { BOTTLES_COLUMN_ROWS } from '../../systems/BottlesColumnSystem.js';
@@ -97,7 +96,7 @@ export class InventoryOverlay {
   // chosen column layout) and returns the updated row index. Rows past
   // maxIndex are skipped and their item counts folded into `overflow` for
   // the "+N MORE" indicator, rather than drawing outside the box.
-  _renderCategorySection(game, title, color, counts, startY, index, spectaclesOn, maxIndex, overflow, columnCount, nameOverrides = null) {
+  _renderCategorySection(game, title, color, counts, startY, index, maxIndex, overflow, columnCount, nameOverrides = null) {
     const entries = Object.entries(counts);
     if (entries.length === 0) return index;
 
@@ -111,7 +110,7 @@ export class InventoryOverlay {
 
     this.renderer.uiCtx.fillStyle = color;
     this.renderer.uiCtx.textAlign = 'left';
-    this.renderer.uiCtx.fillText(spectaclesTransformString(title, spectaclesOn), GRID.CELL_SIZE * 4, startY + index * lineHeight);
+    this.renderer.uiCtx.fillText(title, GRID.CELL_SIZE * 4, startY + index * lineHeight);
     this.renderer.uiCtx.textAlign = 'center';
     index++;
 
@@ -148,7 +147,7 @@ export class InventoryOverlay {
         const text = fitName + suffix;
         this.renderer.uiCtx.fillStyle = COLORS.TEXT;
         this.renderer.uiCtx.textAlign = 'left';
-        this.renderer.uiCtx.fillText(spectaclesTransformString(text, spectaclesOn), GRID.CELL_SIZE * textX, y);
+        this.renderer.uiCtx.fillText(text, GRID.CELL_SIZE * textX, y);
         this.renderer.uiCtx.textAlign = 'center';
       }
       index++;
@@ -183,7 +182,7 @@ export class InventoryOverlay {
   // The Bottles column: BOTTLES ↕ title, the highlighted stack's name (×N when
   // more than one), then glyphs only — one per stack, the cursor boxed. Absent
   // entirely until a Bottle is carried.
-  _renderBottlesColumn(game, startY, spectaclesOn) {
+  _renderBottlesColumn(game, startY) {
     const ctx = this.renderer.uiCtx;
     const column = game.bottlesColumnSystem;
     const rows = column.rows();
@@ -195,12 +194,12 @@ export class InventoryOverlay {
     const arrows = '↕';
     ctx.fillText(arrows, BOTTLES_RIGHT, startY);
     const titleRight = BOTTLES_RIGHT - ctx.measureText(arrows).width - GRID.CELL_SIZE * 0.4;
-    ctx.fillText(spectaclesTransformString('BOTTLES', spectaclesOn), titleRight, startY);
+    ctx.fillText('BOTTLES', titleRight, startY);
 
     const selected = column.selectedRow();
     if (selected) {
       const name = selected.count > 1 ? `${selected.item.data.name} ×${selected.count}` : selected.item.data.name;
-      const lines = this._wrapText(spectaclesTransformString(name, spectaclesOn), BOTTLES_LABEL_WIDTH / BOTTLES_LABEL_SCALE, BOTTLES_LABEL_LINES);
+      const lines = this._wrapText(name, BOTTLES_LABEL_WIDTH / BOTTLES_LABEL_SCALE, BOTTLES_LABEL_LINES);
       lines.forEach((line, i) => {
         this.renderer.drawUIEntityScaled(BOTTLES_RIGHT, startY + GRID.CELL_SIZE + i * BOTTLES_LABEL_LINE_HEIGHT, line, COLORS.TEXT, BOTTLES_LABEL_SCALE);
       });
@@ -218,7 +217,6 @@ export class InventoryOverlay {
   }
 
   render(game) {
-    const spectaclesOn = isSpectaclesActive(game);
     this.renderer.uiCtx.save();
 
     // Draw semi-transparent background
@@ -246,13 +244,12 @@ export class InventoryOverlay {
     this.renderer.drawUIEntity(
       GRID.WIDTH / 2,
       GRID.CELL_SIZE * 3,
-      spectaclesTransformString('INVENTORY', spectaclesOn),
+      'INVENTORY',
       COLORS.TEXT
     );
 
     // Run timer, top-right of the box on the title row. Bare digits, no label —
-    // the overlay is non-instructive. Not run through the Spectacles cipher:
-    // that mapping is letters-only, so digits and ':' would pass through as-is.
+    // the overlay is non-instructive.
     const runTimerText = game.runTimerSystem.format();
     const runTimerRight = GRID.WIDTH - GRID.CELL_SIZE * 3;
     this.renderer.uiCtx.fillStyle = COLORS.TEXT;
@@ -273,7 +270,7 @@ export class InventoryOverlay {
     const lineHeight = GRID.CELL_SIZE * 1.5;
     let index = 0;
 
-    this._renderBottlesColumn(game, startY, spectaclesOn);
+    this._renderBottlesColumn(game, startY);
 
     // The whole ingredient pile — one array in every game state.
     const ingredients = game.getIngredients();
@@ -297,7 +294,7 @@ export class InventoryOverlay {
       this.renderer.drawUIEntity(
         GRID.WIDTH / 2,
         GRID.HEIGHT / 2,
-        spectaclesTransformString(emptyMsg, spectaclesOn),
+        emptyMsg,
         COLORS.TEXT
       );
       this.renderer.uiCtx.restore();
@@ -344,16 +341,16 @@ export class InventoryOverlay {
     const overflow = { count: 0 };
 
     // KEY ITEMS leads, above Treasure — narrative/puzzle keys aren't loot.
-    index = this._renderCategorySection(game, 'KEY ITEMS', KEY_ITEM_COLOR, keyItemCounts, startY, index, spectaclesOn, maxIndex, overflow, columnCount, keyItemNames);
-    index = this._renderCategorySection(game, 'TREASURE', TREASURE_COLOR, treasureCounts, startY, index, spectaclesOn, maxIndex, overflow, columnCount);
-    index = this._renderCategorySection(game, 'COMPONENTS', COMPONENTS_COLOR, componentCounts, startY, index, spectaclesOn, maxIndex, overflow, columnCount);
-    index = this._renderCategorySection(game, 'MATERIALS', COLORS.INGREDIENT, materialCounts, startY, index, spectaclesOn, maxIndex, overflow, columnCount);
+    index = this._renderCategorySection(game, 'KEY ITEMS', KEY_ITEM_COLOR, keyItemCounts, startY, index, maxIndex, overflow, columnCount, keyItemNames);
+    index = this._renderCategorySection(game, 'TREASURE', TREASURE_COLOR, treasureCounts, startY, index, maxIndex, overflow, columnCount);
+    index = this._renderCategorySection(game, 'COMPONENTS', COMPONENTS_COLOR, componentCounts, startY, index, maxIndex, overflow, columnCount);
+    index = this._renderCategorySection(game, 'MATERIALS', COLORS.INGREDIENT, materialCounts, startY, index, maxIndex, overflow, columnCount);
 
     if (overflow.count > 0) {
       this.renderer.drawUIEntity(
         GRID.WIDTH / 2,
         startY + (maxIndex + 1) * lineHeight,
-        spectaclesTransformString(`+${overflow.count} MORE`, spectaclesOn),
+        `+${overflow.count} MORE`,
         COLORS.TEXT
       );
     }

@@ -1,6 +1,5 @@
 import { GRID } from '../../game/GameConfig.js';
 import { getItemData } from '../../data/items.js';
-import { spectaclesTransformString, isSpectaclesActive } from '../../data/cipher.js';
 import { ATTUNEMENT_COLORS } from '../../systems/FountainSystem.js';
 
 /**
@@ -123,7 +122,7 @@ export class TreasureOfferingOverlay {
     ctx.font = `${cs}px 'Unifont', monospace`;
     ctx.fillStyle = '#ffff00';
     ctx.fillText(
-      spectaclesTransformString('TOSS', isSpectaclesActive(game)),
+      'TOSS',
       boxX + boxW / 2,
       tossY
     );

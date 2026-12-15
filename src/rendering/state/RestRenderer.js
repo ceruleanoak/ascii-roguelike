@@ -784,14 +784,13 @@ export class RestRenderer {
       const padX = 14;
       const padY = 14;
       const textMaxW = w - padX * 2;
-      const spectaclesOn = isSpectaclesActive(game);
 
       // Header: "[Character] ended by", the character in its own color,
       // then the killer's name below.
-      ctx.font = cipherFont(GRID.CELL_SIZE * 0.85, spectaclesOn);
+      ctx.font = cipherFont(GRID.CELL_SIZE * 0.85, false);
       ctx.textBaseline = 'top';
-      const endedBy = spectaclesTransformString(cause.ended ? ' ended by' : 'ended by', spectaclesOn);
-      const ended = cause.ended ? spectaclesTransformString(cause.ended.name, spectaclesOn) : '';
+      const endedBy = cause.ended ? ' ended by' : 'ended by';
+      const ended = cause.ended ? cause.ended.name : '';
       const headerLeft = cx - (ctx.measureText(ended).width + ctx.measureText(endedBy).width) / 2;
       ctx.textAlign = 'left';
       if (ended) {
@@ -802,10 +801,10 @@ export class RestRenderer {
       ctx.fillText(endedBy, headerLeft + ctx.measureText(ended).width, y + padY);
       ctx.textAlign = 'center';
 
-      ctx.font = cipherFont(GRID.CELL_SIZE, spectaclesOn);
+      ctx.font = cipherFont(GRID.CELL_SIZE, false);
       ctx.fillStyle = cause.color || '#ffffff';
       const nameY = y + padY + GRID.CELL_SIZE * 0.9;
-      ctx.fillText(spectaclesTransformString(cause.name.toUpperCase(), spectaclesOn), cx, nameY);
+      ctx.fillText(cause.name.toUpperCase(), cx, nameY);
 
       // Separator line
       const sepY = nameY + GRID.CELL_SIZE + 4;
@@ -822,7 +821,7 @@ export class RestRenderer {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
         ctx.fillStyle = '#999999';
-        this.renderer.drawWrappedText(ctx, spectaclesTransformString(cause.description, spectaclesOn), cx, sepY + 10, textMaxW, 14);
+        this.renderer.drawWrappedText(ctx, cause.description, cx, sepY + 10, textMaxW, 14);
       }
     }
 

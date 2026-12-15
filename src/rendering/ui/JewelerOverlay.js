@@ -1,7 +1,6 @@
 import { GRID } from '../../game/GameConfig.js';
 import { getItemData } from '../../data/items.js';
 import { JEWELER_WARES } from '../../data/jewelerWares.js';
-import { spectaclesTransformString, isSpectaclesActive } from '../../data/cipher.js';
 import { drawModalPanel, modalFadeProgress, drawModalMenu } from './modalPanel.js';
 
 /**
@@ -96,7 +95,7 @@ export class JewelerOverlay {
         ctx.textAlign = 'left';
         ctx.font = `${cs * 0.85}px 'Unifont', monospace`;
         ctx.fillStyle = '#cccccc';
-        ctx.fillText(spectaclesTransformString(wareName(row), isSpectaclesActive(game)), nameX, y);
+        ctx.fillText(wareName(row), nameX, y);
       }
     }
 
@@ -124,12 +123,11 @@ export class JewelerOverlay {
 
     // Header: glyph + NAME, or CONFIRM? once it can be paid for.
     const headerY = boxY + cs * 1.6;
-    const spectacles = isSpectaclesActive(game);
     if (state.canAfford(row)) {
       ctx.textAlign = 'center';
       ctx.font = `${cs}px 'Unifont', monospace`;
       ctx.fillStyle = '#ffff00';
-      ctx.fillText(spectaclesTransformString('CONFIRM?', spectacles), boxX + boxW / 2, headerY);
+      ctx.fillText('CONFIRM?', boxX + boxW / 2, headerY);
     } else {
       const glyphX = boxX + boxW / 2 - nameW / 2 - cs;
       ctx.textAlign = 'center';
@@ -139,7 +137,7 @@ export class JewelerOverlay {
       ctx.textAlign = 'left';
       ctx.font = `${cs * 0.85}px 'Unifont', monospace`;
       ctx.fillStyle = '#cccccc';
-      ctx.fillText(spectaclesTransformString(wareName(row), spectacles), glyphX + cs, headerY);
+      ctx.fillText(wareName(row), glyphX + cs, headerY);
     }
 
     // Cost strip: each gem, then the coin.

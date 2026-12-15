@@ -1,5 +1,4 @@
 import { GRID } from '../../game/GameConfig.js';
-import { spectaclesTransformString, isSpectaclesActive } from '../../data/cipher.js';
 
 /**
  * modalPanel — the drawing pieces every centered PauseSystem popup shares
@@ -39,7 +38,6 @@ export function modalFadeProgress(state) {
 export function drawModalMenu(ctx, game, state, { rows, index, header = null, minWidthCells = 7 }) {
   const cs = GRID.CELL_SIZE;
   const rowH = cs * 1.8;
-  const spectacles = isSpectaclesActive(game);
 
   ctx.font = `${cs}px 'Unifont', monospace`;
   let maxW = 0;
@@ -64,7 +62,7 @@ export function drawModalMenu(ctx, game, state, { rows, index, header = null, mi
   if (header) {
     ctx.font = `${cs * 0.85}px 'Unifont', monospace`;
     ctx.fillStyle = '#888888';
-    ctx.fillText(spectaclesTransformString(header, spectacles), midX, boxY + cs * 1.1);
+    ctx.fillText(header, midX, boxY + cs * 1.1);
   }
 
   const startY = boxY + cs * 1.6 + headerH;
@@ -80,7 +78,7 @@ export function drawModalMenu(ctx, game, state, { rows, index, header = null, mi
     }
 
     ctx.font = `${cs}px 'Unifont', monospace`;
-    const label = spectaclesTransformString(row.label, spectacles);
+    const label = row.label;
     const labelX = row.glyph ? midX - cs * 0.75 : midX;
     ctx.fillStyle = selected ? '#ffff00' : '#cccccc';
     ctx.fillText(label, labelX, y);

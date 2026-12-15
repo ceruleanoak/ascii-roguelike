@@ -1,5 +1,4 @@
 import { GRID, COLORS } from '../../game/GameConfig.js';
-import { spectaclesTransformString, isSpectaclesActive } from '../../data/cipher.js';
 import { drawUndead } from '../ui/UndeadRenderer.js';
 import { drawFramePasses } from '../framePasses.js';
 import { animatingSetChanged } from '../animatingObjectRepaint.js';
@@ -228,7 +227,7 @@ export class NeutralRenderer {
       const label = nrState.cutsRemaining > 0
         ? `[ choose ${nrState.cutsRemaining} ]`
         : `[ done ]`;
-      ctx.fillText(spectaclesTransformString(label, isSpectaclesActive(game)), GRID.WIDTH / 2, GRID.CELL_SIZE * 1.5);
+      ctx.fillText(label, GRID.WIDTH / 2, GRID.CELL_SIZE * 1.5);
       ctx.restore();
     }
 

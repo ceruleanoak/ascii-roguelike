@@ -1,6 +1,5 @@
 import { GRID } from '../../game/GameConfig.js';
 import { getItemData } from '../../data/items.js';
-import { spectaclesTransformString, isSpectaclesActive } from '../../data/cipher.js';
 import { drawModalPanel, modalFadeProgress, drawModalMenu } from './modalPanel.js';
 
 /**
@@ -128,7 +127,7 @@ export class ShopOverlay {
         ctx.font = `${cs * 0.85}px 'Unifont', monospace`;
         ctx.fillStyle = row.sold ? '#555555' : '#cccccc';
         ctx.fillText(
-          spectaclesTransformString(row.sold ? 'SOLD' : row.name.toUpperCase(), isSpectaclesActive(game)),
+          row.sold ? 'SOLD' : row.name.toUpperCase(),
           nameX, y
         );
         ctx.restore();
@@ -163,7 +162,7 @@ export class ShopOverlay {
       ctx.textAlign = 'center';
       ctx.font = `${cs}px 'Unifont', monospace`;
       ctx.fillStyle = '#ffff00';
-      ctx.fillText(spectaclesTransformString('CONFIRM?', isSpectaclesActive(game)), boxX + boxW / 2, headerY);
+      ctx.fillText('CONFIRM?', boxX + boxW / 2, headerY);
     } else {
       const glyphX = boxX + boxW / 2 - headerNameW / 2 - cs;
       ctx.textAlign = 'center';
@@ -175,7 +174,7 @@ export class ShopOverlay {
       ctx.font = `${cs * 0.85}px 'Unifont', monospace`;
       ctx.fillStyle = '#cccccc';
       ctx.fillText(
-        spectaclesTransformString(row.name.toUpperCase(), isSpectaclesActive(game)),
+        row.name.toUpperCase(),
         glyphX + cs, headerY
       );
     }
@@ -291,7 +290,7 @@ export class ShopOverlay {
       ctx.font = `${cs * 0.85}px 'Unifont', monospace`;
       ctx.fillStyle = '#cccccc';
       ctx.fillText(
-        spectaclesTransformString(entry.item.data.name.toUpperCase(), isSpectaclesActive(game)),
+        entry.item.data.name.toUpperCase(),
         nameX, y
       );
       ctx.restore();
@@ -323,7 +322,7 @@ export class ShopOverlay {
     ctx.font = `${cs}px 'Unifont', monospace`;
     ctx.fillStyle = '#888888';
     ctx.fillText(
-      spectaclesTransformString('EMPTY', isSpectaclesActive(game)),
+      'EMPTY',
       boxX + boxW / 2, boxY + boxH / 2
     );
 
