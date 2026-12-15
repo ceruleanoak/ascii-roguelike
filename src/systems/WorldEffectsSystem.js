@@ -597,7 +597,8 @@ export class WorldEffectsSystem {
       }
 
       // Check collision with player (only if on the same plane)
-      if (game.player && (gooBlob.plane ?? 0) === (game.player.plane ?? 0) && gooBlob.isNearEntity(game.player)) {
+      // Bat form (Shadow Robe) flies over a goo blob.
+      if (game.player && !(game.player.batFormTimer > 0) && (gooBlob.plane ?? 0) === (game.player.plane ?? 0) && gooBlob.isNearEntity(game.player)) {
         game.player.applyStatusEffect('goo', 5.0, 1); // per-frame contact: holds pip 1
       }
 

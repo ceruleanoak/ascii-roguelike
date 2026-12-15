@@ -91,6 +91,9 @@ export class Puddle {
   }
 
   isEntityOnPuddle(entity) {
+    // Shadow Robe bat form flies over every puddle (fire, lava, ice, slime,
+    // electrified water): every caller is a ground-contact hazard.
+    if (entity.batFormTimer > 0) return false;
     const C = GRID.CELL_SIZE / 2;
     const ex = entity.position.x + C;
     const ey = entity.position.y + C;

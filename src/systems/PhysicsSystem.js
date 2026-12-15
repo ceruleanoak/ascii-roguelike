@@ -582,7 +582,8 @@ export class PhysicsSystem {
               // Compaction: the player or large enemies (mass > 1) mark the tile
               // as theirs; it compacts when they step off (above). A Vault switch
               // tile compacts on contact — the press is the switch.
-              if ((entity.mass ?? 1) > 1 || entity.compactsSnow) {
+              // A bat-form hero flies over it and leaves no trail.
+              if (((entity.mass ?? 1) > 1 || entity.compactsSnow) && !(entity.batFormTimer > 0)) {
                 if (obj.vaultSwitch) this._compactSnow(obj, room);
                 else obj.compactor = entity;
               }
@@ -612,11 +613,15 @@ export class PhysicsSystem {
       }
     }
 
+    // Shadow Robe bat form flies: no ground terrain touches it — ice, slopes,
+    // currents, snow and every liquid (see hasFloat below).
+    const batForm = entity.batFormTimer > 0;
+
     // Apply friction (ice = less friction = more sliding)
     if (entity.friction !== false) {
       // An instance override (the Giant Slime's ice Imbue) wins over terrain.
       const friction = entity.slideFriction
-        ?? (onIce ? PHYSICS.FRICTION * 1.03 : PHYSICS.FRICTION);
+        ?? ((onIce && !batForm) ? PHYSICS.FRICTION * 1.03 : PHYSICS.FRICTION);
       entity.velocity.vx *= friction;
       entity.velocity.vy *= friction;
     }
@@ -624,7 +629,7 @@ export class PhysicsSystem {
     // Apply slope push (Ascent room) — constant cardinal acceleration, unaffected by dodge roll
     // Diagonal correction: scale by 1/√2 when entity is moving in both axes so that
     // net slope drift speed is identical regardless of cardinal vs diagonal movement.
-    if (onSlopeDirection && !isProjectile) {
+    if (onSlopeDirection && !isProjectile && !batForm) {
       const SLOPE_ACCEL = 400; // px/s² — gives ~67 px/s terminal drift at FRICTION=0.9
       const absVx = Math.abs(entity.velocity.vx);
       const absVy = Math.abs(entity.velocity.vy);
@@ -641,7 +646,7 @@ export class PhysicsSystem {
     // River current — constant acceleration along flow direction (8 dirs).
     // Same shape as the slope push above so diagonal vs cardinal movement gives
     // the same net drift. Floating entities are unaffected (handled below).
-    if (onCurrentDirection && !isProjectile && !(entity.floatCharge > 0) && !(entity.data?.float)) {
+    if (onCurrentDirection && !isProjectile && !batForm && !(entity.floatCharge > 0) && !(entity.data?.float)) {
       const CURRENT_ACCEL = 320; // px/s² — gentler than slopes; enemies/items still navigable
       const absVx = Math.abs(entity.velocity.vx);
       const absVy = Math.abs(entity.velocity.vy);
@@ -676,7 +681,11 @@ export class PhysicsSystem {
     }
     const overLiquid = inLiquid || inMud || !!damagingLiquid;
     if (entity.floatCharge !== undefined) entity.overLiquid = overLiquid;
-    const hasFloat = (overLiquid && entity.floatCharge > 0) || (entity.data?.float) || entity.leapAirborneActive;
+    const hasFloat = (overLiquid && entity.floatCharge > 0) || (entity.data?.float) || entity.leapAirborneActive || batForm;
+    if (batForm) {
+      inDeepSnow = false;
+      inCompactedSnow = false;
+    }
     if (hasFloat) {
       inLiquid = false;
       inDeepWaterTile = false;
