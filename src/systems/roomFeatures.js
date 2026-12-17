@@ -2332,6 +2332,10 @@ export function seedImbuePools(room) {
     });
   }
   room.forceLightning = true;
+  // The fight opens with the slime leaping into a pool before the player can
+  // reach it, so the Imbue is seen once before it has to be read
+  // (ImbuePoolSystem.update spends it).
+  room.imbueOpeningLeap = true;
 }
 
 /**

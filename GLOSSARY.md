@@ -2141,13 +2141,15 @@ identity, not standard programming terms.
 
 ### Imbue Pool
 - **Definition:** One of the three pools in yellow's Giant Slime B room — electric (a lightning
-  rod on bare ground, no water; the room is always a thunderstorm), ice, and lava. A hit on an un-imbued Giant
-  Slime sends its counter-leap into a random intact pool, and landing there grants the pool's
-  Imbue. The ice pool breaks under the landing and freezes over again shortly after; it can't be
+  rod on bare ground, no water; the room is always a thunderstorm), ice, and lava. Every leap of an
+  un-imbued Giant Slime goes into a random intact pool (its own leaps and the counter-leap a hit
+  forces), and the fight opens with one before the player can reach it; landing there grants the
+  pool's Imbue. The ice pool breaks under the landing and freezes over again shortly after; it can't be
   picked while broken.
 - **In code:** `room.imbuePools = [{ element, tiles, center, brokenTimer }]` and
   `room.lightningRod`, seeded by `seedImbuePools` (`roomFeatures.js`); pool choice and landing in
-  `ImbuePoolSystem` (`leapPoolTarget` → `LeapAttackMechanic`).
+  `ImbuePoolSystem` (`leapPoolTarget` → `LeapAttackMechanic`); the opening leap is
+  `room.imbueOpeningLeap`.
   The electric pool has no tiles (`tiles: []`): only the strike imbues, and there's no water to
   soak the slime. The ice pool's tiles carry `imbuePoolIce`: broken, their water doesn't soak an
   Imbue-capable slime (PhysicsSystem), though it still wets anyone else.

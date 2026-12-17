@@ -13,9 +13,11 @@
 // affinity rides Enemy.getAffinities() (ice → freeze-immune, and so on).
 //
 // The pools themselves exist only in yellow's Giant Slime B room
-// (roomFeatures.seedImbuePools). When the slime is hit and not imbued, its
-// forced counter-leap goes to a random intact pool instead of the player
-// (leapPoolTarget, read by LeapAttackMechanic.tryTrigger).
+// (roomFeatures.seedImbuePools). While the slime is not imbued, every leap —
+// its own and the counter-leap a hit forces — goes to a random intact pool
+// instead of the player (leapPoolTarget, read by LeapAttackMechanic.tryTrigger),
+// and the fight opens with one such leap (room.imbueOpeningLeap) so the player
+// sees a slime take an element before having to read it.
 //
 // All Imbue state lives on the enemy instance or the room, so nothing here
 // needs a Reset Registry entry.
@@ -96,6 +98,12 @@ export class ImbuePoolSystem {
         if (enemy.imbue.timer <= 0) clearImbue(enemy);
       } else if (pools) {
         this._chooseLeapPool(enemy, pools);
+        if (room.imbueOpeningLeap) {
+          // Armed as a counter-leap so it fires at once, past the spawn grace
+          // and the trigger range; tryTrigger still waits for it to be on screen.
+          enemy.forcedLeapPending = true;
+          room.imbueOpeningLeap = false;
+        }
       }
     }
   }
@@ -111,13 +119,9 @@ export class ImbuePoolSystem {
     }
   }
 
-  // A hit arms the forced counter-leap (Enemy.takeDamage → forcedLeapPending).
-  // While un-imbued, aim it at a random intact pool; broken ice doesn't count.
+  // While un-imbued, every leap aims at a random intact pool; broken ice
+  // doesn't count. The pick holds until it breaks or the leap spends it.
   _chooseLeapPool(enemy, pools) {
-    if (!enemy.forcedLeapPending) {
-      enemy.leapPoolTarget = null;
-      return;
-    }
     if (enemy.leapPoolTarget && enemy.leapPoolTarget.brokenTimer <= 0) return;
     const available = pools.filter(p => p.brokenTimer <= 0);
     enemy.leapPoolTarget = available.length > 0

@@ -70,7 +70,7 @@ export const LeapAttackMechanic = {
     enemy.leapTargetX = 0;
     enemy.leapTargetY = 0;
     enemy.leapArcLift = 0;
-    // Imbue Pools (ImbuePoolSystem): the pool a forced leap should aim at
+    // Imbue Pools (ImbuePoolSystem): the pool the next leap should aim at
     // instead of the player, and the pool the leap in flight is aimed at.
     enemy.leapPoolTarget = null;
     enemy.leapPool = null;
@@ -223,9 +223,9 @@ export const LeapAttackMechanic = {
     enemy.leapWindupActive = true;
     enemy.leapWindupTimer = cfg.windupTime * (0.5 + 0.5 * hpFraction);
     enemy.leapWindupDuration = enemy.leapWindupTimer;
-    // A forced leap from an un-imbued slime may aim at an Imbue Pool instead
+    // An un-imbued slime in the Imbue Pool room aims every leap at a pool
     // (leapPoolTarget, set by ImbuePoolSystem) — otherwise at the player.
-    const pool = forced ? enemy.leapPoolTarget : null;
+    const pool = enemy.leapPoolTarget ?? null;
     const target = pool ? pool.center : enemy.target.position;
     enemy.leapPool = pool ?? null;
     enemy.leapPoolTarget = null;
