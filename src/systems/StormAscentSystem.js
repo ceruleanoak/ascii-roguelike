@@ -25,6 +25,7 @@ import { DEATH_CAUSES } from '../data/deathCauses.js';
 import { GRID } from '../game/GameConfig.js';
 import { MAX_PIPS } from './StatusEffects.js';
 import { absorbsZap } from './ImbuePoolSystem.js';
+import { tickPlacedRods } from './LightningSpire.js';
 
 // Metal weapon subtypes that conduct electricity
 const METAL_SUBTYPES = new Set([
@@ -53,6 +54,9 @@ export class StormAscentSystem {
 
     // Electrified water charges conductive objects touching it (Ascent only)
     if (storm) this._chargeFromWater(storm, room);
+
+    // A placed Lightning Rod calls its own strikes, storm or not
+    tickPlacedRods(this.game, dt);
 
     // Contact with charged objects — any room, since any spire can be struck
     this._checkPlayerContact();

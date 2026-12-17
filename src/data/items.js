@@ -3355,10 +3355,11 @@ export const ITEMS = {
     effect: 'noise',
     color: '#ffff00'
   },
-  // Lightning Rod: a placeable Lightning Spire. It calls down nothing on its
-  // own. Placed, it becomes a real spire (TrapSystem._armTrap →
-  // LightningSpire.createLightningSpire): it draws as the spire glyph, catches
-  // strikes and charges when struck exactly as every other spire does.
+  // Lightning Rod: a placeable Lightning Spire. Placed, it becomes a real
+  // spire (TrapSystem._armTrap → LightningSpire.createLightningSpire): it
+  // draws as the spire glyph, catches strikes and charges when struck exactly
+  // as every other spire does — and every few seconds it calls a strike down
+  // on itself, storm or not (LightningSpire.armPlacedRod).
   '⟟': {
     rarity: 'uncommon',
     char: '⟟',

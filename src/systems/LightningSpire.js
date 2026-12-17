@@ -10,6 +10,8 @@
  *     is shown on the spire itself).
  *   - Struck: at impact the spire charges the conductive objects around it,
  *     itself included (spireStruck → StormAscentSystem.chargeNearby).
+ *   - Call: a Lightning Rod the player placed also calls a strike on itself
+ *     every few seconds, with no storm needed (armPlacedRod / tickPlacedRods).
  */
 
 import { GRID, LIGHTNING_SPIRE_CHAR } from '../game/GameConfig.js';
@@ -34,7 +36,48 @@ export function createLightningSpire(x, y) {
   spireTile.isSpire = true;
   spireTile.charged = false;
   spireTile.chargeTimer = 0;
+  // A Lightning Rod the player placed calls strikes down on itself, storm or
+  // no storm (armPlacedRod); the room's own spires only catch them.
+  spireTile.callsLightning = false;
+  spireTile.callTimer = 0;
   return spireTile;
+}
+
+// Seconds between the strikes a placed Lightning Rod calls down, and the
+// telegraph each one shows on the rod before it lands.
+const ROD_CALL_MIN = 5;
+const ROD_CALL_MAX = 9;
+const ROD_CALL_DELAY = 0.8;
+
+const nextRodCall = () => ROD_CALL_MIN + Math.random() * (ROD_CALL_MAX - ROD_CALL_MIN);
+
+// Mark a freshly placed Lightning Rod as one that calls its own lightning.
+export function armPlacedRod(spire) {
+  spire.callsLightning = true;
+  spire.callTimer = nextRodCall();
+}
+
+/**
+ * Every placed Lightning Rod on the active layer counts down to its next
+ * strike and calls it on itself (the spire catch puts the bolt on the rod).
+ * Runs in every EXPLORE/NEUTRAL room via StormAscentSystem.update; strikes
+ * stay inert underground (LightningStrikeSystem.scheduleStrike).
+ */
+export function tickPlacedRods(game, dt) {
+  const C = GRID.CELL_SIZE;
+  for (const obj of game?._activeBackgroundObjects?.() ?? []) {
+    if (!obj.callsLightning || obj.destroyed) continue;
+    obj.callTimer -= dt;
+    if (obj.callTimer > 0) continue;
+    obj.callTimer = nextRodCall();
+    game.lightningStrikeSystem?.scheduleStrike({
+      x: obj.position.x + C / 2,
+      y: obj.position.y + C / 2,
+      delay: ROD_CALL_DELAY,
+      hitsPlayer: true,
+      plane: planeOf(obj),
+    });
+  }
 }
 
 /**
