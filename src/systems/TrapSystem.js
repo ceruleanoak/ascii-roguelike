@@ -169,6 +169,12 @@ export class TrapSystem {
     if (mode === 'deploy' && !this.canPlaceTraps()) return;
     const profile = getThrowProfile(this.game.player?.heldItem);
     this.game.trapCharging = { timer: 0, maxDist: profile.maxDist, maxTime: MAX_CHARGE_TIME, mode, source };
+    // An `instantThrow` weapon (the Kunai) has no charge: SHIFT throws it at
+    // full distance the moment it's pressed, and the release finds nothing.
+    if (mode === 'drop' && !source && this.game.player?.heldItem?.data?.instantThrow) {
+      this.game.trapCharging.timer = MAX_CHARGE_TIME;
+      this.releaseTrapThrow();
+    }
   }
 
   // Cancel charge without throwing (state change, death, etc.).

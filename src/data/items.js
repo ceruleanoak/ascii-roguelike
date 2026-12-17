@@ -1476,7 +1476,8 @@ export const ITEMS = {
   // Kunai (Dagger + Dagger): SPACE stabs as a plain dagger. SHIFT throws one
   // from the bundle instead of the weapon itself — `throwCharges` a room, each
   // carrying the equipped oils (TrapSystem.releaseTrapThrow). With the bundle
-  // spent, SHIFT throws the Kunai like any weapon.
+  // spent, SHIFT throws the Kunai like any weapon. Either throw is instant:
+  // no charge, always full distance (`instantThrow`, TrapSystem.startTrapCharge).
   '⚲': {
     rarity: 'uncommon',
     char: '⚲',
@@ -1491,6 +1492,7 @@ export const ITEMS = {
     range: 20,
     patternSpeed: 0.05,
     throwCharges: 3,
+    instantThrow: true,
     color: '#8899aa'
   },
 
