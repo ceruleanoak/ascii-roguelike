@@ -1600,11 +1600,12 @@ export const BACKGROUND_OBJECT_VARIANTS = {
   // Brick Wall — the red fist gate's plug (barricades.js PUNCH_LOCK). Nothing
   // but a Punch opens it (PunchSystem._strikeBrickWall → BarricadeSystem
   // .strikePlug), which brings the whole plug down at once. Every swing, shot
-  // and bomb bounces off. '\\' is a free glyph, and a block of it reads as the
-  // hatching drawn for masonry; the red is hard-coded because this plug is only
-  // ever raised across a red exit.
+  // and bomb bounces off. Its glyph is a hand, the one thing that opens it: ☛
+  // (U+261B) has no emoji presentation, where the fist and open hand (✊✋) do.
+  // The red is hard-coded because this plug is only ever raised across a red
+  // exit.
   'brick_wall': {
-    char: '\\',
+    char: '☛',
     name: 'Brick Wall',
     color: '#ff4400',
     bulletInteraction: 'block',

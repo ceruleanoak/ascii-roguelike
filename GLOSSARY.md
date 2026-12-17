@@ -3349,7 +3349,7 @@ identity, not standard programming terms.
 - **Not:** "rubble", "rock wall", "debris", "rock plug".
 
 ### Brick Wall
-- **Definition:** The red fist Barricade's plug: a red hatched wall (`\`) that only a Punch opens.
+- **Definition:** The red fist Barricade's plug: a red wall of hands (`☛`) that only a Punch opens.
   One landed Punch brings the whole plug down, with no accuracy roll. Weapons, shots and bombs
   bounce off it, so a run has to fight with an empty hand or a spent weapon to pass.
 - **In code:** the `brick_wall` Background Object variant (`GameConfig.js`), raised by the
