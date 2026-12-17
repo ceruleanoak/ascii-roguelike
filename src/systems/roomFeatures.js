@@ -1,5 +1,6 @@
 import { GRID, ROOM_TYPES, BACKGROUND_OBJECT_VARIANTS, WALL_STRUCTURES } from '../game/GameConfig.js';
 import { generateLakeNodes, dressLakeShore, placeFishermanDock } from './lakeShape.js';
+import { seedSounding } from './DrownedWarrenSystem.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
 import { Fisherman } from '../entities/Fisherman.js';
 import { Enemy } from '../entities/Enemy.js';
@@ -2673,6 +2674,8 @@ export function generateLakeTerrain(gen, room) {
   if (config.seeded && !lava && !mire) dressLakeShore(room, nodes);
   // Something glints in the lake's deep middle (a lava or mire lake has none).
   if (!lava && !mire) seedLakeGlint(room);
+  // A green Lake's Sounding, the dive into the Drowned Warren (never the glint's tile).
+  if (config.seeded && !lava && !mire) seedSounding(room);
 }
 
 export function stampWaterBlobs(gen, room, nodes, edgeNoise, waterDensity, makeLiquid = null) {

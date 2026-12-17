@@ -11,12 +11,13 @@ export class InteriorOverlay {
   constructor(renderer, renderController) {
     this.renderer = renderer;
     this.renderController = renderController;
-    // Every floor Interior (hut, dungeon, Aquifer) shares one overlay, which
+    // Every floor Interior (hut, dungeon, Aquifer, Drowned Warren) shares one overlay, which
     // auto-sizes from the active floor.
     this.overlays = {
       hut:     renderController.hutInteriorOverlay,
       dungeon: renderController.hutInteriorOverlay,
       aquifer: renderController.hutInteriorOverlay,
+      warren:  renderController.hutInteriorOverlay,
       maze:    renderController.mazeInteriorOverlay,
     };
   }

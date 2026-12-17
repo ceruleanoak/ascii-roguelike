@@ -205,7 +205,8 @@ identity, not standard programming terms.
   basin plus 1-3 lobes, deep in their middles; an inflow stream from a wall with wet mud spilled
   at its mouth; reeds thick on the lee shore opposite the inflow, and lily pads on the shallows
   there. A Shore Fisherman may stand on its shore with his dock; when none does, it hides a Rod
-  Chest. In red it is a lava lake, in gray it is Mire; both take the shape and none of the shore.
+  Chest. A green Lake also has a Sounding, the way down to the Drowned Warren. In red it is a lava
+  lake, in gray it is Mire; both take the shape and none of the shore.
 - **In code:** template `L` in `letterTemplates.js` (`lakeZone.seeded`);
   `roomFeatures.generateLakeTerrain` stamps the water from `lakeShape.generateLakeNodes`, stores
   the nodes on `room.lakeNodes` (every later reader takes them from there) and dresses the shore
@@ -243,6 +244,44 @@ identity, not standard programming terms.
   `CrossZoneWarp.js`.
 - **Not:** the Pond (its surface entrance); a Plane (combat doesn't span the layers, so it is an
   Interior); an electric current (water/slime electricity).
+
+### Drowned Warren
+- **Definition:** The flooded cave network under a green Lake, entered by SPACE on the Lake's
+  Sounding as a Frog or wearing Flippers. It is shaped like an uneven starfish: a flooded hub
+  (the surfacing point, where SPACE goes back up to the Sounding) with 4-6 **Arms** of different
+  lengths and angles. All its water is deep, so only those who can swim deep water get in or
+  last. Each Arm ends either flooded, with a sea find lying at the end (a coin or what a Sunken
+  Glint hides), or in a **Dry Pocket**: a sand chamber holding one thing, never repeated in a
+  Warren — the Note from Thomas (in the first Warren of a run only; a Frog can't read it) or a
+  coin cache like the Cavern goblin's. Built on the first dive and kept for the Lake's life;
+  loot left on its floor is lost on the way up, as in a hut.
+- **In code:** `DrownedWarrenSystem` (kind `'warren'`, `player.inWarren`; registers itself with
+  `InteriorManager`; Floor cached on `room.warren.floor`, drawn by the shared hut overlay with
+  cave-fog lighting); layout from `drownedWarrenLayout.generateWarrenLayout` (`arms`, `pockets`,
+  `floodedEnds`, `surfacing`); the Note's once-per-run flag is `game.warrenNoteLaid`.
+- **Not:** the Aquifer (a one-way current under a Quagmire); a Cavern (a hut kind); a Plane.
+
+### Sounding
+- **Definition:** The one deep-water tile of a green Lake that leads down to the Drowned Warren.
+  Its only tell is a bubble (`o`) that rises from it every few seconds. Never the Sunken
+  Glint's tile.
+- **In code:** `room.sounding` (`{x, y}` in px), picked by `DrownedWarrenSystem.seedSounding`
+  from `roomFeatures.generateLakeTerrain`; the bubble is `DrownedWarrenSystem.update`.
+- **Not:** a Sunken Glint (a find you bring up, not a way down); the Whirlpool (the Aquifer's
+  entrance, which any form can step into).
+
+### Arm
+- **Definition:** One of the Drowned Warren's flooded spokes, running from the hub to its end
+  (flooded or a Dry Pocket).
+- **In code:** `layout.arms` (`{angle, cells, end, dry}`) from `generateWarrenLayout`.
+- **Not:** an Aquifer branch or Offshoot; a Dungeon corridor.
+
+### Dry Pocket
+- **Definition:** The sand chamber at the end of some of the Drowned Warren's Arms, the only
+  ground in it that isn't deep water. Each holds one of the Warren's contents.
+- **In code:** `layout.pockets` (`{col, row, cells}`), cells `DRY` in the mask; contents chosen in
+  `DrownedWarrenSystem._build`.
+- **Not:** a Dungeon room; an island (`I`).
 ### Metal Platform
 - **Definition:** The 2×2 steel plate that ferries across a red Island Room's lava lake, shuttling
   along one straight channel between a dock on the outer shore (on the player's entry side) and a

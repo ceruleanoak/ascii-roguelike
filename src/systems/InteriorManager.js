@@ -50,6 +50,7 @@ Object.defineProperties(Player.prototype, {
   inDungeon: interiorMembership('dungeon'),
   inMaze:    interiorMembership('maze'),
   inAquifer: interiorMembership('aquifer'),
+  inWarren:  interiorMembership('warren'),
 });
 
 export class InteriorManager {

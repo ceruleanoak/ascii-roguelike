@@ -130,7 +130,7 @@ export class Player {
     this.plane = 0; // 0=normal plane, 1=tunnel plane
     this.aquiferCurrent = null; // {x,y} px/s carrier push, set per frame by AquiferSystem
     // Interior membership (ADR-0001); accessors on prototype (InteriorManager.js).
-    this._activeInteriorKind = null; // null | 'hut' | 'dungeon' | 'maze' | 'aquifer'
+    this._activeInteriorKind = null; // null | 'hut' | 'dungeon' | 'maze' | 'aquifer' | 'warren'
     this.hutExitPosition = null; // saved exterior position when entering a hut
     this.mazeExitPosition = null; // saved exterior position when entering a maze
 

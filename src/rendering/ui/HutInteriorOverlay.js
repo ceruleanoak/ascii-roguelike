@@ -68,7 +68,7 @@ export class HutInteriorOverlay {
     // keeps any surface-coord content that leaked past hutPlane filters (e.g.
     // untagged puddles/gooBlobs) from drawing on top of the PiP frame.
     const isCavern = game.activeFloor.hutKind === 'cavern';
-    const isRock = isCavern || game.player.inAquifer;
+    const isRock = isCavern || game.player.inAquifer || game.player.inWarren;
     drawInteriorFrame(ctx, {
       gridCols: game.activeFloor.gridCols,
       gridRows: game.activeFloor.gridRows,

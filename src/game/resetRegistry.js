@@ -393,6 +393,12 @@ export const RESET_REGISTRY = [
     why: 'Reset wish/slot state for fresh run (transient world effects die with the run).',
   },
   {
+    path: 'warrenNoteLaid',
+    scope: 'run',
+    value: false,
+    why: 'The Note from Thomas lies in the first Drowned Warren of a run only (DrownedWarrenSystem._build).',
+  },
+  {
     path: 'sunkenShip',
     scope: 'run',
     // Shape mirrors SunkenShipSystem.freshSunkenShipState (this module imports

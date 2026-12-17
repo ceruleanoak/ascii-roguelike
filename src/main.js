@@ -65,6 +65,7 @@ import { CameraZoomSystem } from './systems/CameraZoomSystem.js';
 import { EnemyMotifSystem } from './systems/EnemyMotifSystem.js';
 import { RoundCombatSystem } from './systems/RoundCombatSystem.js';
 import { AquiferSystem } from './systems/AquiferSystem.js';
+import { DrownedWarrenSystem } from './systems/DrownedWarrenSystem.js';
 import { MetalPlatformSystem } from './systems/MetalPlatformSystem.js';
 import { SinkholeSystem } from './systems/SinkholeSystem.js';
 import { SunkenGlintSystem } from './systems/SunkenGlintSystem.js';
@@ -260,6 +261,7 @@ class Game {
     this.enemyMotifSystem = new EnemyMotifSystem(this); // enemy Motif loops while zoomed
     this.roundCombatSystem = new RoundCombatSystem(this); // Quagmire wave combat
     this.aquiferSystem = new AquiferSystem(this);         // Quagmire Whirlpool + plane-1 Aquifer Current
+    this.drownedWarrenSystem = new DrownedWarrenSystem(this); // green Lake's Sounding + the Drowned Warren below
     this.metalPlatformSystem = new MetalPlatformSystem(this); // red Island's lava-lake ferry
     this.sinkholeSystem = new SinkholeSystem(this);       // concealed G-room shortcut → yellow-zone U room
     this.sunkenGlintSystem = new SunkenGlintSystem(this); // hidden finds in deep water + yellow rivers (SPACE to discover)
