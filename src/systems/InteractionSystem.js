@@ -176,7 +176,7 @@ export class InteractionSystem {
   // at all (only Yellow Mage's blink, which ignores collisionMap, gets in).
 
   // True when the player stands south of the vault's bottom wall, roughly
-  // centered — the shared proximity check for the key and switch paths.
+  // centered — the proximity check for the key path.
   _isPlayerSouthCentered(vault) {
     const game = this.game;
     const playerGridX = Math.floor(game.player.position.x / GRID.CELL_SIZE);
@@ -321,9 +321,11 @@ export class InteractionSystem {
     return true;
   }
 
-  // Cyan zone: true when the buried switch has been uncovered (walked onto
-  // — PhysicsSystem's deep-snow compaction, same mechanic as any other snow
-  // field) and the player is back at the vault to throw it.
+  // Cyan zone: true when the player stands on the buried switch and it has
+  // been uncovered (walked onto — PhysicsSystem's deep-snow compaction, same
+  // mechanic as any other snow field — or melted). The switch lies in a snow
+  // field away from the Vault (roomFeatures.buryVaultSwitch), so it is found
+  // by searching, and thrown where it is found.
   canActivateVaultSwitch() {
     const game = this.game;
     const state = game.stateMachine.getCurrentState();
@@ -334,9 +336,13 @@ export class InteractionSystem {
     const vault = game.currentRoom.vaultInfo;
     if (vault.unlockMethod !== 'switch') return false;
     if (vault.unlocked) return false;
-    if (!vault.switchObject?.compacted) return false;
+    const switchObject = vault.switchObject;
+    if (!switchObject?.compacted) return false;
 
-    return this._isPlayerSouthCentered(vault);
+    const C = GRID.CELL_SIZE;
+    const p = game.player.position;
+    return Math.floor((p.x + C / 2) / C) === Math.floor(switchObject.position.x / C) &&
+      Math.floor((p.y + C / 2) / C) === Math.floor(switchObject.position.y / C);
   }
 
   activateVaultSwitch() {

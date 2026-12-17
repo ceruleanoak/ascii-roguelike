@@ -63,6 +63,9 @@ import { drawFramePasses, ownsFrame } from '../framePasses.js';
 import { animatingSetChanged } from '../animatingObjectRepaint.js';
 import { GrappleTongueMechanic } from '../../entities/enemyMechanics/GrappleTongueMechanic.js';
 
+// The uncovered cyan Vault switch's ○: dark on the light cyan of trodden snow.
+const VAULT_SWITCH_COLOR = '#1a5566';
+
 export class ExploreRenderer {
   constructor(renderer, renderController) {
     this.renderer = renderer;
@@ -268,6 +271,12 @@ export class ExploreRenderer {
         if (obj.char === '█' && obj._variantData?.compactColor) {
           this.renderer.bgCtx.fillStyle = obj.compacted ? obj._variantData.compactColor : '#ffffff';
           this.renderer.bgCtx.fillRect(obj.position.x, obj.position.y, GRID.CELL_SIZE, GRID.CELL_SIZE);
+          // The cyan Vault switch, once uncovered, wears the ○ every switch
+          // wears (BarricadeSystem._buildTrigger): found, not yet thrown.
+          if (obj.vaultSwitch && obj.compacted) {
+            this.renderer.bgCtx.fillStyle = VAULT_SWITCH_COLOR;
+            this.renderer.bgCtx.fillText('○', x, y);
+          }
           continue;
         }
 

@@ -966,7 +966,7 @@ export class CombatSystem {
               // projectile path called into WaterLavaHitMechanic before this;
               // a fire-sword swing never did). See meltSnow for the shared
               // conversion logic.
-              WaterLavaHitMechanic.meltSnow(obj, attack.onHit);
+              WaterLavaHitMechanic.meltSnow(obj, attack.onHit, this);
             }
 
             // Chaff VFX when melee hits grass (all weapons including blunt) — 5% chance

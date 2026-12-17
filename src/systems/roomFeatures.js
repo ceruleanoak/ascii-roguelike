@@ -1341,7 +1341,7 @@ export function buildVaultCoinAbundance(bounds, shuffleFn, count) {
 //   red    — Red Warrior's damage roll, a boulder, or a bomb breaks the wall
 //   yellow — no unlock at all; only Yellow Mage's blink (which already
 //            ignores collisionMap, see WarpSystem) gets past it
-//   cyan   — a switch buried in deep snow just outside the cage
+//   cyan   — a switch buried in a deep snow field away from the cage
 // Missing zones (blue, and any future zone) fall back to 'none' — same as
 // yellow, sealed except by blink. InteractionSystem's canUnlockVault/
 // unlockVault, tryBreakVaultWall, and canActivateVaultSwitch/
@@ -1402,11 +1402,13 @@ export function buildVaultUnlockExtras(zoneType, { centerCol, minCol, maxCol, ma
     extraLoot.push(keyRock);
   }
 
-  // Cyan zone: a switch buried under deep snow just south of the cage.
-  // Reuses the existing snow-compaction mechanic (PhysicsSystem — any
-  // mass-bearing entity walking over deep snow compacts it) rather than a
-  // bespoke digging system; vaultSwitch flags this particular tile for
-  // InteractionSystem's canActivateVaultSwitch/activateVaultSwitch.
+  // Cyan zone: a switch buried under deep snow. Built just south of the cage
+  // and moved into a snow field away from it once the room's snow exists
+  // (buryVaultSwitch). Reuses the existing snow-compaction mechanic
+  // (PhysicsSystem — any mass-bearing entity walking over deep snow compacts
+  // it) rather than a bespoke digging system; vaultSwitch flags this
+  // particular tile for InteractionSystem's canActivateVaultSwitch/
+  // activateVaultSwitch.
   if (unlockConfig.method === 'switch') {
     const switchCol = centerCol;
     const switchRow = Math.min(maxRow + 1, GRID.ROWS - 2);
@@ -1420,6 +1422,99 @@ export function buildVaultUnlockExtras(zoneType, { centerCol, minCol, maxCol, ma
   }
 
   return { unlockConfig, extraLoot, switchObject, wallObjects };
+}
+
+// The cyan Vault switch lies at least this many cells from the cage, so it is
+// found by searching the snow, not stepped on at the Vault's door.
+const VAULT_SWITCH_MIN_DISTANCE = 6;
+// A snow cell counts as inside a field when this many of its 8 neighbours are
+// deep snow too: the switch must be one tile among many, not a lone block.
+const VAULT_SWITCH_FIELD_NEIGHBOURS = 3;
+
+/**
+ * Bury a cyan Vault's switch in a snow field away from the cage. Runs after
+ * the room's snow fields and attachVault: the switch takes the place of one
+ * deep-snow tile inside a field at least VAULT_SWITCH_MIN_DISTANCE cells from
+ * the cage, so it looks like every tile round it until it is trodden. When no
+ * field qualifies, a patch of deep snow is laid for it. No-op for every other
+ * room.
+ */
+export function buryVaultSwitch(gen, room) {
+  const vault = room.vaultInfo;
+  const switchObject = vault?.switchObject;
+  if (vault?.unlockMethod !== 'switch' || !switchObject) return;
+  const C = GRID.CELL_SIZE;
+
+  const farFromVault = (col, row) => {
+    const dCol = Math.max(vault.minCol - col, 0, col - vault.maxCol);
+    const dRow = Math.max(vault.minRow - row, 0, row - vault.maxRow);
+    return Math.max(dCol, dRow) >= VAULT_SWITCH_MIN_DISTANCE;
+  };
+  // Snow fields can stack two tiles in one cell, and cyan's ice patches are
+  // laid over them: the switch takes a cell that holds snow and nothing else.
+  const snowAt = new Map();
+  const occupied = new Set();
+  for (const obj of room.backgroundObjects) {
+    if (obj === switchObject) continue;
+    const key = `${Math.floor(obj.position.x / C)},${Math.floor(obj.position.y / C)}`;
+    if (obj.typeId === 'snow_deep') snowAt.set(key, [...(snowAt.get(key) || []), obj]);
+    else occupied.add(key);
+  }
+  // The cleanup pass strips anything in a protected region; the switch must
+  // survive it, and must stand where the player can walk.
+  const canHold = (col, row) => gen.isValidPosition(col, row, room) && !occupied.has(`${col},${row}`) &&
+    !isCellProtected(room, col, row) && !isCellSealed(room, col, row) && farFromVault(col, row);
+
+  const snowNeighbours = (col, row) => {
+    let n = 0;
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if ((dc || dr) && snowAt.has(`${col + dc},${row + dr}`)) n++;
+      }
+    }
+    return n;
+  };
+
+  const candidates = [];
+  for (const [key, tiles] of snowAt) {
+    const [col, row] = key.split(',').map(Number);
+    if (canHold(col, row) && snowNeighbours(col, row) >= VAULT_SWITCH_FIELD_NEIGHBOURS) {
+      candidates.push({ col, row, tiles });
+    }
+  }
+
+  let spot = candidates.length > 0 ? candidates[gen.randInt(0, candidates.length - 1)] : null;
+  if (!spot) spot = layVaultSwitchPatch(gen, room, canHold, snowAt, occupied);
+  if (!spot) return; // nowhere to bury it: it stays at the door (the Vault is still bombable)
+
+  if (spot.tiles.length) room.backgroundObjects = room.backgroundObjects.filter(o => !spot.tiles.includes(o));
+  switchObject.position.x = spot.col * C;
+  switchObject.position.y = spot.row * C;
+}
+
+// Fallback for buryVaultSwitch: a rough disc of deep snow round a far cell,
+// laid the way generateSnowFields lays its own. Returns the centre cell, or
+// null when no cell far enough from the cage can hold the switch.
+function layVaultSwitchPatch(gen, room, canHold, snowAt, occupied) {
+  const C = GRID.CELL_SIZE;
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const col = gen.randInt(3, GRID.COLS - 4);
+    const row = gen.randInt(3, GRID.ROWS - 4);
+    if (!canHold(col, row)) continue;
+    for (let dr = -2; dr <= 2; dr++) {
+      for (let dc = -2; dc <= 2; dc++) {
+        if ((dc === 0 && dr === 0) || dc * dc + dr * dr > 5) continue; // the centre is the switch
+        const c = col + dc, r = row + dr;
+        if (snowAt.has(`${c},${r}`) || occupied.has(`${c},${r}`) || !gen.isValidPosition(c, r, room)) continue;
+        const snow = BackgroundObject.createVariant('snow_deep', c * C, r * C);
+        snow.compacted = false;
+        snow.compactor = null;
+        room.backgroundObjects.push(snow);
+      }
+    }
+    return { col, row, tiles: snowAt.get(`${col},${row}`) || [] };
+  }
+  return null;
 }
 
 /**

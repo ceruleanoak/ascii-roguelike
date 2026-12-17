@@ -3402,12 +3402,13 @@ identity, not standard programming terms.
 - **Definition:** The locked chamber in a V Room. Each zone guards it its own way. In green, a
   key rock beside it gives up the Vault Key. Gray asks for the Skull Key. In red, brute force
   breaks its wall: the Red Warrior's roll, a boulder, a bomb, or the room's Push Rock. In cyan, a
-  switch is buried in the snow. Yellow has no lock, so only Blink gets in. Every Vault but
+  switch is buried in a snow field away from it: treading the snow uncovers it, and SPACE on it
+  opens the Vault. Yellow has no lock, so only Blink gets in. Every Vault but
   yellow's can also be bombed open.
 - **In code:** `room.vaultInfo` (built in `RoomGenerator`), with `unlockMethod` taken from
   `VAULT_UNLOCK_BY_ZONE` (`roomFeatures.js`) and opened through InteractionSystem
   (`unlockVault`, `tryBreakVaultWall`, `tryBombVaultWall`, `activateVaultSwitch`,
-  `openVaultByPush`).
+  `openVaultByPush`); the cyan switch is placed by `buryVaultSwitch`.
 - **Not:** the Dungeon's Vault floor kind (the boss floor; see Floor Kind), which shares the name;
   the Pole Vault.
 

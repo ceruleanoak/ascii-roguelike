@@ -46,7 +46,7 @@ export const WaterLavaHitMechanic = {
 
     // Fire projectile hits deep snow → melt it (shared with the melee path,
     // see meltSnow below).
-    this.meltSnow(obj, proj.onHit);
+    this.meltSnow(obj, proj.onHit, combat);
 
     // Water attack hits lava → solidify to rock (shared with the melee path,
     // see freezeLava below).
@@ -130,12 +130,19 @@ export const WaterLavaHitMechanic = {
   // melee fire-sword swing (CombatSystem's melee background-object loop) —
   // bug #302 was a fire sword never melting snow because only the projectile
   // path called into this module at all.
-  meltSnow(obj, onHit) {
+  meltSnow(obj, onHit, combat) {
     if (obj.typeId !== 'snow_deep' || onHit !== 'burn') return;
     // The cyan Vault switch is buried in this snow: melting it uncovers the
-    // switch exactly as walking on it does (PhysicsSystem._compactSnow), so
-    // canActivateVaultSwitch still sees it once the tile has become water.
-    if (obj.vaultSwitch) obj.compacted = true;
+    // switch exactly as walking on it does (PhysicsSystem._compactSnow). The
+    // tile stays put, so its ○ shows (ExploreRenderer) and the player can
+    // stand on it to throw it.
+    if (obj.vaultSwitch) {
+      obj.compacted = true;
+      obj.color = obj._variantData.compactColor;
+      const room = combat?.game?.currentRoom;
+      if (room) room.backgroundRepaint = true;
+      return;
+    }
     const variant = BACKGROUND_OBJECT_VARIANTS.water;
     obj.typeId = 'water';
     obj._variantData = { ...variant };
