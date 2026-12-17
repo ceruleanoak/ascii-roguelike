@@ -368,7 +368,7 @@ and Dragon Forge have no building. The Well, Fountain and Vault aren't entered.
 | Graveyard | Fail | Exempt | Pass | Proposed |
 | Sunken Hold | Fail | Exempt | Part | Proposed |
 | Draw Room | Fail | Exempt | Part | Proposed |
-| Drowned Warren | Fail, 1 | Exempt | Pass | Procedural (`src/systems/drownedWarrenLayout.js`), 2026-12-16: deep `~` Arms from a flooded hub, `}` cave wall, sand Dry Pockets. Every placed thing sits at an Arm's end: the Note `⎘` or a coin cache in a Dry Pocket, a sea find at a flooded end. I1: only `⎘` dares interpretation |
+| Drowned Warren | Fail, 1 | Exempt | Pass | Procedural (`src/systems/drownedWarrenLayout.js`), 2026-12-16: deep `~` Arms from a flooded hub, `}` cave wall, sand Dry Pockets. Every placed thing sits at an Arm's end: the Note `⎘`, a coin cache or the Grumbling Goblin in a Dry Pocket, a sea find at a flooded end. I1: only `⎘` dares interpretation |
 
 The Maze, Aquifer and Drowned Warren are outside the I2 scope. They're Interiors, but they aren't huts or neutral
 rooms.

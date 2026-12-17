@@ -13,6 +13,7 @@ import { ErrandCharacter } from '../entities/ErrandCharacter.js';
 import { FairyKing } from '../entities/FairyKing.js';
 import { Fisherman } from '../entities/Fisherman.js';
 import { FriendlyGoblin } from '../entities/FriendlyGoblin.js';
+import { GrumblingGoblin } from '../entities/GrumblingGoblin.js';
 import { Hatter } from '../entities/Hatter.js';
 import { Jeweler } from '../entities/Jeweler.js';
 import { PuzzleSpirit } from '../entities/PuzzleSpirit.js';
@@ -34,6 +35,7 @@ export const FROG_LINES = new Map([
   [AlchemistNPC,    'No tonic undoes that. Only lake water, and whoever lives beneath it.'],
   [FairyKing,       'My fairies mend wounds, not witchcraft. Seek the lake, little one.'],
   [FriendlyGoblin,  'Hah! Ribbit! ...Go jump in a lake. No, really.'],
+  [GrumblingGoblin, 'Grumble, grumble. A frog. Whatever kisses your kind lives up in the lake, not down here.'],
   [Charon,          'I ferry souls, not frogs. The lake will take you as you are.'],
   [ErrandCharacter, 'Can\'t send a frog on errands. Go soak in the lake until somebody kisses you.'],
   [WiseFellow,      'Every frog in every story is waiting on a kiss. Look for still water.'],

@@ -1,6 +1,7 @@
 import { GRID } from '../game/GameConfig.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
 import { Ingredient } from '../entities/Ingredient.js';
+import { GrumblingGoblin } from '../entities/GrumblingGoblin.js';
 import { generateWarrenLayout, WATER, DRY } from './drownedWarrenLayout.js';
 import { rollContents } from './SunkenGlintSystem.js';
 import { PLANE_SURFACE } from './PlaneSystem.js';
@@ -18,6 +19,7 @@ import { PLANE_SURFACE } from './PlaneSystem.js';
  *   - the Note from Thomas, in the first Warren of the run (`game.warrenNoteLaid`);
  *     SPACE beside it reads it in the DialogueBox. A Frog can't read.
  *   - a coin cache, like the Cavern goblin's gift.
+ *   - the Grumbling Goblin, who takes a Fish for coins.
  * SPACE back on the surfacing point (the hub's middle) returns the player to
  * the Sounding.
  *
@@ -66,11 +68,16 @@ export class DrownedWarrenSystem {
   }
 
   /**
-   * The Sounding's bubble, while the Lake's surface is the live layer.
+   * Below: the Warren's NPCs. Above: the Sounding's bubble, while the Lake's
+   * surface is the live layer.
    * rest-parity: absent because REST has no Lakes.
    */
   update(dt) {
     const { game } = this;
+    if (game.player?.inWarren) {
+      for (const npc of game.activeFloor.npcs) npc.update(dt, game);
+      return;
+    }
     const sounding = game.currentRoom?.sounding;
     if (!sounding || game.interiorManager.isActive) return;
     this.bubbleTimer -= dt;
@@ -133,7 +140,7 @@ export class DrownedWarrenSystem {
     const { game } = this;
     const contents = [];
     if (!game.warrenNoteLaid) contents.push('note');
-    contents.push('coins');
+    contents.push('coins', 'goblin');
     const layout = generateWarrenLayout(contents.length);
 
     const backgroundObjects = [];
@@ -156,6 +163,7 @@ export class DrownedWarrenSystem {
     }
 
     const ingredients = [];
+    const npcs = [];
     let note = null;
     const pockets = [...layout.pockets].sort(() => Math.random() - 0.5);
     contents.forEach((kind, i) => {
@@ -165,6 +173,8 @@ export class DrownedWarrenSystem {
       if (kind === 'note') {
         note = this._layNote(backgroundObjects, x, y);
         game.warrenNoteLaid = true;
+      } else if (kind === 'goblin') {
+        npcs.push(new GrumblingGoblin(x, y));
       } else {
         const count = CACHE_COINS.min + Math.floor(Math.random() * (CACHE_COINS.max - CACHE_COINS.min + 1));
         const spots = pocket.cells.sort(() => Math.random() - 0.5);
@@ -194,7 +204,7 @@ export class DrownedWarrenSystem {
         collisionMap: layout.mask.map(r => r.map(cell => cell === 0)),
         backgroundObjects,
         enemies: [],
-        npcs: [],
+        npcs,
         items: [],
         ingredients,
         caveFogRadius: CAVE_FOG_RADIUS,

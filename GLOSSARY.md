@@ -252,8 +252,8 @@ identity, not standard programming terms.
   lengths and angles. All its water is deep, so only those who can swim deep water get in or
   last. Each Arm ends either flooded, with a sea find lying at the end (a coin or what a Sunken
   Glint hides), or in a **Dry Pocket**: a sand chamber holding one thing, never repeated in a
-  Warren — the Note from Thomas (in the first Warren of a run only; a Frog can't read it) or a
-  coin cache like the Cavern goblin's. Built on the first dive and kept for the Lake's life;
+  Warren — the Note from Thomas (in the first Warren of a run only; a Frog can't read it), a
+  coin cache like the Cavern goblin's, or the Grumbling Goblin. Built on the first dive and kept for the Lake's life;
   loot left on its floor is lost on the way up, as in a hut.
 - **In code:** `DrownedWarrenSystem` (kind `'warren'`, `player.inWarren`; registers itself with
   `InteriorManager`; Floor cached on `room.warren.floor`, drawn by the shared hut overlay with
@@ -282,6 +282,16 @@ identity, not standard programming terms.
 - **In code:** `layout.pockets` (`{col, row, cells}`), cells `DRY` in the mask; contents chosen in
   `DrownedWarrenSystem._build`.
 - **Not:** a Dungeon room; an island (`I`).
+
+### Grumbling Goblin
+- **Definition:** The goblin in a Dry Pocket of every Drowned Warren. He only ever says
+  `GRUMBLE, GRUMBLE.`; each time he speaks to a player carrying a Fish (∝), he takes one and
+  drops 3 coins at his feet. A Frog hears only his Frog Line and trades nothing.
+- **In code:** `src/entities/GrumblingGoblin.js` (a `NeutralCharacter`, 'G'); the trade runs in
+  `getDialogueLines` through `InventorySystem.removeOneConsumable('∝')`; placed on the Warren's
+  floor `npcs` by `DrownedWarrenSystem._build`, ticked by `DrownedWarrenSystem.update`.
+- **Not:** the Cavern's goblin (`FriendlyGoblin`, a one-time gift); the hostile Goblin enemy; a
+  fisherman (who buys Clams and Fish for 1 coin each, all at once).
 ### Metal Platform
 - **Definition:** The 2×2 steel plate that ferries across a red Island Room's lava lake, shuttling
   along one straight channel between a dock on the outer shore (on the player's entry side) and a
