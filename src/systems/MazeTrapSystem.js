@@ -166,7 +166,8 @@ export class MazeTrapSystem {
     const blocked = new Set(mi.torches.map(t => `${t.row},${t.col}`));
     blocked.add(`${mi.wellspring.row},${mi.wellspring.col}`);
     for (const panel of mi.floodPanels) blocked.add(`${panel.row},${panel.col}`);
-    const tombCells = new Set(mi.mazeObjects.map(o => `${o.row},${o.col}`));
+    // Tombs and Cracked Walls already own their cells.
+    const tombCells = new Set([...mi.mazeObjects, ...(mi.crackedWalls ?? [])].map(o => `${o.row},${o.col}`));
     const side = (col, row) => {
       const key = `${row},${col}`;
       return map[row]?.[col] === false && (dist.get(key) ?? 0) >= FLOOD_PANEL_MIN_DIST && !blocked.has(key);
@@ -250,7 +251,8 @@ export class MazeTrapSystem {
   // corridor cells and tomb cells (a tomb stands in the water and can still
   // be broken), never walls and never the exit gap in the outer wall.
   _floodOrder(mi) {
-    const tombCells = new Set(mi.mazeObjects.map(o => `${o.row},${o.col}`));
+    // Tombs and Cracked Walls already own their cells.
+    const tombCells = new Set([...mi.mazeObjects, ...(mi.crackedWalls ?? [])].map(o => `${o.row},${o.col}`));
     const lastRow = mi.gridRows - 1;
     const passable = (col, row) => row < lastRow
       && (!mi.collisionMap[row][col] || tombCells.has(`${row},${col}`));

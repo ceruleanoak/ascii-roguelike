@@ -38,6 +38,10 @@ const FLOOR_COLOR = '#100d18';
 const WALL_COLOR  = '#2a2233';
 const WALL_GLYPH  = '#';
 const WALL_GLYPH_COLOR = '#3a3040';
+// A Cracked Wall's crack: lighter than the wall glyph, drawn as 1 px steps
+// (x offset, y offset, height) zig-zagging down the cell.
+const CRACK_COLOR = '#7a6a88';
+const CRACK_STEPS = [[7, 0, 4], [8, 3, 3], [6, 5, 4], [7, 8, 3], [9, 10, 3], [8, 12, 4]];
 
 // Flood Panels read very dark until torch light reaches them
 // (MazeSystem.torchLightBand): stepped colors, never an alpha gradient (retro
@@ -74,6 +78,8 @@ export class MazeInteriorOverlay {
     // A standing Rat Nest keeps its wall's fill but not its glyph (2a3 draws
     // the nest there); a broken one is drawn as the plain wall it became.
     const nestCells = new Set(mi.ratNests.filter(n => !n.destroyed).map(n => `${n.row},${n.col}`));
+    // A standing Cracked Wall keeps the wall's fill; 2a0 draws its crack.
+    const crackedCells = new Set((mi.crackedWalls ?? []).filter(w => !w.broken).map(w => `${w.row},${w.col}`));
     for (let r = 0; r < mi.gridRows; r++) {
       for (let c = 0; c < mi.gridCols; c++) {
         if (!mi.collisionMap[r][c]) continue;
@@ -81,10 +87,21 @@ export class MazeInteriorOverlay {
         if (r === mi.exitRow && c === mi.exitCol) continue;
         ctx.fillStyle = WALL_COLOR;
         ctx.fillRect(c * CS, r * CS, CS, CS);
-        if (nestCells.has(`${r},${c}`)) continue;
+        if (nestCells.has(`${r},${c}`) || crackedCells.has(`${r},${c}`)) continue;
         ctx.fillStyle = WALL_GLYPH_COLOR;
         ctx.fillText(WALL_GLYPH, c * CS + CS / 2, r * CS + CS / 2);
       }
+    }
+
+    // ── 2a0. Cracked Walls (the wall's glyph, split by a crack) ───────────
+    for (const wall of mi.crackedWalls ?? []) {
+      if (wall.broken) continue;
+      const x = wall.col * CS, y = wall.row * CS;
+      ctx.fillStyle = wall.hitFlash > 0 ? '#ffffff' : WALL_GLYPH_COLOR;
+      ctx.fillText(WALL_GLYPH, x + CS / 2, y + CS / 2);
+      // A jagged 1 px crack, top to bottom, in stepped segments.
+      ctx.fillStyle = wall.hitFlash > 0 ? '#ffffff' : CRACK_COLOR;
+      for (const [dx, dy, h] of CRACK_STEPS) ctx.fillRect(x + dx, y + dy, 1, h);
     }
 
     // ── 2a. Flood Panels (dark until torch light finds them) ───────────────

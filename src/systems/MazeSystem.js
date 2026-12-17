@@ -1,3 +1,4 @@
+import { placeCrackedWalls, checkCrackedWallHits, tickCrackedWalls } from './MazeCrackedWalls.js';
 import { fireStrikesTorch } from './torchIgnition.js';
 import { GRID } from '../game/GameConfig.js';
 import { Ingredient } from '../entities/Ingredient.js';
@@ -53,6 +54,9 @@ import { MazeTrapSystem } from './MazeTrapSystem.js';
  *     them first) — snuffed out for the rest of the
  *     run, losing its shielding/all-lit contribution. So does the flood
  *     (deep water destroys torches).
+ *
+ * Cracked Walls (1–2 per maze, MazeCrackedWalls.js): wall cells between two
+ * far-apart corridors that any hammer's hit breaks open — a shortcut.
  *
  * Shared lists: mazeInterior.backgroundObjects and mazeInterior.enemies are
  * what InteriorManager.activeBackgroundObjects()/activeEnemies() return while
@@ -262,6 +266,11 @@ export class MazeSystem {
       }
     }
 
+    // 1–2 Cracked Walls: hammer shortcuts between far-apart corridors
+    // (MazeCrackedWalls). Placed before the torches and tombs claim nothing
+    // they need — they sit in wall cells, which neither uses.
+    const crackedWalls = placeCrackedWalls(collisionMap, degrees, LOGICAL_SIZE);
+
     // Place 5 Maze Torches at non-dead-end cells, spread across the maze —
     // one per corner region plus the center, nearest available cell to each anchor.
     const torches = [];
@@ -307,6 +316,7 @@ export class MazeSystem {
       collisionMap,
       mazeObjects,
       torches,
+      crackedWalls,         // CrackedWall[] — hammer shortcuts (MazeCrackedWalls)
       ghosts: [],
       // Shared-pipeline lists: deep-water tiles and other BackgroundObjects,
       // and standard Enemies (Maze Rats). InteriorManager.activeBackgroundObjects()
@@ -505,6 +515,8 @@ export class MazeSystem {
 
     // Hit detection: player attacks vs maze objects
     this._checkObjectHits(mi);
+    checkCrackedWallHits(game, mi);
+    tickCrackedWalls(mi, dt);
 
     // Per-object flash/cooldown
     for (const obj of mi.mazeObjects) {

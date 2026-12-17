@@ -181,6 +181,18 @@ identity, not standard programming terms.
 - **Not:** a Maze object (tomb) — it holds no loot and never blinks into a Ghost; not a spawner
   that refills.
 
+### Cracked Wall
+- **Definition:** A wall cell of the Maze, split by a visible crack, that divides two corridors
+  far apart along the maze's own path. Every Maze has one or two. It is a wall to everything until
+  a hammer's hit breaks it (any hammer, one hit); then it is open floor, a shortcut. Any other hit
+  only flashes it.
+- **In code:** `CrackedWall` (`col`/`row`/`broken`) in `src/systems/MazeCrackedWalls.js`, on
+  `mazeInterior.crackedWalls`; placed by `placeCrackedWalls` in `MazeSystem.generateMazeInterior`,
+  broken by `checkCrackedWallHits` (a melee attack with `weaponSubtype === 'hammer'`), drawn by
+  `MazeInteriorOverlay`. Rat Nests are never placed on one.
+- **Not:** a Rat Nest (a passage to rats, broken by SPACE); a tomb (holds loot); the Dungeon's
+  Lock Block (spends a key).
+
 ### Maze Rat
 - **Definition:** The rat a Rat Nest releases: a poison bite, it swims (the flood doesn't drown
   or slow it), and it runs the Maze cell by cell along the corridors — and through Rat Nests —
