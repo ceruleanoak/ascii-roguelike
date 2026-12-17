@@ -1,3 +1,4 @@
+import { beginRusalkaCall } from './RusalkaCall.js';
 import { GRID } from '../game/GameConfig.js';
 import { Enemy } from '../entities/Enemy.js';
 import { getZoneRandomEnemy, ENEMIES } from '../data/enemies.js';
@@ -75,7 +76,7 @@ export class RoundCombatSystem {
     const outcome = this._rollQuagmireFinalEncounter();
     if (outcome === 'alchemist') this._spawnAlchemistRescue(x, y);
     else if (outcome === 'hag') this._spawnHag(room, x, y);
-    else game.fishingSystem?.spawnRusalkaAt(game, x, y);
+    else beginRusalkaCall(game, x, y); // her voice first, then her (RusalkaCall)
   }
 
   /**

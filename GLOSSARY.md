@@ -3089,6 +3089,18 @@ identity, not standard programming terms.
   and catch mechanics. Uses `fishingSpots` data per zone.
 - **Not:** combat. Fishing is a non-violent, skill-based mini-game.
 
+### Rusalka's Call
+- **Definition:** The lethal Rusalka's voice before she surfaces: "Come to me.", "Oh, come to
+  me.", "Come and see." rise one after another from the water where she will appear, then she
+  appears. Called by standing in a quiet, fished-out Lake's water (at once if a Rusalka has
+  already appeared this run); stepping out of the water ends that call and she doesn't come. A
+  call from a fishing catch or the Quagmire's last round always ends in her arrival.
+- **In code:** `beginRusalkaCall` / `updateRusalkaCall` in `src/systems/RusalkaCall.js`; state
+  on `fishingSystem.rusalkaCall` (`needsWater` marks a call the water can end) and
+  `fishingSystem.lakeWaterTime`. The words are floating combat text (`createDamageNumber`) in her
+  color — never the THREE's center-screen voice.
+- **Not:** the Cure Rusalka (PolymorphSystem's healer, which arrives without a call).
+
 ### Polymorph
 - **Definition:** A special mechanic that temporarily transforms the player or enemies into a
   different form with altered stats, movement, and abilities.

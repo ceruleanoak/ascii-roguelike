@@ -174,6 +174,7 @@ import { breakOnDeathPassives } from './systems/ConsumableSlotBreaks.js';
 import { tryDeathSave } from './systems/DeathSaveSystem.js';
 import { refillQuiversForNewRoom, announceQuiverFull } from './systems/QuiverRefill.js';
 import { PlayerParry } from './entities/enemyMechanics/ParryMechanic.js';
+import { updateRusalkaCall } from './systems/RusalkaCall.js';
 
 // Starter satchel: 3 distinct ingredients from a fixed pool. Each rolled char
 // drops per the table below; unlisted chars drop x2 (per-run replay variety).
@@ -2220,19 +2221,11 @@ class Game {
     // water applies bob/wet/status effects. True return = lava killed player.
     const lavaKilledPlayer = this.physicsSystem.applyLiquidResults(deltaTime, waterResults, this);
 
-    // Rusalka water-touch respawn: if a Rusalka has ever appeared this run,
-    // stepping into water in any cleared lake room summons a new one
-    if (
-      explore &&
-      this.fishingSystem.rusalkaHasAppeared &&
-      !this.fishingSystem.rusalka?.alive &&
-      this.fishingSystem.isLakeRoom(this) &&
-      this.fishingSystem.roomCleared(this)
-    ) {
-      const playerWaterResult = waterResults.find(r => r.entity === this.player);
-      if (playerWaterResult?.inLiquid) {
-        this.fishingSystem.spawnRusalkaAt(this, GRID.WIDTH / 2, GRID.HEIGHT / 2);
-      }
+    // The Rusalka's call: her voice before she surfaces, and the Lake's
+    // water triggers for it (RusalkaCall).
+    if (explore) {
+      const playerInWater = !!waterResults.find(r => r.entity === this.player)?.inLiquid;
+      updateRusalkaCall(this, deltaTime, playerInWater);
     }
 
     // Slime contact, puddle contact, slow timers, trails — delegated to systems

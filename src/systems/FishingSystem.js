@@ -1,3 +1,4 @@
+import { beginRusalkaCall } from './RusalkaCall.js';
 import { GRID } from '../game/GameConfig.js';
 import { FISHING_TABLES, pickRandomCatch } from '../data/fishingTables.js';
 import { Bobber } from '../entities/Bobber.js';
@@ -50,6 +51,9 @@ export class FishingSystem {
     // respawn summoned her beside the healer, or onto the player the moment
     // the cure landed.
     this.cureRusalkaThisRoom = false;
+    // Her voice before she surfaces (RusalkaCall): { x, y, needsWater, line, timer } or null.
+    this.rusalkaCall = null;
+    this.lakeWaterTime = 0; // seconds in a quiet, fished-out Lake's water (RusalkaCall)
     this.fishEntities = [];
     this.targetedFish = null; // The specific fish entity the current cast is aimed at
     this.targetedGlint = null; // The Sunken Glint the current cast is aimed at, if any
@@ -305,9 +309,11 @@ export class FishingSystem {
     this.cureRusalkaThisRoom = true;
   }
 
+  // A catch that hooks the Rusalka: her call rises from the bobber, and she
+  // follows it whatever the player does (RusalkaCall).
   spawnRusalka(game) {
     if (!this.bobber) return;
-    this.spawnRusalkaAt(game, this.bobber.position.x, this.bobber.position.y);
+    beginRusalkaCall(game, this.bobber.position.x, this.bobber.position.y);
   }
 
   spawnRusalkaAt(game, x, y) {
@@ -669,6 +675,8 @@ export class FishingSystem {
     this.fishSpawnTimer = 0;
     this.rusalkaKilledPlayer = false;
     this.cureRusalkaThisRoom = false;
+    this.rusalkaCall = null;
+    this.lakeWaterTime = 0;
     this.fishingElectrocuted = false; // dead water is per-room — new room, new fish
     // rusalkaHasAppeared is intentionally NOT reset — it's a permanent run toggle
     if (player) {
