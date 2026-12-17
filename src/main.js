@@ -1847,7 +1847,7 @@ class Game {
 
     this.screenFadeSystem.update(deltaTime);
 
-    if (this.pauseSystem.isPaused()) return; // modal pause — world frozen, render continues
+    if (this.pauseSystem.isPaused()) { this.pauseSystem.update(deltaTime); return; } // modal pause — world frozen, render continues
 
     // Runs unconditionally (like cameraZoomSystem above) since BossSystem
     // itself deactivates right after queuing this — see BossSystem docstring.

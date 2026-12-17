@@ -97,6 +97,11 @@ const isInterior = (owner) => owner === 'floor' || owner === 'maze';
 // the last character's death (a true GAME OVER), which left the glyph standing.
 const deathHeld = (game, owner) => isInterior(owner) && isDeathHeldOffSurface(game);
 
+// A Stair Transition fades the player glyph out and back in; everything else
+// drawn on the player (cues, pips, orbits) is gone for the whole transition.
+const stairBound = (game, owner) => owner === 'floor' && !!game.dungeonSystem?.stairTransition?.isActive();
+const playerHeld = (game, owner) => deathHeld(game, owner) || stairBound(game, owner);
+
 const NO_ENEMIES = 'REST has no enemies (Game State: REST)';
 const PLAIN_PRIZES = 'NeutralRenderer draws room prizes plainly: the shared tall-grass concealment would hide Leshy grass prizes';
 const ECHO_AWAY = 'the Echo is away at REST, where a broken Echo returns (DragonSpiritSystem rest-parity)';
@@ -188,45 +193,46 @@ export const FRAME_PASSES = {
       id: 'torchLight',
       on: { surface: 'surface torch light is the cave-fog torch boost (drawVisionFogOverlay)', floor: true, maze: true, rest: NO_DARK, neutral: 'neutral light is the underwater Lantern glow (drawVisionFogOverlay)' },
       draw: (rc, game, owner) => {
-        if (deathHeld(game, owner) || !hasTorchLight(game)) return;
+        if (playerHeld(game, owner) || !hasTorchLight(game)) return;
         drawPlayerTorchLight(rc.renderer,
           game.player.position.x + GRID.CELL_SIZE / 2, game.player.position.y + GRID.CELL_SIZE / 2);
       }
     },
     // Power streaming into the player as the run is Cursed — under the glyph it goes into.
-    { id: 'curseMark', on: everywhere, draw: (rc, game, owner) => { if (!deathHeld(game, owner)) drawCurseMark(rc.renderer, game); } },
+    { id: 'curseMark', on: everywhere, draw: (rc, game, owner) => { if (!playerHeld(game, owner)) drawCurseMark(rc.renderer, game); } },
     {
       id: 'playerGlyph', on: everywhere,
       draw: (rc, game, owner) => {
         if (deathHeld(game, owner)) return;
-        const conceal = owner === 'surface' ? er(rc).playerConcealAlpha(game) : 1;
+        const conceal = owner === 'surface' ? er(rc).playerConcealAlpha(game)
+          : stairBound(game, owner) ? game.dungeonSystem.stairTransition.playerAlpha() : 1;
         drawPlayerGlyph(rc.renderer, game, owner, conceal);
       }
     },
     {
       id: 'dizzy', on: everywhere,
       draw: (rc, game, owner) => {
-        if (deathHeld(game, owner) || !game.player.isDizzy?.()) return;
+        if (playerHeld(game, owner) || !game.player.isDizzy?.()) return;
         drawDizzyOrbitals(rc.renderer.fgCtx,
           game.player.position.x + GRID.CELL_SIZE / 2, game.player.position.y + GRID.CELL_SIZE / 2,
           game.player.statusBlinkTimer);
       }
     },
     // Stack-count pips for the player's active status effects — StatusPipEffects.
-    { id: 'statusPips', on: everywhere, draw: (rc, game, owner) => { if (!deathHeld(game, owner)) drawStatusPips(rc.renderer, game.player); } },
+    { id: 'statusPips', on: everywhere, draw: (rc, game, owner) => { if (!playerHeld(game, owner)) drawStatusPips(rc.renderer, game.player); } },
     // Buckler parry window: same ']' tell enemies show.
-    { id: 'parryIndicator', on: everywhere, draw: (rc, game, owner) => { if (!deathHeld(game, owner)) drawParryIndicator(rc.renderer, game.player, game.player.parryMechanic); } },
+    { id: 'parryIndicator', on: everywhere, draw: (rc, game, owner) => { if (!playerHeld(game, owner)) drawParryIndicator(rc.renderer, game.player, game.player.parryMechanic); } },
     // Fairy King in a Bottle ready: a fairy circles the player.
-    { id: 'fairyKingOrbit', on: everywhere, draw: (rc, game, owner) => { if (!deathHeld(game, owner)) drawFairyKingOrbit(rc.renderer, game); } },
+    { id: 'fairyKingOrbit', on: everywhere, draw: (rc, game, owner) => { if (!playerHeld(game, owner)) drawFairyKingOrbit(rc.renderer, game); } },
     // The Armed Consumable's glyph over the player (slot or Bottle) — ArmedGlyphDraw.
-    { id: 'armedGlyph', on: everywhere, controlCue: true, draw: (rc, game, owner) => { if (!deathHeld(game, owner)) drawArmedGlyph(rc.renderer, game); } },
+    { id: 'armedGlyph', on: everywhere, controlCue: true, draw: (rc, game, owner) => { if (!playerHeld(game, owner)) drawArmedGlyph(rc.renderer, game); } },
     // A newly held weapon's glyph, for a moment — HeldGlyphSystem.
-    { id: 'heldGlyph', on: everywhere, controlCue: true, draw: (rc, game, owner) => { if (!deathHeld(game, owner)) drawHeldGlyph(rc.renderer, game); } },
+    { id: 'heldGlyph', on: everywhere, controlCue: true, draw: (rc, game, owner) => { if (!playerHeld(game, owner)) drawHeldGlyph(rc.renderer, game); } },
     // Attack-direction '^' orbiting tight around the player.
     {
       id: 'facingIndicator', on: { ...everywhere, rest: 'REST is the safe hub; the attack-direction cue is hidden there by design' },
       controlCue: true,
-      draw: (rc, game, owner) => { if (!deathHeld(game, owner)) drawPlayerFacingIndicator(rc.renderer, game); }
+      draw: (rc, game, owner) => { if (!playerHeld(game, owner)) drawPlayerFacingIndicator(rc.renderer, game); }
     },
     { id: 'staffBlockStance', on: everywhere, draw: (rc, game) => er(rc).drawStaffBlockStance(game) },
     { id: 'knownSpellHints', on: everywhere, controlCue: true, draw: (rc, game) => { if (game.knownSpells?.size > 0) drawKnownSpellHints(rc.renderer, game); } },

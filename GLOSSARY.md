@@ -3894,6 +3894,22 @@ identity, not standard programming terms.
   `floor.basement`; `HutInteriorOverlay` draws the label.
 - **Not:** Depth (the Zone's room count); a Floor Kind; the old `floorIndex` stack.
 
+### Stair Transition
+- **Definition:** The animated floor change when the player takes a Dungeon staircase with SPACE.
+  The staircase that SPACE would take shows white. The world pauses, and the player fades out.
+  The whole floor flies off the screen, upward when going down a Basement and downward when
+  climbing to an earlier one, and the new floor flies in from the other side. The player then
+  fades in beside the stairs they arrived by. Those stairs stay inert and unlit for a moment
+  after arrival.
+- **In code:** `StairTransition` in `src/systems/StairTransition.js`, a PauseSystem modal owned by
+  `DungeonSystem` (`dungeonSystem.stairTransition`). It is started from
+  `DungeonSystem.handleSpacePress` and ticked through `PauseSystem.update`.
+  `DungeonSystem.armedStairObj()` names the white staircase, and `HutInteriorOverlay` draws it.
+  `sceneShift()` drives `drawInteriorFrame`'s `shiftY`, and `playerAlpha()` drives the
+  `playerGlyph` Frame Pass.
+- **Not:** the exit to the surface (climbing out of the Entrance is instant); a CheatMenu warp
+  (`debugWarpTo`); ScreenFade.
+
 ### Reveal
 - **Definition:** What opens a Dungeon descent. `open` needs nothing; `key` spends the Skull
   Key; `panels` is Green's floor-panel NPC puzzle on the Branch; `offering` is the Pyramid's

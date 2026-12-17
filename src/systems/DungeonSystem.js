@@ -8,6 +8,7 @@ import { buildDungeonGraph, validateGraph, edgeInto, skullKeyNodes, DESCENT_ID_F
 import FOOTPRINT_CONTRACT from '../data/dungeon/footprintContract.json';
 import { landingCellFor } from '../data/dungeon/footprints.js';
 import { SpawnVentSystem } from './SpawnVentSystem.js';
+import { StairTransition } from './StairTransition.js';
 
 /**
  * DungeonSystem — dungeon interior lifecycle (6-floor rework, plan Phase 0).
@@ -63,6 +64,8 @@ export class DungeonSystem {
     // Spawn Vents exist only on dungeon floors, so their ticker is this
     // system's collaborator rather than a Game-level system.
     this.spawnVentSystem = new SpawnVentSystem(game);
+    // Floor changes by staircase animate through it (fade, fly out/in).
+    this.stairTransition = new StairTransition(game);
   }
 
   // ─── Dungeon state (lives on the host room) ──────────────────────────────
@@ -215,6 +218,26 @@ export class DungeonSystem {
       if (this._overlapsCell(player, sxPx, syPx)) return { kind: 'ascend' };
     }
 
+    return null;
+  }
+
+  /**
+   * The staircase SPACE would take right now, or null: an open descent or an
+   * unlocked up-stairs under the player, past the arrival lockout, with no
+   * Stair Transition already running. HutInteriorOverlay draws it white.
+   */
+  armedStairObj() {
+    const { game } = this;
+    if (this.stairTransition.isActive()) return null;
+    if ((game.player?._hutEntryCooldown ?? 0) > 0) return null;
+    const transition = this.nearTransition();
+    if (transition?.kind === 'descend') {
+      const { descent } = transition;
+      return descent.active && !descent.locked ? descent.obj : null;
+    }
+    if (transition?.kind === 'ascend' && !game.activeFloor.stairsUpLocked) {
+      return game.activeFloor.stairsUpObj ?? null;
+    }
     return null;
   }
 
@@ -686,13 +709,17 @@ export class DungeonSystem {
       return true;
     }
 
+    if (this.stairTransition.isActive()) return true;
     const transition = this.nearTransition();
     if (transition?.kind === 'descend' && transition.descent.active && !transition.descent.locked) {
-      this._descend(transition.descent);
+      this.stairTransition.begin('down', () => this._descend(transition.descent));
       return true;
     }
     if (transition?.kind === 'ascend' && !game.activeFloor.stairsUpLocked) {
-      this._ascend();
+      // Climbing out of the Entrance leaves the Dungeon at once; only a
+      // climb to an earlier Basement flies.
+      if (game.activeFloor.ascendTo) this.stairTransition.begin('up', () => this._ascend());
+      else this._ascend();
       return true;
     }
 

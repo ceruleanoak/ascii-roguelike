@@ -13,6 +13,8 @@
  *   handleKey(key, event)   — receives every keydown while open
  *   render(renderer, game)  — drawn after the state render each frame
  *   onClose()               — optional cleanup when the modal closes
+ *   update(dt)              — optional; ticks while the world is frozen
+ *                             (StairTransition animates through it)
  *
  * One modal at a time; openModal() returns false if another is active.
  * First consumer: SlotReplacementSystem (full-quick-slot pickup prompt).
@@ -37,6 +39,11 @@ export class PauseSystem {
     const modal = this.activeModal;
     this.activeModal = null;
     modal?.onClose?.();
+  }
+
+  /** Tick the open modal, if it animates — the world itself stays frozen. */
+  update(dt) {
+    this.activeModal?.update?.(dt);
   }
 
   handleKeydown(e) {
