@@ -278,6 +278,10 @@ export const LETTER_TEMPLATES = {
 
     lakeZone: {
       enabled: true,
+      // Seeded per room (lakeShape.js): a basin plus 1-3 lobes, an inflow
+      // stream with its mud fan, reeds and lily pads on the lee shore. The
+      // generated nodes go on room.lakeNodes; `nodes` is the fallback shape.
+      seeded: true,
       nodes: [
         { col: 11, row: 12, radius: 6 },
         { col: 16, row: 15, radius: 5 },

@@ -1,4 +1,8 @@
 import { GRID, BACKGROUND_OBJECTS, BACKGROUND_OBJECT_VARIANTS, OBJECT_ANIMATIONS, WATER_COLORS } from '../game/GameConfig.js';
+
+// A lily pad's look (lakeShape.js floats them on a Lake's calm shallows).
+const LILY_PAD_CHAR = '◔';
+const LILY_PAD_COLOR = '#4f8a3a';
 import { ITEMS, INGREDIENTS } from '../data/items.js';
 
 // A player's shot from a gun or a bow (the Slingshot's bullet included) —
@@ -256,6 +260,9 @@ export class BackgroundObject {
     // the ordinary chest roll).
     this.rodChestGrass = false;
     this.chestContents = null;
+    // Lily pad (lakeShape.js): a shallow water tile that draws as a pad. It
+    // stays water in every other way (wading, fishing, freezing).
+    this.lilyPad = false;
 
     // Per-instance override: ignores the normal rock/blunt-weapon damage gates
     // entirely (melee and bullet). Set by room generation for obstacles that must
@@ -588,6 +595,11 @@ export class BackgroundObject {
         const t = phase / PERIOD;
         const intensity = 0.5 - 0.5 * Math.cos(t * Math.PI * 2); // 0..1, peaks white
         this.animationColor = _lerpHex('#3366ff', '#ffffff', intensity);
+      } else if (this.lilyPad && this.waterState === 'normal') {
+        this.animationChar = LILY_PAD_CHAR;
+        this.electricBlinkTimer = 0;
+        this.electricBlinkOn = false;
+        this.animationColor = LILY_PAD_COLOR;
       } else {
         this.animationChar = '~';
         this.electricBlinkTimer = 0;
@@ -707,6 +719,10 @@ export class BackgroundObject {
     // actually touches the water, the corruption colour must show through.
     if (this.fountainTint && !this.onFire && this.waterState === 'normal') {
       color = this.fountainTint;
+    }
+    // A lily pad keeps its green over the water colour above, while the water is calm.
+    if (this.lilyPad && !this.onFire && this.waterState === 'normal' && this.isWater()) {
+      color = LILY_PAD_COLOR;
     }
 
     return {

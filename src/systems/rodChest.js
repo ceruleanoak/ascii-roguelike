@@ -22,7 +22,7 @@ export function seedRodChest(gen, room) {
   if (room.exitLetter !== 'L' || room.lavaLake || room.mireLake || room.lakeFisherman) return;
   const blades = room.backgroundObjects.filter(obj => obj.char === '|' && !obj.destroyed);
   if (blades.length === 0) return;
-  const nodes = gen.currentLetterTemplate?.lakeZone?.nodes ?? [];
+  const nodes = room.lakeNodes ?? [];
   const shore = blades.filter(obj => {
     const col = obj.position.x / GRID.CELL_SIZE;
     const row = obj.position.y / GRID.CELL_SIZE;

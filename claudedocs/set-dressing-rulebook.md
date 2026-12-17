@@ -190,6 +190,8 @@ cdnfonts woff); check `measureText` returns 8 or 16 before trusting a screenshot
 | `⧙` | 8 | condenser worm | Alchemy Lab |
 | `⍥` | 8 | drip flask | Alchemy Lab |
 | `⩌` | 16 | mortar | Alchemy Lab |
+| `◔` | 8 | lily pad (a shallow water tile's look) | Lake (`src/systems/lakeShape.js`) |
+| `⊟` | 8 | dock plank | Lake, beside a Shore Fisherman |
 
 ---
 
@@ -339,6 +341,7 @@ and Dragon Forge have no building. The Well, Fountain and Vault aren't entered.
 |------|----|----|----|----|----|----|------|
 | Zenith (Z) | Pass | Pass | Part | Part | Pass | Pass | Summit map in `src/data/zenithSummit.js`: foot cliff with ridges and ravines (scree beds, fans), upper cliff, steps, trail, frost, cairn, a grass skirt below the foot (S8). Stations climb from the head of the south steps to the summit in zone order; clouds sink the low ground once the player is up (S9). S4 still Part: the solid fill reads as a furrowed massif, but its two levels only separate in game, by the clouds |
 | Crossroads (X) | Pass | Part | Part | Part | Pass | Pass | Procedural (`src/systems/crossroadsDressing.js`), reviewed 2026-11-21. Parts: roads from every exit, a main road worn into two ruts, a crossing trodden wide and set off centre, fenced fields (two sides along the roads, a short return, a gate on the road side) holding crops, tufts or worked earth with a bucket, and a lone post at the crossing with scraps at its foot. S2/S4: every field is the same L-and-return shape. S6: the post and scraps are a small question; what they answer is still open. 3 of 100 green rooms have an exit sealed by the scatter alone (#593) |
+| Lake (L) | Pass | Pass | Part | Part | Part | Pass | Procedural (`src/systems/lakeShape.js`), 2026-12-16. Parts: a basin plus 1-3 lobes at uneven angles and sizes (deep middles), an inflow stream from a wall (the line), a wet-mud fan at its mouth, reeds thick on the lee shore opposite the inflow, lily pads `◔` on the lee shallows, the Shore Fisherman's dock `⊟`. 120 seeded rooms: 120 outlines, none sealed. S4: the solid fill reads as a lake, but the lobes are still circles. S6: the glint in the deep middle. S7: the inflow's wall is random; reeds and pads follow from it. Red and gray Lakes take the outline only |
 
 **Interiors**
 

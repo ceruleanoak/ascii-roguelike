@@ -1,4 +1,5 @@
 import { GRID, ROOM_TYPES, BACKGROUND_OBJECT_VARIANTS, WALL_STRUCTURES } from '../game/GameConfig.js';
+import { generateLakeNodes, dressLakeShore, placeFishermanDock } from './lakeShape.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
 import { Fisherman } from '../entities/Fisherman.js';
 import { Enemy } from '../entities/Enemy.js';
@@ -297,7 +298,7 @@ export function spawnShoreFisherman(gen, room) {
   // Forsaken on a Cursed Run (CursedRunSystem.forsake): no Fisherman again.
   if (gen.game?.cursedRunSystem?.isForsaken(gen.game, Fisherman)) return null;
   const candidates = [];
-  const lakeNodes = gen.currentLetterTemplate?.lakeZone?.nodes;
+  const lakeNodes = room.lakeNodes ?? gen.currentLetterTemplate?.lakeZone?.nodes;
   if (lakeNodes?.length) {
     for (let attempt = 0; attempt < 24; attempt++) {
       const node = lakeNodes[Math.floor(Math.random() * lakeNodes.length)];
@@ -322,6 +323,8 @@ export function spawnShoreFisherman(gen, room) {
     if (gen.hasObjectAt(room, col * GRID.CELL_SIZE, row * GRID.CELL_SIZE)) continue;
     const fisherman = new Fisherman(col * GRID.CELL_SIZE, row * GRID.CELL_SIZE);
     fisherman.setZone(room.exitLetter === 'O' ? 'ocean' : room.zone, { sellsRod: true });
+    // His planks out over the water show whose shore this is (rulebook E2).
+    if (lakeNodes?.length) placeFishermanDock(room, lakeNodes, fisherman);
     return fisherman;
   }
   return null;
@@ -823,7 +826,7 @@ export function seedMistAscent(gen, room, centerCol, centerRow, innerRadius, out
 // Pond is shallow throughout: lake centers are deep water, which would drown a
 // walker on the way to the Whirlpool.
 export function placeWhirlpool(gen, room) {
-  const nodes = gen.currentLetterTemplate?.lakeZone?.nodes;
+  const nodes = room.lakeNodes ?? gen.currentLetterTemplate?.lakeZone?.nodes;
   if (!nodes?.length) return;
   const C = GRID.CELL_SIZE;
   const mid = { col: Math.floor(GRID.COLS / 2), row: Math.floor(GRID.ROWS / 2) };
@@ -2658,10 +2661,16 @@ export function generateLakeTerrain(gen, room) {
   const mire = !lava && !!config.mireInZones?.includes(room.zone);
   room.lavaLake = !!lava;
   room.mireLake = mire;
+  // A seeded Lake (lakeShape.js) draws its own basin and lobes; every later
+  // reader (Fisherman, Rod Chest, Whirlpool) takes them from room.lakeNodes.
+  const nodes = config.seeded ? generateLakeNodes() : config.nodes;
+  room.lakeNodes = nodes;
   const makeLiquid = lava ? makeZoneLava(features)
-    : mire ? makeMire((col, row) => isDeepWaterCell(col, row, config.nodes))
+    : mire ? makeMire((col, row) => isDeepWaterCell(col, row, nodes))
     : null;
-  gen.stampWaterBlobs(room, config.nodes, config.edgeNoise, config.waterDensity, makeLiquid);
+  gen.stampWaterBlobs(room, nodes, config.edgeNoise, config.waterDensity, makeLiquid);
+  // A water Lake's shore: inflow and mud fan, reeds, lily pads.
+  if (config.seeded && !lava && !mire) dressLakeShore(room, nodes);
   // Something glints in the lake's deep middle (a lava or mire lake has none).
   if (!lava && !mire) seedLakeGlint(room);
 }

@@ -199,6 +199,21 @@ identity, not standard programming terms.
 - **In code:** shaped by `roomFeatures.placeWhirlpool` (disc of `~` objects; the center is tagged
   `whirlpool` and stored as `room.whirlpool`).
 - **Not:** the Aquifer below it, nor a Lake (an open-water Room).
+
+### Lake
+- **Definition:** The `L` letter Room: open water with a shore, a new shape every visit. A
+  basin plus 1-3 lobes, deep in their middles; an inflow stream from a wall with wet mud spilled
+  at its mouth; reeds thick on the lee shore opposite the inflow, and lily pads on the shallows
+  there. A Shore Fisherman may stand on its shore with his dock; when none does, it hides a Rod
+  Chest. In red it is a lava lake, in gray it is Mire; both take the shape and none of the shore.
+- **In code:** template `L` in `letterTemplates.js` (`lakeZone.seeded`);
+  `roomFeatures.generateLakeTerrain` stamps the water from `lakeShape.generateLakeNodes`, stores
+  the nodes on `room.lakeNodes` (every later reader takes them from there) and dresses the shore
+  with `lakeShape.dressLakeShore`. Reeds are Tall Grass (`|`) named `Reeds` in a reed colour; a
+  lily pad is a water tile with `lilyPad` set (it draws `◔` and stays water); dock planks are
+  `⊟` yard props (`lakeShape.placeFishermanDock`).
+- **Not:** a Pond (the Quagmire's small Whirlpool pool), an Ocean (`O`), or an Oasis.
+
 ### Mire
 - **Definition:** The gray zone's lake liquid: gray `~` that the Lake Room fills with in
   place of water. Wading it climbs wet pips the way deep water does (1→3 in 6s); Deep
