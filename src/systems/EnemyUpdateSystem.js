@@ -436,7 +436,7 @@ export class EnemyUpdateSystem {
       const t = updateResult.shouldDropSlimeTrail;
       const dropTrail = (x, y) => this._dropEnemySlimeTrail(enemy, x, y, t.plane);
       dropTrail(t.x, t.y);
-      if (enemy.char === 'M') {
+      if (enemy.displayChar === 'M') {  // a Giant Slime, green or purple
         const RING_RADIUS = GRID.CELL_SIZE * 0.4;
         for (let r = 0; r < 4; r++) {
           const a = (r / 4) * Math.PI * 2;

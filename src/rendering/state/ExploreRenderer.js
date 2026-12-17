@@ -970,9 +970,10 @@ export class ExploreRenderer {
         const cy = pos.y + GRID.CELL_SIZE / 2;
         this.renderer[drawMethod](cx, cy + GRID.CELL_SIZE, '|', displayColor);
         this.renderer[drawMethod](cx, cy, '@', displayColor);
-      } else if (enemy.char === 'M' && enemy.data?.splitOnDamage?.enabled) {
+      } else if (enemy.displayChar === 'M' && enemy.data?.splitOnDamage?.enabled) {
         // Giant Slime renders as a huge 'o' (same as regular slime, just enormous).
-        // Gated on splitOnDamage, not just char 'M' — Moose (HuntingSystem) shares it.
+        // Gated on splitOnDamage, not just 'M' — Moose (HuntingSystem) shares it; the
+        // purple one ('8') reads as 'M' through displayChar.
         // Lift visually during the leap arc; compress slightly during windup so the player reads the telegraph.
         // Size comes from getGooFontSize() so getHitbox() covers the drawn body.
         const liftY = enemy.leapArcLift || 0;

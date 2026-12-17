@@ -9,6 +9,9 @@
 //     on contact, no trail, and it slides slightly (slideFriction).
 //   - fire — landing in the lava Imbue Pool. Orange body, 1 pip of burn on
 //     contact, and its trail is lava (LavaContact, same as a lava tile).
+// A freeze or burn hit imbues ice or fire the way a zap imbues electric
+// (absorbsStatus). Only the purple slimes carry `imbue` (yellow's Purple Giant
+// Slime and its Purple Slime young); green ones freeze and stay green.
 // While imbued, the element's pip replaces goo on contact and the Imbue's
 // affinity rides Enemy.getAffinities() (ice → freeze-immune, and so on).
 //
@@ -69,7 +72,32 @@ export function applyImbue(enemy, element) {
  * slime already holding electric; false when the normal reaction should run.
  */
 export function absorbsZap(enemy) {
-  return !!enemy?.data?.imbue?.enabled && applyImbue(enemy, 'electric');
+  return absorbsStatus(enemy, 'zap');
+}
+
+// The status each element arrives as on a hit.
+const STATUS_ELEMENT = { zap: 'electric', freeze: 'ice', burn: 'fire' };
+
+/**
+ * The status intercept (Enemy.applyStatusEffect): a zap, freeze or burn on an
+ * Imbue-capable enemy becomes that element's Imbue instead of the status — a
+ * purple slime takes the element where a green one freezes. Same answer as
+ * absorbsZap: true when absorbed, false when the normal status should land.
+ */
+export function absorbsStatus(enemy, effect) {
+  if (!canAbsorbStatus(enemy, effect)) return false;
+  return applyImbue(enemy, STATUS_ELEMENT[effect]);
+}
+
+/**
+ * Whether `effect` would become an Imbue on `enemy` — read by
+ * Enemy.shouldApplyStatusEffect so a statusImmunity (the slimes' burn) doesn't
+ * turn the hit away before the Imbue can take it. No side effects.
+ */
+export function canAbsorbStatus(enemy, effect) {
+  const element = STATUS_ELEMENT[effect];
+  if (!element || !enemy?.data?.imbue?.enabled || enemy.hp <= 0) return false;
+  return !enemy.imbue || enemy.imbue.element === element;
 }
 
 function clearImbue(enemy) {
@@ -96,7 +124,9 @@ export class ImbuePoolSystem {
       if (enemy.imbue) {
         enemy.imbue.timer -= deltaTime;
         if (enemy.imbue.timer <= 0) clearImbue(enemy);
-      } else if (pools) {
+      } else if (pools && enemy.data.leapAttack?.enabled) {
+        // Only a leaper aims at a pool; its Purple Slime young take an
+        // element only by being hit with it.
         this._chooseLeapPool(enemy, pools);
         if (room.imbueOpeningLeap) {
           // Armed as a counter-leap so it fires at once, past the spawn grace

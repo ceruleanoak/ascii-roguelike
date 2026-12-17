@@ -99,6 +99,102 @@ export const GRAY_KING = {
   noLoot: true // it drops the crown alone (LootSystem.spawnLoot)
 };
 
+// The Giant Slime's body, shared by the green mother-slime ('M') and yellow's
+// Purple Giant Slime ('8'), so the two bosses can't drift apart. Each entry
+// adds its own char, color, split child and (purple only) Imbue.
+const GIANT_SLIME_BODY = {
+  name: 'Giant Slime',
+  description: 'A bloated mother-slime. Splits when struck and reabsorbs its young.',
+  spellDescription: 'SPLITS ON HIT — CHILDREN REFORM — SPEWS GOO.',
+  trueName: 'MUCILAGO',
+  // A full second of real time (data is double-seconds, so 2.0; the
+  // default is 0.3) — pairs with the forced leap in
+  // Enemy.takeDamage/LeapAttackMechanic.tryTrigger: every landed hit buys
+  // the player exactly this long before the boss leaps at them.
+  invulnerabilityDuration: 2.0,
+  hp: 20,
+  speed: 30,
+  acceleration: 50,
+  damage: 2,
+  attackRange: GRID.CELL_SIZE * 2.5,
+  aggroRange: GRID.CELL_SIZE * 10,
+  attackCooldown: 1.4,
+  attackWindup: 1.0,
+  windupImmune: true,
+  attackType: 'melee',
+  decisionInterval: 0.7,
+  color: '#00cc00',
+  // The Slime's box at the big Size: the mother-slime's bite takes a block
+  // of ground the size of her reach, where the shapeless windup was one
+  // cell. windupImmune, so as with the Slime, reading the Area is the answer.
+  telegraph: { area: 'box', size: 'big', animation: 'blink' },
+  // Re-authored rather than left on the chaser preset (stateDefaults.js) so
+  // the bite is a real strike.bands entry, not the empty `{}` every
+  // un-re-authored melee chaser gets. One band today — `within` matches
+  // attackRange and the array's lone entry is always picked regardless of
+  // distance (strike.js pickBand's last-band fallback), so this changes
+  // nothing observable; it's the wiring landing on the enemy the ADR
+  // backlog row (2026-08-01, strike.bands damage/knockback/duration) named
+  // as its motivating case, not a second attack. leapAttack below stays a
+  // separate Mechanic — it has its own airborne arc and shockwave that a
+  // Strike band cannot express, and collapsing it into the spine is out of
+  // scope for this pass (spine plan §4).
+  states: {
+    alert: { movement: 'wander' },
+    approach: { movement: 'close' },
+    strike: {
+      bands: [
+        { within: GRID.CELL_SIZE * 2.5, attack: 'bite', windup: 1.0 }
+      ]
+    },
+    recover: { duration: 0.4, variant: 'retreat', speed: 0.5 },
+    search: {}
+  },
+  splitOnDamage: {
+    enabled: true,
+    // Children re-merge on any contact with the boss once their spawn
+    // iframes end (ReformMechanic) — no separate merge cooldown.
+    spawnChar: 'o'
+  },
+  gooSpewCone: {
+    enabled: true,
+    damageThreshold: 5,     // Trigger after this much cumulative damage
+    chargeUpTime: 1.2,      // Telegraph windup before spew
+    coneAngle: Math.PI * 0.6,  // ~108° spread
+    blobCount: 7,
+    blobSpeed: 110,
+    blobDecel: 2.0
+  },
+  leapAttack: {
+    enabled: true,
+    takeoffSfx: 'slime_jump',
+    triggerRangeMin: GRID.CELL_SIZE * 4,    // Only leap when player is outside melee range
+    triggerRangeMax: GRID.CELL_SIZE * 12,   // Don't leap from across the map
+    cooldown: 5.0,
+    windupTime: 1.2,                         // Compression telegraph before launch
+    airTime: 1.4,                            // Seconds airborne — long enough for the player to read the arc and reposition
+    arcLift: GRID.CELL_SIZE * 5,             // Peak visual lift height during arc — clearly above other entities
+    landRadius: GRID.CELL_SIZE * 1.4,        // Direct-hit impact zone on landing — kept tight to the rendered body so a hit always looks earned
+    landDamage: 3,
+    landKnockback: 320,                      // Px/s for the direct landing contact hit
+    shockwaveMaxRadius: GRID.CELL_SIZE * 8,
+    shockwaveSpeed: GRID.CELL_SIZE * 14,     // ~224 px/s; ring crosses landing zone in ~1s
+    shockwaveDamage: 0,                      // Cosmetic ring only — damage limited to contact (landRadius)
+    shockwaveKnockback: 140,                 // Mild push as the ring sweeps past
+    trailDropOnLanding: true                 // Spawn a slime trail puddle at the landing site
+  },
+  // Water undoes it: while wet it can't leap (LeapAttackMechanic) and
+  // dissolves like its young (wetDot), each tick shed as a 1 HP slime
+  // (SplitOnDamageMechanic.onStatusTicks). A Water Balloon or its own
+  // arena pools both do it.
+  wetDot: true,
+  elementalAffinity: { immunity: ['poison'], statusImmunity: ['burn'], weakness: { freeze: 2.0, blade: 2.0 } },
+  freezePermanent: true,
+  affinities: ['goo'],
+  sfx: { hit: 'goo_hit', death: ['goo_death_1', 'goo_death_2'] },
+  tier: 'boss'
+};
+
 // Enemy definitions
 // Note: 1 unit = GRID.CELL_SIZE = 16 pixels
 //
@@ -566,100 +662,59 @@ export const ENEMIES = {
     tier: 'weak'
   },
 
-  'M': {
-    char: 'M',
-    name: 'Giant Slime',
-    description: 'A bloated mother-slime. Splits when struck and reabsorbs its young.',
-    spellDescription: 'SPLITS ON HIT — CHILDREN REFORM — SPEWS GOO.',
-    trueName: 'MUCILAGO',
-    // A full second of real time (data is double-seconds, so 2.0; the
-    // default is 0.3) — pairs with the forced leap in
-    // Enemy.takeDamage/LeapAttackMechanic.tryTrigger: every landed hit buys
-    // the player exactly this long before the boss leaps at them.
-    invulnerabilityDuration: 2.0,
-    hp: 20,
-    speed: 30,
-    acceleration: 50,
-    damage: 2,
-    attackRange: GRID.CELL_SIZE * 2.5,
-    aggroRange: GRID.CELL_SIZE * 10,
-    attackCooldown: 1.4,
+  '9': {
+    char: '9',
+    // The Slime's 'o' in purple: split from the Purple Giant Slime. Where a
+    // green Slime freezes, a purple one takes the element (Imbue,
+    // ImbuePoolSystem). No zone spawn table lists it.
+    displayChar: 'o',
+    name: 'Purple Slime',
+    description: 'A slime that drinks lightning, frost and fire, and gives them back.',
+    spellDescription: 'WEAK TO BLADES.',
+    trueName: 'NEUN',
+    hp: 3,
+    speed: 20,
+    acceleration: 200,
+    damage: 1,
+    attackRange: GRID.CELL_SIZE * 2,
+    aggroRange: GRID.CELL_SIZE * 6,
+    attackCooldown: 1.2,
     attackWindup: 1.0,
     windupImmune: true,
+    windupMovement: 'advance',
     attackType: 'melee',
-    decisionInterval: 0.7,
-    color: '#00cc00',
-    // The Slime's box at the big Size: the mother-slime's bite takes a block
-    // of ground the size of her reach, where the shapeless windup was one
-    // cell. windupImmune, so as with the Slime, reading the Area is the answer.
-    telegraph: { area: 'box', size: 'big', animation: 'blink' },
-    // Re-authored rather than left on the chaser preset (stateDefaults.js) so
-    // the bite is a real strike.bands entry, not the empty `{}` every
-    // un-re-authored melee chaser gets. One band today — `within` matches
-    // attackRange and the array's lone entry is always picked regardless of
-    // distance (strike.js pickBand's last-band fallback), so this changes
-    // nothing observable; it's the wiring landing on the enemy the ADR
-    // backlog row (2026-08-01, strike.bands damage/knockback/duration) named
-    // as its motivating case, not a second attack. leapAttack below stays a
-    // separate Mechanic — it has its own airborne arc and shockwave that a
-    // Strike band cannot express, and collapsing it into the spine is out of
-    // scope for this pass (spine plan §4).
-    states: {
-      alert: { movement: 'wander' },
-      approach: { movement: 'close' },
-      strike: {
-        bands: [
-          { within: GRID.CELL_SIZE * 2.5, attack: 'bite', windup: 1.0 }
-        ]
-      },
-      recover: { duration: 0.4, variant: 'retreat', speed: 0.5 },
-      search: {}
-    },
-    splitOnDamage: {
-      enabled: true,
-      // Children re-merge on any contact with the boss once their spawn
-      // iframes end (ReformMechanic) — no separate merge cooldown.
-      spawnChar: 'o'
-    },
-    gooSpewCone: {
-      enabled: true,
-      damageThreshold: 5,     // Trigger after this much cumulative damage
-      chargeUpTime: 1.2,      // Telegraph windup before spew
-      coneAngle: Math.PI * 0.6,  // ~108° spread
-      blobCount: 7,
-      blobSpeed: 110,
-      blobDecel: 2.0
-    },
-    leapAttack: {
-      enabled: true,
-      takeoffSfx: 'slime_jump',
-      triggerRangeMin: GRID.CELL_SIZE * 4,    // Only leap when player is outside melee range
-      triggerRangeMax: GRID.CELL_SIZE * 12,   // Don't leap from across the map
-      cooldown: 5.0,
-      windupTime: 1.2,                         // Compression telegraph before launch
-      airTime: 1.4,                            // Seconds airborne — long enough for the player to read the arc and reposition
-      arcLift: GRID.CELL_SIZE * 5,             // Peak visual lift height during arc — clearly above other entities
-      landRadius: GRID.CELL_SIZE * 1.4,        // Direct-hit impact zone on landing — kept tight to the rendered body so a hit always looks earned
-      landDamage: 3,
-      landKnockback: 320,                      // Px/s for the direct landing contact hit
-      shockwaveMaxRadius: GRID.CELL_SIZE * 8,
-      shockwaveSpeed: GRID.CELL_SIZE * 14,     // ~224 px/s; ring crosses landing zone in ~1s
-      shockwaveDamage: 0,                      // Cosmetic ring only — damage limited to contact (landRadius)
-      shockwaveKnockback: 140,                 // Mild push as the ring sweeps past
-      trailDropOnLanding: true                 // Spawn a slime trail puddle at the landing site
-    },
-    // Water undoes it: while wet it can't leap (LeapAttackMechanic) and
-    // dissolves like its young (wetDot), each tick shed as a 1 HP slime
-    // (SplitOnDamageMechanic.onStatusTicks). A Water Balloon or its own
-    // arena pools both do it.
-    wetDot: true,
-    elementalAffinity: { immunity: ['poison'], statusImmunity: ['burn'], weakness: { freeze: 2.0, blade: 2.0 } },
+    decisionInterval: 0.8,
+    color: '#aa55ff',
+    telegraph: { area: 'box', animation: 'blink' },
+    elementalAffinity: { immunity: ['poison'], statusImmunity: ['burn'], weakness: { freeze: 2.0 } },
     freezePermanent: true,
-    // Imbue: takes electric/ice/fire from its surroundings for `duration` s (ImbuePoolSystem).
+    wetDot: true,
+    mergeOnContact: true,
     imbue: { enabled: true, duration: 10.0 },
     affinities: ['goo'],
     sfx: { hit: 'goo_hit', death: ['goo_death_1', 'goo_death_2'] },
-    tier: 'boss'
+    tier: 'weak'
+  },
+
+  'M': {
+    char: 'M',
+    ...GIANT_SLIME_BODY
+  },
+
+  '8': {
+    char: '8',
+    // The Giant Slime in yellow's Imbue Pool room, purple where green's is
+    // green: a purple slime takes an element where a green one only freezes
+    // (Imbue, ImbuePoolSystem). Its split children are Purple Slimes.
+    displayChar: 'M',
+    ...GIANT_SLIME_BODY,
+    name: 'Purple Giant Slime',
+    description: 'A bloated mother-slime that drinks lightning, frost and fire.',
+    trueName: 'ACHT',
+    color: '#aa55ff',
+    splitOnDamage: { ...GIANT_SLIME_BODY.splitOnDamage, spawnChar: '9' },
+    // Imbue: takes electric/ice/fire for `duration` s (ImbuePoolSystem).
+    imbue: { enabled: true, duration: 10.0 }
   },
 
 
@@ -3081,7 +3136,7 @@ export const BOSS_ENCOUNTERS = {
   // is keyed on the encounter id). Fights in the Imbue Pool room.
   imbue_slime: {
     spawns: [
-      { char: 'M', count: 1, role: 'boss' }
+      { char: '8', count: 1, role: 'boss' }
     ],
     arenaSpacing: 'center'
   },

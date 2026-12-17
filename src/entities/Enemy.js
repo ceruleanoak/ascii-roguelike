@@ -66,7 +66,7 @@ import {
   getStunDroppedItems,
   isEnemyFrozen
 } from '../systems/EnemyStatusEffects.js';
-import { absorbsZap } from '../systems/ImbuePoolSystem.js';
+import { absorbsStatus, canAbsorbStatus } from '../systems/ImbuePoolSystem.js';
 import { weaponAimAngle, onFiringLine } from '../systems/KeenAim.js';
 import { gooRenderScale, gooFontSize, gooBodyHitbox } from './gooBody.js';
 import { arrowCharForAngle } from './arrowGlyph.js';
@@ -529,6 +529,9 @@ export class Enemy {
   }
 
   shouldApplyStatusEffect(effect) {
+    // A status this enemy would take as an Imbue gets through its immunities;
+    // applyStatusEffect then turns it into the Imbue.
+    if (canAbsorbStatus(this, effect)) return true;
     return !blocksStatusEffect(this.elementalAffinity, this.getAffinities(), effect);
   }
 
@@ -538,8 +541,9 @@ export class Enemy {
   // delegating method so every existing `enemy.applyStatusEffect(...)` call
   // site across the codebase is unaffected.
   applyStatusEffect(effect, duration = 3.0, pips = null) {
-    // Electric weapon hits: the zap becomes the electric Imbue (the hit's own damage still lands).
-    if (effect === 'zap' && absorbsZap(this)) return;
+    // On an Imbue-capable enemy a zap, freeze or burn becomes that element's
+    // Imbue (the hit's own damage still lands).
+    if (absorbsStatus(this, effect)) return;
     // Status-only immunity holds at every source, including the call sites that
     // apply a status without asking shouldApplyStatusEffect first (fire, traps).
     if (this.elementalAffinity?.statusImmunity?.includes(effect)) return;

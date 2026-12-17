@@ -2128,19 +2128,22 @@ identity, not standard programming terms.
 
 ### Imbue
 - **Definition:** A timed element — electric, ice, or fire — an enemy takes from its surroundings
-  and holds for a fixed duration (10s on the Giant Slime), then loses. While imbued the enemy
-  takes the element's affinity, recolors, and its contact lands that element's pip 1 in place of
-  its normal contact effect. Electric comes from any zap (the zap is absorbed as the Imbue instead
-  of the normal shock reaction); ice and fire come from landing in an Imbue Pool. An Imbue never
-  refreshes and never swaps element until it runs out.
+  and holds for a fixed duration (10s), then loses. Only the purple slimes take one — yellow's
+  Purple Giant Slime and the Purple Slimes it splits into; green slimes freeze instead. While
+  imbued the enemy takes the element's affinity, recolors, and its contact lands that element's
+  pip 1 in place of its normal contact effect. A zap, freeze or burn on the body is absorbed as the
+  electric, ice or fire Imbue instead of the status (the hit's damage still lands); ice and fire
+  also come from landing in an Imbue Pool. An Imbue never refreshes and never swaps element until
+  it runs out.
 - **In code:** opt-in via enemy data `imbue: { enabled, duration }`; per-instance
-  `enemy.imbue = { element, timer }`; `applyImbue` / `absorbsZap` in
-  `src/systems/ImbuePoolSystem.js`; the element joins affinities through `Enemy.getAffinities()`.
+  `enemy.imbue = { element, timer }`; `applyImbue` / `absorbsStatus` (and `absorbsZap`) in
+  `src/systems/ImbuePoolSystem.js`, intercepted in `Enemy.applyStatusEffect`; the purple slimes
+  are enemies `'8'` and `'9'` (`displayChar` `'M'` / `'o'`); the element joins affinities through `Enemy.getAffinities()`.
 - **Not:** a zap (a status on the body, not an element it holds); an affinity (permanent, authored on
   the enemy's data).
 
 ### Imbue Pool
-- **Definition:** One of the three pools in yellow's Giant Slime B room — electric (a lightning
+- **Definition:** One of the three pools in yellow's Purple Giant Slime B room — electric (a lightning
   rod on bare ground, no water; the room is always a thunderstorm), ice, and lava. Every leap of an
   un-imbued Giant Slime goes into a random intact pool (its own leaps and the counter-leap a hit
   forces), and the fight opens with one before the player can reach it; landing there grants the
