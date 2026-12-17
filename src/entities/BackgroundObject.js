@@ -251,6 +251,11 @@ export class BackgroundObject {
     this.leshySpawned = false;
     this.fairyGrass = false;
     this.shakeTimer = 0;
+    // Rod Chest (rodChest.js): a marked blade that turns up a Chest when cut
+    // or burned, and that Chest's fixed contents (an item char, or null for
+    // the ordinary chest roll).
+    this.rodChestGrass = false;
+    this.chestContents = null;
 
     // Per-instance override: ignores the normal rock/blunt-weapon damage gates
     // entirely (melee and bullet). Set by room generation for obstacles that must

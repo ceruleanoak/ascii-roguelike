@@ -23,6 +23,7 @@ import { pickUnspawnedItem, markItemSpawned } from './spawnedItems.js';
 import { placeVaultPushRock } from './PushRockSystem.js';
 import { attachVault } from './vaultWalls.js';
 import { generateRecipeSign, generateSpellSign } from './roomSigns.js';
+import { seedRodChest } from './rodChest.js';
 import { seedMetalPlatform, makeZoneLava, islandLavaFeatures } from './MetalPlatformSystem.js';
 import { placeSecretVein, carveFalseObsidianTrail } from './undergroundVein.js';
 
@@ -746,6 +747,8 @@ export class RoomGenerator {
 
     // Low-depth L/O rooms may roll peaceful (shore Fisherman) — roomFeatures.js
     if (maybeSpawnPeacefulFishingRoom(this, room)) return;
+    // No Fisherman to buy a rod from: a water Lake hides one in its grass.
+    seedRodChest(this, room);
 
     // Quagmire-style escalating rounds: round 1 is the spawn above; later waves
     // are driven by RoundCombatSystem off the room-cleared hook.

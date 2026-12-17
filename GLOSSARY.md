@@ -2618,7 +2618,21 @@ identity, not standard programming terms.
   `FishingSystem.cutRewardObject`, shared with the player's blade; the coin or Pearl arc is the
   `shoreFishermanCoin` Frame Pass. The sale is `sellCatchToFisherman`
   (`src/systems/fishermanTrade.js`), called from both this and `FishermanDemoSystem`.
-- **Not:** the hut Fisherman (`FishermanDemoSystem`, a paid demonstration, no rod).
+- **Not:** the hut Fisherman (`FishermanDemoSystem`, a paid demonstration, no rod). A Lake he
+  is missing from hides a Rod Chest instead.
+
+### Rod Chest
+- **Definition:** The Chest (⊞) a water Lake hides in its grass when no Shore Fisherman stands
+  there. One tall-grass blade near the shore is marked; cutting or burning it turns up the Chest,
+  and breaking the Chest drops a Fishing Pole (ߒ) and nothing else. It is the dependable way to a
+  rod without buying one. A lava or Mire Lake has none.
+- **In code:** `src/systems/rodChest.js`: `seedRodChest` (from `RoomGenerator` after the
+  peaceful-fishing roll) sets `rodChestGrass` on one blade; `revealRodChest` (from the grass cut in
+  `InteractionSystem` and the burn in `FireSystem`) pushes the Chest with `chestContents: 'ߒ'`,
+  once per room (`room.rodChestRevealed`). `destroyObject:spawnChestLoot` spawns `chestContents`
+  in place of the generic roll.
+- **Not:** a Shore Fisherman's sale; the grass-drop chest (a random drop from cut grass, ordinary
+  loot).
 
 ### Bomb Bag
 - **Definition:** A consumable-slot item (⊟) that throws Bombs (⊗) and is never spent itself.

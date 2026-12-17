@@ -13,6 +13,7 @@ import { INTERACTION_RANGE, OBJECT_ANIMATIONS, GRID, GAME_STATES } from '../game
 import { inSamePlane, planeOf, objectOnPlane, tagInteriorPlane, tagLootLayer } from './PlaneSystem.js';
 import { WiseFellow } from '../entities/WiseFellow.js';
 import { consumeKeyItem, hasKeyItem } from './keyItems.js';
+import { revealRodChest } from './rodChest.js';
 
 // Refusal singletons for resolveSmashRefusal — the melee loop tests every
 // object a swing overlaps, so a refusal is not worth an allocation.
@@ -1057,18 +1058,23 @@ export class InteractionSystem {
       game.renderer.markBackgroundDirty();
       game.audioSystem?.playSFX('chest_open');
 
-      const drops = generateEnemyDrops('generic', 'normal', 2);
-      for (const drop of drops) {
-        if (isIngredient(drop)) {
-          game.lootSystem.spawnIngredientDrop(drop, obj.position.x, obj.position.y, null, obj);
-        } else if (isItem(drop)) {
-          game.lootSystem.spawnItemDrop(drop, obj.position.x, obj.position.y, null, obj);
+      // A chest with fixed contents (the Rod Chest) holds that and nothing else.
+      if (obj.chestContents) {
+        game.lootSystem.spawnItemDrop(obj.chestContents, obj.position.x, obj.position.y, null, obj);
+      } else {
+        const drops = generateEnemyDrops('generic', 'normal', 2);
+        for (const drop of drops) {
+          if (isIngredient(drop)) {
+            game.lootSystem.spawnIngredientDrop(drop, obj.position.x, obj.position.y, null, obj);
+          } else if (isItem(drop)) {
+            game.lootSystem.spawnItemDrop(drop, obj.position.x, obj.position.y, null, obj);
+          }
         }
-      }
-      // Rare Artifact roll on chests — separate from generic loot pool so it
-      // doesn't leak into barrels/crates (which share `generic`). 10% per chest.
-      if (Math.random() < 0.10) {
-        game.lootSystem.spawnIngredientDrop('⚜', obj.position.x, obj.position.y, null, obj);
+        // Rare Artifact roll on chests — separate from generic loot pool so it
+        // doesn't leak into barrels/crates (which share `generic`). 10% per chest.
+        if (Math.random() < 0.10) {
+          game.lootSystem.spawnIngredientDrop('⚜', obj.position.x, obj.position.y, null, obj);
+        }
       }
     } else if (effect === 'openTomb') {
       // Two independent rolls, neither/either/both can land — the object
@@ -1193,6 +1199,8 @@ export class InteractionSystem {
       }
       // Sinkhole reveal: counts this blade toward its concealing grass.
       game.sinkholeSystem?.noteGrassCleared(obj);
+      // Rod Chest: the marked blade turns up the Fishing Pole's chest.
+      revealRodChest(game, obj);
     } else if (effect === 'destroyObject:spawnGemstone') {
       obj.destroyAfterAnimation = true;
       game.renderer.markBackgroundDirty();

@@ -36,6 +36,7 @@
 
 import { GRID } from '../game/GameConfig.js';
 import { tagInteriorPlane, isInteriorActive } from './PlaneSystem.js';
+import { revealRodChest } from './rodChest.js';
 
 const IGNITE_INTERVAL = 0.4;  // seconds per spread step
 const SPREAD_CHANCE = 0.5;    // per-neighbor ignition chance each spread step
@@ -136,6 +137,8 @@ export class FireSystem {
         // Grass that burned to stubble no longer conceals a Sinkhole — the
         // same reveal a blade cut gives.
         if (obj.burnt) this.game.sinkholeSystem?.noteGrassCleared(obj);
+        // ...nor the Rod Chest: it comes up the way a cut turns it up.
+        if (obj.burnt) revealRodChest(this.game, obj);
         this._burning.delete(obj);
         dirty = true;
       }
