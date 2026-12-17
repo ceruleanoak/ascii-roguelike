@@ -101,9 +101,11 @@ export class ErrandSystem {
     this.game = game;        // read only for the Cursed Run's Forsaken check (createTraveler)
     this.activeErrand = null; // { requestedItem: char, rewardIndex: number, stage: number }
     this.stage = 0;           // 0 | 1 | 2
-    this.menuOpen = false;    // Confirm popup gate — mirrors game.bridgeMenuOpen,
-                               // but kept internal since ErrandSystem already
-                               // owns activeErrand/stage itself rather than on `game`.
+    // Confirm popup gate — mirrors game.bridgeMenuOpen, but kept internal since
+    // ErrandSystem already owns activeErrand/stage itself rather than on `game`.
+    // null = closed; otherwise the glyph on offer: the requested item (the
+    // stage trade) or the Artifact (the side trade). Both trades confirm first.
+    this.menuOffer = null;
     this.shedKeyGiven = false; // Final stage traded once — the Shed Key came with it
     this.hostile = false;     // Attacked the traveler — permanent for the run (resetOnDeath wipes it)
     this.slain = false;       // Betrayed Traveler killed — gone for the rest of the run (resetOnDeath wipes it)
@@ -205,7 +207,12 @@ export class ErrandSystem {
   // for the non-instructive-compliant rendering (glyph + bare labels, no key hints).
 
   isMenuOpen() {
-    return this.menuOpen;
+    return this.menuOffer !== null;
+  }
+
+  /** The glyph the open confirm popup offers, or null when it is closed. */
+  getMenuOffer() {
+    return this.menuOffer;
   }
 
   /**
@@ -296,19 +303,29 @@ export class ErrandSystem {
 
   /**
    * SPACE near the traveler while eligible: opens the confirm popup instead of
-   * trading immediately. Returns whether the press was consumed (menu opened)
-   * — false leaves the press to fall through to dialogue (nothing to give yet).
+   * trading immediately. The stage trade wins over the Artifact side trade
+   * (bug #282): a player carrying both is offered the requested item. Returns
+   * whether the press was consumed (menu opened) — false leaves the press to
+   * fall through to dialogue (nothing to give yet).
    */
   tryOpenMenu(player, neutralCharacters, inventorySystem) {
-    if (this.menuOpen) return false; // already open — caller routes SPACE to confirmGive() instead
-    if (!this.canGive(player, neutralCharacters, inventorySystem)) return false;
-    this.menuOpen = true;
-    return true;
+    if (this.isMenuOpen()) return false; // already open — caller routes SPACE to confirmGive() instead
+    if (this.canGive(player, neutralCharacters, inventorySystem)) {
+      this.menuOffer = this.activeErrand.requestedItem;
+      return true;
+    }
+    if (this.canGiveArtifact(player, neutralCharacters, inventorySystem)) {
+      this.menuOffer = ARTIFACT_CHAR;
+      return true;
+    }
+    return false;
   }
 
   /** SPACE while the confirm popup is open: perform the trade and close either way. */
   confirmGive(player, neutralCharacters, inventorySystem) {
-    this.menuOpen = false;
+    const offer = this.menuOffer;
+    this.menuOffer = null;
+    if (offer === ARTIFACT_CHAR) return this.tryGiveArtifact(player, neutralCharacters, inventorySystem);
     return this.checkGive(player, neutralCharacters, inventorySystem);
   }
 
@@ -320,24 +337,19 @@ export class ErrandSystem {
    * through to those checks.
    */
   handleConfirmMenuSpacePress(game, npcArray) {
-    if (!this.menuOpen) return false;
+    if (!this.isMenuOpen()) return false;
     const giveResult = this.confirmGive(game.player, npcArray, game.inventorySystem);
-    if (giveResult) this._spawnReward(game, giveResult);
+    if (giveResult?.coins) this._spawnCoins(game, giveResult);
+    else if (giveResult) this._spawnReward(game, giveResult);
     return true;
   }
 
-  /**
-   * main.js SPACE-handler entry point for the Artifact ⚜ → coins side trade.
-   * Returns whether the press was consumed.
-   */
-  handleArtifactGiveSpacePress(game, npcArray) {
-    const artifactResult = this.tryGiveArtifact(game.player, npcArray, game.inventorySystem);
-    if (!artifactResult) return false;
-    for (let i = 0; i < artifactResult.coins; i++) {
-      const angle = (i / artifactResult.coins) * Math.PI * 2 + Math.random() * 0.4;
-      game.lootSystem.spawnIngredientDrop('c', artifactResult.x, artifactResult.y, angle, null);
+  /** The Artifact side trade's payment: `coins` Coins scattered round the traveler. */
+  _spawnCoins(game, { coins, x, y }) {
+    for (let i = 0; i < coins; i++) {
+      const angle = (i / coins) * Math.PI * 2 + Math.random() * 0.4;
+      game.lootSystem.spawnIngredientDrop('c', x, y, angle, null);
     }
-    return true;
   }
 
   /**
@@ -362,7 +374,7 @@ export class ErrandSystem {
 
   /** SHIFT, or walking out of range, while the confirm popup is open: cancel without trading. */
   closeMenu() {
-    this.menuOpen = false;
+    this.menuOffer = null;
   }
 
   /** True once the player has wandered far enough that the open confirm popup should auto-close. */
@@ -423,16 +435,26 @@ export class ErrandSystem {
   }
 
   /**
+   * Non-mutating eligibility check for the Artifact side trade: a traveler in
+   * range who will take it, and an Artifact ⚜ carried.
+   */
+  canGiveArtifact(player, neutralCharacters, inventorySystem) {
+    if (this.game?.cursedRun) return false; // a Forsaken traveler takes nothing
+    if (!this.findTravelerInRange(player, neutralCharacters)) return false;
+    return !!inventorySystem?.hasIngredient(ARTIFACT_CHAR);
+  }
+
+  /**
    * Side-trade: hand the traveler an Artifact ⚜ for 3 coins, independent of
-   * the active stage errand. Returns spawn data ({coins, x, y}) on success.
-   * Active errand is untouched — the player can still complete the stage trade.
+   * the active stage errand. Called only from confirmGive() — the confirm
+   * popup opens first, as for the stage trade. Returns spawn data
+   * ({coins, x, y}) on success. Active errand is untouched — the player can
+   * still complete the stage trade.
    */
   tryGiveArtifact(player, neutralCharacters, inventorySystem) {
-    if (this.game?.cursedRun) return null; // a Forsaken traveler takes nothing
+    if (!this.canGiveArtifact(player, neutralCharacters, inventorySystem)) return null;
     const errandChar = this.findTravelerInRange(player, neutralCharacters);
-    if (!errandChar) return null;
-
-    if (!inventorySystem?.removeIngredient('⚜')) return null;
+    if (!inventorySystem.removeIngredient(ARTIFACT_CHAR)) return null;
 
     return {
       coins: 3,
@@ -445,7 +467,7 @@ export class ErrandSystem {
   resetOnDeath() {
     this.activeErrand = null;
     this.stage = 0;
-    this.menuOpen = false;
+    this.menuOffer = null;
     this.shedKeyGiven = false;
     this.hostile = false;
     this.slain = false;

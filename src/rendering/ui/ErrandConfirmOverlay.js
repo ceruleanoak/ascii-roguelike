@@ -11,7 +11,8 @@ import { activeInteriorFloor } from '../../systems/PlaneSystem.js';
  * yes/no trade instead of a multi-material checklist.
  *
  * COMPLIANCE RULE (non-instructive UI): no key hints, no question text.
- * Content is limited to the requested item's glyph and the two bare option
+ * Content is limited to the offered glyph (the requested item, or the
+ * Artifact for the coin side trade) and the two bare option
  * labels GIVE / CANCEL — SPACE always confirms, SHIFT always cancels
  * (ErrandSystem.confirmGive / closeMenu), so there's no cursor to move.
  */
@@ -59,12 +60,13 @@ export function drawErrandConfirmPanel(ctx, game, npcs) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  // Requested item glyph — pure visual feedback, same role as
+  // Offered glyph — pure visual feedback, same role as
   // SlotReplacementOverlay's incoming-item glyph.
-  const itemData = getItemData(errandChar.requestedItem);
+  const offer = game.errandSystem.getMenuOffer();
+  const itemData = getItemData(offer);
   ctx.font = `${cs * 1.4}px 'Unifont', monospace`;
   ctx.fillStyle = itemData?.color || '#ffffff';
-  ctx.fillText(errandChar.requestedItem, panX + PAN_W / 2, panY + cs * 1.3);
+  ctx.fillText(offer, panX + PAN_W / 2, panY + cs * 1.3);
 
   // GIVE (bright — the default SPACE action) / CANCEL (dim — SHIFT)
   ctx.font = `${cs * 0.8}px 'Unifont', monospace`;
