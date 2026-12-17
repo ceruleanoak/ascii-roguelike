@@ -16,8 +16,8 @@ import { Enemy } from '../entities/Enemy.js';
  *   hunt        — the chase as it always was. One talk word stops Death to
  *                 ask DO YOU FEAR US? (once per fight). After HUNT_SECONDS:
  *                 FIGHT, and the Library Queue starts.
- *   weak        — weak-tier enemies, one at a time, each spawned as the last
- *                 is defeated. Death keeps hunting. On the second spawn it
+ *   weak        — three weak-tier enemies drawn at random, one at a time, each
+ *                 spawned as the last is defeated. Death keeps hunting. On the second spawn it
  *                 says CONSUME (once per run). A bare CONSUME — no true name —
  *                 takes the enemy in front of the player for free, curses the
  *                 run, and Death says the name and GOOD; it then stands and
@@ -30,6 +30,15 @@ import { Enemy } from '../entities/Enemy.js';
  *                 line it is about to take, and it crosses the room on it.
  *   fulfillment — the queue is spent: FULFILLMENT NEARS, SEEK THE CROWN, and
  *                 Death comes for the player fast enough that it arrives.
+ *
+ * Through every phase but fulfillment Death keeps saying, at random, the
+ * words for the key no one taught: END OF LINE, RETURN, ENTER. While the
+ * fight runs, the ENTER key flashes the screen (onEnterKey).
+ *
+ * Continue: a player who dies once the weak phase is behind them is not
+ * finished yet. Death says CONTINUE over the body and the fight goes on where
+ * it stood, once a run (game.deathContinueGiven). It costs a wish when one is
+ * left, as the word always does, and costs nothing when none is.
  *
  * Enemies and Death never touch each other: Death has no collision and
  * enemies target only the player. Every fight spawn rises next to a border
@@ -85,6 +94,20 @@ const SPAWN_MIN_PLAYER_DIST = CS * 4;
 // Library Queue order: one tier at a time.
 const TIER_ORDER = ['weak', 'normal', 'elite', 'boss'];
 
+// How many weak-tier enemies the weak phase draws.
+const WEAK_DRAW = 3;
+
+// The words for ENTER, said at random through the fight, a pause after the
+// line before them has gone.
+const ENTER_WORDS = ['END OF LINE', 'RETURN', 'ENTER'];
+const ENTER_WORDS_GAP_MIN = 4;
+const ENTER_WORDS_GAP_MAX = 8;
+// The flash the ENTER key throws while the fight runs.
+const ENTER_FLASH = { duration: 220, color: '#ffffff' };
+
+// The body lies this long before Death says CONTINUE.
+const CONTINUE_PAUSE = 1.2;
+
 // Talk words answered with the fear question during the hunt.
 const TALK_WORDS = new Set(['TALK', 'SPEAK', 'HELLO', 'GREET']);
 
@@ -114,6 +137,24 @@ export function buildLibraryQueue() {
   return queue;
 }
 
+/**
+ * The fight's queue: WEAK_DRAW weak-tier entries drawn at random, then every
+ * other tier as buildLibraryQueue orders it.
+ */
+function fightQueue() {
+  const all = buildLibraryQueue();
+  const weak = all.filter(e => e.tier === 'weak');
+  const drawn = [];
+  while (drawn.length < WEAK_DRAW && weak.length) {
+    drawn.push(weak.splice(Math.floor(Math.random() * weak.length), 1)[0]);
+  }
+  return [...drawn, ...all.filter(e => e.tier !== 'weak')];
+}
+
+function enterWordsGap() {
+  return ENTER_WORDS_GAP_MIN + Math.random() * (ENTER_WORDS_GAP_MAX - ENTER_WORDS_GAP_MIN);
+}
+
 export class DeathFightSystem {
   constructor(game) {
     this.game = game;
@@ -136,7 +177,7 @@ export class DeathFightSystem {
     this.fight = {
       phase: 'hunt',
       elapsed: 0,            // seconds in the current phase
-      queue: buildLibraryQueue(),
+      queue: fightQueue(),
       spawnCount: 0,         // single spawns so far
       current: null,         // the enemy being fought (single spawns)
       horde: [],             // the horde, while it stands
@@ -149,6 +190,10 @@ export class DeathFightSystem {
       lines: [],             // the THREE's lines waiting their turn: { text, in }
       lastLine: '',          // the line said most recently, to time the next one
       dash: null,            // { stage, t, from, to, shadow } in the dash phase
+      enterWordsIn: enterWordsGap(), // seconds of quiet before the next ENTER word
+      continueEarned: false, // the weak phase is behind the player
+      down: null,            // { t, spoken } while the body waits for CONTINUE
+      continuing: false,     // Death's CONTINUE is reviving the player
     };
   }
 
@@ -167,6 +212,7 @@ export class DeathFightSystem {
     f.elapsed += dt;
 
     this._tickLines(dt);
+    this._tickEnterWords(dt);
 
     switch (f.phase) {
       case 'hunt':
@@ -227,6 +273,7 @@ export class DeathFightSystem {
     if (tierDone) {
       if (f.phase === 'weak') {
         f.watching = false;
+        f.continueEarned = true;
         this._say('LIVE FOREVER');
         this._enter('forever');
         return this._spawnNext();
@@ -370,6 +417,87 @@ export class DeathFightSystem {
     this.game.spellResponse = { text, startTime: performance.now() };
     f.lastLine = text;
     if (lines.length) lines[0].in = lineSeconds(text);
+  }
+
+  /** True while one of the THREE's lines is still on screen. */
+  _lineShowing() {
+    const r = this.game.spellResponse;
+    if (!r?.text) return false;
+    return (performance.now() - r.startTime) / 1000 < lineSeconds(r.text);
+  }
+
+  /** END OF LINE, RETURN, ENTER, at random, in the quiet between other lines. */
+  _tickEnterWords(dt) {
+    const f = this.fight;
+    if (f.phase === 'fulfillment' || f.lines.length || this._lineShowing()) return;
+    f.enterWordsIn -= dt;
+    if (f.enterWordsIn > 0) return;
+    f.enterWordsIn = enterWordsGap();
+    this._say(ENTER_WORDS[Math.floor(Math.random() * ENTER_WORDS.length)]);
+  }
+
+  /** The ENTER key, pressed while the fight runs, flashes the screen. */
+  onEnterKey() {
+    if (!this.fight) return;
+    this.game.screenFlash = { startTime: performance.now(), ...ENTER_FLASH };
+  }
+
+  // ── Continue ────────────────────────────────────────────────────────────────
+
+  /**
+   * The player died (Death's touch, or the shared world tick's death path).
+   * Past the weak phase, and once a run, the fight is kept for Death's
+   * CONTINUE.
+   * @returns {boolean} true when the fight is kept for it
+   */
+  onPlayerDeath() {
+    const f = this.fight;
+    if (!f?.continueEarned || this.game.deathContinueGiven) return false;
+    f.down = { t: 0, spoken: false };
+    return true;
+  }
+
+  /** True while the body waits for Death's CONTINUE: SPACE doesn't leave yet. */
+  holdsDeathScreen() {
+    return !!this.fight?.down;
+  }
+
+  /** Per-frame on the death screen: the pause, the word, then the revive. */
+  updateDeathScreen(dt) {
+    const down = this.fight?.down;
+    if (!down) return;
+    down.t += dt;
+    if (!down.spoken) {
+      if (down.t < CONTINUE_PAUSE) return;
+      down.spoken = true;
+      down.t = 0;
+      this.game.spellResponse = { text: 'CONTINUE', startTime: performance.now() };
+      return;
+    }
+    if (down.t < lineSeconds('CONTINUE')) return;
+    const game = this.game;
+    this.fight.down = null;
+    this.fight.continuing = true;
+    game.deathContinueGiven = true;
+    game.wishSystem.executeRevive(game, { free: !game.wishSystem.hasWish(game) });
+  }
+
+  /**
+   * A revive landed (WishSystem.executeRevive → ThreeRoomSystem.onWishRevive).
+   * A fight kept for CONTINUE goes on where it stood, Death set back down from
+   * a standstill — whether Death said the word or the player typed it first.
+   * Either way the CONTINUE is spent for the run.
+   * @returns {boolean} true when the fight resumes
+   */
+  takeContinue() {
+    const f = this.fight;
+    if (!f?.down && !f?.continuing) return false;
+    f.down = null;
+    f.continuing = false;
+    this.game.deathContinueGiven = true;
+    if (f.dash) Object.assign(f.dash, { stage: 'hover', t: 0, shadow: null, baseY: null });
+    f.pause = 0;
+    return true;
   }
 
   /**

@@ -167,6 +167,23 @@ body {
   50%      { color: #ffaaff; }
 }
 
+/* A wish just broke this quick slot (MenuSystem.animateBrokenSlot): it
+   flashes white and shakes in hard steps, then settles into its broken red. */
+#weapon-slots > div.slot-breaking { animation: slot-breaking 1.6s steps(1, end) 1; }
+@keyframes slot-breaking {
+  0%   { color: #fff; transform: translate(0, 0) scale(1.6); }
+  10%  { color: #f22; transform: translate(-3px, 0) scale(1.5); }
+  20%  { color: #fff; transform: translate(3px, 0) scale(1.4); }
+  30%  { color: #f22; transform: translate(-2px, 0) scale(1.3); }
+  40%  { color: #fff; transform: translate(2px, 0) scale(1.2); }
+  50%  { color: #f22; transform: translate(-1px, 0) scale(1.1); }
+  60%  { color: #fff; transform: translate(1px, 0) scale(1); }
+  70%  { color: #f22; transform: translate(0, 0) scale(1); }
+  80%  { color: #fff; }
+  90%  { color: #f22; }
+  100% { transform: none; }
+}
+
 /* Max-depth boss-pending pulse — matches the north-exit 'B' letter pulse
    (orange-to-red, ~3s period) painted by ExploreRenderer while preBossGateActive. */
 #depth-display.boss-pending { animation: depth-boss-pulse 3s ease-in-out infinite; }

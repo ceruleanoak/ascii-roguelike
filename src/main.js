@@ -577,6 +577,7 @@ class Game {
         e.preventDefault();
       }
       // Space/Shift/Enter: detect spell FIRST so spells can preempt game-state handlers
+      if (e.key === 'Enter') this.deathFightSystem.onEnterKey();
       if (e.key === ' ' || e.key === 'Shift' || e.key === 'Enter') {
         this.spellSystem.detect(this.keyBuffer);
         this.keyBuffer = [];
@@ -2127,6 +2128,8 @@ class Game {
   updateGameOverState(deltaTime) {
     // Keep the gray-zone mist drifting — game over in the mist shows only mist
     this.grayZoneSystem.update(deltaTime);
+    // Death's CONTINUE over a body fallen in the Death Fight.
+    this.deathFightSystem.updateDeathScreen(deltaTime);
 
     // Tick down the death timer (used by both game-over and character-death paths)
     if (this.gameOverDeathTimer > 0) {
@@ -2418,6 +2421,8 @@ class Game {
 
         // Capture death snapshot for design analysis before any state is cleared
         captureDeath(this);
+        // A fall in the Death Fight may be kept for Death's CONTINUE.
+        this.deathFightSystem.onPlayerDeath();
 
         // Record what killed the player, and whom (for REST tombstone)
         this.lastDeathCause = epitaphOf(this);
@@ -3109,6 +3114,8 @@ class Game {
     if (state === GAME_STATES.GAME_OVER) {
       // If a spell just entered awaiting state (e.g. REVIVE waiting for YES), hold off
       if (this.spellSystem.awaitingSpell !== null) return;
+      // The body waits for Death's CONTINUE.
+      if (this.deathFightSystem.holdsDeathScreen()) return;
 
       // Gray zone: SPACE waits until the mist has finished swallowing the site
       if (this.grayZoneSystem.isSwallowing()) return;

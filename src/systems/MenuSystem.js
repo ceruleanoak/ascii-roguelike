@@ -368,6 +368,19 @@ export class MenuSystem {
     }
   }
 
+  /**
+   * A wish just broke quick slot `idx` (WishSystem.spend): its HUD slot
+   * flashes and shakes so the loss is seen as it happens. Retriggered by
+   * toggling the class, as the HP heal-blink is.
+   */
+  animateBrokenSlot(idx) {
+    const el = [this.game.ui?.slot1, this.game.ui?.slot2, this.game.ui?.slot3][idx];
+    if (!el) return;
+    el.classList.remove('slot-breaking');
+    void el.offsetWidth;
+    el.classList.add('slot-breaking');
+  }
+
   updateUI() {
     const game = this.game;
     if (!game.player) return;

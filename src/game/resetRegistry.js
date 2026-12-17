@@ -278,6 +278,12 @@ export const RESET_REGISTRY = [
     why: 'Death offers the word CONSUME once a run, on the Death Fight\'s second spawn.',
   },
   {
+    path: 'deathContinueGiven',
+    scope: 'run',
+    value: false,
+    why: 'Death says CONTINUE over the body once a run, to a player past the Death Fight\'s weak phase.',
+  },
+  {
     path: 'barricadeSystem.hardReset',
     scope: 'run',
     call: (game) => game.barricadeSystem.hardReset(),

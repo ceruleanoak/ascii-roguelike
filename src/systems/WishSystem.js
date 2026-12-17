@@ -65,6 +65,8 @@ export class WishSystem {
     }
     game.renderer?.markBackgroundDirty?.(); // REST draws slot glyphs on the cached layer
     game.updateUI?.();
+    // The slot breaks where the player can see it happen.
+    game.menuSystem?.animateBrokenSlot(slotIdx);
     return true;
   }
 
@@ -96,17 +98,19 @@ export class WishSystem {
    * Execute a REVIVE wish — consumes a wish and continues the current fight
    * in place without resetting the room. Zone depths, run state, and all
    * living enemies are preserved.
+   * @param {{free?: boolean}} [opts] free: no wish is spent — Death's own
+   *   CONTINUE to a player with none left (DeathFightSystem.updateDeathScreen)
    */
-  executeRevive(game) {
-    if (!this.hasWish(game)) return;
+  executeRevive(game, { free = false } = {}) {
+    if (!free && !this.hasWish(game)) return;
     if (game.stateMachine.getCurrentState() !== GAME_STATES.GAME_OVER) return;
 
     // Ledger: the preceding 'death' record shares this runId — a 'revive'
     // record marks that death as undone, so analysis can tell wish-revived
     // deaths from run-ending ones. Snapshot before slots are destroyed.
-    captureDeath(game, { event: 'revive', revivedBy: 'wish' });
+    captureDeath(game, { event: 'revive', revivedBy: free ? 'death' : 'wish' });
 
-    this.spend(game);
+    if (!free) this.spend(game);
 
     // If a character-death swap was pending, undo it — the revived run continues with this character
     if (game.characterDeathPending) {

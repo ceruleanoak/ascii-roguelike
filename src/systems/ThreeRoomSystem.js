@@ -575,6 +575,12 @@ export class ThreeRoomSystem {
     death.knockback = { vx: 0, vy: 0, timer: 0 };
     death.glitterHit = false;
 
+    // Death's own CONTINUE: the fight goes on where it stood.
+    if (game.deathFightSystem.takeContinue()) {
+      game.renderer.markBackgroundDirty();
+      return;
+    }
+
     game.deathFightSystem.reset();
     room.enemies = (room.enemies || []).filter(e => {
       if (!e.deathFightEnemy) return true;
@@ -668,7 +674,7 @@ export class ThreeRoomSystem {
     game.audioSystem.playSFX('player_death');
     game.combatSystem.clear();
     this.cinematic = null;
-    game.deathFightSystem.reset();
+    if (!game.deathFightSystem.onPlayerDeath()) game.deathFightSystem.reset();
     game.stateMachine.transition(GAME_STATES.GAME_OVER);
   }
 }

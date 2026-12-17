@@ -2284,7 +2284,8 @@ identity, not standard programming terms.
   Spell is free; casting it spends a Wish.
 - **In code:** `game.wishesUsed` (0–3, run-scoped); `WishSystem.spend(game)` is the one place a
   Wish is consumed (bumps the count, destroys the slot, moves its item, clears the REST-saved
-  copy). `MAX_WISHES` in `src/systems/WishSystem.js`.
+  copy). `MAX_WISHES` in `src/systems/WishSystem.js`. The broken slot flashes and shakes on the
+  HUD as it breaks (`MenuSystem.animateBrokenSlot`, CSS `slot-breaking`).
 - **Not:** "charge", "token", "life".
 
 ### Wish Spell
@@ -3202,10 +3203,19 @@ identity, not standard programming terms.
   Fight Phases in order and ends with Death killing the player: FULFILLMENT NEARS, SEEK THE
   CROWN. Taking the offered CONSUME is the recruitment accepted. A wish-revive from Death's
   touch starts it over from Death's arrival: the room dark, Death standing in the far corner.
+  Through every phase but Fulfillment Death says, at random, `END OF LINE`, `RETURN` or
+  `ENTER`, the words for the key no one taught, and while the fight runs the ENTER key flashes
+  the screen white. Once a run, a player who dies after the Weak phase hears Death say
+  `CONTINUE` over the body, and the fight goes on where it stood. That costs a wish (and a quick
+  slot) when one is left, as the word always does, and nothing when none is.
 - **In code:** `DeathFightSystem` (`src/systems/DeathFightSystem.js`), ticked from
   `ThreeRoomSystem.update` once the cinematic reaches `chasing`; `fight` is its state, reset
   per room (Reset Registry). `game.deathSpokeConsume` is the run-scoped once-a-run flag for
   the CONSUME line. The restart after a wish-revive is `ThreeRoomSystem.onWishRevive`.
+  Death's CONTINUE: `onPlayerDeath` keeps the fight (`fight.down`), `updateDeathScreen` says
+  the word and revives (`WishSystem.executeRevive`, `free` with no wish left), `takeContinue`
+  resumes it; `game.deathContinueGiven` is its run-scoped once-a-run flag. The ENTER words are
+  `_tickEnterWords`, the flash `onEnterKey`.
 - **Not:** a boss fight (nothing in it can be won), "the Death chase" (the chase is only its
   first phase), "Death battle".
 
@@ -3213,7 +3223,7 @@ identity, not standard programming terms.
 - **Definition:** One stage of the Death Fight, in order:
   - **Hunt** — Death comes, faster and faster; a talk word stops it once for `DO YOU FEAR US?`.
     After 15s: `FIGHT`.
-  - **Weak** — weak-tier enemies one at a time, Death still hunting. On the second spawn
+  - **Weak** — three weak-tier enemies drawn at random, one at a time, Death still hunting. On the second spawn
     Death says `CONSUME` (once a run). **Watch**: a nameless CONSUME takes the enemy free of
     a wish and curses the run; Death says its true name, then `GOOD.`, and stands watching
     until the weak tier is spent.
