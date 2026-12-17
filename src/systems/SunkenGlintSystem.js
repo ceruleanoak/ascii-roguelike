@@ -143,11 +143,14 @@ export class SunkenGlintSystem {
     this.game.currentRoom.driftingGlints = drifting.filter(glint => glint.tile);
   }
 
-  /** The nearest undiscovered glint in SPACE range of the player, or null. */
-  findNearby() {
+  /**
+   * The nearest undiscovered glint within `range` of the player (SPACE range
+   * by default; a fishing cast reaches further), or null.
+   */
+  findNearby(range = INTERACTION_RANGE) {
     const { game } = this;
     let nearest = null;
-    let nearestDistance = INTERACTION_RANGE;
+    let nearestDistance = range;
     // Active layer only: from inside a hut or dungeon the sea isn't in reach.
     for (const obj of game._activeBackgroundObjects()) {
       if (!obj.sunkenGlint || obj.destroyed) continue;
@@ -171,10 +174,29 @@ export class SunkenGlintSystem {
     if (!wearsGoggles(this.game)) return false;
     const glint = this.findNearby();
     if (!glint) return false;
-    glint.sunkenGlint = false;
-    if (glint.slowGlint) return true;
-    const char = glint.sunkenContents ?? rollContents();
-    this.game.lootSystem.spawnIngredientDrop(char, glint.position.x, glint.position.y, null, glint);
+    this._bringUp(glint, glint.position.x, glint.position.y);
     return true;
+  }
+
+  /**
+   * A fishing cast hooked `glint` (FishingSystem): what it hid is reeled in
+   * and lands at the player's feet, no Goggles and no swim needed. The glint
+   * may have drifted off the hooked tile meanwhile; then the hook comes back
+   * empty.
+   */
+  reelIn(glint) {
+    if (!glint?.sunkenGlint || glint.destroyed) return;
+    const { player } = this.game;
+    this._bringUp(glint, player.position.x, player.position.y);
+  }
+
+  // Discover `glint`: the flag clears and its contents drop at (x, y). A Slow
+  // Glint drops nothing — what it held was the way south, which
+  // SunkenShipSystem opens when it sees the flag go.
+  _bringUp(glint, x, y) {
+    glint.sunkenGlint = false;
+    if (glint.slowGlint) return;
+    const char = glint.sunkenContents ?? rollContents();
+    this.game.lootSystem.spawnIngredientDrop(char, x, y, null, glint);
   }
 }

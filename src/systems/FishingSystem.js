@@ -22,6 +22,8 @@ const FISH_SPAWN_INTERVAL_MIN = 3.0;
 const FISH_SPAWN_INTERVAL_MAX = 8.0;
 const FISH_SEARCH_RADIUS = GRID.CELL_SIZE * 6; // How far to scan for water tiles to place fish
 const CAST_WATER_RADIUS = GRID.CELL_SIZE * 8;  // Max cast distance to find water
+// How far a cast reaches a Sunken Glint — the same reach as casting at a fish.
+const GLINT_CAST_REACH = GRID.CELL_SIZE * 4;
 
 /**
  * FishingSystem — state machine for the fishing minigame.
@@ -50,6 +52,7 @@ export class FishingSystem {
     this.cureRusalkaThisRoom = false;
     this.fishEntities = [];
     this.targetedFish = null; // The specific fish entity the current cast is aimed at
+    this.targetedGlint = null; // The Sunken Glint the current cast is aimed at, if any
     this.maxFishCount = 3; // Decreases with each successful catch
     this.fishSpawnTimer = 0;
     this.rusalkaKilledPlayer = false;
@@ -149,9 +152,12 @@ export class FishingSystem {
   }
 
   canFish(game) {
+    if (!this.holdingFishingRod(game) || this.state !== STATES.IDLE) return false;
+    // A Sunken Glint within reach can be hooked in any room it shines in,
+    // cleared or not — it isn't a fish.
+    if (this.nearestGlint(game)) return true;
     if (this.fishingElectrocuted) return false; // dead water — nothing left to catch
     if (!this.isFishableRoom(game) || !this.roomCleared(game)) return false;
-    if (!this.holdingFishingRod(game) || this.state !== STATES.IDLE) return false;
     // Fountain rooms: cast at the water itself, no ambient fish required.
     if (this.isFountainRoom(game)) return this.nearestFountainWater(game) !== null;
     return this.nearFish(game);
@@ -174,7 +180,15 @@ export class FishingSystem {
     const px = game.player.position.x;
     const py = game.player.position.y;
     let targetX, targetY;
-    if (this.isFountainRoom(game)) {
+    const glint = this.nearestGlint(game);
+    const fish = glint ? this.findNearestFish(game) : null;
+    if (glint && !(fish && this._closer(game, fish, glint))) {
+      // A Sunken Glint in reach takes the cast over any farther fish.
+      this.targetedGlint = glint;
+      this.targetedFish = null;
+      targetX = glint.position.x;
+      targetY = glint.position.y;
+    } else if (this.isFountainRoom(game)) {
       const tile = this.nearestFountainWater(game);
       if (!tile) { this.resetMinigame(game); return; }
       targetX = tile.position.x;
@@ -205,6 +219,13 @@ export class FishingSystem {
 
     if (this.state !== STATES.BITE_WINDOW) return;
 
+    // A hooked Sunken Glint is reeled in, not caught: no fish, no catch table.
+    if (this.targetedGlint) {
+      game.sunkenGlintSystem.reelIn(this.targetedGlint);
+      this.resetMinigame(game);
+      return;
+    }
+
     // Successful catch — despawn the targeted fish and reduce the population cap
     this.despawnTargetedFish();
     this.maxFishCount = Math.max(0, this.maxFishCount - 1);
@@ -228,6 +249,7 @@ export class FishingSystem {
   resetMinigame(game) {
     this.bobber = null;
     this.targetedFish = null;
+    this.targetedGlint = null;
     this.state = STATES.IDLE;
     this.chargeTime = 0;
     this.biteTimer = 0;
@@ -328,7 +350,8 @@ export class FishingSystem {
           }
           // Bobber has landed — initialize bite timer on first landed frame
           if (this.biteTimer < 0) {
-            this.biteTimer = 2.0 + Math.random() * 6.0;
+            // A glint doesn't swim off to think it over: the hook snags it soon.
+            this.biteTimer = this.targetedGlint ? 1.0 + Math.random() : 2.0 + Math.random() * 6.0;
           }
           this.biteTimer -= dt;
           if (this.biteTimer <= 0) {
@@ -436,6 +459,17 @@ export class FishingSystem {
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────────
+
+  // The nearest undiscovered Sunken Glint within a cast's reach, or null.
+  nearestGlint(game) {
+    return game.sunkenGlintSystem?.findNearby(GLINT_CAST_REACH) ?? null;
+  }
+
+  // Is `a` nearer the player than `b`?
+  _closer(game, a, b) {
+    const { x, y } = game.player.position;
+    return Math.hypot(a.position.x - x, a.position.y - y) < Math.hypot(b.position.x - x, b.position.y - y);
+  }
 
   /**
    * Returns the nearest fish entity to the player.
