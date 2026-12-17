@@ -508,20 +508,7 @@ export class ThreeRoomSystem {
    */
   _releaseDeath(game) {
     const room = game.currentRoom;
-    const p = game.player;
-    const margin = GRID.CELL_SIZE * 1.5;
-    const corners = [
-      { x: margin, y: margin },
-      { x: GRID.WIDTH - margin, y: margin },
-      { x: margin, y: GRID.HEIGHT - margin },
-      { x: GRID.WIDTH - margin, y: GRID.HEIGHT - margin }
-    ];
-    let best = corners[0];
-    let bestDist = -1;
-    for (const c of corners) {
-      const d = Math.hypot(c.x - p.position.x, c.y - p.position.y);
-      if (d > bestDist) { bestDist = d; best = c; }
-    }
+    const best = this._farCorner(game.player);
 
     const death = new BackgroundObject(DEATH_CHAR, best.x, best.y);
     death.isDeath = true;
@@ -545,6 +532,58 @@ export class ThreeRoomSystem {
     room.backgroundObjects.push(death);
     // Nothing from before the dark carries into the fight.
     game.combatSystem.clear();
+    game.renderer.markBackgroundDirty();
+  }
+
+  /** The room corner farthest from the player, where Death stands up. */
+  _farCorner(p) {
+    const margin = GRID.CELL_SIZE * 1.5;
+    const corners = [
+      { x: margin, y: margin },
+      { x: GRID.WIDTH - margin, y: margin },
+      { x: margin, y: GRID.HEIGHT - margin },
+      { x: GRID.WIDTH - margin, y: GRID.HEIGHT - margin }
+    ];
+    let best = corners[0];
+    let bestDist = -1;
+    for (const c of corners) {
+      const d = Math.hypot(c.x - p.position.x, c.y - p.position.y);
+      if (d > bestDist) { bestDist = d; best = c; }
+    }
+    return best;
+  }
+
+  /**
+   * A wish-revive after Death's touch (WishSystem.executeRevive). The touch
+   * ended the cinematic and the fight (_resolveContactDeath), but Death is
+   * still in the room, lit and at the speed it caught the player with. The
+   * room goes back to the moment Death arrived: dark, Death standing up in the
+   * far corner from a standstill, the fight to begin again, and nothing from
+   * the fight that killed the player left in it. A revive from any other
+   * death resumes the fight in place, as everywhere else.
+   */
+  onWishRevive(game) {
+    const room = game.currentRoom;
+    if (!room?.isThreeRoom || this.cinematic) return;
+    const death = room.backgroundObjects?.find(o => o.isDeath);
+    if (!death) return;
+
+    const corner = this._farCorner(game.player);
+    death.position.x = corner.x;
+    death.position.y = corner.y;
+    death.speed = 0;
+    death.knockback = { vx: 0, vy: 0, timer: 0 };
+    death.glitterHit = false;
+
+    game.deathFightSystem.reset();
+    room.enemies = (room.enemies || []).filter(e => {
+      if (!e.deathFightEnemy) return true;
+      game.physicsSystem.removeEntity(e);
+      return false;
+    });
+    game.combatSystem.clear();
+
+    this.cinematic = { phase: 'arriving', elapsed: 0, opacity: 1 };
     game.renderer.markBackgroundDirty();
   }
 

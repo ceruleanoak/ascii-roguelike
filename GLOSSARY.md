@@ -3173,11 +3173,12 @@ identity, not standard programming terms.
 - **Definition:** What follows the north door: less a battle than a recruitment — Death's
   invitation to take the Cursed Run on the way to the Gray Crown. It runs through the Death
   Fight Phases in order and ends with Death killing the player: FULFILLMENT NEARS, SEEK THE
-  CROWN. Taking the offered CONSUME is the recruitment accepted.
+  CROWN. Taking the offered CONSUME is the recruitment accepted. A wish-revive from Death's
+  touch starts it over from Death's arrival: the room dark, Death standing in the far corner.
 - **In code:** `DeathFightSystem` (`src/systems/DeathFightSystem.js`), ticked from
   `ThreeRoomSystem.update` once the cinematic reaches `chasing`; `fight` is its state, reset
   per room (Reset Registry). `game.deathSpokeConsume` is the run-scoped once-a-run flag for
-  the CONSUME line.
+  the CONSUME line. The restart after a wish-revive is `ThreeRoomSystem.onWishRevive`.
 - **Not:** a boss fight (nothing in it can be won), "the Death chase" (the chase is only its
   first phase), "Death battle".
 
