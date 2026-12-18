@@ -102,8 +102,8 @@ body {
   display: flex;
   align-items: center;
   /* Hard guarantee, independent of JS: content can never bleed past the
-     game's width. #ui-overlay-inner is measured every frame in
-     MenuSystem.updateUI() and scaled down to fit before this would ever
+     game's width. #ui-overlay-inner is measured whenever its text or size
+     changes (MenuSystem._fitStatusBar) and scaled down to fit before this would ever
      need to clip anything. */
   overflow: hidden;
 }

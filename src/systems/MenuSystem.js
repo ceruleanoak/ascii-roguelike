@@ -10,6 +10,11 @@ export class MenuSystem {
   constructor(game) {
     this.game = game;
 
+    // _fitStatusBar's last measured row text, and the ResizeObserver that
+    // clears it when the row or the bar changes size.
+    this._statusBarFitText = null;
+    this._statusBarResizeWatch = null;
+
     // When true, any WASD key press signals a movement-exit (e.g. closes tombstone popup).
     // Set to true by popups that want to close on player movement; reset by checkMovementExit.
     this.closeOnMovement = false;
@@ -385,7 +390,7 @@ export class MenuSystem {
     const game = this.game;
     if (!game.player) return;
 
-    game.ui.hp.textContent = game.player.hp;
+    setText(game.ui.hp, game.player.hp);
     // Low-HP warning: blink dark red on the HP value (matches player char blink)
     if (game.player.hp > 0 && game.player.hp <= 3) {
       const blinkCycle = Math.floor(game.player.statusBlinkTimer / 0.25);
@@ -394,7 +399,7 @@ export class MenuSystem {
       game.ui.hp.style.color = '';
     }
     const currentDepth = game.getCurrentZoneDepth();
-    game.ui.depth.textContent = currentDepth;
+    setText(game.ui.depth, currentDepth);
 
     // At max depth: color L# to match the zone, unless its boss is still
     // undefeated — then pulse like the north-exit 'B' letter (preBossGateActive).
@@ -413,8 +418,10 @@ export class MenuSystem {
     }
 
     if (game.keys.tab) {
-      game.ui.inventory.innerHTML = `<span style="color: ${COLORS.ITEM}">[TAB]</span>`;
-    } else {
+      if (!game.ui.inventory.firstElementChild) {
+        game.ui.inventory.innerHTML = `<span style="color: ${COLORS.ITEM}">[TAB]</span>`;
+      }
+    } else if (game.ui.inventory.firstElementChild || game.ui.inventory.textContent !== '[TAB]') {
       game.ui.inventory.textContent = '[TAB]';
     }
 
@@ -431,7 +438,7 @@ export class MenuSystem {
       const isDestroyed = game.player.destroyedSlots?.[i];
 
       if (isDestroyed) {
-        charEl.textContent = 'X';
+        setText(charEl, 'X');
         charEl.style.color = '';
         el.style.color = INACTIVE_WEAPON;
         el.style.opacity = '1';
@@ -443,7 +450,7 @@ export class MenuSystem {
       const isActive = i === game.player.activeSlotIndex && !consumableSelected;
       const color = isActive ? '#ffffff' : INACTIVE_WEAPON;
 
-      charEl.textContent = item ? item.char : SUBSCRIPTS[i];
+      setText(charEl, item ? item.char : SUBSCRIPTS[i]);
       charEl.style.color = item ? (item.color || '') : '';
       el.style.opacity = (item?.data?.type === 'TRAP' && item.charges === 0) ? '0.3' : '1';
       el.style.color = color;
@@ -452,7 +459,7 @@ export class MenuSystem {
     // Armor display
     const armorChar = game.inventorySystem.equippedArmor ? game.inventorySystem.equippedArmor.char : ' ';
     const armorColor = game.inventorySystem.equippedArmor ? (game.inventorySystem.equippedArmor.color || '#aaaaff') : '#00cccc';
-    game.ui.armorChar.textContent = armorChar;
+    setText(game.ui.armorChar, armorChar);
     game.ui.armorChar.style.color = armorColor;
 
     // Consumable display — slots 1-2 functional, slot 3 locked, slots 4-5 empty
@@ -491,7 +498,7 @@ export class MenuSystem {
         const isSelected = i === (game.player?.selectedConsumableIndex ?? -1);
         const armedBlinkOn = (performance.now() % 800) < 400;
         if (cslotEl) cslotEl.style.color = (isSelected && armedBlinkOn) ? '#ffffff' : '';
-        el.textContent = 'c';
+        setText(el, 'c');
         el.style.color = (game.inventorySystem?.getCoinCount?.() ?? 0) > 0 ? '#ffd700' : '#665500';
         el.style.opacity = '1';
         continue;
@@ -503,7 +510,7 @@ export class MenuSystem {
       if (meter?.active && meter.slots?.includes(i)) {
         const fill = game.magicSystem.getSlotFill(game.player, i);
         if (cslotEl) cslotEl.style.color = '#9966cc';
-        el.textContent = _manaFillChar(fill.current, fill.max);
+        setText(el, _manaFillChar(fill.current, fill.max));
         el.style.color = _manaFillColor(fill.current, fill.max);
         el.style.opacity = '1';
         continue;
@@ -512,7 +519,7 @@ export class MenuSystem {
       // Slots beyond maxConsumableSlots are locked — grey brackets and char
       if (i >= maxConsumableSlots) {
         if (cslotEl) cslotEl.style.color = '#333333';
-        el.textContent = ' ';
+        setText(el, ' ');
         el.style.color = '#333333';
         el.style.opacity = '1';
         continue;
@@ -542,11 +549,11 @@ export class MenuSystem {
         })();
 
         if (isBlinking && game.inventorySystem.consumableBlinkShowBlock) {
-          el.textContent = '\u2588'; // █ solid block
+          setText(el, '\u2588'); // █ solid block
           el.style.color = consumables[i].color || COLORS.ITEM;
           el.style.opacity = '1';
         } else {
-          el.textContent = consumables[i].char;
+          setText(el, consumables[i].char);
           if (game.inventorySystem.consumableCooldowns[i] > 0) {
             el.style.color = '#666666';
             el.style.opacity = '1';
@@ -561,11 +568,11 @@ export class MenuSystem {
           }
         }
       } else if (game.inventorySystem.spentConsumableSlots[i]) {
-        el.textContent = CONSUMABLE_SUBSCRIPTS[i];
+        setText(el, CONSUMABLE_SUBSCRIPTS[i]);
         el.style.color = '#333';
         el.style.opacity = '1';
       } else {
-        el.textContent = CONSUMABLE_SUBSCRIPTS[i];
+        setText(el, CONSUMABLE_SUBSCRIPTS[i]);
         el.style.color = '#555';
         el.style.opacity = '1';
       }
@@ -579,13 +586,26 @@ export class MenuSystem {
   // offsets — arcade-font glyph widths aren't reliably knowable ahead of
   // time (see git history: two rounds of hand-tuned `left:` values both
   // produced wrong spacing or overflow). This measures the row's actual
-  // rendered width every frame and scales it down from the left edge
+  // rendered width and scales it down from the left edge
   // whenever it would exceed the bar, so content can never bleed past the
   // game's width no matter what font/string lengths end up on screen.
   // #ui-overlay also carries `overflow: hidden` as a hard backstop.
+  //
+  // Measuring forces a layout, so it runs only when the row's text changed or
+  // either box was resized (a font arriving, the window); colours and opacity
+  // don't change its width.
   _fitStatusBar() {
     const inner = this.game.ui.overlayInner;
     if (!inner) return;
+
+    if (!this._statusBarResizeWatch && typeof ResizeObserver !== 'undefined') {
+      this._statusBarResizeWatch = new ResizeObserver(() => { this._statusBarFitText = null; });
+      this._statusBarResizeWatch.observe(inner);
+      if (inner.parentElement) this._statusBarResizeWatch.observe(inner.parentElement);
+    }
+    const text = inner.textContent;
+    if (this._statusBarResizeWatch && text === this._statusBarFitText) return;
+    this._statusBarFitText = text;
 
     inner.style.transform = '';
     const available = inner.parentElement.clientWidth;
@@ -1413,6 +1433,14 @@ export class MenuSystem {
 }
 
 // ─── Magic meter helpers ───────────────────────────────────────────────────
+
+// Writes `text` into a status-bar element only when it differs: rewriting the
+// same text still replaces the text node and makes the browser lay the bar out
+// again, every frame.
+function setText(el, text) {
+  const value = String(text);
+  if (el.textContent !== value) el.textContent = value;
+}
 
 const MANA_FILL_BLOCKS = ['▁', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
 
