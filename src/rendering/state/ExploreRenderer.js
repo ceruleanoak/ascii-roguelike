@@ -67,6 +67,9 @@ import { GrappleTongueMechanic } from '../../entities/enemyMechanics/GrappleTong
 // The uncovered cyan Vault switch's ○: dark on the light cyan of trodden snow.
 const VAULT_SWITCH_COLOR = '#1a5566';
 
+// Underground tunnel walls drawn dithered on plane 1 (renderForeground).
+const isStandingTunnelWall = (obj) => !!obj.data?.tunnelWall && !obj.destroyed;
+
 export class ExploreRenderer {
   constructor(renderer, renderController) {
     this.renderer = renderer;
@@ -441,12 +444,7 @@ export class ExploreRenderer {
     // Draw tunnel/cave walls on foreground (dithered when player is inside, invisible when outside).
     // Checks both tunnel (T rooms) and underground (U rooms) since both use tunnelWall bg objects.
     if ((game.currentRoom?.tunnel || game.currentRoom?.underground) && game.player.plane === 1) {
-      for (const obj of game.backgroundObjects) {
-        if (!obj.data || !obj.data.tunnelWall || obj.destroyed) continue;
-        const x = obj.position.x + GRID.CELL_SIZE / 2;
-        const y = obj.position.y + GRID.CELL_SIZE / 2;
-        this.renderer.drawEntityDithered(x, y, obj.char, obj.color);
-      }
+      this.renderer.drawObjectsDithered(game.backgroundObjects, isStandingTunnelWall);
     }
 
     // Shared ground Frame Passes (puddles, goo, debris, loot, placed traps).

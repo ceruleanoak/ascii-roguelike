@@ -279,6 +279,35 @@ export class ASCIIRenderer {
     this.fgCtx.restore();
   }
 
+  // Draw a set of Background Objects with checkerboard dithering in one pass:
+  // every glyph first, then a single destination-out fill over all their cells.
+  // Matches drawEntityDithered per object (the cut also thins whatever was
+  // already drawn in those cells) without a save/composite/restore per object.
+  // `include(obj)` picks which objects to draw.
+  drawObjectsDithered(objects, include) {
+    const ctx = this.fgCtx;
+    const size = GRID.CELL_SIZE;
+    const half = size / 2;
+    ctx.save();
+    ctx.beginPath();
+    let any = false;
+    for (const obj of objects) {
+      if (!include(obj)) continue;
+      const x = obj.position.x + half;
+      const y = obj.position.y + half;
+      ctx.fillStyle = obj.color ?? COLORS.TEXT;
+      ctx.fillText(obj.char, x, y);
+      ctx.rect(x - half, y - half, size, size);
+      any = true;
+    }
+    if (any) {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = this.createDitherPattern();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   // Draw text with both alpha and dithering (for tunnel plane with transparency)
   drawTextWithAlphaDithered(x, y, char, color, alpha) {
     this.fgCtx.save();
