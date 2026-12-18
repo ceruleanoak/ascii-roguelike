@@ -18,6 +18,7 @@ import { interruptDashes } from '../entities/enemyMechanics/dashInterrupt.js';
 import { cancelParry } from '../entities/enemyMechanics/ParryMechanic.js';
 import { DEEP_LAVA_SPEED } from './DeepLava.js';
 import { isMireTile } from './MireLake.js';
+import { BackgroundObjectIndex } from './backgroundObjectIndex.js';
 
 // Re-exported so existing imports (e.g. Enemy.js) keep working.
 // New code should import directly from PlaneSystem.
@@ -82,6 +83,14 @@ function isSlamSpeed(entity, speedSq) {
 export class PhysicsSystem {
   constructor() {
     this.entities = [];
+    // Per-cell lookup of the Background Objects, rebuilt each update(), so an
+    // entity's checks read only the objects near it (see backgroundObjectIndex.js).
+    this.objectIndex = new BackgroundObjectIndex();
+  }
+
+  /** The objects of `backgroundObjects` near the rect (x, y, w, h), in list order. */
+  _objectsNear(backgroundObjects, x, y, w, h, margin) {
+    return this.objectIndex.near(backgroundObjects, x, y, w, h, margin);
   }
 
   addEntity(entity) {
@@ -344,6 +353,9 @@ export class PhysicsSystem {
         if (obj._mudActTimer) obj._mudActTimer = 0;
       }
     }
+    // Objects move between frames (a rolling boulder, a pushed rock), so the
+    // index is rebuilt from their current hitboxes once per update.
+    this.objectIndex.build(backgroundObjects);
     const waterResults = [];
     for (const entity of this.entities) {
       const result = this.updateEntity(entity, deltaTime, backgroundObjects, room, combatSystem);
@@ -461,25 +473,35 @@ export class PhysicsSystem {
     if (!isProjectile && !entity.ignoreBackgroundCollision && backgroundObjects && backgroundObjects.length > 0) {
       const entityPlane = planeOf(entity);
       const metalPlatform = room?.metalPlatform;
-      for (const obj of backgroundObjects) {
+      const entityBox = {
+        x: entity.position.x,
+        y: entity.position.y,
+        width: entity.width || GRID.CELL_SIZE,
+        height: entity.height || GRID.CELL_SIZE
+      };
+      const overlapsEntity = (objBox) =>
+        entityBox.x < objBox.x + objBox.width && entityBox.x + entityBox.width > objBox.x &&
+        entityBox.y < objBox.y + objBox.height && entityBox.y + entityBox.height > objBox.y;
+
+      // Deep snow compacts once the entity wading it steps off, so the
+      // compacted trail forms behind it and the tile underfoot keeps its
+      // heavy slow (see the deep-snow check below). The tile it left can be
+      // anywhere it was knocked or blinked from, so this reads every deep-snow
+      // tile rather than only the objects near the entity.
+      for (const obj of this.objectIndex.deepSnowIn(backgroundObjects)) {
+        if (obj.compactor !== entity || obj.destroyed) continue;
+        if (!objectOnPlane(obj, entityPlane)) continue;
+        if (!overlapsEntity(obj.getHitbox())) this._compactSnow(obj, room);
+      }
+
+      const nearby = this._objectsNear(backgroundObjects,
+        entityBox.x, entityBox.y, entityBox.width, entityBox.height, 0);
+      for (const obj of nearby) {
         if (obj.destroyed) continue;
         if (!objectOnPlane(obj, entityPlane)) continue;
 
         const objBox = obj.getHitbox();
-        const entityBox = {
-          x: entity.position.x,
-          y: entity.position.y,
-          width: entity.width || GRID.CELL_SIZE,
-          height: entity.height || GRID.CELL_SIZE
-        };
-        const overlapping =
-          entityBox.x < objBox.x + objBox.width && entityBox.x + entityBox.width > objBox.x &&
-          entityBox.y < objBox.y + objBox.height && entityBox.y + entityBox.height > objBox.y;
-
-        // Deep snow compacts once the entity wading it steps off, so the
-        // compacted trail forms behind it and the tile underfoot keeps its
-        // heavy slow (see the deep-snow check below).
-        if (!overlapping && obj.compactor === entity) this._compactSnow(obj, room);
+        const overlapping = overlapsEntity(objBox);
 
         if (overlapping) {
           // Check for slope tiles (Ascent room — push entity in slope direction)
@@ -843,7 +865,7 @@ export class PhysicsSystem {
         const bh = entity.height || GRID.CELL_SIZE;
         const ePlane = planeOf(entity);
         let blocked = false;
-        for (const obj of backgroundObjects) {
+        for (const obj of this._objectsNear(backgroundObjects, newX, newY, bw, bh)) {
           if (obj.destroyed || !obj.data?.blocksCrows) continue;
           if (!objectOnPlane(obj, ePlane)) continue;
           const ob = obj.getHitbox();
@@ -1132,7 +1154,12 @@ export class PhysicsSystem {
     const height = entity.height || GRID.CELL_SIZE;
     const entityPlane = planeOf(entity);
 
-    for (const obj of backgroundObjects) {
+    // The sweep covers both the current and the new position.
+    const sweepX = Math.min(entity.position.x, newX);
+    const sweepY = Math.min(entity.position.y, newY);
+    const nearby = this._objectsNear(backgroundObjects, sweepX, sweepY,
+      Math.abs(newX - entity.position.x) + width, Math.abs(newY - entity.position.y) + height);
+    for (const obj of nearby) {
       if (obj.destroyed) continue;
 
       // A deflectable charger (Tortoise) rolls through deflector triangles like
@@ -1401,7 +1428,9 @@ export class PhysicsSystem {
     };
 
     // Find all tunnel walls the entity is overlapping with
-    for (const obj of backgroundObjects) {
+    const nearby = this._objectsNear(backgroundObjects,
+      entityBox.x, entityBox.y, entityBox.width, entityBox.height);
+    for (const obj of nearby) {
       if (!obj.data || !obj.data.tunnelWall || obj.destroyed) continue;
 
       const objBox = obj.getHitbox();
@@ -1742,7 +1771,7 @@ export class PhysicsSystem {
     if (entity.ignoreBackgroundCollision || !backgroundObjects?.length) return false;
     const entityPlane = planeOf(entity);
     const rect = { x, y, w: width, h: height };
-    for (const obj of backgroundObjects) {
+    for (const obj of this._objectsNear(backgroundObjects, x, y, width, height)) {
       if (!this._ejectsEntity(obj, entity, entityPlane)) continue;
       if (obj.collisionShape === 'triangle') {
         if (this._rectVsRightTriangle(rect, this._deflectorTriBox(obj), obj.data.deflectorElbow)) return true;
@@ -1771,7 +1800,11 @@ export class PhysicsSystem {
     for (let pass = 0; pass < 4; pass++) {
       let pushed = false;
 
-      for (const obj of backgroundObjects) {
+      // A push moves the entity by at most one object's overlap, so two cells
+      // of margin cover the objects a pass can push it into.
+      const nearby = this._objectsNear(backgroundObjects, entity.position.x, entity.position.y,
+        width, height, GRID.CELL_SIZE * 2);
+      for (const obj of nearby) {
         if (!this._ejectsEntity(obj, entity, entityPlane)) continue;
 
         const ex = entity.position.x;
