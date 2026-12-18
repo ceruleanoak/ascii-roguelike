@@ -2525,7 +2525,8 @@ class Game {
     // Remove destroyed objects (exterior always; interior when active).
     this.interiorManager.pruneDestroyedBackgroundObjects();
     this.backgroundObjects = this.currentRoom.backgroundObjects; // Update local reference
-    this.renderer.markBackgroundDirty();
+    // No background repaint here: the renderer repaints the cached layer when
+    // anything it draws changes (BackgroundLayerSignature).
 
     // Update shared game elements (particles, debris, etc.)
     this.worldEffectsSystem.update(deltaTime);

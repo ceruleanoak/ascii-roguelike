@@ -2,6 +2,7 @@ import { GRID, COLORS } from '../../game/GameConfig.js';
 import { drawUndead } from '../ui/UndeadRenderer.js';
 import { drawFramePasses } from '../framePasses.js';
 import { animatingSetChanged } from '../animatingObjectRepaint.js';
+import { BackgroundLayerSignature } from '../backgroundLayerSignature.js';
 import { drawSunkenGlints } from '../effects/SparkleEffects.js';
 import { drawVisionFogOverlay } from '../ui/torchLight.js';
 import { drawSeaSerpentHealthBars } from '../ui/SeaSerpentHealthBars.js';
@@ -20,6 +21,9 @@ export class NeutralRenderer {
     // Background Objects mid-animation (hit shake, crack, flash) — they leave
     // the cached layer while they move; see animatingObjectRepaint.js.
     this._animatingObjects = new Set();
+    // Repaints the cached layer when anything it draws changed; see
+    // backgroundLayerSignature.js.
+    this._backgroundSignature = new BackgroundLayerSignature();
   }
 
   render(game) {
@@ -33,6 +37,12 @@ export class NeutralRenderer {
     // An object that starts or stops animating (a hit's shake) leaves or rejoins
     // the cached layer, so its still copy isn't left under the moving one.
     if (animatingSetChanged(this._animatingObjects, game.currentRoom.backgroundObjects)) {
+      this.renderer.backgroundDirty = true;
+    }
+
+    // Anything else the cached layer draws (a glyph, colour, position, a
+    // collision cell, the border) changed since the last frame.
+    if (this._backgroundSignature.changed(game, game.currentRoom.backgroundObjects)) {
       this.renderer.backgroundDirty = true;
     }
 

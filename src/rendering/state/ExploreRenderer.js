@@ -61,6 +61,7 @@ import { drawParryIndicator } from '../ui/ParryIndicator.js';
 import { drawDizzyOrbitals } from '../effects/DizzyOrbitals.js';
 import { drawFramePasses, ownsFrame } from '../framePasses.js';
 import { animatingSetChanged } from '../animatingObjectRepaint.js';
+import { BackgroundLayerSignature } from '../backgroundLayerSignature.js';
 import { GrappleTongueMechanic } from '../../entities/enemyMechanics/GrappleTongueMechanic.js';
 
 // The uncovered cyan Vault switch's ○: dark on the light cyan of trodden snow.
@@ -92,6 +93,9 @@ export class ExploreRenderer {
     // Background Objects mid-animation (hit shake, crack, flash) — they leave
     // the cached layer while they move; see animatingObjectRepaint.js.
     this._animatingObjects = new Set();
+    // Repaints the cached layer when anything it draws changed; see
+    // backgroundLayerSignature.js.
+    this._backgroundSignature = new BackgroundLayerSignature();
 
     // Vacuum particle state — pixel motes cycling downward into the south exit
     this._southVacuumParticles = [];
@@ -157,6 +161,12 @@ export class ExploreRenderer {
     // An object that starts or stops animating (a hit's shake) leaves or rejoins
     // the cached layer, so its still copy isn't left under the moving one.
     if (animatingSetChanged(this._animatingObjects, game.backgroundObjects)) {
+      this.renderer.backgroundDirty = true;
+    }
+
+    // Anything else the cached layer draws (a glyph, colour, position, a
+    // collision cell, the border) changed since the last frame.
+    if (this._backgroundSignature.changed(game, game.backgroundObjects)) {
       this.renderer.backgroundDirty = true;
     }
 
