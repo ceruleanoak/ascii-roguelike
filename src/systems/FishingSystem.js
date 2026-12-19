@@ -423,7 +423,9 @@ export class FishingSystem {
       // Update existing fish
       for (let i = this.fishEntities.length - 1; i >= 0; i--) {
         this.fishEntities[i].update(dt);
+        if (this.fishEntities[i].gone) this.fishEntities.splice(i, 1);
       }
+      this.updateStranding(game);
     }
   }
 
@@ -492,7 +494,7 @@ export class FishingSystem {
     let nearestDist = Infinity;
     const water = this._waterCells(game);
     for (const fish of this.fishEntities) {
-      if (this._isStranded(fish, water)) continue; // on bared sand: grabbed, not fished
+      if (fish.leaving || this._isStranded(fish, water)) continue; // on bared sand: grabbed, not fished; leaving: gone
       const dx = fish.position.x - px;
       const dy = fish.position.y - py;
       const dist = dx * dx + dy * dy;
@@ -657,6 +659,21 @@ export class FishingSystem {
     return true;
   }
 
+  // Marks the fish the Ocean's tide has left on bared sand, and sends one off
+  // once the water is back under it: a fish that was left stranded does not
+  // stay to be fished (FishEntity.swimOff). It was not caught, so the room's
+  // catch (maxFishCount) is not spent.
+  updateStranding(game) {
+    if (this.fishEntities.length === 0) return;
+    const water = this._waterCells(game);
+    for (const fish of this.fishEntities) {
+      if (fish.leaving) continue;
+      const stranded = this._isStranded(fish, water);
+      if (fish.stranded && !stranded) fish.swimOff();
+      fish.stranded = stranded;
+    }
+  }
+
   /** Cells holding live water ('~'/'=') in the active layer. */
   _waterCells(game) {
     const cells = new Set();
@@ -680,7 +697,7 @@ export class FishingSystem {
     const radius = GRID.CELL_SIZE * 1.5;
     const { x, y } = game.player.position;
     for (const fish of this.fishEntities) {
-      if (!this._isStranded(fish, water)) continue;
+      if (fish.leaving || !this._isStranded(fish, water)) continue;
       const dx = fish.position.x - x, dy = fish.position.y - y;
       if (dx * dx + dy * dy <= radius * radius) return fish;
     }

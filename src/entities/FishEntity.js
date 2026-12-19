@@ -9,7 +9,8 @@ const JUMP_HEIGHT = GRID.CELL_SIZE * 1.8; // peak height above water surface
  * Ambient fish that visually jumps from water tiles.
  * Decorative while in water — no collision. Stranded on bared sand (the
  * Ocean's Low Tide or Ebb), it can be grabbed with SPACE
- * (FishingSystem.trySpacePickup).
+ * (FishingSystem.trySpacePickup); left there till the water comes back, it
+ * leaps away for good (swimOff).
  * Spawned by FishingSystem when enemies are cleared in Lake rooms.
  */
 export class FishEntity {
@@ -28,6 +29,23 @@ export class FishEntity {
     this.jumpOffsetY = 0;
 
     this.alive = true;
+
+    // Set while it sits on bared sand (FishingSystem.updateStranding).
+    this.stranded = false;
+    // Leaping away for good: gone once this jump lands (swimOff).
+    this.leaving = false;
+  }
+
+  // The water came back under a stranded fish: it leaps once and is gone.
+  swimOff() {
+    this.leaving = true;
+    this.jumpActive = true;
+    this.jumpTimer = 0;
+  }
+
+  // Its last leap has landed: FishingSystem drops it.
+  get gone() {
+    return this.leaving && !this.jumpActive;
   }
 
   update(dt) {
