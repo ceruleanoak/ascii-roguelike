@@ -10,11 +10,12 @@
  *              room. The sand it bared fills back in as the front reaches
  *              it, the outermost column first. Whatever it reaches is
  *              carried west at its speed, and slams into the first wall or
- *              rock it meets (the west wall, if nothing else). The land it
- *              crosses goes under deep water.
+ *              rock it meets (the west wall, if nothing else). The land and
+ *              the shallows it crosses go under deep water.
  *   backwash — the flood drains from the west back toward the sea along a
  *              ragged edge (each row's edge wanders, each cell a little
- *              more), pulling whatever stands in it east as it goes. Deep
+ *              more), pulling whatever stands in it east as it goes, out
+ *              across the shallows to the deep sea. Deep
  *              water drowns on the ordinary wet-pip clock, so the slam is
  *              not the end of it.
  *
@@ -42,7 +43,8 @@ const LEE_CELLS = 3;                     // shelter behind a rock, in cells
 const SLAM_DAMAGE = 2;
 const DRAIN_DELAY = 1.5;                 // s the flood stands before it drains
 const DRAIN_SPEED = 2.5;                 // columns/s, west to east
-const BACKWASH_SPEED = 1.9 * C;          // px/s pull east on whatever stands in it
+const BACKWASH_SPEED = 3 * C;            // px/s pull east on whatever stands in it; outruns the
+                                         // draining edge (DRAIN_SPEED) so a body rides it out to sea
 const DRAIN_WANDER = 1.6;                // columns the draining edge wanders, row to row
 const DRAIN_JITTER = 1.4;                // and each cell on its own
 
@@ -235,8 +237,13 @@ function floodCell(game, room, tide, col, row) {
     }
     return;
   }
-  if (tide.lee.has(k) || tide.wet.has(k)) return;
-  if (col >= room.oceanShape.shore[row]) return;
+  if (tide.lee.has(k)) return;
+  const { shore, shallowTo } = room.oceanShape;
+  if (col >= shallowTo[row]) return;                     // the deep sea itself
+  // Inland pools stay as they are; the shallows go under too, so the
+  // backwash carries a body across them all the way out to the deep water.
+  // The deep '~' lies over the shallow tile and the drain lifts it off again.
+  if (col < shore[row] && tide.wet.has(k)) return;
   const obj = new BackgroundObject('~', col * C, row * C, { deepWater: true });
   room.backgroundObjects.push(obj);
   tide.flood.push({ obj, cell: key(col, row), at: col + tide.drainEdge[row] + Math.random() * DRAIN_JITTER });

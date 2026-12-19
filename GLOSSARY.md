@@ -408,8 +408,9 @@ identity, not standard programming terms.
   **Ebb**: the sea pulls back, baring the shore to wet sand, and the waves fall silent, the only
   warning. The **Surge**: a wave runs the width of the Room from the east, the bared sand filling
   back in as it reaches it, carrying whatever it catches west and slamming it into the first rock
-  or wall (2 damage), and leaving the land under deep water. The **Backwash**: the flood drains
-  back to the sea along a ragged edge, pulling whatever stands in it east; the deep water drowns
+  or wall (2 damage), and leaving the land and the shallows under deep water. The **Backwash**:
+  the flood drains back to the sea along a ragged edge, pulling whatever stands in it east, out
+  across the shallows to the deep sea, faster than the edge drains; the deep water drowns
   on the ordinary clock. The few cells in the lee of a rock or wall are never reached. Lava in a
   red Ocean is already obsidian.
 - **In code:** `oceanTide.js` (`seedOceanTide`, `updateOceanTide`, phases `calm`/`ebb`/`surge`/
