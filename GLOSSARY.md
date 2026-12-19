@@ -2614,14 +2614,15 @@ identity, not standard programming terms.
   Chest, Crate and Metal Box by hand from the cell beside it, as SPACE does (no tool, no swing;
   a Tomb is left shut); HARVEST opens the containers first, then does trees, rocks, Brush,
   Boulders (pickaxe or a level 2+ hammer) and the forage (Stumps, Bushes, Ember Bushes,
-  Mushrooms, Bones, Crystals and Ice, to any melee weapon but a blunt one), working the material the held tool serves before swapping tools, then cuts the room's Tall
+  Mushrooms, Bones, Crystals and Ice, to any melee weapon but a blunt one) and crops (a Yard's
+  sprouts, cut once with any blade for Grain), working the material the held tool serves before swapping tools, then cuts the room's Tall
   Grass with any blade, densest cell first, until every blade is cut, then scoops its Sand with
   any melee weapon but a blunt one. Tools come from the quick
   slots. Barricade material, obsidian, indestructible and yield-nothing objects and other
   planes are skipped; a target the player neither nears nor damages for 4 seconds is given up.
   Enemies are not fought; damage still lands. EXPLORE only; `...NOTHING.` with no tool or
   nothing to farm.
-- **In code:** `src/systems/HarvestSystem.js` — `cast(materials)` (`container`/`tree`/`rock`/`grass`/`sand`; `brush`, `boulder` and `forage` join through `grass`),
+- **In code:** `src/systems/HarvestSystem.js` — `cast(materials)` (`container`/`tree`/`rock`/`grass`/`sand`; `brush`, `boulder`, `crop` and `forage` join through `grass`),
   `heldKeys()` (`HeldKeySteering`), `update()` (tool swap via `handleSelectSlot`, swing via
   `CombatSystem.tryUseHeldWeapon`, a container opened via `InteractionSystem.openContainer`), `onPlayerInput()`, `reset()` (Reset Registry, room scope).
 - **Not:** the harvest drop itself (`destroyObject:rockHarvest`, the Tree's Stick roll), which is

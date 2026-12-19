@@ -53,7 +53,7 @@ const FORAGE_CHARS = new Set(['ŋ', '&', 'e', 'n', '8', '*', 'i']);
 // rock too, but takes only the pickaxe or a hammer of its
 // minHammerLevel (InteractionSystem.resolveGlitteringRockDamage).
 // HARVEST works them in `stage` order: containers first, then trees, rocks and
-// Brush, Boulders and the forage together, then grass (any blade, richest
+// Brush, Boulders, crops and the forage together, then grass (any blade, richest
 // cell first), then sand (any melee weapon a blunt one excepted: CombatSystem
 // lets a blunt swing rustle but never spend an object).
 const MATERIALS = {
@@ -136,6 +136,16 @@ const MATERIALS = {
     // missed, and swinging again from the same spot misses it again.
     oneSwing: true,
   },
+  // A crop (the `sprout` Yard prop) is cut once with any blade for its Grain,
+  // as a blade of grass is (yards.js `harvest`), and left standing, spent.
+  // The one Yard prop farmed: every other one is dressing (see _farmable).
+  crop: {
+    is: obj => obj.typeId === 'yard_prop' && obj.data?.name === 'sprout' && !!obj.data.cuttable,
+    tool: item => !!item?.data?.isBlade,
+    stage: 0,
+    with: 'grass',
+    oneSwing: true,
+  },
   sand: {
     is: obj => obj.char === '.' && !!obj.data?.depletedColor,
     tool: item => item?.data?.weaponType === 'MELEE' && !item.data.isBlunt,
@@ -147,7 +157,7 @@ const MATERIALS = {
  * HarvestSystem — the CHOP, MINE, HARVEST and OPEN Spells: the player farms the
  * room's Trees (CHOP, with an axe) or Rocks (MINE, with the pickaxe or a
  * hammer; a Glittering Rock with the pickaxe alone), or both and the room's
- * Shrubs, Brambles, Boulders and forage (HARVEST), until none are left or the
+ * Shrubs, Brambles, Boulders, crops and forage (HARVEST), until none are left or the
  * player's next letter, SPACE, Shift or Enter. OPEN walks to each of the
  * room's Barrels, Chests, Crates and Metal Boxes in turn and opens it by
  * hand, as SPACE does; HARVEST does that first. Once HARVEST has none of
@@ -408,7 +418,8 @@ export class HarvestSystem {
     return objects.filter(o => this._farmable(o));
   }
 
-  // Standing, breakable, the room's own (no Barricade material), worth
+  // Standing, breakable, the room's own (no Barricade material or Yard
+  // dressing, a crop excepted), worth
   // breaking, on the player's plane, of a material this cast farms, and with
   // a tool for it in the quick slots (a Glittering Rock wants the pickaxe
   // even when a hammer serves every other rock).
@@ -416,7 +427,7 @@ export class HarvestSystem {
     // A blow that broke it queues the destruction behind its animation
     // (destroyAfterAnimation): it is already done, not one to swing at again.
     if (obj.destroyed || obj.destroyAfterAnimation || this.skipped.has(obj)) return false;
-    if (obj.typeId || obj.obsidian || obj.indestructible || obj.dropsNothing || obj.hp == null) return false;
+    if ((obj.typeId && !MATERIALS.crop.is(obj)) || obj.obsidian || obj.indestructible || obj.dropsNothing || obj.hp == null) return false;
     if (!objectOnPlane(obj, planeOf(this.game.player))) return false;
     const material = this._materialOf(obj);
     return material !== null && this.materials.includes(material) && this._toolSlot(material, obj) !== -1;
