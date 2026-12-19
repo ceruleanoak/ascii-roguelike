@@ -29,6 +29,40 @@ const ITEM_REQUEST_LINES = [
 ];
 const CLOSING_LINE = "LET'S MAKE A DEAL.";
 
+// How to come by each thing the traveler can ask for, keyed by the requested
+// char — one line told between the request and the closing line. Every char
+// in ErrandSystem's STAGE_CONFIG request pools needs one: a request with no
+// hint is told without it. Plain and in-world, a pointer rather than a recipe
+// card where a pointer is enough.
+export const REQUEST_HINTS = {
+  // Stage 0 — raw ingredients
+  'M': 'THE RED ROCKS HOLD IT. ORE GIVES SOME UP IN A FIRE, NOW AND THEN.',
+  't': 'ANY BEAST WITH A BITE HAS A FEW TO SPARE.',
+  'F': 'A FIRE FED ENOUGH STICKS SPITS SOME OUT NOW AND THEN.',
+  '△': 'THE CYAN ROCKS HIDE THEM. OR CHIP AN AXE HEAD DOWN ON A ROCK.',
+  '⊿': 'KNOCK TWO ROCKS TOGETHER AND ONE COMES AWAY SHARP.',
+  '▤': 'STRING WOVEN ON STRING. THAT IS ALL CLOTH IS.',
+  '❦': 'IF YOU SEE A ROCK, THERE COULD BE SOME MOSS ON IT.',
+  // Stage 1 — starters
+  '¬': 'TWO PIECES OF METAL, FITTED RIGHT.',
+  '†': 'SOMEONE ALWAYS LEAVES ONE BY A CAMPFIRE.',
+  ')': 'A STICK BENT BY A STRING.',
+  '/': 'TWO STICKS, BOUND END TO END.',
+  '↑': 'PUT A POINT ON A STAFF.',
+  '◐': 'DIP AN EMPTY BOTTLE IN THE MUD.',
+  // Stage 2 — mid-tier
+  '‡': 'A SWORD THAT HAS MET FIRE ESSENCE.',
+  'ᛉ': 'A GUN WITH MORE METAL IN IT.',
+  '⇒': 'A BOW WITH A WING ON IT.',
+  '⊤': 'AN AXE WITH A BONE IN IT.',
+  'X': 'TWO GUNS. ONE FOR EACH HAND.',
+  '⌐': 'TWO PISTOLS AND A JAW TO FEED THEM.',
+  '𐤄': 'TWO LENGTHS OF CLOTH, SEWN TOGETHER.',
+  '⛓': 'METAL LINKS ON STRING.',
+  '𐤂': 'FUR OVER METAL.',
+  '𐤆': 'METAL BACKED WITH BONE.'
+};
+
 export class ErrandCharacter extends NeutralCharacter {
   constructor(x, y, requestedItem, stage = 0) {
     super('e', '#88ffcc', x, y);
@@ -108,7 +142,8 @@ export class ErrandCharacter extends NeutralCharacter {
     // back (mirrors STAGE_CONFIG.isIngredient in ErrandSystem).
     const pool = this.stage === 0 ? INGREDIENT_REQUEST_LINES : ITEM_REQUEST_LINES;
     const line = pool[Math.floor(Math.random() * pool.length)](itemName);
-    return [line, CLOSING_LINE];
+    const hint = REQUEST_HINTS[this.requestedItem];
+    return hint ? [line, hint, CLOSING_LINE] : [line, CLOSING_LINE];
   }
 
   render(ctx, gridToPixel) {
