@@ -449,8 +449,8 @@ export const LETTER_TEMPLATES = {
       preferLiquid: true   // Sea snakes spawn in/near water
     },
 
-    // Eligible for HuntingSystem's stillness-triggered moose/rabbit encounter.
-    huntableGame: true
+    // No huntableGame: in a cyan Ocean, standing still brings the Low Tide
+    // (oceanLowTide.js), and a rabbit or moose would compete with it.
   },
 
   H: {
