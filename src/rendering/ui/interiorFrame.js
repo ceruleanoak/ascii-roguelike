@@ -9,8 +9,10 @@ import { GRID } from '../../game/GameConfig.js';
  * clips to the panel. One `ctx.save()` is taken here — the caller must
  * `ctx.restore()` it after drawing interior contents.
  *
- * `shiftY` slides the panel (and everything drawn inside it) vertically while
- * the dim veil stays put — the Stair Transition's fly out / fly in.
+ * `shiftY` slides everything drawn inside the panel vertically while the dim
+ * veil, the panel and its border stay put — the Stair Transition's fly out /
+ * fly in happens within the border. Only a clipped frame can shift (unclipped,
+ * the sliding contents would draw over the border).
  *
  * Returns the computed geometry the caller needs for HUD/label placement.
  */
@@ -20,7 +22,7 @@ export function drawInteriorFrame(ctx, { gridCols, gridRows, panelColor, borderC
   const panelW = gridCols * GRID.CELL_SIZE;
   const panelH = gridRows * GRID.CELL_SIZE;
   const offsetX = Math.floor((GRID.WIDTH  - panelW) / 2);
-  const offsetY = Math.floor((GRID.HEIGHT - panelH) / 2) + shiftY;
+  const offsetY = Math.floor((GRID.HEIGHT - panelH) / 2);
 
   ctx.save(); // matched by the caller's ctx.restore()
 
@@ -41,6 +43,7 @@ export function drawInteriorFrame(ctx, { gridCols, gridRows, panelColor, borderC
     ctx.beginPath();
     ctx.rect(0, 0, panelW, panelH);
     ctx.clip();
+    if (shiftY) ctx.translate(0, shiftY);
   }
 
   ctx.font = `${GRID.CELL_SIZE}px 'Unifont', monospace`;
