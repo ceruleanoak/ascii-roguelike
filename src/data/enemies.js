@@ -1241,7 +1241,8 @@ export const ENEMIES = {
     color: '#ffaa55',
     movementStyle: 'chaser',
     bump: {
-      force: 1100,         // a full Rubber Bat launch (launchForce 1100) — charge contact is 450
+      force: 550,          // ~5 cells on bare ground, ~3.9 on grass (the ground slow factor shortens it);
+                           // 1100 (a full Rubber Bat launch) threw the player a third of a bare U room
       duration: 0.45,      // Bump Flight, matching the bat launch's knockback window
       cooldown: 0.6        // real seconds between bumps from the same Bumper
     },
