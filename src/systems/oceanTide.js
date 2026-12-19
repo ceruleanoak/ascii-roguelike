@@ -7,13 +7,16 @@
  *              sand, a column at a time, and the waves fall silent. This is
  *              the whole warning.
  *   surge    — the wave comes in from the east edge and runs the width of the
- *              room. Whatever it reaches is carried west at its speed, and
- *              slams into the first wall or rock it meets (the west wall, if
- *              nothing else). The sea it bared comes back, and the land it
+ *              room. The sand it bared fills back in as the front reaches
+ *              it, the outermost column first. Whatever it reaches is
+ *              carried west at its speed, and slams into the first wall or
+ *              rock it meets (the west wall, if nothing else). The land it
  *              crosses goes under deep water.
- *   backwash — the flood drains from the west back toward the sea, pulling
- *              whatever stands in it east as it goes. Deep water drowns on
- *              the ordinary wet-pip clock, so the slam is not the end of it.
+ *   backwash — the flood drains from the west back toward the sea along a
+ *              ragged edge (each row's edge wanders, each cell a little
+ *              more), pulling whatever stands in it east as it goes. Deep
+ *              water drowns on the ordinary wet-pip clock, so the slam is
+ *              not the end of it.
  *
  * Shelter: a rock (any solid object) or wall breaks the wave. The few cells
  * in its lee, west of it in the same row, are never reached and never
@@ -40,6 +43,8 @@ const SLAM_DAMAGE = 2;
 const DRAIN_DELAY = 1.5;                 // s the flood stands before it drains
 const DRAIN_SPEED = 2.5;                 // columns/s, west to east
 const BACKWASH_SPEED = 1.9 * C;          // px/s pull east on whatever stands in it
+const DRAIN_WANDER = 1.6;                // columns the draining edge wanders, row to row
+const DRAIN_JITTER = 1.4;                // and each cell on its own
 
 const WET_SAND_COLOR = '#6f6450';
 const SPRAY_CHARS = ['~', "'", '.', 'o', ','];
@@ -62,7 +67,9 @@ export function seedOceanTide(room) {
     lee: new Set(),       // surge: cells sheltered behind one
     wet: new Set(),       // surge: cells already holding water
     flooded: new Set(),   // surge: columns the wave has already flooded
-    flood: [],            // { obj, col } — the deep water left on the land
+    flood: [],            // { obj, cell, at } — the deep water left on the land;
+                          //   it drains once drainCol passes `at`
+    drainEdge: [],        // surge: per row, how far the draining edge lags
     caught: new Set(),    // entities the wave is carrying
     slammed: new Set(),   // entities it has already thrown against something
     sprayed: new Set(),   // cells whose break has already thrown spray
@@ -145,15 +152,6 @@ function bareShore(game, room, tide) {
 // ── surge ────────────────────────────────────────────────────────────────
 
 function startSurge(game, room, tide) {
-  // The sea comes back first: it is the wave.
-  for (const cell of tide.ebb) {
-    if (!cell.sand) continue;
-    const i = room.backgroundObjects.indexOf(cell.sand);
-    if (i >= 0) room.backgroundObjects.splice(i, 1, cell.water);
-  }
-  tide.ebb = [];
-  room.backgroundRepaint = true;
-
   tide.blocked.clear(); tide.lee.clear(); tide.wet.clear();
   tide.flooded.clear(); tide.caught.clear(); tide.slammed.clear(); tide.sprayed.clear();
   const map = room.collisionMap;
@@ -174,6 +172,13 @@ function startSurge(game, room, tide) {
       tide.lee.add(key(c, row));
     }
   }
+  // The draining edge: two slow swells down the rows, so it reads as water
+  // running off, never a ruled line.
+  const p1 = Math.random() * Math.PI * 2, p2 = Math.random() * Math.PI * 2;
+  tide.drainEdge = [];
+  for (let row = 0; row < GRID.ROWS; row++) {
+    tide.drainEdge.push(DRAIN_WANDER * (0.65 * Math.sin(row * 0.35 + p1) + 0.35 * Math.sin(row * 0.9 + p2)));
+  }
   tide.front = (GRID.COLS - 1) * C;
   tide.phase = 'surge';
   game.audioSystem?.playSFX?.('wave_3');
@@ -188,6 +193,7 @@ function isSolid(o) {
 function runSurge(game, room, tide, dt) {
   tide.front = Math.max(FIRST * C, tide.front - WAVE_SPEED * dt);
   const frontCol = Math.floor(tide.front / C);
+  refillShore(room, tide);
   // The land behind the front goes under; a break throws spray.
   for (let col = LAST; col >= frontCol; col--) {
     if (tide.flooded.has(col)) continue;
@@ -204,6 +210,21 @@ function runSurge(game, room, tide, dt) {
   }
 }
 
+// The bared sand fills back in as the front reaches it: the ebb reversed,
+// outermost column first.
+function refillShore(room, tide) {
+  if (tide.ebb.length === 0) return;
+  tide.ebb = tide.ebb.filter(cell => {
+    if (cell.col * C < tide.front) return true;
+    if (cell.sand) {
+      const i = room.backgroundObjects.indexOf(cell.sand);
+      if (i >= 0) room.backgroundObjects.splice(i, 1, cell.water);
+      room.backgroundRepaint = true;
+    }
+    return false;
+  });
+}
+
 function floodCell(game, room, tide, col, row) {
   const k = key(col, row);
   if (tide.blocked.has(k)) {
@@ -218,7 +239,7 @@ function floodCell(game, room, tide, col, row) {
   if (col >= room.oceanShape.shore[row]) return;
   const obj = new BackgroundObject('~', col * C, row * C, { deepWater: true });
   room.backgroundObjects.push(obj);
-  tide.flood.push({ obj, col });
+  tide.flood.push({ obj, cell: key(col, row), at: col + tide.drainEdge[row] + Math.random() * DRAIN_JITTER });
 }
 
 // Whatever the wave can move: the player and every living, ordinary enemy.
@@ -302,8 +323,8 @@ function spray(game, x, y, count) {
 function runBackwash(game, room, tide, dt) {
   if (tide.timer <= 0) tide.drainCol += DRAIN_SPEED * dt;
   const before = tide.flood.length;
-  tide.flood = tide.flood.filter(({ obj, col }) => {
-    if (col >= tide.drainCol && !obj.destroyed) return true;
+  tide.flood = tide.flood.filter(({ obj, at }) => {
+    if (at >= tide.drainCol && !obj.destroyed) return true;
     const i = room.backgroundObjects.indexOf(obj);
     if (i >= 0) room.backgroundObjects.splice(i, 1);
     return false;
