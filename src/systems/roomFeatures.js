@@ -12,6 +12,7 @@ import { ZONES } from '../data/zones.js';
 import { seedSunkenGlints, seedLakeGlint } from './SunkenGlintSystem.js';
 import { placeOceanPushRock } from './PushRockSystem.js';
 import { stampOcean } from './oceanShape.js';
+import { seedOceanStorm } from './OceanSystem.js';
 import { createPushRock } from './PushRock.js';
 import { ITEM_TYPES } from '../data/items.js';
 import { WeaponsMaster } from '../entities/WeaponsMaster.js';
@@ -2709,6 +2710,9 @@ export function generateOceanTerrain(gen, room) {
 
   // Every Ocean has a Push Rock on its cove's beach with the Flippers under it.
   placeOceanPushRock(room);
+
+  // A yellow Ocean is a thunderstorm coast with Sea Urchins at the waterline.
+  seedOceanStorm(room);
 
   // Disable east exit if configured
   if (gen.currentLetterTemplate.exitRules?.disableEast) {

@@ -110,6 +110,7 @@ import { ZenithSystem } from './systems/ZenithSystem.js';
 import { LavaAscentSystem } from './systems/LavaAscentSystem.js';
 import { IceAscentSystem } from './systems/IceAscentSystem.js';
 import { StormAscentSystem } from './systems/StormAscentSystem.js';
+import { OceanSystem } from './systems/OceanSystem.js';
 import { ImbuePoolSystem } from './systems/ImbuePoolSystem.js';
 import { MistAscentSystem } from './systems/MistAscentSystem.js';
 import { HuntingSystem } from './systems/HuntingSystem.js';
@@ -302,6 +303,7 @@ class Game {
     this.lavaAscentSystem = new LavaAscentSystem(this);
     this.iceAscentSystem = new IceAscentSystem(this);
     this.stormAscentSystem = new StormAscentSystem(this);
+    this.oceanSystem = new OceanSystem(this);
     this.imbuePoolSystem = new ImbuePoolSystem(this);
     this.mistAscentSystem = new MistAscentSystem(this);
     this.huntingSystem = new HuntingSystem(this);
@@ -396,9 +398,6 @@ class Game {
     this.previewBlinkTimer = 0;
     this.previewBlinkState = false; // true = show preview, false = show arrow
     this.PREVIEW_BLINK_INTERVAL = 0.5; // seconds per blink cycle
-
-    // Ocean (O room) ambient wave SFX timer — counts down to next play.
-    this.waveSfxTimer = 0;
 
     // WASD inactivity blinking
     this.inactivityTimer = 0;
@@ -2590,17 +2589,9 @@ class Game {
       this.previewBlinkState = !this.previewBlinkState;
     }
 
-    // Ocean (O room) ambient wave SFX — random variant every 3-5s
-    if (this.currentRoom.letterTemplate?.oceanZone?.enabled) {
-      this.waveSfxTimer -= deltaTime;
-      if (this.waveSfxTimer <= 0) {
-        const variant = 1 + Math.floor(Math.random() * 3);
-        this.audioSystem.playSFX(`wave_${variant}`);
-        this.waveSfxTimer = 3 + Math.random() * 2;
-      }
-    } else {
-      this.waveSfxTimer = 0;
-    }
+    // Ocean (O room): waves, and the yellow coast's storm and urchins.
+    // rest-parity: absent because REST has no Ocean.
+    this.oceanSystem.update(deltaTime);
 
     // Auto-close the dialogue box when the player walks away from the speaker
     this.dialogueSystem.update();

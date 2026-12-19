@@ -359,6 +359,10 @@ export class ConsumableTriggerSystem {
         if (!manual && live.length < 2) return false;
         return { windup: 0.7, effectType: 'jolt', ...jarThrowTarget(player, live) };
       }
+      case 'urchinShock':
+        // Sea Urchin: goes off on the next hit the player survives (the same
+        // hurtPending the Fairy King reads), or on SPACE.
+        return (manual || player.hurtPending) ? { windup: 0.15, effectType: 'urchinShock' } : false;
       case 'throwSteam': {
         // Steam Vial: creates a steam cloud — START WINDUP
         return { windup: 0.6, effectType: 'throwSteam' };
@@ -572,6 +576,7 @@ export class ConsumableTriggerSystem {
       case 'slow':        return 50;            // Slime Ball
       case 'poison':      return cd.radius || 64; // Poison Jar, drawn at target position
       case 'jolt':        return cd.radius || 80; // Drawn at target position
+      case 'urchinShock': return cd.radius;     // Sea Urchin, round the player
       case 'throwSteam':  return cd.radius;     // Steam Vial
       case 'panic_blind': return cd.radius ?? 96; // Bone Dust
       case 'liquidSplash': return GRID.CELL_SIZE * 1.5; // the plus of tiles

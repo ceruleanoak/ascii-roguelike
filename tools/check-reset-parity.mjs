@@ -208,7 +208,6 @@ const UNREGISTERED_ALLOWLIST = [
   // never *whether* gameplay state is correct.
   /^previewBlinkTimer$/,
   /^previewBlinkState$/,
-  /^waveSfxTimer$/,
   /^inactivityTimer$/,
   /^wasdBlinkTimer$/,
   /^wasdBlinkState$/,

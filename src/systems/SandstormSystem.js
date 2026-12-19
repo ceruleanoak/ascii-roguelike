@@ -42,6 +42,10 @@ const LIGHTNING_MAX = 10;
 const LIGHTNING_ROOM_CHANCE = 0.25;
 const LIGHTNING_CHANCE_PER_STEP = 0.15;
 const LIGHTNING_GAP_SCALE_PER_STEP = 0.2;
+// lightningRamp rooms: the gap divides by (1 + stormTime / RAMP_SECONDS),
+// so after a minute strikes come three times as often, never under the floor.
+const RAMP_SECONDS = 30;
+const RAMP_MIN_GAP = 0.9;
 
 export class SandstormSystem {
   constructor(game) {
@@ -55,6 +59,7 @@ export class SandstormSystem {
     this.particleCount = 70;
     this.lightningEnabled = false;
     this.lightningTimer = 0;
+    this.stormTime = 0;        // seconds of storm in this room (lightningRamp)
   }
 
   // Re-roll storm state for a freshly entered room. Idempotent per room ref.
@@ -96,6 +101,7 @@ export class SandstormSystem {
     this.lightningEnabled = !!this.activeRoom?.forceLightning
       || (this.activeRoom?.zone === 'yellow'
         && Math.random() < LIGHTNING_ROOM_CHANCE + LIGHTNING_CHANCE_PER_STEP * this._hazardStep());
+    this.stormTime = 0;
     this.lightningTimer = this.lightningEnabled ? this._nextStrikeGap() : 0;
     this._seedParticles();
   }
@@ -178,6 +184,7 @@ export class SandstormSystem {
     }
 
     if (this.lightningEnabled && !playerInside) {
+      this.stormTime += deltaTime;
       this.lightningTimer -= deltaTime;
       if (this.lightningTimer <= 0) {
         this._strikeRandom();
@@ -194,7 +201,11 @@ export class SandstormSystem {
   // Seconds until the next strike — deeper yellow rooms strike more often.
   _nextStrikeGap() {
     const gap = LIGHTNING_MIN + Math.random() * (LIGHTNING_MAX - LIGHTNING_MIN);
-    return gap / (1 + LIGHTNING_GAP_SCALE_PER_STEP * this._hazardStep());
+    const scaled = gap / (1 + LIGHTNING_GAP_SCALE_PER_STEP * this._hazardStep());
+    // A ramping storm (the yellow Ocean — OceanSystem.seedOceanStorm) strikes
+    // ever faster the longer the player stays, down to a floor.
+    if (!this.activeRoom?.lightningRamp) return scaled;
+    return Math.max(RAMP_MIN_GAP, scaled / (1 + this.stormTime / RAMP_SECONDS));
   }
 
   _pushEntity(entity, dt) {
@@ -249,7 +260,8 @@ export class SandstormSystem {
       x = margin + Math.random() * (GRID.WIDTH  - margin * 2);
       y = margin + Math.random() * (GRID.HEIGHT - margin * 2);
     }
-    lss.scheduleStrike({ x, y, delay: 0.7, hitsPlayer: true, plane: 0 });
+    lss.scheduleStrike({ x, y, delay: 0.7, hitsPlayer: true, plane: 0,
+      onResolve: (strike) => this.game.oceanSystem?.strikeLanded(strike) });
   }
 
   render(ctx) {

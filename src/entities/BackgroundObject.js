@@ -354,6 +354,12 @@ export class BackgroundObject {
       return { destroyed: false, effect: 'cutGrass' };
     }
 
+    // A Sea Urchin's spines only come away while it is charged.
+    if (this.data.breaksWhenCharged && !this.charged) {
+      this._playAnimation('shake');
+      return { destroyed: false, effect: null };
+    }
+
     // Puzzle-signal glitter objects (dungeon glitter_object unlock condition):
     // never destroyed; each hit pulses glitterHit for the lock-condition poll.
     // Distinct from K-room key glitter which IS destroyable (drops a key on death).

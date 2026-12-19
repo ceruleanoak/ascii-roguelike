@@ -1164,7 +1164,25 @@ export const BACKGROUND_OBJECTS = {
     interactions: {
       default: { animation: 'none', message: null }
     }
-  }
+  },
+  // Sea Urchin — spines on the yellow Ocean's wet beach (OceanSystem). Its
+  // spines hurt whatever brushes it; a storm strike or charged sea charges it,
+  // and only a charged urchin breaks off (`breaksWhenCharged`) and drops a
+  // loose one (V) to carry.
+  '✳': {
+    ...BRUSH,
+    name: 'Sea Urchin',
+    color: '#8a5aa8',
+    hp: 1,
+    breaksWhenCharged: true,
+    spines: 1, // contact damage, charged or not (OceanSystem)
+    dropEffect: 'destroyObject:spawnIngredient:V',
+    flammability: 'none',
+    conductivity: 'high',
+    interactions: {
+      default: { animation: 'shake', message: null }
+    }
+  },
 };
 
 export const BACKGROUND_OBJECT_VARIANTS = {

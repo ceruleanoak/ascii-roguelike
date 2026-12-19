@@ -48,5 +48,11 @@ export const DEATH_CAUSES = {
     char: ';',
     color: '#8a9a2e',
     description: 'Keeps working long after the bite.'
+  },
+  urchin: {
+    name: 'Sea Urchin',
+    char: '✳',
+    color: '#8a5aa8',
+    description: 'Lies at the edge of the sea, spines up.'
   }
 };

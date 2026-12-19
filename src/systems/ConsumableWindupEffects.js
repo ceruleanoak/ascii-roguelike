@@ -13,7 +13,7 @@
  * as EquipmentEffectsSystem: the InventorySystem instance is passed in as
  * `inv` rather than duplicated state living here.
  *
- * Offensive effects (explode/curse/slow/poison/jolt/waterBalloon/
+ * Offensive effects (explode/curse/slow/poison/jolt/urchinShock/waterBalloon/
  * liquidSplash/firecracker/throwSteam) resolve in the switch below. Everything else — heals, buffs,
  * shields, anything that lands on the player — falls through to
  * ConsumableTriggerSystem.applyEffect, which owns those mutations.
@@ -26,6 +26,8 @@ import { clearStatusEffect } from './StatusEffects.js';
 import { splashLiquid } from './LiquidSplash.js';
 import { WaterLavaHitMechanic } from './WaterLavaHitMechanic.js';
 import { enemyInRadius, enemyVisualAnchor } from './enemyHitTest.js';
+import { absorbsZap } from './ImbuePoolSystem.js';
+import { MAX_PIPS } from './StatusEffects.js';
 
 export class ConsumableWindupEffects {
   // Ticks the in-flight windup list (owned by InventorySystem) and resolves
@@ -135,6 +137,24 @@ export class ConsumableWindupEffects {
         createSparkBurst(inv.game, particles, ix - ring, iy);
         createSparkBurst(inv.game, particles, ix, iy + ring);
         createSparkBurst(inv.game, particles, ix, iy - ring);
+        break;
+      }
+      case 'urchinShock': {
+        // Sea Urchin: the charge it kept from the storm goes off round the
+        // player, at full-strength current (pip 3), the same as touching a
+        // charged object. An Imbue-capable enemy takes it as its Imbue.
+        const ux = player.position.x + 8, uy = player.position.y + 8;
+        const radius = cd.radius || 56;
+        for (const enemy of enemies) {
+          if (!enemyInRadius(enemy, ux, uy, radius, 20) || absorbsZap(enemy)) continue;
+          if (enemy.takeDamage(cd.damage || 2) === false) continue;
+          enemy.applyStatusEffect('zap', cd.stun || 2, MAX_PIPS);
+          const at = enemyVisualAnchor(enemy);
+          combatSystem.createDamageNumber(cd.damage || 2, at.x, at.y, '#ffff00');
+        }
+        createSparkBurst(inv.game, particles, ux, uy);
+        createSparkBurst(inv.game, particles, ux + radius * 0.5, uy);
+        createSparkBurst(inv.game, particles, ux - radius * 0.5, uy);
         break;
       }
       case 'waterBalloon': {

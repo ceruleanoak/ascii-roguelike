@@ -79,15 +79,25 @@ export class StormAscentSystem {
    * (ElectricitySystem.seedNear).
    */
   chargeNearby(spire) {
-    const radius = GRID.CELL_SIZE * 3;
+    this.chargeAround(spire.position.x, spire.position.y, GRID.CELL_SIZE * 3);
+  }
+
+  // Charge every conductive object within `radius` px of a point (a struck
+  // spire, a storm bolt on the yellow Ocean's beach — OceanSystem).
+  chargeAround(x, y, radius) {
     for (const obj of this.game._activeBackgroundObjects()) {
       if (obj.destroyed || obj.isWater?.()) continue;
-      const dx = obj.position.x - spire.position.x;
-      const dy = obj.position.y - spire.position.y;
+      const dx = obj.position.x - x;
+      const dy = obj.position.y - y;
       if (Math.sqrt(dx * dx + dy * dy) <= radius) {
         if (obj.conductive && !obj.charged) this._setCharged(obj, true);
       }
     }
+  }
+
+  // Charge one conductive object (OceanSystem: an urchin touching charged sea).
+  charge(obj) {
+    if (obj.conductive && !obj.charged) this._setCharged(obj, true);
   }
 
   _chargeFromWater(storm, room) {

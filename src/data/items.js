@@ -2723,6 +2723,22 @@ export const ITEMS = {
     manualOnly: true,
     color: '#ffff00'
   },
+  // Loose Sea Urchin — broken off a charged urchin on the yellow Ocean's
+  // beach (OceanSystem). It keeps the storm's charge: the next hit the
+  // player survives sets it off, stunning every enemy close by, and it is
+  // spent (ConsumableWindupEffects 'urchinShock').
+  'V': {
+    rarity: 'uncommon',
+    char: 'V',
+    name: 'Sea Urchin',
+    type: ITEM_TYPES.CONSUMABLE,
+    effect: 'urchinShock',
+    radius: 56,
+    damage: 2,
+    stun: 2,
+    oneShot: true,
+    color: '#b88ad8'
+  },
   'v': {
     rarity: 'uncommon',
     char: 'v',
