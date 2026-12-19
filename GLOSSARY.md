@@ -332,6 +332,114 @@ identity, not standard programming terms.
   one-way cross-Zone shortcut rather than a self-contained interior loop. Also not a Burrow
   (an enemy hiding mechanic, not a player-enterable space).
 
+### Headland
+- **Definition:** The rocky point an Ocean (`O`) Room's coast pushes out into the sea, in the
+  north or south third (rolled per Room; the Cove takes the other). An unbroken rampart of
+  boulders lines its sea edge, doubled at the tip, and its tip drops straight to deep water, so
+  it has no beach. A Shore Fisherman stands on its tip; 1–2 Tide Pools lie among its rocks.
+- **In code:** `generateOceanShape` (`headland`, per-row `headlandBy`) and `dressHeadland` in
+  `oceanShape.js`; stored on `room.oceanShape` (`headlandRow`, `fishingSpots`).
+- **Not:** the Reef (the sea stacks beyond the tip, out in the water); a Ridge (the `R` Room's
+  ravine).
+
+### Cove
+- **Definition:** The stretch of an Ocean Room's coast bitten back into the land, in the third
+  opposite the Headland: sheltered, with the widest beach, wide shelving shallows, a doubled
+  Wrack Line and Dune Grass behind it. The Flippers' Push Rock lies on its beach.
+- **In code:** `generateOceanShape` (`cove`, per-row `coveBy`) in `oceanShape.js`;
+  `room.oceanShape.flipperCells`.
+- **Not:** a Lake shore; the beach in general (the Cove is one part of it).
+
+### Reef
+- **Definition:** The 2–3 sea stacks (boulders standing in deep water) that run on diagonally from
+  the Headland's tip out into an Ocean Room's sea, a gap of water between each: the point carried
+  on under the sea. In a cyan Ocean the Low Tide's Sandbar runs along it to the Chest beyond its
+  last stack.
+- **In code:** `placeReef` in `oceanShape.js`; the stacks' cells on `room.oceanShape.reef`,
+  the Headland's end first.
+- **Not:** the Headland's rampart (boulders on land).
+
+### Tide Pool
+- **Definition:** A single cell of shallow water caught among the Headland's rocks, 1–2 per Ocean
+  Room, never on its edge.
+- **In code:** `dressHeadland` in `oceanShape.js` (shallow `~`).
+- **Not:** a Pond or a puddle (a Room's own puddles near the beach are cleared by the Ocean).
+
+### Wrack Line
+- **Definition:** The high-tide mark on an Ocean Room's beach: a broken line of Seaweed with
+  Driftwood caught in it, partway up the sand, with a second strand above it in the Cove.
+- **In code:** `layWrackLine` in `oceanShape.js`; `isBeachCell` treats its props as sand that
+  other features may build over.
+- **Not:** a wall or barrier (its props are not solid).
+
+### Seaweed
+- **Definition:** The Wrack Line's dark green strands (`⸗`) left on the sand by the tide.
+- **In code:** `SEAWEED` in `oceanShape.js`, a `yard_prop` Background Object, not solid.
+- **Not:** Reeds (they grow; Seaweed is washed up); an ingredient.
+
+### Driftwood
+- **Definition:** Pale wood (`⸺`) caught in the Wrack Line, about one strand in five.
+- **In code:** `DRIFTWOOD` in `oceanShape.js`, a `yard_prop` Background Object, not solid.
+- **Not:** a Stick or a log; nothing harvests from it.
+
+### Dune Grass
+- **Definition:** Sandy-gold grass growing in 2–3 patches behind the Cove's beach, where the wind
+  piles the sand, grown the way Tall Grass swaths grow.
+- **In code:** `growDunes` in `oceanShape.js` through `growGrassPatch` (`grassPatch.js`), named
+  `DUNE_GRASS_NAME`.
+- **Not:** Tall Grass in general (Dune Grass is its Ocean colouring and placement); Reeds.
+
+### Sea Urchin
+- **Definition:** Two things share the name. On a yellow Ocean's beach, a spiny Background Object
+  (`✳`) on the wet sand at the waterline, about 8 a Room. Its spines hurt whatever touches it. A
+  storm bolt landing near it, or charged sea beside it, charges it; a charged urchin zaps on
+  contact instead, and only a charged one breaks when hit, dropping a loose Sea Urchin (`V`), a
+  one-shot consumable that keeps the charge. The next hit the player survives sets it off,
+  stunning and hurting every enemy close by, and it is spent.
+- **In code:** Background Object `'✳'` (`GameConfig.js`, `breaksWhenCharged`, `spines`), laid by
+  `seedOceanStorm` and pricked/charged in `OceanSystem._updateStorm`; charge through
+  `StormAscentSystem.charge`/`chargeAround`; item `'V'` (`items.js`, effect `urchinShock` in
+  `ConsumableTriggerSystem`/`ConsumableWindupEffects`); death cause `urchin`.
+- **Not:** Tall Grass or other brush (an urchin is brush that hurts); a Storm Ascent charged rock
+  (the same charge, but only an urchin breaks off a carryable piece).
+
+### Tidal Wave
+- **Definition:** The red Ocean's weather, over and over while the player is in the Room. The
+  **Ebb**: the sea pulls back, baring the shore to wet sand, and the waves fall silent, the only
+  warning. The **Surge**: a wave runs the width of the Room from the east, the bared sand filling
+  back in as it reaches it, carrying whatever it catches west and slamming it into the first rock
+  or wall (2 damage), and leaving the land under deep water. The **Backwash**: the flood drains
+  back to the sea along a ragged edge, pulling whatever stands in it east; the deep water drowns
+  on the ordinary clock. The few cells in the lee of a rock or wall are never reached. Lava in a
+  red Ocean is already obsidian.
+- **In code:** `oceanTide.js` (`seedOceanTide`, `updateOceanTide`, phases `calm`/`ebb`/`surge`/
+  `backwash`), state `room.oceanTide`, ticked by `OceanSystem`; crest drawn by the `tidalWave`
+  Frame Pass (`TidalWaveDraw.js`); death cause `tidalWave`; lava quenched in
+  `resolveLavaHazards`.
+- **Not:** the Low Tide (the cyan Ocean's sea going out, which asks for waiting and never
+  attacks); a Current (the Aquifer's push).
+
+### Low Tide
+- **Definition:** The cyan Ocean's secret. A player who stands on one cell for 7s watches the sea
+  go out over 5s: the shallows bare to wet sand, then a Sandbar rises from the land along the
+  Reef to a Chest standing alone in the deep past the last sea stack. The waves fall silent. After
+  18s the waves come back, then the sea, outermost first, so a player still at the Chest swims
+  home through deep water. Waiting again brings it again. The Chest holds one crafted item from
+  the ice pool.
+- **In code:** `oceanLowTide.js` (`seedOceanLowTide`, `updateOceanLowTide`, phases `high`/
+  `ebbing`/`low`/`flooding`), state `room.oceanLowTide`, ticked by `OceanSystem`; the Chest is a
+  `⊞` with `chestContents`. Ocean Rooms carry no `huntableGame`, so no Hunt competes for the
+  stillness.
+- **Not:** the Tidal Wave's Ebb (a warning, not a reward); a Hunt (also stillness-triggered, but
+  not in an Ocean).
+
+### Sandbar
+- **Definition:** The ridge of wet sand the Low Tide bares from the land to the Chest, hugging the
+  Reef's stacks, one or two cells wide. It goes back under deep water when the tide returns.
+- **In code:** `sandbarPath` in `oceanLowTide.js`; its cells live in `room.oceanLowTide.cells`
+  with the shallows.
+- **Not:** the beach (always dry); a bridge or path object.
+
 ### Sunken Glint
 - **Definition:** A twinkle out on the deep water of a green-Zone Ocean (`O`) Room, the same
   "something is hidden here" sparkle that loot in tall grass gives off. Reaching it means
