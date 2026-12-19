@@ -250,14 +250,18 @@ export class MazeSystem {
     };
     carve(0, 0);
 
+    // Logical column of the entrance cell on the bottom row: the centre,
+    // matching the exterior's centred south door.
+    const ENTRY_LC = Math.floor(LOGICAL_SIZE / 2);
+
     // Place maze objects at dead-end logical cells (degree 1)
     const mazeObjects = [];
     const depth = this.game.getCurrentZoneDepth?.() ?? 0;
     for (let lr = 0; lr < LOGICAL_SIZE; lr++) {
       for (let lc = 0; lc < LOGICAL_SIZE; lc++) {
         if (degrees[lr][lc] !== 1) continue; // only dead ends
-        // The entrance cell (logical [8][8]) stays clear: the player spawns on it
-        if (lr === LOGICAL_SIZE - 1 && lc === LOGICAL_SIZE - 1) continue;
+        // The entrance cell (bottom row, ENTRY_LC) stays clear: the player spawns on it
+        if (lr === LOGICAL_SIZE - 1 && lc === ENTRY_LC) continue;
         const hidden = this._weightedLootPick(depth);
         const char   = coverFor(hidden);
         mazeObjects.push(new MazeObject(char, physC(lc), physR(lr), hidden));
@@ -297,9 +301,11 @@ export class MazeSystem {
       }
     }
 
-    // Exit/entrance: open bottom-right corner cell (logical [8][8])
+    // Exit/entrance: bottom-row centre cell, under the exterior's centred
+    // south door (RoomGenerator puts the ∩ at centerCol), so walking in
+    // through the door lands you where the door is.
     const exitRow = physR(LOGICAL_SIZE - 1); // 17
-    const exitCol = physC(LOGICAL_SIZE - 1); // 17
+    const exitCol = physC(ENTRY_LC);         // 9
     // Open the south-side border cell so the player can step out
     collisionMap[PHYS - 1][exitCol] = false; // row 18, the outer wall
     // Also open the room cell itself
@@ -406,8 +412,7 @@ export class MazeSystem {
     // Bring the camp companion (if any) along, onto the maze's collision map —
     // left behind it kept following the player's maze coordinates across the
     // surface room and wedged itself inside the maze structure. Snapped onto
-    // the player's own cell (offset 0): one cell east of the entry corridor is
-    // the maze's outer wall.
+    // the player's own cell (offset 0): the cells beside the entrance are walls.
     game.campNPCSystem?.snapCompanionToPlayer?.(0);
     if (game.companion) game.companion.collisionMap = game.mazeInterior.collisionMap;
     game.renderer.backgroundDirty = true;
