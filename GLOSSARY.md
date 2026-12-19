@@ -440,6 +440,23 @@ identity, not standard programming terms.
   with the shallows.
 - **Not:** the beach (always dry); a bridge or path object.
 
+### Wreckage
+- **Definition:** A ship's ribs and planks (`╪` `╧`) thrown up on a green Ocean's Wrack Line in the
+  middle rows: the wreck whose hull lies out east as the Sunken Ship. Ground, not an obstacle;
+  the Pearl pedestal can rise through it.
+- **In code:** `WRECKAGE` and `wreckAshore` in `oceanShape.js`; a `yard_prop` Background Object named
+  `'Wreckage'`, counted by `isBeachCell`.
+- **Not:** Driftwood (any zone's loose wood on the Wrack Line); the Sunken Ship itself.
+
+### Message in a Bottle
+- **Definition:** A bottle (`δ`) washed up beside the Wreckage in about half of green Oceans. SPACE
+  beside it unrolls a map with no words: this coast, the Pearl on its pedestal, dots east through
+  the wall, and a ship past it. It stays where it lies and can be read again.
+- **In code:** the `messageBottle` flag on a `yard_prop` Background Object; `MessageBottle` in
+  `oceanBottle.js` (a PauseSystem modal, owned by `OceanSystem`); drawn by
+  `rendering/ui/BottleMapOverlay.js`.
+- **Not:** an Empty Bottle (`B`) or anything in the Bottles store; it is never picked up.
+
 ### Sunken Glint
 - **Definition:** A twinkle out on the deep water of a green-Zone Ocean (`O`) Room, the same
   "something is hidden here" sparkle that loot in tall grass gives off. Reaching it means
