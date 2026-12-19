@@ -3683,14 +3683,20 @@ identity, not standard programming terms.
   it back the way the strike points; both hammer cases give a hammer-rolled rock, with the same
   damage and twice the speed. The red Warrior's roll turns one away too, at its own speed, and
   the roller takes no damage or knockback from it. It works the same way on the surface and on
-  dungeon floors.
+  dungeon floors. A rolling rock that meets another rolling rock or a plain breakable Rock
+  explodes: both rocks are destroyed (the struck Rock drops nothing), and a ring of rock
+  fragments flies out about two cells, dealing 3 damage once to the player or any non-boss
+  enemy a fragment touches. Obsidian, Cavern, Push and Bombable rocks and structural rock don't
+  set it off.
 - **In code:** a rock record in `BoulderSystem` (`src/systems/BoulderSystem.js`). Each one
   carries its `space` (the room or a dungeon floor) and only moves while the player is in that
   space. `empowered` = hammer-rolled (×2 speed, not ×2 damage). Rocks are started by
   `rollFromRest(attack, obj)` (the weapon flag `rollsRock`; the target must pass
   `isHammerRollable`, i.e. obsidian or `data.hammerRollable` and not `structural`/`surfaceOnly`).
   `_strikeFixtures` handles what they break, `_crushLightweight` what they flatten, and
-  `redirectProjectile` handles Deflector turns.
+  `redirectProjectile` handles Deflector turns. `_explodeOnRock` finds the rock it meets
+  (`isPlainRock` names the breakable kind) and `_burst` throws the fragments, which
+  `_updateFragments` moves and `activeFragments()` hands to the draw.
   Drawn by the `rollingRocks` Frame Pass (`src/rendering/effects/RollingRockDraw.js`).
 - **Not:** a Push Rock (which slides one cell and ignores the hammer). "Boulder" is the
   code name only.

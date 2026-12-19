@@ -20,4 +20,9 @@ export function drawRollingRocks(renderer, game) {
     if (r.x <= cs || r.x >= (cols - 1) * cs || r.y <= cs || r.y >= (rows - 1) * cs) continue;
     renderer.drawEntity(r.x, r.y, ROLL_CHARS[r.animFrame], ROCK_COLOR);
   }
+  // Fragments of a rock that exploded against another rock: they hurt on
+  // touch, so they draw in the rock's own colour, not as harmless smoke.
+  for (const f of bs.activeFragments()) {
+    renderer.drawEntity(f.x, f.y, f.char, ROCK_COLOR);
+  }
 }

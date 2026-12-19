@@ -1669,6 +1669,7 @@ export class AudioSystem {
     // Per-zone Vault unlock, non-key methods (K room retired 2026-09-20 —
     // see RoomGenerator's VAULT_UNLOCK_BY_ZONE).
     this.loadSFX('vault_wall_break', null);   // Red zone: boulder/bomb/roll breaks the wall
+    this.loadSFX('rock_explode', null);       // Rolling rock runs into another rock (BoulderSystem._burst)
     this.loadSFX('vault_switch', null);       // Cyan zone: buried switch activated
     this.loadSFX('compass_beep', null);       // Compass ping (item present on floor)
     this.loadSFX('pyramid_fill', null);       // Legend of Three slot filled

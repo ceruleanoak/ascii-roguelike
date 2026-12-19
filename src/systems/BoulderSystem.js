@@ -2,6 +2,7 @@ import { DEATH_CAUSES } from '../data/deathCauses.js';
 import { GRID, ROOM_TYPES } from '../game/GameConfig.js';
 import { isInteriorActive, activeInteriorFloor } from './PlaneSystem.js';
 import { isLavaTile } from './LavaContact.js';
+import { createExplosionAftermath } from './WorldEffectsSystem.js';
 
 const BOULDER_SPEED      = 60;   // px/s
 const BOULDER_SPEED_LAVA = 40;   // px/s on lava
@@ -18,6 +19,18 @@ const HAMMER_SPEED_MULT  = 2;    // a hammer-rolled rock rolls this much faster;
 // bombBlast's reach is measured to the target's cell center plus half a cell,
 // so this radius makes a rock break what it touches at HIT_RADIUS.
 const BREAK_RADIUS       = HIT_RADIUS - GRID.CELL_SIZE / 2;
+
+// A rolling rock that runs into another rock (rolling, or a plain Rock at
+// rest) explodes, and both rocks are gone. The burst is a ring of fragments
+// flying out about two cells; whoever a fragment touches, player or enemy,
+// takes FRAGMENT_DAMAGE, once per burst.
+const ROCK_CONTACT_RADIUS = GRID.CELL_SIZE;              // two rolling rocks touching
+const FRAGMENT_COUNT      = 12;
+const FRAGMENT_SPEED      = 160;  // px/s
+const FRAGMENT_LIFE       = (GRID.CELL_SIZE * 2) / FRAGMENT_SPEED;
+const FRAGMENT_DAMAGE     = 3;
+const FRAGMENT_HIT_RADIUS = GRID.CELL_SIZE * 0.6;
+const FRAGMENT_CHARS      = ['*', '\'', ',', '.', '`'];
 
 // Deflector triangles render and collide at cell size, so the visible shape
 // and every physics test reference the exact same geometry.
@@ -61,6 +74,17 @@ export function isHammerRollable(obj) {
   return !!(obj.obsidian || obj.data?.hammerRollable);
 }
 
+// A plain Rock at rest that a rolling rock explodes against: the breakable
+// '0' scattered on the ground. The unbreakable rocks that also draw as '0'
+// (obsidian, Cavern, Push and Bombable Rocks) and structural rock are room
+// architecture, puzzle lanes among it, so a rolling rock bounces off them
+// as before; a Bombable Rock is already broken by _strikeFixtures.
+export function isPlainRock(obj) {
+  if (obj.destroyed || obj.destroyAfterAnimation || obj.char !== '0') return false;
+  if (obj.structural || obj.surfaceOnly || obj.obsidian || obj.puzzleSignal) return false;
+  return !obj.indestructible && !obj.data?.indestructible;
+}
+
 export class BoulderSystem {
   constructor(game) {
     this.game = game;
@@ -71,6 +95,10 @@ export class BoulderSystem {
     this.rocks = [];
     this.pending = [];      // { delay, lateral } rocks waiting to spawn
     this.warnings = [];     // edge arrow indicators
+    // Fragments of exploded rocks, flying out from the burst: { x, y, vx, vy,
+    // life, space, char, hits } — `hits` is the burst's shared Set, so each
+    // entity is hurt once by a burst however many fragments touch it.
+    this.fragments = [];
     this.spawnCheckTimer = 0;
     this.roomDirection = null;
     this._lastRoom = null;
@@ -97,6 +125,7 @@ export class BoulderSystem {
       this._updateRockfall(deltaTime);
     }
     this._updateRocks(deltaTime, space);
+    this._updateFragments(deltaTime, space);
   }
 
   // The red zone's rockfall hazard: edge warnings, then three rocks rolling in.
@@ -159,7 +188,7 @@ export class BoulderSystem {
 
     for (let i = this.rocks.length - 1; i >= 0; i--) {
       const r = this.rocks[i];
-      if (r.space !== space) continue;
+      if (r.space !== space || r.spent) continue;
 
       // Hammer strike ("the right tool") redirects the boulder away from the
       // player and empowers it: ×2 speed, same damage — the same rock the Onyx
@@ -284,6 +313,14 @@ export class BoulderSystem {
 
       this._crushLightweight(r);
 
+      // Into another rock: both explode. The other rolling rock is only
+      // marked spent here (it may sit earlier in the list) and is dropped
+      // once the loop is done.
+      if (this._explodeOnRock(r, space)) {
+        this.rocks.splice(i, 1);
+        continue;
+      }
+
       // A rolling rock that reaches a Shed's small door breaks it open and
       // is spent on it, like the Vault wall below.
       if (game.hutSystem?.tryBreakShedDoor(r.x, r.y, GRID.CELL_SIZE / 2)) {
@@ -328,6 +365,102 @@ export class BoulderSystem {
         r.lastDeflector = null;
       }
     }
+    if (this.rocks.some(r => r.spent)) this.rocks = this.rocks.filter(r => !r.spent);
+  }
+
+  // A rolling rock touching another rolling rock in its space, or a plain
+  // Rock at rest (isPlainRock): both rocks are destroyed and a burst of
+  // fragments goes off between them. Returns true when it exploded.
+  _explodeOnRock(r, space) {
+    const game = this.game;
+    for (const other of this.rocks) {
+      if (other === r || other.space !== space || other.spent) continue;
+      const dx = other.x - r.x;
+      const dy = other.y - r.y;
+      if (dx * dx + dy * dy >= ROCK_CONTACT_RADIUS * ROCK_CONTACT_RADIUS) continue;
+      other.spent = true;
+      this._burst((r.x + other.x) / 2, (r.y + other.y) / 2, space);
+      return true;
+    }
+    for (const obj of game._activeBackgroundObjects()) {
+      if (!isPlainRock(obj)) continue;
+      const ox = obj.position.x + GRID.CELL_SIZE / 2;
+      const oy = obj.position.y + GRID.CELL_SIZE / 2;
+      const dx = ox - r.x;
+      const dy = oy - r.y;
+      if (dx * dx + dy * dy >= HIT_RADIUS * HIT_RADIUS) continue;
+      // Shattered, not harvested: an exploded rock leaves nothing behind.
+      obj.destroyed = true;
+      game.renderer?.markBackgroundDirty?.();
+      this._burst((r.x + ox) / 2, (r.y + oy) / 2, space);
+      return true;
+    }
+    return false;
+  }
+
+  // The explosion itself: a ring of fragments plus the shared smoke/shake.
+  _burst(x, y, space) {
+    const hits = new Set();
+    const base = Math.random() * Math.PI * 2;
+    for (let k = 0; k < FRAGMENT_COUNT; k++) {
+      const angle = base + (k / FRAGMENT_COUNT) * Math.PI * 2;
+      this.fragments.push({
+        x, y,
+        vx: Math.cos(angle) * FRAGMENT_SPEED,
+        vy: Math.sin(angle) * FRAGMENT_SPEED,
+        life: FRAGMENT_LIFE,
+        space,
+        char: FRAGMENT_CHARS[k % FRAGMENT_CHARS.length],
+        hits
+      });
+    }
+    createExplosionAftermath(this.game, x, y, { shake: 5, shakeDuration: 0.25, smoke: 8, spread: GRID.CELL_SIZE });
+    this.game.audioSystem?.playSFX?.('rock_explode');
+  }
+
+  // Fragments fly straight out, stop at a wall, and hurt the player or an
+  // enemy they touch (FRAGMENT_DAMAGE, once per burst per entity).
+  _updateFragments(deltaTime, space) {
+    if (this.fragments.length === 0) return;
+    const game = this.game;
+    const { cols, rows, collisionMap } = game.activeGridBounds();
+    const cs = GRID.CELL_SIZE;
+    for (let i = this.fragments.length - 1; i >= 0; i--) {
+      const f = this.fragments[i];
+      if (f.space !== space) continue;
+      f.life -= deltaTime;
+      f.x += f.vx * deltaTime;
+      f.y += f.vy * deltaTime;
+      const col = Math.floor(f.x / cs);
+      const row = Math.floor(f.y / cs);
+      if (f.life <= 0 || col < 0 || col >= cols || row < 0 || row >= rows || collisionMap?.[row]?.[col]) {
+        this.fragments.splice(i, 1);
+        continue;
+      }
+
+      const player = game.player;
+      if (player && player.hp > 0 && !f.hits.has(player)) {
+        const dx = (player.position.x + cs / 2) - f.x;
+        const dy = (player.position.y + cs / 2) - f.y;
+        if (dx * dx + dy * dy < FRAGMENT_HIT_RADIUS * FRAGMENT_HIT_RADIUS) {
+          f.hits.add(player);
+          const result = player.takeDamage(FRAGMENT_DAMAGE, { type: 'boulder', cause: DEATH_CAUSES.boulder });
+          if (result === true || (result && result.damaged)) {
+            game.combatSystem.createDamageNumber(FRAGMENT_DAMAGE, player.position.x, player.position.y, '#ff4400');
+          }
+        }
+      }
+
+      for (const enemy of game._activeEnemies()) {
+        if (f.hits.has(enemy) || enemy.hp <= 0 || enemy.isBossEntity) continue;
+        const dx = (enemy.position.x + cs / 2) - f.x;
+        const dy = (enemy.position.y + cs / 2) - f.y;
+        if (dx * dx + dy * dy >= FRAGMENT_HIT_RADIUS * FRAGMENT_HIT_RADIUS) continue;
+        f.hits.add(enemy);
+        enemy.takeDamage(FRAGMENT_DAMAGE, null);
+        game.combatSystem.createDamageNumber(FRAGMENT_DAMAGE, enemy.position.x, enemy.position.y, '#ff4400');
+      }
+    }
   }
 
   getRenderData() {
@@ -338,6 +471,12 @@ export class BoulderSystem {
   activeRocks() {
     const space = this._activeSpace();
     return space ? this.rocks.filter(r => r.space === space) : [];
+  }
+
+  // Fragments of exploded rocks in the player's space — drawn with the rocks.
+  activeFragments() {
+    const space = this._activeSpace();
+    return space ? this.fragments.filter(f => f.space === space) : [];
   }
 
   /**
@@ -557,6 +696,7 @@ export class BoulderSystem {
     this.rocks = [];
     this.pending = [];
     this.warnings = [];
+    this.fragments = [];
     this.spawnCheckTimer = 0;
     this._lastRoom = null;
     this.roomDirection = null;
