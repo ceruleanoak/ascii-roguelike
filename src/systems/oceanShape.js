@@ -32,7 +32,7 @@ import { growGrassPatch, onlyGrassAt } from './grassPatch.js';
 // is rolled per room.
 //
 // The shape is stored on `room.oceanShape` ({ shore, shallowTo, headland,
-// cove, fishingSpots, flipperCells }) for every later reader.
+// cove, fishingSpots, flipperCells, reef }) for every later reader.
 
 const C = GRID.CELL_SIZE;
 const LAST = GRID.COLS - 2;             // last interior column (east wall is COLS-1)
@@ -213,7 +213,7 @@ export function stampOcean(gen, room, baseCol) {
   const headlandRows = [];
   for (let row = 1; row < GRID.ROWS - 1; row++) if (headlandBy[row] > 1.5) headlandRows.push(row);
   const fishingSpots = dressHeadland(gen, room, shape, headlandRows);
-  placeReef(gen, room, shape, headlandRows);
+  const reef = placeReef(gen, room, shape, headlandRows);
   layWrackLine(room, shape, beachTo);
   growDunes(room, shape, beachTo);
 
@@ -226,7 +226,7 @@ export function stampOcean(gen, room, baseCol) {
     for (let col = beachTo[row]; col < mark - 1; col++) flipperCells.push({ col, row });
   }
 
-  room.oceanShape = { ...shape, beachTo, fishingSpots, flipperCells, headlandRow: headland.row };
+  room.oceanShape = { ...shape, beachTo, fishingSpots, flipperCells, reef, headlandRow: headland.row };
   return room.oceanShape;
 }
 
@@ -281,7 +281,7 @@ function dressHeadland(gen, room, shape, rows) {
 
 // Cells a player without Flippers can walk to from the room's west side:
 // boulders, walls and deep water stop them.
-function walkableFromMainland(room) {
+export function walkableFromMainland(room) {
   const blocked = new Set();
   for (const o of room.backgroundObjects) {
     if (o.char === '0' || o.deepWater) blocked.add(`${Math.round(o.position.x / C)},${Math.round(o.position.y / C)}`);
@@ -305,9 +305,11 @@ function walkableFromMainland(room) {
 
 // Sea stacks on from the headland's tip in one diagonal run, a gap of water
 // between each, leaning away from the room's middle: the point carried on
-// under the sea. Clear of the east exit.
+// under the sea. Clear of the east exit. Returns the stacks' cells, the
+// headland's end first.
 function placeReef(gen, room, shape, rows) {
-  if (rows.length === 0) return;
+  const reef = [];
+  if (rows.length === 0) return reef;
   const { shore, headland } = shape;
   const tipRow = rows.reduce((best, r) => (shore[r] > shore[best] ? r : best), rows[0]);
   const drift = headland.row < GRID.ROWS / 2 ? -1 : 1;
@@ -319,7 +321,9 @@ function placeReef(gen, room, shape, rows) {
     if (col > LAST || row < 1 || row > GRID.ROWS - 2) break;
     if (col >= LAST - 3 && row >= EAST_EXIT_ROWS[0] && row <= EAST_EXIT_ROWS[1]) break;
     rock(gen, room, col, row);
+    reef.push({ col, row });
   }
+  return reef;
 }
 
 // The high-tide mark: a broken line of seaweed partway up the beach, with

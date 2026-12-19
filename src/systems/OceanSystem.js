@@ -12,9 +12,12 @@
  *   - Red — the Tidal Wave: the sea pulls back, then a wave runs the width of
  *     the room, throws whatever it carries against the west wall and leaves
  *     the land under deep water (oceanTide.js).
+ *   - Cyan — the Low Tide: a player who stands still long enough watches the
+ *     sea go out, and a sandbar runs along the reef to the Chest beyond the
+ *     last sea stack, until the tide comes back in (oceanLowTide.js).
  *
- * State lives on the room (`room.oceanStorm`, `room.oceanTide`), so it dies
- * with the room.
+ * State lives on the room (`room.oceanStorm`, `room.oceanTide`,
+ * `room.oceanLowTide`), so it dies with the room.
  */
 
 import { GRID } from '../game/GameConfig.js';
@@ -22,6 +25,7 @@ import { DEATH_CAUSES } from '../data/deathCauses.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
 import { isInteriorActive } from './PlaneSystem.js';
 import { updateOceanTide, tideHushed } from './oceanTide.js';
+import { updateOceanLowTide, lowTideHushed } from './oceanLowTide.js';
 
 const C = GRID.CELL_SIZE;
 const URCHIN = '✳';
@@ -64,10 +68,14 @@ export class OceanSystem {
       this.waveSfxTimer = 0;
       return;
     }
-    // The wave sound stops while the sea is bared: the Tidal Wave's warning.
-    if (!room.oceanTide || !tideHushed(room.oceanTide)) this._tickWaves(dt);
+    // The wave sound stops while the sea is bared: the Tidal Wave's warning,
+    // and the Low Tide's quiet, whose end is the waves coming back.
+    const hushed = (room.oceanTide && tideHushed(room.oceanTide))
+      || (room.oceanLowTide && lowTideHushed(room.oceanLowTide));
+    if (!hushed) this._tickWaves(dt);
     if (room.oceanStorm) this._updateStorm(room.oceanStorm);
     if (room.oceanTide && !isInteriorActive(game)) updateOceanTide(game, room, room.oceanTide, dt);
+    if (room.oceanLowTide && !isInteriorActive(game)) updateOceanLowTide(game, room, room.oceanLowTide, dt);
   }
 
   // A storm bolt landed (SandstormSystem's onResolve, in a room with

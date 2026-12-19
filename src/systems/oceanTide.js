@@ -46,7 +46,7 @@ const BACKWASH_SPEED = 1.9 * C;          // px/s pull east on whatever stands in
 const DRAIN_WANDER = 1.6;                // columns the draining edge wanders, row to row
 const DRAIN_JITTER = 1.4;                // and each cell on its own
 
-const WET_SAND_COLOR = '#6f6450';
+export const WET_SAND_COLOR = '#6f6450';  // also the cyan Low Tide's bared sea
 const SPRAY_CHARS = ['~', "'", '.', 'o', ','];
 const SPRAY_COLORS = ['#e8f4ff', '#9fd0ff', '#5f9fdf'];
 

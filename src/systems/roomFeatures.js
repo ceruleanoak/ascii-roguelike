@@ -14,6 +14,7 @@ import { placeOceanPushRock } from './PushRockSystem.js';
 import { stampOcean } from './oceanShape.js';
 import { seedOceanStorm } from './OceanSystem.js';
 import { seedOceanTide } from './oceanTide.js';
+import { seedOceanLowTide } from './oceanLowTide.js';
 import { createPushRock } from './PushRock.js';
 import { ITEM_TYPES } from '../data/items.js';
 import { WeaponsMaster } from '../entities/WeaponsMaster.js';
@@ -2719,6 +2720,8 @@ export function generateOceanTerrain(gen, room) {
   seedOceanStorm(room);
   // A red Ocean pulls back, then sends a Tidal Wave across the room.
   seedOceanTide(room);
+  // A cyan Ocean keeps a Chest past its reef that only the Low Tide reaches.
+  seedOceanLowTide(room);
 
   // Disable east exit if configured
   if (gen.currentLetterTemplate.exitRules?.disableEast) {
