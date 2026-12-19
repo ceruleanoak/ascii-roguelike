@@ -92,18 +92,21 @@ export function placeRoomPushRock(room, candidates, answer) {
 }
 
 /**
- * Called at the end of generateOceanTerrain: the Flippers' rock, somewhere on
- * the dry part of the sand band (sandStartCol up to the column before the
- * water).
+ * Called at the end of generateOceanTerrain: the Flippers' rock, up the cove's
+ * beach above the wrack line (oceanShape.js `flipperCells`) — where the sea
+ * leaves what it carries. Any beach cell if the cove's beach has no room.
  */
-export function placeOceanPushRock(room, oceanConfig) {
-  const candidates = [];
-  for (let col = oceanConfig.sandStartCol; col < oceanConfig.waterStartCol; col++) {
-    for (let row = EDGE_MARGIN_ROWS; row < GRID.ROWS - EDGE_MARGIN_ROWS; row++) {
-      candidates.push({ col, row });
-    }
+export function placeOceanPushRock(room) {
+  const shape = room.oceanShape;
+  if (!shape) return;
+  const inRows = ({ row }) => row >= EDGE_MARGIN_ROWS && row < GRID.ROWS - EDGE_MARGIN_ROWS;
+  const cove = shape.flipperCells.filter(inRows);
+  if (cove.length && placeRoomPushRock(room, cove, 'flippers')) return;
+  const beach = [];
+  for (let row = EDGE_MARGIN_ROWS; row < GRID.ROWS - EDGE_MARGIN_ROWS; row++) {
+    for (let col = shape.beachTo[row]; col < shape.shore[row]; col++) beach.push({ col, row });
   }
-  placeRoomPushRock(room, candidates, 'flippers');
+  placeRoomPushRock(room, beach, 'flippers');
 }
 
 /**

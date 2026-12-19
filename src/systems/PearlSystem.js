@@ -1,5 +1,6 @@
 import { GRID } from '../game/GameConfig.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
+import { isBeachCell } from './oceanShape.js';
 
 /**
  * PearlSystem — the O-room pearl-pedestal side path. SPACE at the pedestal
@@ -106,16 +107,20 @@ export class PearlSystem {
         if (room.collisionMap?.[r]?.[c]) continue;
         const x = c * CS;
         const y = r * CS;
-        const occupied = room.backgroundObjects.some(o =>
+        const here = room.backgroundObjects.filter(o =>
           !o.destroyed && Math.abs(o.position.x - x) < CS / 2 && Math.abs(o.position.y - y) < CS / 2
         );
-        if (occupied) continue;
-        placed = { col: c, row: r, x, y };
+        // The beach is ground the pedestal rises through: Sand and the wrack
+        // line's Seaweed and Driftwood give way (oceanShape.js lays them
+        // across this search when the cove is the north one).
+        if (!here.every(isBeachCell)) continue;
+        placed = { col: c, row: r, x, y, beach: here };
         break;
       }
       if (placed) break;
     }
     if (!placed) return;
+    room.backgroundObjects = room.backgroundObjects.filter(o => !placed.beach.includes(o));
 
     const pedestal = new BackgroundObject('∏', placed.x, placed.y);
     pedestal.color = '#cccccc';

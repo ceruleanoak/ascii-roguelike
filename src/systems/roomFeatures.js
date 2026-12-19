@@ -11,6 +11,7 @@ import { ENEMIES, getZoneRandomEnemy, createBossEnemy, BOSS_ENCOUNTERS } from '.
 import { ZONES } from '../data/zones.js';
 import { seedSunkenGlints, seedLakeGlint } from './SunkenGlintSystem.js';
 import { placeOceanPushRock } from './PushRockSystem.js';
+import { stampOcean } from './oceanShape.js';
 import { createPushRock } from './PushRock.js';
 import { ITEM_TYPES } from '../data/items.js';
 import { WeaponsMaster } from '../entities/WeaponsMaster.js';
@@ -311,7 +312,9 @@ export function spawnShoreFisherman(gen, room) {
       });
     }
   } else {
-    // Ocean: no nodes — try random cells and keep ones adjacent to water.
+    // Ocean: the headland's tip first, where the deep water comes close
+    // (oceanShape.js); then random cells beside the water.
+    candidates.push(...(room.oceanShape?.fishingSpots ?? []));
     for (let attempt = 0; attempt < 40; attempt++) {
       const col = 2 + Math.floor(Math.random() * (GRID.COLS - 4));
       const row = 2 + Math.floor(Math.random() * (GRID.ROWS - 4));
@@ -319,8 +322,15 @@ export function spawnShoreFisherman(gen, room) {
       candidates.push({ col, row });
     }
   }
+  const fishingSpots = room.oceanShape?.fishingSpots ?? [];
   for (const { col, row } of candidates) {
     if (!gen.isValidPosition(col, row, room)) continue;
+    // A headland fishing spot is laid with sand so the point reads as land;
+    // he stands on it, so it's scooped from under him.
+    if (fishingSpots.some(s => s.col === col && s.row === row)) {
+      room.backgroundObjects = room.backgroundObjects.filter(o =>
+        !(o.char === '.' && Math.round(o.position.x / GRID.CELL_SIZE) === col && Math.round(o.position.y / GRID.CELL_SIZE) === row));
+    }
     if (gen.hasObjectAt(room, col * GRID.CELL_SIZE, row * GRID.CELL_SIZE)) continue;
     const fisherman = new Fisherman(col * GRID.CELL_SIZE, row * GRID.CELL_SIZE);
     fisherman.setZone(room.exitLetter === 'O' ? 'ocean' : room.zone, { sellsRod: true });
@@ -2688,57 +2698,17 @@ export function isDeepWaterCell(col, row, nodes) {
 export function generateOceanTerrain(gen, room) {
   const oceanConfig = gen.currentLetterTemplate.oceanZone;
 
-  // Generate sand in transition zone (columns 18-21)
-  for (let col = oceanConfig.sandStartCol; col <= oceanConfig.sandEndCol; col++) {
-    for (let row = 1; row < GRID.ROWS - 1; row++) {
-      // Random placement based on sand density
-      if (Math.random() < oceanConfig.sandDensity) {
-        const x = col * GRID.CELL_SIZE;
-        const y = row * GRID.CELL_SIZE;
-
-        // Check if position is clear (no walls, no existing objects)
-        if (!room.collisionMap[row][col] && !gen.hasObjectAt(room, x, y)) {
-          const sand = new BackgroundObject('.', x, y);
-          room.backgroundObjects.push(sand);
-        }
-      }
-    }
-  }
-
-  // Generate water in ocean zone (columns 20-29). Deep water covers most of
-  // the band — only a shallow strip nearest the sand stays normal depth.
-  // Tall-grass swaths are seeded before this overlay runs, so clear any that
-  // landed in the water band first — otherwise they stand in the sea as
-  // vision blockers, and a Sea Snake can't see a player on the shore past
-  // them (only a player wading within 3 cells slips under the grass rule).
-  const waterEdgeX = (oceanConfig.waterStartCol - 0.5) * GRID.CELL_SIZE;
-  room.backgroundObjects = room.backgroundObjects.filter(obj =>
-    !((obj.char === '|' || obj.char === ',') && obj.position.x >= waterEdgeX));
-
-  const oceanWaterSpan = oceanConfig.waterEndCol - oceanConfig.waterStartCol;
-  const oceanShallowCols = Math.max(1, Math.round(oceanWaterSpan * 0.2));
-  for (let col = oceanConfig.waterStartCol; col <= oceanConfig.waterEndCol; col++) {
-    const isDeep = col > oceanConfig.waterStartCol + oceanShallowCols;
-    for (let row = 1; row < GRID.ROWS - 1; row++) {
-      // Random placement based on water density
-      if (Math.random() < oceanConfig.waterDensity) {
-        const x = col * GRID.CELL_SIZE;
-        const y = row * GRID.CELL_SIZE;
-
-        // Check if position is clear (no walls, no existing objects)
-        if (!room.collisionMap[row][col] && !gen.hasObjectAt(room, x, y)) {
-          const water = new BackgroundObject('~', x, y, { deepWater: isDeep });
-          room.backgroundObjects.push(water);
-        }
-      }
-    }
-  }
+  // Tall-grass swaths are seeded before this overlay runs; stampOcean clears
+  // every cell it lays sea or beach on, so none is left standing in the water
+  // as a vision blocker (a Sea Snake couldn't see a player on the shore past it).
+  const shape = stampOcean(gen, room, oceanConfig.baseShoreCol);
 
   // Green Oceans hide a coin or two out in the deep band.
-  seedSunkenGlints(room, oceanConfig.waterStartCol + oceanShallowCols + 1, oceanConfig.waterEndCol);
+  const deepStart = [...shape.shallowTo].sort((a, b) => a - b)[Math.floor(GRID.ROWS / 2)];
+  seedSunkenGlints(room, deepStart, GRID.COLS - 2);
 
-  // Every Ocean has a Push Rock on its sand with the Flippers under it.
-  placeOceanPushRock(room, oceanConfig);
+  // Every Ocean has a Push Rock on its cove's beach with the Flippers under it.
+  placeOceanPushRock(room);
 
   // Disable east exit if configured
   if (gen.currentLetterTemplate.exitRules?.disableEast) {

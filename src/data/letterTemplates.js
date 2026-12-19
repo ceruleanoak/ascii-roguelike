@@ -409,22 +409,19 @@ export const LETTER_TEMPLATES = {
 
   O: {
     name: 'Ocean',
-    description: 'Water-filled right third with sandy shore - no eastern passage',
+    description: 'The sea fills the east: a headland, a cove and a beach - no eastern passage',
 
     // Wall structures allowed
     wallStructures: {
       allow: true
     },
 
-    // Ocean zone definition
+    // Ocean zone definition: the coast is seeded per room (oceanShape.js) —
+    // a headland, a cove, a beach with its wrack line. baseShoreCol is where
+    // the water starts before the coast's swell, point and cove move it.
     oceanZone: {
       enabled: true,
-      waterStartCol: 20,  // Water begins at column 20 (right third of 30-col grid)
-      waterEndCol: 29,    // Water extends to column 29 (before border)
-      sandStartCol: 18,   // Sand transition begins at column 18
-      sandEndCol: 21,     // Sand extends to column 21
-      waterDensity: 0.8,  // 80% coverage in water zone
-      sandDensity: 0.6    // 60% coverage in sand zone
+      baseShoreCol: 18
     },
 
     // Background object generation rules
