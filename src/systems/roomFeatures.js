@@ -1243,6 +1243,9 @@ function withinLavaRadius(a, b) {
 export function resolveLavaHazards(room) {
   const lavas = room.backgroundObjects.filter(obj => obj.isLava && obj.isLava());
   for (const lava of lavas) {
+    // A red Ocean's Tidal Wave floods the land and would quench every pool
+    // mid-room, so its lava has already been quenched by earlier waves.
+    if (room.oceanTide) { lava.solidifyToRock(); continue; }
     const nearWater = room.backgroundObjects.some(other =>
       other !== lava && !other.destroyed &&
       ((other.isWater && other.isWater()) || other.char === '=') &&
