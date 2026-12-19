@@ -1,5 +1,6 @@
 import { GRID } from '../game/GameConfig.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
+import { growGrassPatch, onlyGrassAt } from './grassPatch.js';
 
 // The Lake's shape and shore, seeded per room (template `lakeZone.seeded`).
 //
@@ -11,7 +12,7 @@ import { BackgroundObject } from '../entities/BackgroundObject.js';
 //             the room's line (S11)
 //   mud fan — wet mud spilled on the shore either side of the stream's mouth:
 //             the inflow's consequence outside the outline (S8)
-//   reeds   — tall grass grown thick on the lee shore, opposite the inflow;
+//   reeds   — patches of tall grass on the lee shore, opposite the inflow;
 //             cut and burnt like any grass, a reed-coloured variant (S10)
 //   lily pads — on the calm shallows of the lee side, away from the current
 //   dock    — two planks from the Shore Fisherman's spot out over the water,
@@ -157,19 +158,27 @@ function clearCell(room, col, row) {
     !(Math.round(o.position.x / C) === col && Math.round(o.position.y / C) === row));
 }
 
-// Reeds stand thick on the lee shore: every empty land cell within two of the
-// water there, most of them grown.
+// Reeds grow in patches along the lee shore, sparser than a Tall Grass swath:
+// a few clumps centred at the water's edge, spilling up the bank.
 function growReeds(room, onLee) {
+  const edge = [];
   for (let row = 1; row < GRID.ROWS - 1; row++) {
     for (let col = 1; col < GRID.COLS - 1; col++) {
-      if (!onLee(col, row) || !landCell(room, col, row) || objectAt(room, col, row)) continue;
-      if (!nearWater(room, col, row, 2) || Math.random() < 0.25) continue;
-      const reed = new BackgroundObject('|', col * C, row * C);
-      reed.name = REED_NAME;
-      reed.color = REED_COLOR;
-      reed.animationColor = REED_COLOR;
-      room.backgroundObjects.push(reed);
+      if (onLee(col, row) && landCell(room, col, row) && !objectAt(room, col, row)
+        && nearWater(room, col, row, 1)) edge.push({ col, row });
     }
+  }
+  const accepts = (col, row) => onLee(col, row) && landCell(room, col, row)
+    && onlyGrassAt(room, col, row) && nearWater(room, col, row, 3);
+  const patches = Math.min(edge.length, 2 + Math.floor(Math.random() * 3));
+  for (let i = 0; i < patches; i++) {
+    const { col, row } = edge.splice(Math.floor(Math.random() * edge.length), 1)[0];
+    const radius = rand(1.5, 2.3);
+    growGrassPatch(room, {
+      col, row, radius,
+      pairs: Math.round(Math.PI * radius * radius * rand(0.4, 0.6)),
+      name: REED_NAME, color: REED_COLOR, accepts,
+    });
   }
 }
 

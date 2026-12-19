@@ -1,5 +1,6 @@
 import { GRID } from '../game/GameConfig.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
+import { growGrassPatch, onlyGrassAt } from './grassPatch.js';
 
 // The Ocean's coast, seeded per room. The sea fills the east of the room; the
 // player comes in on the dry west side and looks out at it.
@@ -19,8 +20,8 @@ import { BackgroundObject } from '../entities/BackgroundObject.js';
 //   wrack line — what the tide leaves at its high mark: a broken line of
 //               seaweed with driftwood caught in it, running along the beach
 //               (S11), thickest in the cove where the sea drops what it carries
-//   dunes     — dune grass behind the cove's wide beach, where the wind piles
-//               the sand
+//   dunes     — patches of dune grass behind the cove's wide beach, where the
+//               wind piles the sand
 //   shallows  — a wading strip at the water's edge, wide in the cove, one cell
 //               at the headland
 //   deep sea  — everything beyond, unbroken
@@ -338,25 +339,24 @@ function layWrackLine(room, shape, beachTo) {
   }
 }
 
-// Dune grass behind the cove's beach, in tufts: a ragged band one to four deep,
-// deepest mid-cove, clumped by a slow noise so it never stands in rows. Tall
-// Grass in a sand colour, cut and burnt the same.
+// Dune grass behind the cove's beach: two or three patches spread along the
+// cove, as thick as a Tall Grass swath, never out on the sand.
 function growDunes(room, shape, beachTo) {
   const { coveBy } = shape;
-  const p = rand(0, Math.PI * 2);
-  const tuft = (col, row) => Math.sin(col * 1.3 + p) + Math.sin(row * 0.9 + col * 0.4 + p * 2) + rand(-0.6, 0.6);
-  for (let row = 1; row < GRID.ROWS - 1; row++) {
-    const c = coveBy[row];
-    if (c < 1) continue;
-    const depth = randInt(1, 2) + (c > 2.2 ? 2 : 0);
-    for (let col = beachTo[row] - depth; col < beachTo[row]; col++) {
-      if (col < 1 || room.collisionMap[row][col] || tuft(col, row) < -0.3) continue;
-      clearCell(room, col, row);
-      const blade = new BackgroundObject('|', col * C, row * C);
-      blade.name = DUNE_GRASS_NAME;
-      blade.color = DUNE_GRASS_COLOR;
-      blade.animationColor = DUNE_GRASS_COLOR;
-      room.backgroundObjects.push(blade);
-    }
+  const coveRows = [];
+  for (let row = 1; row < GRID.ROWS - 1; row++) if (coveBy[row] >= 1) coveRows.push(row);
+  if (coveRows.length === 0) return;
+  const accepts = (col, row) => col >= 1 && row >= 1 && row < GRID.ROWS - 1
+    && col < beachTo[row] && !room.collisionMap[row][col] && onlyGrassAt(room, col, row);
+  const patches = randInt(2, 3);
+  for (let i = 0; i < patches; i++) {
+    // Spread the centres along the cove, each a little back from the sand.
+    const row = coveRows[Math.floor(((i + rand(0.2, 0.8)) / patches) * coveRows.length)];
+    const radius = rand(1.6, 2.4);
+    growGrassPatch(room, {
+      col: beachTo[row] - randInt(1, 2), row, radius,
+      pairs: Math.round(Math.PI * radius * radius * rand(0.9, 1.2)),
+      name: DUNE_GRASS_NAME, color: DUNE_GRASS_COLOR, accepts,
+    });
   }
 }
