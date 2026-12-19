@@ -19,7 +19,7 @@ import { drawCharon } from '../ui/CharonDraw.js';
 import { PixelatedDissolve, TextSwapDissolve } from '../effects/TextEffects.js';
 import { drawUndead } from '../ui/UndeadRenderer.js';
 import { spectaclesTransform, spectaclesTransformString, isSpectaclesActive, CIPHER_FONT_SCALE, cipherFont } from '../../data/cipher.js';
-import { drawGolems } from '../ui/CompanionRenderers.js';
+import { drawTamedRats, drawGolems } from '../ui/CompanionRenderers.js';
 import { drawFramePasses } from '../framePasses.js';
 import { craftingShiver, isAtCraftingSlot } from '../effects/ShiverDraw.js';
 
@@ -640,6 +640,10 @@ export class RestRenderer {
         );
       }
     }
+
+    // Tamed rats come into REST with the player (run-scoped roster, snapped
+    // beside the player on entry) and are drawn the same way.
+    if (game.tamedRats?.length) drawTamedRats(this.renderer, game, () => true);
 
     // Golem companions: bug #12 (bug-inbox) — REST previously drew crows but
     // never golems, even though "all companions should" render there. REST
