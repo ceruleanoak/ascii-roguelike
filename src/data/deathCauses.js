@@ -54,5 +54,11 @@ export const DEATH_CAUSES = {
     char: '✳',
     color: '#8a5aa8',
     description: 'Lies at the edge of the sea, spines up.'
+  },
+  tidalWave: {
+    name: 'Tidal Wave',
+    char: '~',
+    color: '#e8f4ff',
+    description: 'Pulls back first, then comes in all at once.'
   }
 };

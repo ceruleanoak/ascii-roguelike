@@ -9,13 +9,19 @@
  *     near one, or charged sea beside it, charges it (StormAscentSystem's
  *     charged objects: damage + stun on contact), and only a charged urchin
  *     breaks off when hit, dropping a loose one (V) that keeps the charge.
+ *   - Red — the Tidal Wave: the sea pulls back, then a wave runs the width of
+ *     the room, throws whatever it carries against the west wall and leaves
+ *     the land under deep water (oceanTide.js).
  *
- * State lives on the room (`room.oceanStorm`), so it dies with the room.
+ * State lives on the room (`room.oceanStorm`, `room.oceanTide`), so it dies
+ * with the room.
  */
 
 import { GRID } from '../game/GameConfig.js';
 import { DEATH_CAUSES } from '../data/deathCauses.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
+import { isInteriorActive } from './PlaneSystem.js';
+import { updateOceanTide, tideHushed } from './oceanTide.js';
 
 const C = GRID.CELL_SIZE;
 const URCHIN = '✳';
@@ -58,8 +64,10 @@ export class OceanSystem {
       this.waveSfxTimer = 0;
       return;
     }
-    this._tickWaves(dt);
+    // The wave sound stops while the sea is bared: the Tidal Wave's warning.
+    if (!room.oceanTide || !tideHushed(room.oceanTide)) this._tickWaves(dt);
     if (room.oceanStorm) this._updateStorm(room.oceanStorm);
+    if (room.oceanTide && !isInteriorActive(game)) updateOceanTide(game, room, room.oceanTide, dt);
   }
 
   // A storm bolt landed (SandstormSystem's onResolve, in a room with

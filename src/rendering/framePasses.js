@@ -63,6 +63,7 @@ import { drawRollingRocks } from './effects/RollingRockDraw.js';
 import { drawPunches } from './effects/MeleeAttackDraw.js';
 import { drawShockwaveFloor } from './effects/ShockwaveFloorDraw.js';
 import { drawCurseMark, drawConsumePulls } from './effects/CurseMarkDraw.js';
+import { drawTidalWave } from './effects/TidalWaveDraw.js';
 
 export const FRAME_OWNERS = ['surface', 'floor', 'maze', 'rest', 'neutral'];
 export const FRAME_LAYERS = ['ground', 'combat', 'player', 'indicators'];
@@ -114,6 +115,7 @@ const NO_PUNCH = 'an unarmed SPACE at REST makes the idle echo, not a Punch (Pun
 const NO_PUNCH_NEUTRAL = 'SPACE in a NEUTRAL room interacts and never attacks, armed or not';
 const ISLAND_ONLY = 'the Metal Platform crosses only the lava lake of an Island Room (surface)';
 const ZENITH_ONLY = 'the Zenith Platforms stand only in the Z Room (surface)';
+const OCEAN_ONLY = 'the Tidal Wave breaks only across a surface Ocean Room';
 
 // NEUTRAL included: it runs the EXPLORE world tick (Limited Explore).
 const everywhere = { surface: true, floor: true, maze: true, rest: true, neutral: true };
@@ -173,6 +175,8 @@ export const FRAME_PASSES = {
     { id: 'stuckArrows', on: everywhere, draw: (rc, game, owner) => er(rc).drawStuckArrows(game, isInterior(owner)) },
     { id: 'wandProximityFailures', on: everywhere, draw: (rc, game) => drawWandProximityFailures(rc.renderer, game) },
     { id: 'aoeEffects', on: everywhere, draw: (rc, game) => drawAoeEffects(rc.renderer, game) },
+    // The red Ocean's Tidal Wave crest, over the enemies it carries.
+    { id: 'tidalWave', on: surfaceOnly(OCEAN_ONLY), draw: (rc, game) => drawTidalWave(rc.renderer, game) },
     { id: 'lightningStrikes', on: everywhere, draw: (rc, game, owner) => er(rc).drawLightningStrikes(game, isInterior(owner)) },
     { id: 'chainArcs', on: everywhere, draw: (rc, game, owner) => er(rc).drawChainArcs(game, isInterior(owner)) },
     { id: 'damageNumbers', on: everywhere, draw: (rc, game, owner) => er(rc).drawDamageNumbers(game, isInterior(owner)) },

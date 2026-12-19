@@ -1637,6 +1637,7 @@ export class AudioSystem {
     this.loadSFX('sword_draw', null);    // § drawn from the islet stone
     this.loadSFX('cavern_reveal', null); // a bomb opens a Bombable Rock onto a Cavern door
     this.loadSFX('cage_slam', null);     // a Captive's cage lands (Cage Drop)
+    this.loadSFX('tidal_wave_crash', null);  // the red Ocean's Tidal Wave hits the west wall (oceanTide.js)
     this.loadSFX('crusher_slam', null);  // a Crusher Lane's jaws close (dungeonCrusherLanes.js)
     this.loadSFX('divider_shatter', null);  // the Graveyard Divider breaks as REST gives way
     this.loadSFX('cage_break', null);    // a Captive's cage is broken apart

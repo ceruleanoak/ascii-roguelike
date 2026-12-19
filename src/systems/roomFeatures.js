@@ -13,6 +13,7 @@ import { seedSunkenGlints, seedLakeGlint } from './SunkenGlintSystem.js';
 import { placeOceanPushRock } from './PushRockSystem.js';
 import { stampOcean } from './oceanShape.js';
 import { seedOceanStorm } from './OceanSystem.js';
+import { seedOceanTide } from './oceanTide.js';
 import { createPushRock } from './PushRock.js';
 import { ITEM_TYPES } from '../data/items.js';
 import { WeaponsMaster } from '../entities/WeaponsMaster.js';
@@ -2713,6 +2714,8 @@ export function generateOceanTerrain(gen, room) {
 
   // A yellow Ocean is a thunderstorm coast with Sea Urchins at the waterline.
   seedOceanStorm(room);
+  // A red Ocean pulls back, then sends a Tidal Wave across the room.
+  seedOceanTide(room);
 
   // Disable east exit if configured
   if (gen.currentLetterTemplate.exitRules?.disableEast) {
