@@ -802,6 +802,9 @@ export class InteractionSystem {
   // any object whose acceptsInteractions includes 'spacebar' or 'all'.
   openContainer(obj) {
     if (!obj || obj.destroyed || obj.destroyAfterAnimation) return;
+    // A Shrub or Bramble opens here on SPACE (and on HARVEST), before the
+    // touch path's spawnLeshy is ever reached: flush a Leshy hiding in it.
+    this.spawnLeshy(obj);
     // A pickup object (the Stick Bundle) is taken whole into the consumable
     // stores, not burst open, and skips the drop roll: nothing is lost.
     if (obj.data.pickupItem) {
@@ -848,7 +851,8 @@ export class InteractionSystem {
   }
 
   // Flush the Leshy out of its shaking bush (once per bush). Every discovery
-  // path routes here: interaction, destruction by an attack, and the bush
+  // path routes here: interaction, a SPACE/HARVEST open (openContainer),
+  // destruction by an attack, and the bush
   // catching fire (FireSystem). `credit: false` is the fire case — the Leshy
   // leaves at once, but following it doesn't tick the follow count.
   spawnLeshy(obj, { credit = true } = {}) {
