@@ -248,8 +248,8 @@ export class NeutralRenderer {
     // the yellow zone's Sandstorm. No-ops when the current room isn't bound.
     game.sandstormSystem?.render(this.renderer.fgCtx);
 
-    // Draw inventory overlay (if player is holding 'i')
-    if (game.showInventory) {
+    // Draw inventory overlay while Tab is held (same gate as Explore/Rest)
+    if (game.keys.tab) {
       this.renderController.inventoryOverlay.render(game);
     }
   }
