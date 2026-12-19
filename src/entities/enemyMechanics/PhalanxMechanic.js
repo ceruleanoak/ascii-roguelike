@@ -175,10 +175,16 @@ export const PhalanxMechanic = {
     const dist = Math.hypot(dx, dy);
     squad.heading = wrapAngle(turnToward(squad.heading, Math.atan2(dy, dx), (cfg.headingTurnRate ?? 0.7) * deltaTime));
 
+    // A line stops where its outermost members can reach too, not just the
+    // centre: they stand half the line's width to the side, so a centre-
+    // measured stand-off left them just past spear range, parked in their
+    // slots with no attack (only the middle member ever struck). Never closer
+    // than half a cell, so the centre doesn't walk onto the target.
     const reach = Math.min(...living.map(m => m.attackRange)) * 0.8;
+    const halfWidth = ((living.length - 1) / 2) * cfg.spacing;
     const standOff = squad.formation === 'ring'
       ? ringRadius(living.length, cfg.spacing) + reach
-      : reach;
+      : Math.max(GRID.CELL_SIZE * 0.5, Math.sqrt(Math.max(0, reach * reach - halfWidth * halfWidth)));
     if (dist > standOff) {
       const speed = Math.min(...living.map(m => m.speed)) * (cfg.advanceSpeedMult ?? 0.6);
       const step = Math.min(dist - standOff, speed * deltaTime / PHYSICS.ENEMY_TIMER_RATE);
