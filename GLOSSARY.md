@@ -980,7 +980,8 @@ identity, not standard programming terms.
   crow (joined the flock after another crow ate); "charmed" or "lured" (Lure is the Charm Lure trap).
 
 ### Heartbroken
-- **Definition:** A rat or crow hurt while Smitten. Any damage or status counts. A grey,
+- **Definition:** A rat or crow hurt while Smitten. Any damage or status counts, except being
+  Wet (water soaks, it doesn't hurt). A grey,
   sinking ♡ marks the moment. It is never Smitten again, and Feed never tames it: it will not
   go for Feed the player puts down. A rat may still eat Feed lying on the floor. Hurting a rat or
   crow that wasn't Smitten does not break its heart.

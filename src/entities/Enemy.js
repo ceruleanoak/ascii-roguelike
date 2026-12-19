@@ -547,7 +547,9 @@ export class Enemy {
     // Status-only immunity holds at every source, including the call sites that
     // apply a status without asking shouldApplyStatusEffect first (fire, traps).
     if (this.elementalAffinity?.statusImmunity?.includes(effect)) return;
-    SmittenMechanic.onHurt(this);
+    // Water soaking a rat isn't hurting it: in a mostly-water room (the
+    // Quagmire) a Smitten rat went Heartbroken the moment it waded in.
+    if (effect !== 'wet') SmittenMechanic.onHurt(this);
     applyStatusEffectImpl(this, effect, duration, pips);
   }
 
