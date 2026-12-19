@@ -19,6 +19,7 @@ import { markDeepLava } from './DeepLava.js';
 import { maybeSpawnPeacefulFishingRoom, maybeSpawnRoamingAlchemist, buildVaultInteriorLoot, buildVaultCoinAbundance, buildVaultUnlockExtras, buryVaultSwitch, getIslandPosition, protectRegion, isCellProtected, cleanupStrayBackgroundObjects, resolveLavaHazards, seedCavern, rotatePattern, darkenColor, spawnBatFlock, spawnPhalanx, spawnBelfryBats, stampHutFootprint, placeWhirlpool, generateSettlementRoom as generateSettlementRoomImpl, generateJewelerRoom, cellularCaveGrid, isCaveEntranceLanding, generateCalderaRoom, seedAscentZone, seedSinkholes, injectSinkholeLake, spawnMinibossOrFallback, generateGrassSwaths, generateSnowFields, generateRedZoneDeflectors, spawnGuaranteedItems, offerL1Weapon, offerWeaponIfUnarmed, seedTunnelZone, generateOceanTerrain as generateOceanTerrainImpl, stampWaterBlobs as stampWaterBlobsImpl, generateLakeTerrain as generateLakeTerrainImpl, placeRoomLiquid } from './roomFeatures.js';
 import { seedRiverGlint } from './SunkenGlintSystem.js';
 import { stampDryBed, rollHutRoomKind } from './roomFeatures.js';
+import { seedMossyRocks } from './MossyRock.js';
 import { pickUnspawnedItem, markItemSpawned } from './spawnedItems.js';
 import { placeVaultPushRock } from './PushRockSystem.js';
 import { attachVault } from './vaultWalls.js';
@@ -341,6 +342,10 @@ export class RoomGenerator {
     // What lava is left gets its heart: tiles lava holds on all four sides
     // become Deep Lava — DeepLava.js.
     markDeepLava(room.backgroundObjects);
+
+    // Moss grows on some of a green room's Rocks, after every pass that
+    // places one — MossyRock.js.
+    seedMossyRocks(room);
 
     return room;
   }

@@ -8,6 +8,7 @@ import { isIngredient, isItem, generateEnemyDrops } from '../data/items.js';
 import { pickQuagmireIngredient } from '../data/alchemy.js';
 import { getZoneRandomEnemy, ENEMIES } from '../data/enemies.js';
 import { ZONE_MINERALS } from '../data/zones.js';
+import { shedMoss, isMoss } from './MossyRock.js';
 import { createIceBurst, Particle } from '../entities/Particle.js';
 import { INTERACTION_RANGE, OBJECT_ANIMATIONS, GRID, GAME_STATES } from '../game/GameConfig.js';
 import { inSamePlane, planeOf, objectOnPlane, tagInteriorPlane, tagLootLayer } from './PlaneSystem.js';
@@ -873,6 +874,9 @@ export class InteractionSystem {
 
     const result = obj.interact(heldItemChar);
 
+    // A Mossy Rock's Moss comes off at a touch.
+    shedMoss(game, obj);
+
     // Leshy spawn event: trigger on ANY interaction with shaking bush (not just destruction)
     this.spawnLeshy(obj);
 
@@ -950,9 +954,12 @@ export class InteractionSystem {
       ];
       // Red's Metal takes ¾ of the vein bonus (10.5% surface, ~16% Underground)
       // — the full bonus dropped it a tad too often; Ore keeps the full bonus.
+      // Moss is never rolled: it grows where it can be seen, and a Mossy
+      // Rock broken before anything touched it drops its Moss here.
+      shedMoss(game, obj);
       const zoneMineral = this.getZoneMineral(zone);
       const zoneMineralMult = zone === 'red' ? mineralMult * 0.75 : mineralMult;
-      if (zoneMineral) rolls.splice(1, 0, { char: zoneMineral, chance: 0.07 * zoneMineralMult });
+      if (zoneMineral && !isMoss(zoneMineral)) rolls.splice(1, 0, { char: zoneMineral, chance: 0.07 * zoneMineralMult });
       let i = 0;
       for (const r of rolls) {
         if (Math.random() < r.chance) {
@@ -1259,11 +1266,13 @@ export class InteractionSystem {
       // Rock poke (bullet/staff '/' interaction): yields the zone mineral
       // instead of the data-table Metal, and only once per rock — the
       // repeatable guaranteed-Metal poke was the gun-leveling faucet.
+      // Green's Moss comes only off a Mossy Rock, never out of a grey one.
       if (obj.char === '0' || obj.originalChar === '0') {
+        if (shedMoss(game, obj)) return;
         if (obj.pokeMineralClaimed) return;
         obj.pokeMineralClaimed = true;
         const zoneMineral = this.getZoneMineral(game.currentRoom?.zone);
-        if (!zoneMineral) return;
+        if (!zoneMineral || isMoss(zoneMineral)) return;
         ingredientChar = zoneMineral;
       }
 

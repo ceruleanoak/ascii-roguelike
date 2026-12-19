@@ -32,6 +32,7 @@ import { knockbackTakenScale } from '../entities/knockbackTaken.js';
 import { enemyOverlapsBox, enemyNearestPoint, enemyVisualAnchor, enemyEffectSource } from './enemyHitTest.js';
 import { countsAsBoss } from '../entities/bossTest.js';
 import { hasDetectedPlayer } from '../entities/enemyVision.js';
+import { shedMoss } from './MossyRock.js';
 
 // Default maximum travel distance (in pixels) for gun bullets. Roughly 2/3 of a
 // room — keeps cross-room sniping in check while still feeling powerful.
@@ -882,6 +883,10 @@ export class CombatSystem {
               attack.hasHitObject = true;
               continue;
             }
+
+            // A Mossy Rock's Moss comes off at any blow, one that cannot
+            // break the rock included (MossyRock.js).
+            shedMoss(this.game, obj);
 
             // Which weapons may damage this material at all — obsidian, rock,
             // boulder, tree. InteractionSystem owns the answer, next door to

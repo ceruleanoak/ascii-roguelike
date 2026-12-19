@@ -3673,6 +3673,19 @@ identity, not standard programming terms.
   `panel` triggers, a `pedestal` with `weaponChar: '⊗'` and a `dais`.
 - **Not:** "bomb room", "bomb puzzle", "Bomb Bag room".
 
+### Mossy Rock
+- **Definition:** A plain green-zone Rock that carries Moss, drawn moss-green. About one in five
+  green Rocks is mossy. The player gets the Moss by interacting with the rock (SPACE), poking
+  it with a shot, hitting it with any melee blow, or breaking it, whether or not it breaks; the
+  Moss comes off once, and the rock turns back to rock color. Moss doesn't roll at random from
+  green rocks any more: a rock with no Moss on it has none to give.
+- **In code:** `BackgroundObject.mossy`, set at room generation by `seedMossyRocks(room)` in
+  `src/systems/MossyRock.js` (called at the end of `RoomGenerator.generateRoom`). `shedMoss(game,
+  obj)` drops it and is called from `InteractionSystem.interactWithObject`, the rock poke, the
+  `rockHarvest` break and `CombatSystem`'s melee object hit.
+- **Not:** a zone mineral roll (green's `ZONE_MINERALS` Moss is skipped by the poke and harvest
+  rolls); "moss rock", "mossy boulder".
+
 ### Rolling rock
 - **Definition:** A rock rolling along one cardinal axis. It hurts whatever it hits, players
   and enemies alike, and it is spent on anything a bomb breaks (a Bombable Rock or Bombable

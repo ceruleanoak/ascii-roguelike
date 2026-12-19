@@ -118,6 +118,10 @@ export class BackgroundObject {
     // Rock poke drop ('/' interaction → zone mineral) is claimable once per rock.
     this.pokeMineralClaimed = false;
 
+    // Mossy Rock: a green-zone Rock grown with Moss at room generation, which
+    // any touch knocks loose (MossyRock.js).
+    this.mossy = false;
+
     // Mana gem instance fields (set at placement for boss room gems)
     this.manaGemColor = options.manaGemColor || this.data.manaGemColor || null;
     this.pulseTimer = 0;
