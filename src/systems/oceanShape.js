@@ -48,13 +48,23 @@ const EAST_EXIT_ROWS = [12, 18];
 
 const SEAWEED = { char: '⸗', name: 'Seaweed', color: '#5f7a3a' };
 const DRIFTWOOD = { char: '⸺', name: 'Driftwood', color: '#a89478' };
+// A green Ocean's Wreckage: a ship's ribs and planks thrown up on the wrack line.
+const WRECKAGE = [
+  { char: '╪', name: 'Wreckage', color: '#8a6a48' },
+  { char: '╧', name: 'Wreckage', color: '#7a5c3e' },
+];
+// The Message in a Bottle (oceanBottle.js) lies among it, some of the time.
+const BOTTLE = { char: 'δ', name: 'Message in a Bottle', color: '#7fc29b' };
+const BOTTLE_CHANCE = 0.5;
 const DUNE_GRASS_COLOR = '#b4a462';
 const DUNE_GRASS_NAME = 'Dune Grass';
 
 /** Sand, or the wrack line's Seaweed and Driftwood: ground other features may build over. */
 export function isBeachCell(obj) {
   if (obj.char === '.' && !obj.typeId) return true;
-  return obj.typeId === 'yard_prop' && (obj.data?.name === SEAWEED.name || obj.data?.name === DRIFTWOOD.name);
+  const name = obj.data?.name;
+  return obj.typeId === 'yard_prop'
+    && (name === SEAWEED.name || name === DRIFTWOOD.name || name === WRECKAGE[0].name);
 }
 
 const rand = (lo, hi) => lo + Math.random() * (hi - lo);
@@ -158,11 +168,12 @@ function sand(room, col, row) {
   room.backgroundObjects.push(new BackgroundObject('.', col * C, row * C));
 }
 
-function prop(room, col, row, { char, name, color }) {
+function prop(room, col, row, { char, name, color }, flags = {}) {
   clearCell(room, col, row);
   const obj = new BackgroundObject(char, col * C, row * C, {
     typeId: 'yard_prop',
     variantOverrides: { name, color, solid: false },
+    ...flags,
   });
   obj.color = color;
   obj.animationColor = color;
@@ -215,6 +226,7 @@ export function stampOcean(gen, room, baseCol) {
   const fishingSpots = dressHeadland(gen, room, shape, headlandRows);
   const reef = placeReef(gen, room, shape, headlandRows);
   layWrackLine(room, shape, beachTo);
+  if (room.zone === 'green') wreckAshore(room, shape, beachTo);
   growDunes(room, shape, beachTo);
 
   // The Flippers' rock: the cove's beach, above the wrack line.
@@ -341,6 +353,33 @@ function layWrackLine(room, shape, beachTo) {
       prop(room, mark - 1, row, Math.random() < 0.3 ? DRIFTWOOD : SEAWEED);
     }
   }
+}
+
+// A green Ocean: a wreck came ashore on the wrack line, somewhere in the
+// room's middle rows (the Sunken Ship lies out east), and sometimes a
+// Message in a Bottle washed up beside it.
+function wreckAshore(room, shape, beachTo) {
+  const { shore } = shape;
+  const markOf = row => shore[row] - 1 - Math.floor((shore[row] - beachTo[row]) / 2);
+  const rows = [];
+  for (let row = 9; row <= 21; row++) if (shore[row] - beachTo[row] >= 2) rows.push(row);
+  if (rows.length === 0) return;
+  const centre = rows[Math.floor(Math.random() * rows.length)];
+  const spread = rows.filter(r => Math.abs(r - centre) <= 2);
+  for (const row of spread) {
+    if (row !== centre && Math.random() < 0.15) continue;
+    const mark = markOf(row);
+    prop(room, mark, row, WRECKAGE[Math.floor(Math.random() * WRECKAGE.length)]);
+    if (Math.random() < 0.5 && mark - 1 >= beachTo[row]) {
+      prop(room, mark - 1, row, WRECKAGE[Math.floor(Math.random() * WRECKAGE.length)]);
+    }
+  }
+  if (Math.random() >= BOTTLE_CHANCE) return;
+  // The bottle lies a row or two off the wreck, on the same line.
+  const near = rows.filter(r => Math.abs(r - centre) >= 1 && Math.abs(r - centre) <= 3);
+  if (near.length === 0) return;
+  const row = near[Math.floor(Math.random() * near.length)];
+  prop(room, markOf(row), row, BOTTLE, { messageBottle: true });
 }
 
 // Dune grass behind the cove's beach: two or three patches spread along the

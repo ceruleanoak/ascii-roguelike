@@ -3006,6 +3006,7 @@ class Game {
       if (this.wellSystem?.handleSpacePress()) return;
       if (this.campNPCSystem?.handleSpacePress()) return;
       if (this.pearlSystem.handlePearlPedestalSpace()) return;
+      if (this.oceanSystem.handleSpacePress()) return;
       if (this.wireSystem?.handleSpacePress()) return;
 
       // Bridge donation menu — delegated to RidgeSystem's own handleSpacePress().

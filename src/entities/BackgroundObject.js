@@ -101,6 +101,9 @@ export class BackgroundObject {
     // What the glint hides (an ingredient char), rolled when it is flagged so
     // Goggles can show it; null for the Slow Glint, which hides no find.
     this.sunkenContents = options.sunkenContents ?? null;
+    // Message in a Bottle — washed up on a green Ocean's wrack line; SPACE
+    // beside it unrolls its map (oceanBottle.js).
+    this.messageBottle = options.messageBottle || false;
     // Giant Slime ice Imbue Pool tile (roomFeatures.seedImbuePools): broken,
     // its water doesn't soak the slime.
     this.imbuePoolIce = false;

@@ -15,6 +15,8 @@
  *   - Cyan — the Low Tide: a player who stands still long enough watches the
  *     sea go out, and a sandbar runs along the reef to the Chest beyond the
  *     last sea stack, until the tide comes back in (oceanLowTide.js).
+ *   - Green — the Wreckage on the wrack line, and sometimes a Message in a
+ *     Bottle beside it: SPACE unrolls a map to the Sunken Ship (oceanBottle.js).
  *
  * State lives on the room (`room.oceanStorm`, `room.oceanTide`,
  * `room.oceanLowTide`), so it dies with the room.
@@ -26,6 +28,7 @@ import { BackgroundObject } from '../entities/BackgroundObject.js';
 import { isInteriorActive } from './PlaneSystem.js';
 import { updateOceanTide, tideHushed } from './oceanTide.js';
 import { updateOceanLowTide, lowTideHushed } from './oceanLowTide.js';
+import { MessageBottle } from './oceanBottle.js';
 
 const C = GRID.CELL_SIZE;
 const URCHIN = '✳';
@@ -59,6 +62,12 @@ export class OceanSystem {
   constructor(game) {
     this.game = game;
     this.waveSfxTimer = 0;
+    this.messageBottle = new MessageBottle(game);
+  }
+
+  /** SPACE dispatch: beside a Message in a Bottle, its map opens. */
+  handleSpacePress() {
+    return this.messageBottle.handleSpacePress();
   }
 
   update(dt) {
