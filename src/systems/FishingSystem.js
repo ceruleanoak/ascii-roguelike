@@ -9,6 +9,9 @@ import { RewardObject } from '../entities/RewardObject.js';
 import { Rusalka } from '../entities/Rusalka.js';
 import { spawnMireToad } from './MireLake.js';
 
+// What a stranded ambient fish becomes in hand: the same Fish a landed catch gives.
+const STRANDED_FISH_ITEM = '∝';
+
 const STATES = {
   IDLE: 'IDLE',
   CHARGING: 'CHARGING',
@@ -487,7 +490,9 @@ export class FishingSystem {
     const py = game.player.position.y;
     let nearest = null;
     let nearestDist = Infinity;
+    const water = this._waterCells(game);
     for (const fish of this.fishEntities) {
+      if (this._isStranded(fish, water)) continue; // on bared sand: grabbed, not fished
       const dx = fish.position.x - px;
       const dy = fish.position.y - py;
       const dist = dx * dx + dy * dy;
@@ -629,16 +634,57 @@ export class FishingSystem {
   // Direct SPACE pickup for catches flagged directPickupItem (currently just
   // "Fish") — grabbed straight out of the air like Bread, no blade needed.
   // Returns the granted ITEMS key, or null if nothing was in range.
+  // A fish stranded on bared sand (the Ocean's Low Tide or Ebb drained its
+  // water from under it) is grabbed the same way.
   trySpacePickup(game) {
     if (!game.player) return false;
+    let char;
     const reward = this.reachableFishReward(game.player);
-    if (!reward) return false;
-    this.takeReward(reward);
-    const grabbed = tagLootLayer(game, new Item(reward.directPickupItem, game.player.position.x, game.player.position.y));
+    if (reward) {
+      this.takeReward(reward);
+      char = reward.directPickupItem;
+    } else {
+      const fish = this.strandedFishNear(game);
+      if (!fish) return false;
+      this.fishEntities.splice(this.fishEntities.indexOf(fish), 1);
+      this.maxFishCount = Math.max(0, this.maxFishCount - 1);
+      char = STRANDED_FISH_ITEM;
+    }
+    const grabbed = tagLootLayer(game, new Item(char, game.player.position.x, game.player.position.y));
     game.items.push(grabbed);
     game.physicsSystem.addEntity(grabbed);
     game.tryPickupItem();
     return true;
+  }
+
+  /** Cells holding live water ('~'/'=') in the active layer. */
+  _waterCells(game) {
+    const cells = new Set();
+    for (const o of game._activeBackgroundObjects()) {
+      if (o.destroyed || (o.char !== '~' && o.char !== '=')) continue;
+      cells.add(`${Math.round(o.position.x / GRID.CELL_SIZE)},${Math.round(o.position.y / GRID.CELL_SIZE)}`);
+    }
+    return cells;
+  }
+
+  /** Is this ambient fish on a cell with no water left under it? */
+  _isStranded(fish, waterCells) {
+    const col = Math.round(fish.position.x / GRID.CELL_SIZE), row = Math.round(fish.position.y / GRID.CELL_SIZE);
+    return !waterCells.has(`${col},${row}`);
+  }
+
+  /** The first stranded ambient fish within grab reach of the player, or null. Not removed. */
+  strandedFishNear(game) {
+    if (this.fishEntities.length === 0) return null;
+    const water = this._waterCells(game);
+    const radius = GRID.CELL_SIZE * 1.5;
+    const { x, y } = game.player.position;
+    for (const fish of this.fishEntities) {
+      if (!this._isStranded(fish, water)) continue;
+      const dx = fish.position.x - x, dy = fish.position.y - y;
+      if (dx * dx + dy * dy <= radius * radius) return fish;
+    }
+    return null;
   }
 
   /** The first direct-pickup catch within grab reach of `player`, or null. Not removed. */

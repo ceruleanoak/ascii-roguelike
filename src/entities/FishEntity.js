@@ -7,7 +7,9 @@ const JUMP_HEIGHT = GRID.CELL_SIZE * 1.8; // peak height above water surface
 
 /**
  * Ambient fish that visually jumps from water tiles.
- * Purely decorative — no collision, no interaction.
+ * Decorative while in water — no collision. Stranded on bared sand (the
+ * Ocean's Low Tide or Ebb), it can be grabbed with SPACE
+ * (FishingSystem.trySpacePickup).
  * Spawned by FishingSystem when enemies are cleared in Lake rooms.
  */
 export class FishEntity {
