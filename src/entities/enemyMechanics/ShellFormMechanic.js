@@ -29,6 +29,9 @@ export const ShellFormMechanic = {
     enemy.inShellForm = true;
     enemy.shellFormTimer = 0;
     enemy.knockbackResistance = 0.8;
+    // Found out: woken, or struck. A found Tortoise tucked in its shell is no
+    // longer a disguise (CameraZoomSystem, Game._isHiddenEnemy).
+    enemy.hasBeenActivated = false;
     // Shell-launch bookkeeping (only read when data.shellLaunch.enabled).
     enemy.shellLaunchWasActive = true;   // spawns shelled — no phantom arm on frame one
     enemy.shellLaunchTimer = 0;
@@ -85,6 +88,7 @@ export const ShellFormMechanic = {
     if (!this.isEnabled(enemy) || enemy.flipped) return;
     interruptDashes(enemy);
     enemy.inShellForm = true;
+    enemy.hasBeenActivated = true; // struck: the player knows it's no rock
     enemy.shellFormTimer = 2.5;
     enemy.knockbackResistance = 0.8; // Restore shell knockback reduction
     enemy.state = 'idle';

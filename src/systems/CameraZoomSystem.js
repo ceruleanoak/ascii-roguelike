@@ -417,7 +417,7 @@ export class CameraZoomSystem {
   // Whether a threat from last frame is now alive but concealed (Invisible,
   // shelled, faded into grass): it hid rather than left.
   _aThreatJustHid() {
-    return this._lastThreats.some((e) => (e.hp === undefined || e.hp > 0) && isConcealedEnemy(e));
+    return this._lastThreats.some((e) => (e.hp === undefined || e.hp > 0) && hidesFromZoom(e));
   }
 
   // Whether any threat sits inside the frame the zoom is committed to.
@@ -533,10 +533,19 @@ export class CameraZoomSystem {
 // disguise away, the same reason offscreen arrows and LOOKHERE skip it.
 // Entities without a spine (e.g. Maze ghosts) fall through unaffected via
 // the optional chain.
+// A concealed enemy hides from the zoom — except a Tortoise already found
+// out (struck or woken) ducking into its shell: every hit tucks it in, so
+// treating that as a threat hiding released the zoom at once (skipping the
+// zoom-out holds) and re-zoomed on the shell launch, pumping the camera.
+function hidesFromZoom(e) {
+  if (e.data?.shellCamouflage && e.inShellForm && e.hasBeenActivated) return false;
+  return isConcealedEnemy(e);
+}
+
 function isThreat(e) {
   if (e.hp !== undefined && e.hp <= 0) return false;
   if (e.data?.pacifist) return false;
-  if (isConcealedEnemy(e)) return false;
+  if (hidesFromZoom(e)) return false;
   const spineState = e.stateMachine?.current;
   return spineState !== 'flee' && spineState !== 'lookback';
 }
