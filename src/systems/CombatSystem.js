@@ -1846,7 +1846,11 @@ export class CombatSystem {
       // Delay (e.g. multi-hit arc/sweep) is uncommon for enemy melee; ignore it
       // for now and fire each segment immediately. pendingMeleeAttacks is the
       // player-melee queue, so we can't reuse it here.
-      this.enemyMeleeAttacks.push({ ...attackData, hasHit: false });
+      // companionHit is the companion passes' own one-hit mark (CompanionSystem):
+      // the player pass retires every still attack after its one test frame by
+      // setting hasHit, hit or miss, and runs first — sharing that flag meant a
+      // golem, rat or crow was never struck by a still swing.
+      this.enemyMeleeAttacks.push({ ...attackData, hasHit: false, companionHit: false });
       return;
     }
 

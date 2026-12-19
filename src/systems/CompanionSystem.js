@@ -323,7 +323,7 @@ export class CompanionSystem {
       const melee = cs.enemyMeleeAttacks || [];
       for (const m of melee) {
         if (m.windupPhase) continue;
-        if (m.hasHit) continue;
+        if (m.companionHit) continue;
         if ((m.plane ?? 0) !== rat.plane) continue;
         const ax = m.position.x;
         const ay = m.position.y;
@@ -333,7 +333,7 @@ export class CompanionSystem {
           ax < rat.position.x + rat.width && ax + aw > rat.position.x &&
           ay < rat.position.y + rat.height && ay + ah > rat.position.y
         ) {
-          m.hasHit = true;
+          m.companionHit = true;
           // Pass the swinging enemy, not the hitbox: the hitbox sits on top of
           // the rat, which gives the retreat no direction to run in.
           rat.takeDamage(m.damage || 1, m.owner);
@@ -501,7 +501,7 @@ export class CompanionSystem {
         const melee = cs.enemyMeleeAttacks || [];
         for (const m of melee) {
           if (m.windupPhase) continue;
-          if (m.hasHit) continue;
+          if (m.companionHit) continue;
           if ((m.plane ?? 0) !== golem.plane) continue;
           const ax = m.position.x;
           const ay = m.position.y;
@@ -511,7 +511,7 @@ export class CompanionSystem {
             ax < golem.position.x + golem.width && ax + aw > golem.position.x &&
             ay < golem.position.y + golem.height && ay + ah > golem.position.y
           ) {
-            m.hasHit = true;
+            m.companionHit = true;
             result = golem.takeDamage(m.damage || 1, m.owner, m.onHit);
             if (result) cs.createDamageNumber?.(result.amount, golem.position.x, golem.position.y, golem.color);
             break;
@@ -1043,7 +1043,7 @@ export class CompanionSystem {
       const melee = cs.enemyMeleeAttacks || [];
       for (const m of melee) {
         if (m.windupPhase) continue;
-        if (m.hasHit) continue;
+        if (m.companionHit) continue;
         if ((m.plane ?? 0) !== crow.plane) continue;
         const ax = m.position.x;
         const ay = m.position.y;
@@ -1053,7 +1053,7 @@ export class CompanionSystem {
           ax < crow.position.x + crow.width && ax + aw > crow.position.x &&
           ay < crow.position.y + crow.height && ay + ah > crow.position.y
         ) {
-          m.hasHit = true;
+          m.companionHit = true;
           crow.takeDamage(m.damage || 1, m.owner);
           cs.createDamageNumber?.(m.damage || 1, crow.position.x, crow.position.y, crow.color);
           break;
