@@ -923,6 +923,12 @@ export class MenuSystem {
       return;
     }
 
+    // Fireplace bake-quantity submenu (how many Grain to bake at once)
+    if (game.currentMenuSlot === 'fireplace-bake-qty') {
+      game.fireplaceSystem?.commitBakeQuantity(selectedItem.bakeChar, selectedItem.value);
+      return;
+    }
+
     // Fireplace ore-quantity submenu (how many ore to smelt at once)
     if (game.currentMenuSlot === 'fireplace-ore-qty') {
       game.fireplaceSystem?.commitOreQuantity(selectedItem.value);

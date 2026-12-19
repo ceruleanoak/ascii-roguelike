@@ -38,6 +38,7 @@ export class MenuOverlay {
     else if (game.currentMenuSlot === 'press') title = 'PRESS';
     else if (game.currentMenuSlot === 'fireplace-stoke-qty') title = 'STOKE';
     else if (game.currentMenuSlot === 'fireplace-ore-qty') title = 'SMELT';
+    else if (game.currentMenuSlot === 'fireplace-bake-qty') title = 'BAKE';
     else if (game.currentMenuSlot === 'alchemy') title = game.alchemyMenuTitle ?? 'CAULDRON';
     else if (game.currentMenuSlot === 'wizard') title = 'WIZARD';
 

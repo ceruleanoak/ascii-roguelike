@@ -56,6 +56,9 @@ const FIRE_BAKES = {
 };
 // Ingredients a bake consumes per output when it is more than one (default 1).
 const FIRE_BAKE_COST = { [SAND_CHAR]: 5 };
+// Plain bakes that open a quantity submenu when more than one is carried, so
+// the whole pile can go in at once (bakes one per pick otherwise).
+const FIRE_BAKES_BY_QUANTITY = new Set([GRAIN_CHAR]);
 // Fish is a carried consumable, not an ingredient, so it bakes through its own
 // branch in commitSelection (like the Forest Berry) rather than FIRE_BAKES.
 const FISH_CHAR = '∝';
@@ -225,6 +228,13 @@ export class FireplaceSystem {
         sticks -= 1;
       }
       for (let i = 0; i < sticks; i++) this._stokeRoll(fireplace);
+    } else if (FIRE_BAKES_BY_QUANTITY.has(rawChar)
+               && game.inventorySystem.countIngredient(rawChar) > 1) {
+      // More than one to bake: how many is a quantity submenu, so a whole
+      // pile goes in at once — see openBakeQuantityMenu.
+      if (!fireplace.burning) return;
+      this.openBakeQuantityMenu(fireplace, rawChar);
+      return;
     } else if (FIRE_BAKES[rawChar]) {
       const cost = FIRE_BAKE_COST[rawChar] ?? 1;
       if (!fireplace.burning || game.inventorySystem.countIngredient(rawChar) < cost) return;
@@ -329,6 +339,52 @@ export class FireplaceSystem {
     } else if (roll < STOKE_ASH_CHANCE + STOKE_ESSENCE_CHANCE) {
       this.game.lootSystem.spawnIngredientDrop('F', dropX, dropY);
     }
+  }
+
+  /**
+   * How many of a plain bake (FIRE_BAKES_BY_QUANTITY) to bake at once,
+   * 1..count. Mirrors openOreQuantityMenu; the bake char rides on each item.
+   */
+  openBakeQuantityMenu(fireplace, bakeChar) {
+    const game = this.game;
+    const count = game.inventorySystem.countIngredient(bakeChar);
+    if (count === 0) return;
+
+    const items = [];
+    for (let n = 1; n <= count; n++) {
+      items.push({ action: 'qty', label: `${bakeChar}×${n}`, value: n, bakeChar });
+    }
+
+    game.menuOpen = true;
+    game.currentMenuSlot = 'fireplace-bake-qty';
+    game.selectedMenuIndex = 0;
+    game.menuItems = items;
+    this.activeFireplace = fireplace;
+    game.renderController.menuOverlay.render(game);
+    game.menuSystem.closeOnMovement = true;
+  }
+
+  /**
+   * Commit a bake-quantity submenu pick: bake that many, each one ingredient
+   * into one stacked consumable, the same as a single FIRE_BAKES pick.
+   */
+  commitBakeQuantity(bakeChar, count) {
+    const game = this.game;
+    const fireplace = this.activeFireplace;
+    if (!fireplace || !fireplace.burning || !FIRE_BAKES[bakeChar]) return;
+
+    let baked = null;
+    let stacked = false;
+    for (let i = 0; i < count; i++) {
+      if (!game.removeIngredient(bakeChar)) break;
+      baked = new Item(FIRE_BAKES[bakeChar], game.player.position.x, game.player.position.y);
+      stacked = game.inventorySystem.stowConsumable(baked, game.player);
+    }
+    if (baked) game.menuSystem.announceCrafted(baked.char, stacked);
+
+    game.audioSystem?.playSFX?.('craft');
+    game.closeMenu();
+    game.updateUI();
   }
 
   /** How many ore to smelt at once, 1..oreCount. Mirrors openStickQuantityMenu. */
