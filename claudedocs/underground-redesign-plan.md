@@ -1,0 +1,164 @@
+# U Room (Underground) Redesign: Spec (approved 2026-12-20)
+
+## Context
+The U room was one of the first letter templates and has hardly changed since. In every zone it is the same room:
+- Plane 0 is an obsidian field with four identical clearings and four identical 3-cell ramps (`^v<>`).
+- Plane 1 is a cellular-automata cave blob with a `+` of corridors carved from the centre.
+- Plane 1 holds 5–10 glittering rocks `5`, one secret vein `⊙` with a hidden false-obsidian trail, a Lantern 25% of the time, and mud in red only.
+
+It has no zone verb, no layered discovery and no reason to explore beyond crossing. It also blocks Barricades (#602).
+
+Decisions so far (user, 2026-12-19):
+- **Green base plus three zone augments.** U is Green's archetype. Red, Yellow and Cyan each add their zone's verb as the gate to a sealed deeper chamber, as `zone-cosmology.md` "Overlaps as room augmentations" lays out.
+- **Structured procedural layout.** The cave is built from named parts and varies each visit, on the model of `drownedWarrenLayout.generateWarrenLayout`. It replaces the CA blob and the Manhattan `+`.
+- **Reshaped surface.** Plane 0 stays mostly impassable but gets terrain, bigger uneven clearings that fit a Barricade, and readable tells of what lies below.
+- **Discoveries:** a sealed alcove, cave water and a cave dweller NPC.
+- **Clearings and ramps.** There is still one exit clearing beside each of the four exits. They are no longer symmetrical or capped at 5×4. Each ramp into plane 1 has its own width and placement.
+
+## Anatomy (schematic §1)
+| Part | Job | Next to |
+|---|---|---|
+| **Exit clearings** ×4 | Surface ground at each exit. Each one is irregular and 4–8 wide by 3–6 deep. Some are offset along their edge. | The exit and its ramp |
+| **Ramps** ×4 (`^v<>`) | The only way down. Each is 1–4 cells wide and sits anywhere on the clearing's inner edge. Cap rocks flank both ends. | A clearing and a gallery mouth |
+| **Rock shelf** (plane 0) | Bounds the room. Obsidian with variation, such as a few non-obsidian crags. | Clearings |
+| **Surface tells** | Cracks or a vent over the sealed alcove, and a damp patch over the cave water. They show the player that something is below without any text. | The rock shelf |
+| **Galleries** (plane 1) | Main passages from each ramp to the hub. They are uneven in length and width, and none run straight. | Ramps and the hub |
+| **Hub chamber** | A wide central space where the enemies rest. | The galleries |
+| **Side pockets** 2–4 | Dead ends that hold the glittering rocks, the Lantern and foraging. | The galleries |
+| **Cave water** | A pool or short stream in one pocket or in the hub. It supports bottle fill and fishing, and something sinks in it. | A pocket or the hub |
+| **Dweller's nook** | One pocket where a neutral NPC gives one line and one trade. | A gallery |
+| **Sealed Alcove** | A chamber holding chests behind a seal. The seal breaks to the zone's verb (Green: the existing vein/trail mining). | The deepest pocket |
+
+## Layout generator
+New file `src/systems/undergroundLayout.js` (catalogue-style, pure). `generateUndergroundLayout(rng, zone)` returns:
+- `clearings[]`: each with `{side, cells}`, a cell set rather than a rect.
+- `ramps[]`: each with `{side, cells[], direction}`.
+- `landings`: per ramp, the plane-1 cells just inside it.
+- `caveGrid`.
+- `galleries`, `hub`, `pockets[]`, `water`, `nook` and `alcove {cells, sealCells}`.
+
+How it builds the room:
+1. **Clearings.** For each side, pick a width, a depth and an offset along the edge. Add a ragged edge by trimming corner cells at random. Keep the exit lane clear and stay out of the REST corridor rows on the south side.
+2. **Ramps.** Pick a width from 1 to 4. Place the ramp on the clearing's inner boundary, anywhere along it that is at least 1 cell from the corners. Add cap rocks at both ends.
+3. **Cave.** Start from solid wall.
+   - Carve meandering galleries (random-walk with bias, 2 wide) from each landing to the hub.
+   - Carve the hub as a blob of radius 3–4 near the centre with jitter.
+   - Bud 2–4 pockets off the galleries.
+   - Run one or two CA smoothing passes so the walls look organic, without reopening blocked cells.
+4. **Alcove.** Put it in the pocket farthest from the hub, behind 1–3 seal cells. Per zone, the alcove must sit next to the space the zone's gate needs (see Zone augments).
+5. **Validate** with BFS:
+   - Every ramp reaches every other ramp on plane 1.
+   - The hub, water, nook and alcove seal are reachable.
+   - Landings are open.
+   - The alcove is unreachable until its seal breaks.
+   - On failure, reroll, up to N times, then fall back to a known-good seed layout.
+
+`RoomGenerator.generateUndergroundRoom` becomes a placer. It converts the layout into BackgroundObjects (obsidian fill, caps, ramp glyphs, `}` walls, contents), enemies, spawn zones and `room.underground`. Contents keep their current logic, moved onto pockets:
+- glittering rocks
+- the vein/trail
+- the Lantern
+- red mud
+- the pickaxe in a clearing
+- `injectSinkholeLake`
+
+## Hard-coded geometry to make data-driven (must change)
+- `roomFeatures.js` `CAVE_ENTRANCE_LANDING_KEYS` / `isCaveEntranceLanding`. The landing cells are a fixed set shared with the bat belfry. Change it to a lookup against `room.underground.landings` and keep the fixed set as the belfry's data. Grep every call site first (RoomGenerator, `injectSinkholeLake`, the belfry).
+- `undergroundVein.js` `carveFalseObsidianTrail`: replace the hard-coded `clearingEdges` with the nearest clearing cell from the layout.
+- `room.spawnZones`: compute each zone from the centre of the opposite clearing. Check against `CheatWarpSystem.js:211`.
+- `injectSinkholeLake` already reads `underground.clearings` as rects. Move it to the cell-set form, or add an `isInClearing` helper on the layout.
+- `PhysicsSystem.updatePlane` already groups gate cells by direction into a bounding box, so it works with variable-width ramps as long as each side has one contiguous ramp. Keep one ramp per side.
+- `BarricadeSystem.raiseForRoom` (`:121`) exempts `room.underground`. Once the clearings fit a plug, drop the exemption and close #602. That needs `_fits` to treat obsidian as structural, or the clearing to fit the plug without carving obsidian.
+
+## Discoveries (Green base)
+- **Cave water.** Reuse existing materials: a pool of `≈` (shallow) with a deep centre. Bottle fill and fishing should work through the existing water-tile paths. Check that fishing works on plane 1. Something lies sunk in it, reusing the Sunken Glint pattern (`SunkenGlintSystem.seedRiverGlint`).
+- **Cave dweller.** One neutral NPC in the nook. It speaks through `getDialogueLines`, one line per interaction (DialogueSystem). It offers one trade. Its identity, line and trade are design questions for the user (see Open items). Its glyph must be printable ASCII and not taken by an enemy.
+- **Sealed Alcove.** Chests inside. The Green seal is the existing false-obsidian/vein logic, recast as the alcove door: mine the hidden trail to reach it. The vein marker `⊙` and the Crystal Maul payoff move inside. Plane-1 cave lighting (`caveFogRadius`) stays.
+
+## Zone augments (applied by the placer from `room.zone`; new code in `src/systems/UndergroundZoneSystem.js` or per-zone mechanic files, not in RoomGenerator)
+
+### Red: Raider / React, Cave-ins
+- **Cave-ins** are a live hazard on plane 1.
+  - **Triggers:** a timer while the player is in the cave, boosted by loud events (bombs, hammer strikes, boulder impacts).
+  - **Telegraph:** dust and pebbles fall in the target area for about 0.7 s of visible tell, per the reaction-window baseline. Red zone is about reaction, so the tell must be readable.
+  - **Effect:** the area collapses. It does damage, then stamps new cave-wall `}` cells, so the cave path changes shape during the visit. It also drops 1 or 2 boulders that roll down the nearest gallery.
+- **Boulders** use `BoulderSystem`. A blunt hit (`attack.canSmash`) still deflects and empowers them, and the deflector elbows `7 r L J` still bend them.
+  - BoulderSystem has no plane handling today. Cave boulders need `plane = 1`, and their collision and contact must be plane-gated through `PlaneSystem`.
+  - `_hasRockfall` keeps excluding U. Surface rockfall is a different hazard.
+- **Connectivity rule:** a cave-in may close a cell only if a BFS still connects every ramp, landing and the hub afterwards. Otherwise it opens a new cell or a passage instead, so the reshaping never traps the player. Landings, clearings and ramps are never targets.
+- **Alcove gate:** the seal's HP breaks only to an empowered boulder (cosmology Phase 3/4). The boulders a cave-in drops are the ammunition, so the hazard becomes the key.
+
+### Yellow: Artificer / Channel, "bring lightning here"
+- **Charged Rocks** are a new cave object. A charged rock holds a permanent charge and is a continuous source in `ElectricitySystem` (an `obj.charged` object, like the Ascent spire, through `isLiveAt`). Any water it touches becomes a **charged pool** that keeps re-seeding as its tail decays, so the player always has a reliable source of electricity.
+- **Bottles are findable** in the cave: 1–2 Empty Bottles in pockets. Filling one at a charged pool gives the existing Bottle of Electrified Water (`items.js`, thrown as a Liquid Splash).
+- **"Bring lightning here" targets.** There are several per room, and each wants charge delivered by a thrown Electrified Water bottle, a shock weapon, or a chain through conductive objects (`*`, `B`):
+  - the alcove seal, which cracks when charged;
+  - a dead conductor chain that lights a dark gallery or opens a side pocket;
+  - water near the enemies, which electrifies them.
+  - Final target list is set in implementation, with at least 2 besides the seal.
+- The Sinkhole arrival lake still goes in yellow and can sit next to a charged rock.
+
+### Cyan: Treasure-Hunter / Anticipate, the Ice Golem
+- **The cave has one enemy: an Ice Golem.** Cyan U rooms skip the normal enemy roll.
+- **It is disturbed by a fast-moving player.** Its detection radius is very small, about 2 cells. Moving inside that radius wakes it. Holding still inside it does not.
+- **Mining wakes it too.** Mining anywhere in the room sets a memory mark on the Golem at the mined cell, using the existing `aggroMemoryActive` / `lastKnownPosition`. The Golem slowly walks to the mark (speed 14 already) and attacks if the player is there.
+- **Implementation:** add a new `enemies.js` entry with a `displayChar: 'I'` alias. This follows the variant-glyph convention and never mutates the shared `'I'` entry. It keeps the reflect shield and death blast, and adds a small `aggroRange` and a motion-gated detection flag (an Enemy State spine check: the waking condition must live inside its one state machine).
+- **Alcove:** the seal is mined, so the reward costs a memory mark. The player chooses when to mine, which is the Anticipate verb.
+
+### Gray
+No augment. U in gray keeps the Green base under gray mist rules. Confirm this during implementation.
+
+## Phasing (one commit each, `npm run build` green before each)
+1. Layout generator and placer refactor: asymmetric clearings, variable ramps, structured cave, all existing contents preserved. Data-driven landings, trail and spawn zones.
+2. Surface tells. Barricade fit, removing the exemption (#602).
+3. Cave water and the sunk find.
+4. Sealed Alcove (Green) with chests. Vein moved in.
+5. Cave dweller (after the user ratifies its name and trade).
+6. Red: plane-1 boulders, then cave-ins (telegraph, damage, reshape with BFS guard, boulder drop), then the empowered-boulder seal.
+7. Yellow: Charged Rocks and charged pools, then findable bottles, then the bring-lightning targets and the seal.
+8. Cyan: the Ice Golem variant (small radius, motion gate, mining memory mark) as the only enemy, then the mined seal.
+
+## Glossary / ADR
+New terms need the user to ratify them before they go into code. Proposed:
+- **Exit Clearing**
+- **Ramp** (for the existing entrance)
+- **Gallery**
+- **Hub** (note that the Warren already uses "hub" informally)
+- **Sealed Alcove**
+- **Alcove Seal**
+- **Cave Pool**
+- **Cave-in**
+- **Charged Rock**
+- **Charged Pool**
+- the Ice Golem variant's name
+- the dweller's name
+
+Write the GLOSSARY entries in the same commit that introduces each term. Add an Underground entry describing the planes. No ADR seems warranted, because this is room content. Check `docs/adr/BACKLOG.md` anyway.
+
+Per the rulebook, add a set-dressing scorecard row for U in the Phase 1 commit.
+
+## Open items for the user (before Phase 3–5)
+- Cave dweller: who it is, its one line, its one trade.
+- Sunk find in the pool: what lies there.
+- Alcove chest contents per zone (Green: Crystal Maul via vein, as today, plus coin?).
+
+## Verification
+- `npm run build` runs check:arch, data, frames, warps and canon.
+- `node tools/check-reset-parity.mjs` covers any new run-scoped state.
+- **Headless layout script** (`tools/debug/u-layout.mjs`, using `tools/lib/headless-game.mjs`):
+  - Generate 200 U rooms per zone.
+  - BFS on plane 1: every ramp connects to every other ramp; landings are open; water, nook and alcove seal are reachable; the alcove is sealed.
+  - Clearing widths and ramp widths are spread across the range.
+  - Barricade fits.
+  - Delete the script after use, or promote it to `tools/check-underground.mjs` if it proves durable.
+- **Screenshots per schematic §8** (warp via `g.enterExploreState('north', { letter: 'U' })`), for each zone:
+  - surface
+  - descending a narrow ramp and a wide one
+  - the hub
+  - the alcove opened
+  - plus a cell map
+- **Zone mechanics, headless:**
+  - Red: 500 forced cave-ins. After each one, BFS still connects every ramp, landing and the hub. Boulders stay on plane 1.
+  - Yellow: a charged pool stays live for 60 s. Filling a bottle there gives Electrified Water.
+  - Cyan: a player standing still at 1.5 cells doesn't wake the Golem, moving at 1.5 cells does, and mining sets `lastKnownPosition`.
+- **Plane transitions**: walk down and up each ramp width (1 to 4), including diagonally, and confirm the plane flip (`updatePlane`).
+- **Reviewers**: run the two-reviewer pass (rules, then art) from schematic §9 on the Phase 1 layout.
