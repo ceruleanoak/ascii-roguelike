@@ -70,14 +70,18 @@ How it builds the room:
 - `BarricadeSystem.raiseForRoom` (`:121`) exempts `room.underground`. Once the clearings fit a plug, drop the exemption and close #602. That needs `_fits` to treat obsidian as structural, or the clearing to fit the plug without carving obsidian.
 
 ## Discoveries (Green base)
-- **Cave water.** Reuse existing materials: a pool of `≈` (shallow) with a deep centre. Bottle fill and fishing should work through the existing water-tile paths. Check that fishing works on plane 1. Something lies sunk in it, reusing the Sunken Glint pattern (`SunkenGlintSystem.seedRiverGlint`).
-- **Cave dweller.** One neutral NPC in the nook. It speaks through `getDialogueLines`, one line per interaction (DialogueSystem). It offers one trade. Its identity, line and trade are design questions for the user (see Open items). Its glyph must be printable ASCII and not taken by an enemy.
+- **Cave water.** The Cave Pool is shallow (user, 2026-12-20): `≈` only, no deep centre. Bottle fill should work through the existing water-tile paths. The Sunken Glint sits only on deep `~`, so the sunk find needs another shape or is dropped (open item).
+- **Cave dweller.** One neutral NPC in the nook. It teaches food as a resource (user, 2026-12-20): the trade is food for a hint, one line per interaction (`getDialogueLines`, DialogueSystem), in the plain in-world voice the Weapons Master keeps. The hints cover bombs, the Onyx Hammer, rolling rocks, Moss, feeding animals, trapping animals and hunting where it snows. Still open: its name and glyph (printable ASCII, not an enemy's), which foods it takes, and whether a hint is picked at random from the set, follows an order, or follows what the run lacks.
 - **Sealed Alcove.** Chests inside. The Green seal is the existing false-obsidian/vein logic, recast as the alcove door: mine the hidden trail to reach it. The vein marker `⊙` and the Crystal Maul payoff move inside. Plane-1 cave lighting (`caveFogRadius`) stays.
+- **Alcove chests teach a mechanic** (user, 2026-12-20). They hold Bombs, or sometimes the Onyx Hammer, and the cave gives each a place to be used:
+  - **Bombable rocks** (the existing `bombable_rock`, broken by `CavernSystem.bombBlast`) close off parts of the cave on purpose: a side pocket, a short cut between Galleries. Whatever lies behind them is optional, never the only way between Ramps.
+  - **Cave-in rubble** (Red) is bombable, not new permanent wall, so the same Bombs clear it.
+  - The **Onyx Hammer** knocks a Cavern Rock loose into a rolling rock, and a rolling rock already breaks what a bomb breaks (`bombBlast`), so it answers the same obstacles. Each blocked place needs a Cavern Rock in line with it for the Hammer's answer to exist; check `bombable_rock` breaks to a rolling rock as a Bombable wall does.
 
 ## Zone augments (applied by the placer from `room.zone`; new code in `src/systems/UndergroundZoneSystem.js` or per-zone mechanic files, not in RoomGenerator)
 
 ### Red: Raider / React, Cave-ins
-- **Cave-ins** are a live hazard on plane 1.
+- **Cave-ins** are a live hazard on plane 1. Their rubble is bombable (see Alcove chests), so the Alcove's Bombs reopen what a cave-in closed.
   - **Triggers:** a timer while the player is in the cave, boosted by loud events (bombs, hammer strikes, boulder impacts).
   - **Telegraph:** dust and pebbles fall in the target area for about 0.7 s of visible tell, per the reaction-window baseline. Red zone is about reaction, so the tell must be readable.
   - **Effect:** the area collapses. It does damage, then stamps new cave-wall `}` cells, so the cave path changes shape during the visit. It also drops 1 or 2 boulders that roll down the nearest gallery.
@@ -101,7 +105,7 @@ How it builds the room:
 - **The cave has one enemy: an Ice Golem.** Cyan U rooms skip the normal enemy roll.
 - **It is disturbed by a fast-moving player.** Its detection radius is very small, about 2 cells. Moving inside that radius wakes it. Holding still inside it does not.
 - **Mining wakes it too.** Mining anywhere in the room sets a memory mark on the Golem at the mined cell, using the existing `aggroMemoryActive` / `lastKnownPosition`. The Golem slowly walks to the mark (speed 14 already) and attacks if the player is there.
-- **Implementation:** add a new `enemies.js` entry with a `displayChar: 'I'` alias. This follows the variant-glyph convention and never mutates the shared `'I'` entry. It keeps the reflect shield and death blast, and adds a small `aggroRange` and a motion-gated detection flag (an Enemy State spine check: the waking condition must live inside its one state machine).
+- **Implementation:** a rework of the Ice Golem itself, not a variant (user, 2026-12-20). The `'I'` entry gains the small detection radius and the motion-gated waking (an Enemy State spine check: the waking condition must live inside its one state machine), and keeps the reflect shield and death blast. The rework reaches every room it spawns in: red's depth 11+ bands and cyan's L9 band (`enemies.js`), not only the U room. Open: whether it stays in those bands as a slow sleeper beside other enemies.
 - **Alcove:** the seal is mined, so the reward costs a memory mark. The player chooses when to mine, which is the Anticipate verb.
 
 ### Gray
@@ -115,7 +119,7 @@ No augment. U in gray keeps the Green base under gray mist rules. Confirm this d
 5. Cave dweller (after the user ratifies its name and trade).
 6. Red: plane-1 boulders, then cave-ins (telegraph, damage, reshape with BFS guard, boulder drop), then the empowered-boulder seal.
 7. Yellow: Charged Rocks and charged pools, then findable bottles, then the bring-lightning targets and the seal.
-8. Cyan: the Ice Golem variant (small radius, motion gate, mining memory mark) as the only enemy, then the mined seal.
+8. Cyan: the Ice Golem rework (small radius, motion gate, mining memory mark), alone in the U cave, then the mined seal.
 
 ## Glossary / ADR
 New terms need the user to ratify them before they go into code. Proposed:
@@ -129,7 +133,6 @@ New terms need the user to ratify them before they go into code. Proposed:
 - **Cave-in**
 - **Charged Rock**
 - **Charged Pool**
-- the Ice Golem variant's name
 - the dweller's name
 
 Write the GLOSSARY entries in the same commit that introduces each term. Add an Underground entry describing the planes. No ADR seems warranted, because this is room content. Check `docs/adr/BACKLOG.md` anyway.
@@ -137,9 +140,11 @@ Write the GLOSSARY entries in the same commit that introduces each term. Add an 
 Per the rulebook, add a set-dressing scorecard row for U in the Phase 1 commit.
 
 ## Open items for the user (before Phase 3–5)
-- Cave dweller: who it is, its one line, its one trade.
-- Sunk find in the pool: what lies there.
-- Alcove chest contents per zone (Green: Crystal Maul via vein, as today, plus coin?).
+- Answered 2026-12-20: Alcove chests hold Bombs or the Onyx Hammer; the dweller trades food for hints; the Cave Pool is shallow; the Ice Golem is reworked, not varied.
+- Cave dweller: its name and glyph, the foods it takes, how a hint is chosen.
+- Sunk find: dropped, or something that lies visible in the shallows?
+- Ice Golem rework: does it keep its red and cyan spawn bands?
+- Do Alcove chests differ by zone, or do Red/Yellow/Cyan change only the seal?
 
 ## Verification
 - `npm run build` runs check:arch, data, frames, warps and canon.
