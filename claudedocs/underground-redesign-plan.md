@@ -70,8 +70,8 @@ How it builds the room:
 - `BarricadeSystem.raiseForRoom` (`:121`) exempts `room.underground`. Once the clearings fit a plug, drop the exemption and close #602. That needs `_fits` to treat obsidian as structural, or the clearing to fit the plug without carving obsidian.
 
 ## Discoveries (Green base)
-- **Cave water.** The Cave Pool is shallow (user, 2026-12-20): `≈` only, no deep centre. Bottle fill should work through the existing water-tile paths. The Sunken Glint sits only on deep `~`, so the sunk find needs another shape or is dropped (open item).
-- **Cave dweller.** One neutral NPC in the nook. It teaches food as a resource (user, 2026-12-20): the trade is food for a hint, one line per interaction (`getDialogueLines`, DialogueSystem), in the plain in-world voice the Weapons Master keeps. The hints cover bombs, the Onyx Hammer, rolling rocks, Moss, feeding animals, trapping animals and hunting where it snows. Still open: its name and glyph (printable ASCII, not an enemy's), which foods it takes, and whether a hint is picked at random from the set, follows an order, or follows what the run lacks.
+- **Cave water.** The Cave Pool is shallow (user, 2026-12-20): `≈` only, no deep centre. Bottle fill should work through the existing water-tile paths. The Sunken Glint sits only on deep `~`, so no glint: the damp-patch tell over it on the surface carries the find instead. What lies there is a Forgotten Memento, still to be decided (planning inbox).
+- **Cave dweller: the Troglodyte** (user, 2026-12-20). One neutral NPC in the nook. It teaches food as a resource (user, 2026-12-20): the trade is food for a hint, one line per interaction (`getDialogueLines`, DialogueSystem), in the plain in-world voice the Weapons Master keeps. The hints cover bombs, the Onyx Hammer, rolling rocks, Moss, feeding animals, trapping animals and hunting where it snows. Each hint is picked at random from the set. Still open: its glyph (printable ASCII, not an enemy's) and which foods it takes.
 - **Sealed Alcove.** Chests inside. The Green seal is the existing false-obsidian/vein logic, recast as the alcove door: mine the hidden trail to reach it. The vein marker `⊙` and the Crystal Maul payoff move inside. Plane-1 cave lighting (`caveFogRadius`) stays.
 - **Alcove chests teach a mechanic** (user, 2026-12-20). They hold Bombs, or sometimes the Onyx Hammer, and the cave gives each a place to be used:
   - **Bombable rocks** (the existing `bombable_rock`, broken by `CavernSystem.bombBlast`) close off parts of the cave on purpose: a side pocket, a short cut between Galleries. Whatever lies behind them is optional, never the only way between Ramps.
@@ -105,7 +105,7 @@ How it builds the room:
 - **The cave has one enemy: an Ice Golem.** Cyan U rooms skip the normal enemy roll.
 - **It is disturbed by a fast-moving player.** Its detection radius is very small, about 2 cells. Moving inside that radius wakes it. Holding still inside it does not.
 - **Mining wakes it too.** Mining anywhere in the room sets a memory mark on the Golem at the mined cell, using the existing `aggroMemoryActive` / `lastKnownPosition`. The Golem slowly walks to the mark (speed 14 already) and attacks if the player is there.
-- **Implementation:** a rework of the Ice Golem itself, not a variant (user, 2026-12-20). The `'I'` entry gains the small detection radius and the motion-gated waking (an Enemy State spine check: the waking condition must live inside its one state machine), and keeps the reflect shield and death blast. The rework reaches every room it spawns in: red's depth 11+ bands and cyan's L9 band (`enemies.js`), not only the U room. Open: whether it stays in those bands as a slow sleeper beside other enemies.
+- **Implementation:** a rework of the Ice Golem itself, not a variant (user, 2026-12-20). The `'I'` entry gains the small detection radius and the motion-gated waking (an Enemy State spine check: the waking condition must live inside its one state machine), and keeps the reflect shield and death blast. It leaves the explore spawn bands (cyan L9 and the legacy depth 11/15 bands) and spawns only in Dungeons and the U room (user, 2026-12-20). Dungeon floors roll from the same `ZONE_SPAWN_TABLES` as explore rooms (`DungeonFloorGenerator._spawnEnemies` → `getZoneRandomEnemy`), so this needs a dungeon-only roster added to the zone's band, which the Canon Overlay's Disabled Enemies and the CLI's editable set must also read.
 - **Alcove:** the seal is mined, so the reward costs a memory mark. The player chooses when to mine, which is the Anticipate verb.
 
 ### Gray
@@ -141,10 +141,9 @@ Per the rulebook, add a set-dressing scorecard row for U in the Phase 1 commit.
 
 ## Open items for the user (before Phase 3–5)
 - Answered 2026-12-20: Alcove chests hold Bombs or the Onyx Hammer; the dweller trades food for hints; the Cave Pool is shallow; the Ice Golem is reworked, not varied.
-- Cave dweller: its name and glyph, the foods it takes, how a hint is chosen.
-- Sunk find: dropped, or something that lies visible in the shallows?
-- Ice Golem rework: does it keep its red and cyan spawn bands?
-- Do Alcove chests differ by zone, or do Red/Yellow/Cyan change only the seal?
+- Answered 2026-12-20: the dweller is the Troglodyte, hints at random; the sunk find is a Forgotten Memento (to decide); the Ice Golem spawns only in Dungeons and the U room; Alcove chests are the same in every zone, and each zone changes the room's overall design instead.
+- Troglodyte: its glyph, the foods it takes.
+- Forgotten Memento: what it is (planning inbox).
 
 ## Verification
 - `npm run build` runs check:arch, data, frames, warps and canon.
