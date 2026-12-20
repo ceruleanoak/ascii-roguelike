@@ -27,6 +27,7 @@ import { createLightningSpire } from './LightningSpire.js';
 import { pickUnspawnedItem, markItemSpawned } from './spawnedItems.js';
 import { findSafeSpawnPosition } from './safeSpawn.js';
 import { dressYards } from './yardDressing.js';
+import { isUndergroundClearing, isUndergroundLanding } from './undergroundLayout.js';
 
 // Room-generation feature helpers extracted from RoomGenerator (arch budget).
 // Each takes the generator instance (`gen`) for its placement utilities.
@@ -212,9 +213,10 @@ export function generateYellowWaterTemplate(gen, room, forced = null) {
 }
 
 /**
- * The plane-1 cells just inside each cave entrance (^ row 4, v row 25,
- * > col 25, < col 4; three cells each) shared by underground and the bat
- * belfry — where the player lands on crossing an entrance. The clearings stop
+ * The bat belfry's plane-1 cells just inside each cave entrance (^ row 4,
+ * v row 25, > col 25, < col 4; three cells each): where the player lands on
+ * crossing an entrance. The U room's Ramps move per visit, so it carries its
+ * own landings (undergroundLayout.js isUndergroundLanding). The clearings stop
  * at the entrance row, so without this the cell beyond it was ordinary cave:
  * cave walls, glittering rocks, mud, enemies, and sinkhole water could all
  * land there and block an entrance from the cave side. Every placement pass
@@ -1067,10 +1069,9 @@ export function bfsFarthestOpenPath(caveGrid, startCol, startRow, isBlockedExtra
 export function injectSinkholeLake(gen, room) {
   const underground = room.underground;
   if (!underground) return;
-  const { caveGrid, clearings } = underground;
+  const { caveGrid } = underground;
   const COLS = GRID.COLS, ROWS = GRID.ROWS;
-  const isInClearing = (col, row) =>
-    clearings.some(c => col >= c.minCol && col <= c.maxCol && row >= c.minRow && row <= c.maxRow);
+  const isInClearing = (col, row) => isUndergroundClearing(underground, col, row);
   // Glittering Rocks ('5') are scattered through the cave passages before this
   // runs. They give way to the water (lifted off any cell it takes) — left in
   // place, one sat in the river as a boulder. Anything else on the cave plane
@@ -1082,7 +1083,7 @@ export function injectSinkholeLake(gen, room) {
     room.backgroundObjects.some(o => atCell(col, row)(o) && !isGlitteringRock(o));
   const canStampWater = (col, row) =>
     caveGrid[row]?.[col] === 0 && !isInClearing(col, row) &&
-    !isCaveEntranceLanding(col, row) && !occupied(col, row);
+    !isUndergroundLanding(underground, col, row) && !occupied(col, row);
   const stampWater = (col, row) => {
     // Spliced in place: the cave's enemies already hold this array.
     const here = atCell(col, row);

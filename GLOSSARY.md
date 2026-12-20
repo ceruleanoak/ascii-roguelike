@@ -332,6 +332,58 @@ identity, not standard programming terms.
   one-way cross-Zone shortcut rather than a self-contained interior loop. Also not a Burrow
   (an enemy hiding mechanic, not a player-enterable space).
 
+### Underground
+- **Definition:** The U Room. Its surface (plane 0) is an obsidian shelf the player can't cross,
+  except for the four Exit Clearings. Its cave (plane 1) is the only way between them: from each
+  clearing a Ramp leads down, a Gallery runs on to the Hub, and side pockets open off the
+  Galleries as dead ends. The cave holds the glittering rocks, the enemies (resting round the
+  Hub), the secret vein under a hidden trail of false obsidian, and sometimes a Lantern. Every
+  visit is laid out anew. Exits stay locked until the room is cleared.
+- **In code:** `ROOM_TYPES.UNDERGROUND`; geometry from `undergroundLayout.generateUndergroundLayout`
+  (pure), placed by `RoomGenerator.generateUndergroundRoom`; `room.underground` (`clearings`,
+  `clearingKeys`, `landingKeys`, `hub`, `galleries`, `pockets`, `entrances`, `entranceAxis: 'all'`,
+  `caveFogRadius`, `caveGrid`); the vein is `undergroundVein.js`. Spec:
+  `claudedocs/underground-redesign-plan.md`.
+- **Not:** the Bat Belfry (it shares the two-plane cave but keeps the old fixed clearings); a
+  Sinkhole cave (carved under a Grass Room); the Tunnel (`T`, one-axis); an Interior (both planes
+  are live).
+
+### Exit Clearing
+- **Definition:** The open surface ground at one of the Underground's four exits, cut out of the
+  obsidian shelf. Every clearing differs from the others in width (5-9), depth (4-6), offset along its edge and
+  ragged corners. The exit lane always runs through it. Its innermost row carries the Ramp.
+- **In code:** `layout.clearings[]` (`{side, cells, ramp, caps, landing, spawn}`);
+  `isUndergroundClearing(underground, col, row)`. A room's spawn zone for a direction is the
+  `spawn` of the clearing opposite it.
+- **Not:** a letter template's `clearingZone` (its keep-clear area); the Bat Belfry's clearings
+  (fixed 5×4 rectangles).
+
+### Ramp
+- **Definition:** The way down from an Exit Clearing to the Underground's cave, 2-4 cells wide,
+  anywhere along the clearing's innermost row, between two cap rocks. Its glyph points to the
+  surface (`^` north, `v` south, `>` east, `<` west). Crossing it away from the exit takes the
+  player down; crossing it back takes them up. There is one Ramp to a side.
+- **In code:** `clearing.ramp` cells, stamped as `room.underground.entrances` (`{col, row,
+  direction}`, `RAMP_DIRECTION`); the plane flip is `PhysicsSystem.updatePlane` (`entranceAxis
+  'all'`, one gate per direction). The cave cells just inside it are its landing
+  (`clearing.landing`, `isUndergroundLanding`), which nothing is placed on.
+- **Not:** a Tunnel entrance (horizontal/vertical only); a Stair (a Dungeon floor change); the Bat
+  Belfry's entrances, which keep their fixed landings (`roomFeatures.isCaveEntranceLanding`).
+
+### Gallery
+- **Definition:** One of the Underground's four winding passages, from a Ramp's landing to the
+  Hub. Mostly two cells wide, with bulges in places. Its core path is kept clear of anything
+  solid, so every Ramp always reaches every other.
+- **In code:** `layout.galleries[]` (`{side, cells, core}`), carved by a cheapest path over value
+  noise (`windingPath`); rocks and the vein keep off `core`.
+- **Not:** a Drowned Warren Arm (flooded, ends in a pocket); a Dungeon corridor.
+
+### Hub
+- **Definition:** The rough chamber near the middle of the Underground's cave, where its four
+  Galleries meet and its enemies rest.
+- **In code:** `layout.hub` (`{center, cells}`); enemy placement clusters round `hub.center`.
+- **Not:** the Drowned Warren's flooded hub (its surfacing point); REST (the safe hub of a run).
+
 ### Headland
 - **Definition:** The rocky point an Ocean (`O`) Room's coast pushes out into the sea, in the
   north or south third (rolled per Room; the Cove takes the other). An unbroken rampart of

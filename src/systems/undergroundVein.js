@@ -46,21 +46,25 @@ export function placeSecretVein(room, candidates) {
 
 /**
  * Carve a hidden trail of false obsidian through the field: a single-cell-wide
- * path from the nearest clearing's inner edge to the vein. False obsidian
- * renders identically to real obsidian (dark rock, same char) but mines like
- * a normal rock — the route can only be found by mining, never by looking at it.
+ * path from the nearest Exit Clearing to the vein. False obsidian renders
+ * identically to real obsidian (dark rock, same char) but mines like a normal
+ * rock — the route can only be found by mining, never by looking at it.
+ * `clearingCells` are every clearing's cells; the trail starts on the
+ * obsidian cell beside the one nearest the vein.
  */
-export function carveFalseObsidianTrail(room, veinCell) {
-  const clearingEdges = [
-    { col: 15, row: 5 },  // north
-    { col: 15, row: 24 }, // south
-    { col: 24, row: 15 }, // east
-    { col: 5,  row: 15 }  // west
-  ];
-  const nearestEdge = clearingEdges.reduce((best, edge) => {
-    const dist = Math.abs(edge.col - veinCell.col) + Math.abs(edge.row - veinCell.row);
-    return (!best || dist < best.dist) ? { edge, dist } : best;
-  }, null).edge;
+export function carveFalseObsidianTrail(room, veinCell, clearingCells) {
+  const clearingKeys = new Set(clearingCells.map(c => `${c.col},${c.row}`));
+  let nearestEdge = null;
+  let nearestDist = Infinity;
+  for (const { col, row } of clearingCells) {
+    for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const edge = { col: col + dc, row: row + dr };
+      if (clearingKeys.has(`${edge.col},${edge.row}`)) continue;
+      const dist = Math.abs(edge.col - veinCell.col) + Math.abs(edge.row - veinCell.row);
+      if (dist < nearestDist) { nearestDist = dist; nearestEdge = edge; }
+    }
+  }
+  if (!nearestEdge) return;
 
   const trailCells = [];
   let tc = nearestEdge.col, tr = nearestEdge.row;

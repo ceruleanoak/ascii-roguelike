@@ -27,6 +27,7 @@ import { generateRecipeSign, generateSpellSign } from './roomSigns.js';
 import { seedRodChest } from './rodChest.js';
 import { seedMetalPlatform, makeZoneLava, islandLavaFeatures } from './MetalPlatformSystem.js';
 import { placeSecretVein, carveFalseObsidianTrail } from './undergroundVein.js';
+import { generateUndergroundLayout, isUndergroundClearing, isUndergroundLanding, RAMP_GLYPH, RAMP_DIRECTION, OPPOSITE_SIDE } from './undergroundLayout.js';
 
 // Chance a U room leaves a Lantern (♁) on a cave passage, underground only.
 const U_ROOM_LANTERN_CHANCE = 0.25;
@@ -1116,39 +1117,24 @@ export class RoomGenerator {
     const COLS = GRID.COLS; // 30
     const ROWS = GRID.ROWS; // 30
 
-    // ── Define 4 clearings near each exit edge ───────────────────────────────
-    const clearings = [
-      { minCol: 13, maxCol: 17, minRow: 1,  maxRow: 4,  side: 'north' },
-      { minCol: 13, maxCol: 17, minRow: 25, maxRow: 28, side: 'south' },
-      { minCol: 25, maxCol: 28, minRow: 13, maxRow: 17, side: 'east'  },
-      { minCol: 1,  maxCol: 4,  minRow: 13, maxRow: 17, side: 'west'  }
-    ];
+    // ── Layout: Exit Clearings, Ramps, Galleries, Hub, side pockets ──────────
+    // The pure geometry lives in undergroundLayout.js; this method places it.
+    // Every clearing has its own width, depth and offset, every Ramp its own
+    // width and position along the clearing's inner row.
+    const layout = generateUndergroundLayout();
+    const { clearings, caveGrid } = layout;
+    const underground = { clearingKeys: layout.clearingKeys, landingKeys: layout.landingKeys };
+    const isInClearing = (col, row) => isUndergroundClearing(underground, col, row);
 
-    const isInClearing = (col, row) =>
-      clearings.some(c => col >= c.minCol && col <= c.maxCol && row >= c.minRow && row <= c.maxRow);
-
-    // ── Fill plane 0 with an organic rock wall outside the clearings ─────────
-    // The surface is impassable except for the 4 exit clearings; the player
-    // must descend via a cave entrance (^v<>) to plane 1 to traverse between
-    // clearings. Solid bg objects default to plane 0 only (no tunnelWall flag),
-    // so they don't interfere with cave navigation.
-    //
-    // We mix rock / boulder / crystal chars for visual variety. Positions are
-    // grid-aligned (no sub-cell jitter) — earlier jitter caused rocks adjacent
-    // to clearings to bleed their hitboxes into the clearing, trapping the
-    // player at the moment of plane-1 → plane-0 transition. The south rows
-    // below the entrance row are left clear so the REST exit text isn't
-    // obscured.
-    const isInRestCorridor = (col, row) =>
-      row >= 26 && col >= 10 && col <= 20;
-
-    // Layer 0 (surface) is entirely obsidian — unbreakable rock, dark rendering.
-    // A hidden trail of ordinary breakable rock is carved later (after the
-    // secret vein position is chosen) so the only way through is finding it.
+    // Layer 0 (surface) is obsidian everywhere outside the clearings:
+    // unbreakable rock, dark rendering. A hidden trail of ordinary breakable
+    // rock is carved later (after the secret vein position is chosen) so the
+    // only way through is finding it. Positions are grid-aligned (no sub-cell
+    // jitter): jitter once bled rock hitboxes into a clearing and trapped the
+    // player at the moment of the plane-1 → plane-0 transition.
     for (let r = 1; r < ROWS - 1; r++) {
       for (let c = 1; c < COLS - 1; c++) {
         if (isInClearing(c, r)) continue;
-        if (isInRestCorridor(c, r)) continue;
         const obj = new BackgroundObject(
           '0',
           c * GRID.CELL_SIZE,
@@ -1164,89 +1150,29 @@ export class RoomGenerator {
       }
     }
 
-    // Clearings plus the cave-side landing cell of every entrance — forced
-    // open and kept out of every placement pass below.
-    const isReserved = (col, row) => isInClearing(col, row) || isCaveEntranceLanding(col, row);
+    // Clearings plus the cave-side landing of every Ramp: kept out of every
+    // placement pass below.
+    const isReserved = (col, row) => isInClearing(col, row) || isUndergroundLanding(underground, col, row);
 
-    // ── Cellular automata cave generation ────────────────────────────────────
-    // caveGrid[row][col] = 1 → wall, 0 → passage. Shared with the bat belfry
-    // via cellularCaveGrid.
-    const caveGrid = cellularCaveGrid(COLS, ROWS, isReserved);
-
-    // ── Carve corridors from center to each clearing entrance ────────────────
-    const centerCol = Math.floor(COLS / 2);
-    const centerRow = Math.floor(ROWS / 2);
-
-    const carvePath = (fromCol, fromRow, toCol, toRow) => {
-      // Manhattan path: first horizontal, then vertical, 2-cell wide
-      let c = fromCol, r = fromRow;
-      while (c !== toCol) {
-        const step = c < toCol ? 1 : -1;
-        caveGrid[r][c] = 0;
-        if (r + 1 < ROWS - 1) caveGrid[r + 1][c] = 0;
-        c += step;
-      }
-      while (r !== toRow) {
-        const step = r < toRow ? 1 : -1;
-        caveGrid[r][c] = 0;
-        if (c + 1 < COLS - 1) caveGrid[r][c + 1] = 0;
-        r += step;
-      }
-    };
-
-    // Target midpoint of inner edge of each clearing
-    carvePath(centerCol, centerRow, 15, 5);  // to north clearing inner edge
-    carvePath(centerCol, centerRow, 15, 24); // to south clearing inner edge
-    carvePath(centerCol, centerRow, 24, 15); // to east clearing inner edge
-    carvePath(centerCol, centerRow, 5, 15);  // to west clearing inner edge
-
-    // ── Entrance markers at clearing inner edges ─────────────────────────────
+    // ── Ramps (^v<>) on each clearing's inner row ────────────────────────────
+    // PhysicsSystem.updatePlane groups a side's Ramp cells into one gate, so a
+    // Ramp of any width flips the plane as long as it is one contiguous run.
     const entranceData = [];
-
-    // North: entrance at row 4, player moves DOWN to enter cave
-    for (let c = 14; c <= 16; c++) {
-      const obj = new BackgroundObject('^', c * GRID.CELL_SIZE, 4 * GRID.CELL_SIZE);
-      obj.alwaysRender = true;
-      room.backgroundObjects.push(obj);
-      entranceData.push({ col: c, row: 4, direction: 'up' });
-    }
-    // South: entrance at row 25, player moves UP to enter cave
-    for (let c = 14; c <= 16; c++) {
-      const obj = new BackgroundObject('v', c * GRID.CELL_SIZE, 25 * GRID.CELL_SIZE);
-      obj.alwaysRender = true;
-      room.backgroundObjects.push(obj);
-      entranceData.push({ col: c, row: 25, direction: 'down' });
-    }
-    // East: entrance at col 25, player moves LEFT to enter cave
-    for (let r = 14; r <= 16; r++) {
-      const obj = new BackgroundObject('>', 25 * GRID.CELL_SIZE, r * GRID.CELL_SIZE);
-      obj.alwaysRender = true;
-      room.backgroundObjects.push(obj);
-      entranceData.push({ col: 25, row: r, direction: 'right' });
-    }
-    // West: entrance at col 4, player moves RIGHT to enter cave
-    for (let r = 14; r <= 16; r++) {
-      const obj = new BackgroundObject('<', 4 * GRID.CELL_SIZE, r * GRID.CELL_SIZE);
-      obj.alwaysRender = true;
-      room.backgroundObjects.push(obj);
-      entranceData.push({ col: 4, row: r, direction: 'left' });
-    }
-
-    // ── Cap rocks flanking each entrance row ─────────────────────────────────
-    // Mirrors the T-room pattern: surface-plane rocks on either end of the
-    // entrance opening so the player can only enter head-on, not by sliding
-    // sideways from an adjacent clearing cell. Pattern: 0 ^ ^ ^ 0 (etc.)
-    const capPositions = [
-      { col: 13, row: 4 },  { col: 17, row: 4 },   // flanks of north (^^^)
-      { col: 13, row: 25 }, { col: 17, row: 25 },  // flanks of south (vvv)
-      { col: 25, row: 13 }, { col: 25, row: 17 },  // flanks of east (>>>)
-      { col: 4,  row: 13 }, { col: 4,  row: 17 }   // flanks of west (<<<)
-    ];
-    for (const { col, row } of capPositions) {
-      const cap = new BackgroundObject('0', col * GRID.CELL_SIZE, row * GRID.CELL_SIZE);
-      cap.indestructible = true;
-      cap.surfaceOnly = true; // hide when player descends into the cave
-      room.backgroundObjects.push(cap);
+    for (const clearing of clearings) {
+      for (const { col, row } of clearing.ramp) {
+        const obj = new BackgroundObject(RAMP_GLYPH[clearing.side], col * GRID.CELL_SIZE, row * GRID.CELL_SIZE);
+        obj.alwaysRender = true;
+        room.backgroundObjects.push(obj);
+        entranceData.push({ col, row, direction: RAMP_DIRECTION[clearing.side] });
+      }
+      // Cap rocks flank each Ramp, mirroring the T-room pattern: the player can
+      // only take a Ramp head-on, not by sliding sideways from the clearing.
+      for (const { col, row } of clearing.caps) {
+        const cap = new BackgroundObject('0', col * GRID.CELL_SIZE, row * GRID.CELL_SIZE);
+        cap.indestructible = true;
+        cap.surfaceOnly = true; // hide when player descends into the cave
+        room.backgroundObjects.push(cap);
+      }
     }
 
     // ── Place cave wall bg objects on cave cells ──────────────────────────────
@@ -1269,7 +1195,13 @@ export class RoomGenerator {
     }
 
     // ── Place 5-10 glittering rocks in cave passages ──────────────────────────
+    // A Gallery's core path is its guaranteed way through (it runs from a
+    // Ramp's landing to the Hub), so nothing solid is placed on it: shuffled
+    // core cells go last, after every other passage cell.
+    const coreKeys = new Set(layout.galleries.flatMap(g => g.core.map(c => `${c.col},${c.row}`)));
+    const onCore = cell => coreKeys.has(`${cell.col},${cell.row}`);
     this._shuffleArray(passageCells);
+    passageCells.sort((a, b) => onCore(a) - onCore(b));
     const rockCount = this.randInt(5, 10);
     let rocksPlaced = 0;
     for (const cell of passageCells) {
@@ -1306,8 +1238,8 @@ export class RoomGenerator {
     }
 
     // ── Spawn enemies in cave with plane 1 + rest state ───────────────────────
-    // Centralize spawns near the cave center (15, 15) so enemies cluster in the
-    // middle rather than ambushing the player at the corridor mouths.
+    // Centralize spawns round the Hub so enemies cluster in the middle rather
+    // than ambushing the player at the Gallery mouths.
     // Count scales with depth (same shape as generateCombatRoom's depth scaling)
     // rather than a flat 3-6: the cave's vision impairment already makes early
     // Underground visits hard, so a low-depth U room shouldn't also throw a
@@ -1319,9 +1251,10 @@ export class RoomGenerator {
     let spawned = 0;
     const CENTER_RADIUS = 5;
     const remainingPassage = passageCells.slice(rockCount);
+    const hubCenter = layout.hub.center;
     const centralCells = remainingPassage.filter(cell =>
-      Math.abs(cell.col - centerCol) <= CENTER_RADIUS &&
-      Math.abs(cell.row - centerRow) <= CENTER_RADIUS
+      Math.abs(cell.col - hubCenter.col) <= CENTER_RADIUS &&
+      Math.abs(cell.row - hubCenter.row) <= CENTER_RADIUS
     );
     // Fallback to all remaining passage cells if not enough cluster around center
     const enemyCandidates = centralCells.length >= enemyCount
@@ -1354,19 +1287,21 @@ export class RoomGenerator {
     const hasPickaxe = ownsPickaxe(this.game?.player?.quickSlots) ||
       ownsPickaxe(inv?.itemChest) || ownsPickaxe(inv?.pendingChestDeposits);
     if (!hasPickaxe) {
+      // Off the border row and off the Ramp row (its Ramp and caps).
       const pickaxeClearing = clearings[Math.floor(Math.random() * clearings.length)];
-      const pickCol = this.randInt(pickaxeClearing.minCol + 1, pickaxeClearing.maxCol - 1);
-      const pickRow = this.randInt(pickaxeClearing.minRow + 1, pickaxeClearing.maxRow - 1);
-      const pickaxe = new Item('⛏', pickCol * GRID.CELL_SIZE, pickRow * GRID.CELL_SIZE);
-      room.items.push(pickaxe);
+      const rampRow = new Set([...pickaxeClearing.ramp, ...pickaxeClearing.caps].map(c => `${c.col},${c.row}`));
+      const pickCells = pickaxeClearing.cells.filter(c =>
+        c.col > 1 && c.row > 1 && c.col < COLS - 2 && c.row < ROWS - 2 && !rampRow.has(`${c.col},${c.row}`));
+      const cell = pickCells[Math.floor(Math.random() * pickCells.length)];
+      if (cell) room.items.push(new Item('⛏', cell.col * GRID.CELL_SIZE, cell.row * GRID.CELL_SIZE));
     }
 
     // ── Place 1 secret vein pair + its hidden false-obsidian trail ────────────
     // (undergroundVein.js). Candidates are the passage cells not used by
     // glittering rocks or enemies.
-    const veinCandidates = passageCells.slice(rockCount + enemyCount);
+    const veinCandidates = passageCells.slice(rockCount + enemyCount).filter(cell => !onCore(cell));
     const veinCell = placeSecretVein(room, veinCandidates);
-    if (veinCell) carveFalseObsidianTrail(room, veinCell);
+    if (veinCell) carveFalseObsidianTrail(room, veinCell, clearings.flatMap(c => c.cells));
 
     // ── One U room in four leaves a Lantern down in the caves ────────────────
     // Plane 1 only: it lies on a passage cell no glittering rock or enemy
@@ -1384,23 +1319,33 @@ export class RoomGenerator {
     // ── Store underground metadata ────────────────────────────────────────────
     room.underground = {
       clearings,
+      clearingKeys: layout.clearingKeys,
+      landingKeys: layout.landingKeys,
+      hub: layout.hub,
+      galleries: layout.galleries,
+      pockets: layout.pockets,
       entrances: entranceData,
       entranceAxis: 'all',
       caveFogRadius: 5,
       caveGrid
     };
 
-    // ── Declare per-direction spawn zones (center of each clearing) ─────────
+    // ── Declare per-direction spawn zones ───────────────────────────────────
     // Any system (enterExploreState, debug warps, future warp items) should
-    // use these instead of generic edge-based defaults — entering from a side
-    // lands the player in the opposite clearing; warps drop them at south.
+    // use these instead of generic edge-based defaults. Entering from a side
+    // lands the player on the exit lane of the opposite clearing; warps drop
+    // them in the south one.
     const C = GRID.CELL_SIZE;
+    const spawnOf = side => {
+      const { col, row } = clearings.find(c => c.side === side).spawn;
+      return { x: col * C, y: row * C };
+    };
     room.spawnZones = {
-      north:   { x: 15 * C, y: 25 * C }, // entering from north → south clearing
-      south:   { x: 15 * C, y:  3 * C }, // entering from south → north clearing
-      east:    { x:  3 * C, y: 15 * C }, // entering from east  → west clearing
-      west:    { x: 25 * C, y: 15 * C }, // entering from west  → east clearing
-      default: { x: 15 * C, y: 25 * C }, // warp / no direction → south clearing
+      north:   spawnOf(OPPOSITE_SIDE.north),
+      south:   spawnOf(OPPOSITE_SIDE.south),
+      east:    spawnOf(OPPOSITE_SIDE.east),
+      west:    spawnOf(OPPOSITE_SIDE.west),
+      default: spawnOf('south'),
     };
 
     // Sinkhole shortcut: force a guaranteed lake + river trail + arrival spawn

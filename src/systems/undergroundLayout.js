@@ -1,0 +1,408 @@
+import { GRID } from '../game/GameConfig.js';
+
+/**
+ * Underground (U room) layout: the pure geometry of the two planes. No game
+ * state and no entities. RoomGenerator.generateUndergroundRoom stamps the
+ * result onto the Room. See GLOSSARY.md "Underground", "Exit Clearing",
+ * "Ramp", "Gallery", "Hub".
+ *
+ * Surface (plane 0): one Exit Clearing at each of the four exits, each its own
+ * width, depth and offset along its edge, with ragged corners. Everything else
+ * is the obsidian shelf. Each clearing's innermost row carries that side's
+ * Ramp (2-4 cells, anywhere along the row) between two cap rocks.
+ *
+ * Cave (plane 1): solid rock, carved. A Gallery winds from each Ramp's landing
+ * to the Hub, a rough chamber near the middle; side pockets bud off the
+ * Galleries as dead ends. The cave keeps a one-cell rock rind round every
+ * clearing, so the only way between the planes is a Ramp.
+ *
+ * Coordinates are grid cells inside the room border (1..COLS-2 / 1..ROWS-2).
+ * Each side is built in edge-local terms: `a` runs along the edge, `d` is the
+ * depth in from it (d = 1 is the row beside the border).
+ */
+
+const COLS = GRID.COLS;
+const ROWS = GRID.ROWS;
+const MID = Math.floor(COLS / 2); // the exit lane's column (north/south) or row (east/west)
+
+export const SIDES = ['north', 'south', 'east', 'west'];
+
+// Which way each side's Ramp glyph points: away from the cave, toward the
+// surface. PhysicsSystem.updatePlane reads it (entranceAxis 'all').
+export const RAMP_DIRECTION = { north: 'up', south: 'down', east: 'right', west: 'left' };
+export const RAMP_GLYPH = { north: '^', south: 'v', east: '>', west: '<' };
+export const OPPOSITE_SIDE = { north: 'south', south: 'north', east: 'west', west: 'east' };
+
+// A clearing spans CLEARING_WIDTH cells along its edge (the exit lane always
+// inside it) and CLEARING_DEPTH in. Depth starts at 4 so the Ramp row sits
+// past the exit lane (ExitSystem EXIT_LANE_CELLS = 3): crossing a Ramp never
+// walks the player out of the room.
+const CLEARING_WIDTH = { min: 5, max: 9 };
+const CLEARING_DEPTH = { min: 4, max: 6 };
+// Ramp width. The player's hitbox is a whole cell, so a one-cell Ramp between
+// two solid caps would only pass a body lined up to the pixel.
+const RAMP_WIDTH = { min: 2, max: 4 };
+// The REST corridor: the south rows beside the border stay open across these
+// columns so the south exit's REST signage is never buried in obsidian.
+const REST_CORRIDOR = { minA: 10, maxA: 20, maxD: 3 };
+// Chance each of a clearing's four corners is bitten off (the ragged edge).
+const CORNER_BITE_CHANCE = 0.5;
+
+const HUB_RADIUS = { min: 2.8, max: 3.8 };
+const HUB_JITTER = 2; // cells the Hub's centre may stray from the middle
+const POCKET_COUNT = { min: 2, max: 4 };
+const POCKET_STUB = { min: 2, max: 3 };
+const POCKET_RADIUS = { min: 1.2, max: 1.9 };
+// How much a Gallery wanders: per-cell path cost is 1 + noise * this, over
+// coarse value noise (one random value per NOISE_CELL block, blended), so a
+// Gallery takes long bends round the dear ground. 0 is a straight run.
+const GALLERY_WANDER = 14;
+const NOISE_CELL = 5;
+// Per Gallery cell: chance it widens to two cells (the neighbour across the
+// path), and chance it bulges to three.
+const GALLERY_WIDEN_CHANCE = 0.85;
+const GALLERY_BULGE_CHANCE = 0.15;
+const LAYOUT_ATTEMPTS = 20;
+
+const rand = (lo, hi) => lo + Math.random() * (hi - lo);
+const randInt = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+const key = (col, row) => `${col},${row}`;
+const inBounds = (col, row) => col >= 1 && row >= 1 && col <= COLS - 2 && row <= ROWS - 2;
+
+// Edge-local (a, d) → grid cell, per side.
+function toCell(side, a, d) {
+  switch (side) {
+    case 'north': return { col: a, row: d };
+    case 'south': return { col: a, row: ROWS - 1 - d };
+    case 'west':  return { col: d, row: a };
+    case 'east':  return { col: COLS - 1 - d, row: a };
+  }
+  return null;
+}
+
+/**
+ * One side's Exit Clearing and Ramp. Returns { side, cells, ramp, caps,
+ * landing, spawn }, all grid cells.
+ */
+function buildClearing(side) {
+  const rampWidth = randInt(RAMP_WIDTH.min, RAMP_WIDTH.max);
+  const width = randInt(Math.max(CLEARING_WIDTH.min, rampWidth + 2), CLEARING_WIDTH.max);
+  const depth = randInt(CLEARING_DEPTH.min, CLEARING_DEPTH.max);
+  // Offset along the edge: the span may sit anywhere that keeps the exit lane
+  // (a = MID) at least one cell in from either end.
+  const a0 = randInt(MID - width + 2, MID - 1);
+  const a1 = a0 + width - 1;
+
+  // The Ramp's two caps and the cells between them sit on the innermost row.
+  const capLeft = randInt(a0, a1 - rampWidth - 1);
+  const rampAs = [];
+  for (let i = 1; i <= rampWidth; i++) rampAs.push(capLeft + i);
+  const capRight = capLeft + rampWidth + 1;
+
+  // Cells no corner bite may take: the exit lane, the Ramp row's caps and Ramp,
+  // and the row in front of the Ramp (its approach).
+  const keep = new Set();
+  for (let d = 1; d <= depth; d++) keep.add(key(MID, d));
+  for (let a = capLeft; a <= capRight; a++) { keep.add(key(a, depth)); keep.add(key(a, depth - 1)); }
+
+  const local = new Set();
+  for (let a = a0; a <= a1; a++) for (let d = 1; d <= depth; d++) local.add(key(a, d));
+
+  // Bite each corner: a short run off its end column, one or two cells deep.
+  for (const [a, dStart, dStep] of [[a0, 1, 1], [a1, 1, 1], [a0, depth, -1], [a1, depth, -1]]) {
+    if (Math.random() >= CORNER_BITE_CHANCE) continue;
+    const bite = randInt(1, 2);
+    for (let i = 0; i < bite; i++) {
+      const d = dStart + i * dStep;
+      if (!keep.has(key(a, d))) local.delete(key(a, d));
+    }
+  }
+
+  if (side === 'south') {
+    for (let a = REST_CORRIDOR.minA; a <= REST_CORRIDOR.maxA; a++) {
+      for (let d = 1; d <= REST_CORRIDOR.maxD; d++) local.add(key(a, d));
+    }
+  }
+
+  const cells = [...local].map(k => {
+    const [a, d] = k.split(',').map(Number);
+    return toCell(side, a, d);
+  });
+  return {
+    side,
+    cells,
+    ramp: rampAs.map(a => toCell(side, a, depth)),
+    caps: [toCell(side, capLeft, depth), toCell(side, capRight, depth)],
+    landing: rampAs.map(a => toCell(side, a, depth + 1)),
+    // Where a player arriving from the opposite exit lands: on the exit
+    // lane, three cells in (the same spot the fixed layout used).
+    spawn: toCell(side, MID, 3),
+    // Edge-local metrics, kept for the layout check and later placers.
+    width, depth, rampWidth,
+  };
+}
+
+// Cheapest path over allowed cells with a random per-cell cost (Dijkstra on a
+// 28×28 grid), so the result winds rather than running straight. Returns the
+// cells from start to goal inclusive, or null when the goal can't be reached.
+function windingPath(start, goal, allowed, noise) {
+  const dist = new Map([[key(start.col, start.row), 0]]);
+  const prev = new Map();
+  const open = [{ ...start, cost: 0 }];
+  const goalKey = key(goal.col, goal.row);
+  while (open.length > 0) {
+    let best = 0;
+    for (let i = 1; i < open.length; i++) if (open[i].cost < open[best].cost) best = i;
+    const cur = open.splice(best, 1)[0];
+    const curKey = key(cur.col, cur.row);
+    if (cur.cost > dist.get(curKey)) continue;
+    if (curKey === goalKey) break;
+    for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const col = cur.col + dc, row = cur.row + dr;
+      if (!allowed(col, row)) continue;
+      const k = key(col, row);
+      const cost = cur.cost + 1 + noise[row][col] * GALLERY_WANDER;
+      if (cost < (dist.get(k) ?? Infinity)) {
+        dist.set(k, cost);
+        prev.set(k, curKey);
+        open.push({ col, row, cost });
+      }
+    }
+  }
+  if (!dist.has(goalKey)) return null;
+  const path = [];
+  for (let k = goalKey; k; k = prev.get(k)) {
+    const [col, row] = k.split(',').map(Number);
+    path.unshift({ col, row });
+    if (k === key(start.col, start.row)) break;
+  }
+  return path;
+}
+
+function reachableFrom(grid, start) {
+  const seen = new Set([key(start.col, start.row)]);
+  const queue = [start];
+  while (queue.length > 0) {
+    const { col, row } = queue.shift();
+    for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const c = col + dc, r = row + dr;
+      const k = key(c, r);
+      if (!seen.has(k) && grid[r]?.[c] === 0) { seen.add(k); queue.push({ col: c, row: r }); }
+    }
+  }
+  return seen;
+}
+
+function buildLayout() {
+  const clearings = SIDES.map(buildClearing);
+  const clearingKeys = new Set();
+  for (const c of clearings) for (const cell of c.cells) clearingKeys.add(key(cell.col, cell.row));
+  const landingKeys = new Set();
+  for (const c of clearings) for (const cell of c.landing) landingKeys.add(key(cell.col, cell.row));
+
+  // The rock rind: every cell beside a clearing stays rock on plane 1, except
+  // a Ramp's own landing, so the cave reaches the surface only by a Ramp.
+  const rind = new Set();
+  for (const k of clearingKeys) {
+    const [col, row] = k.split(',').map(Number);
+    for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const nk = key(col + dc, row + dr);
+      if (!clearingKeys.has(nk) && !landingKeys.has(nk)) rind.add(nk);
+    }
+  }
+  const carvable = (col, row) =>
+    inBounds(col, row) && !clearingKeys.has(key(col, row)) && !rind.has(key(col, row));
+
+  // caveGrid[row][col]: 1 = rock, 0 = open. Clearings are open on both
+  // planes, as they always were; the rind is what seals them from the cave.
+  const caveGrid = Array.from({ length: ROWS }, () => Array(COLS).fill(1));
+  const open = (col, row) => { caveGrid[row][col] = 0; };
+  for (const k of clearingKeys) { const [c, r] = k.split(',').map(Number); open(c, r); }
+  for (const k of landingKeys) { const [c, r] = k.split(',').map(Number); open(c, r); }
+
+  // ── Hub ────────────────────────────────────────────────────────────────────
+  const hubCenter = { col: MID + randInt(-HUB_JITTER, HUB_JITTER), row: MID + randInt(-HUB_JITTER, HUB_JITTER) };
+  const hubRadius = rand(HUB_RADIUS.min, HUB_RADIUS.max);
+  const hub = [];
+  const r = Math.ceil(hubRadius) + 1;
+  for (let dr = -r; dr <= r; dr++) {
+    for (let dc = -r; dc <= r; dc++) {
+      // A jittered radius per cell gives the chamber a rough wall.
+      if (Math.hypot(dc, dr) > hubRadius + rand(-0.6, 0.6)) continue;
+      const col = hubCenter.col + dc, row = hubCenter.row + dr;
+      if (!carvable(col, row)) continue;
+      open(col, row);
+      hub.push({ col, row });
+    }
+  }
+  if (!carvable(hubCenter.col, hubCenter.row)) return null;
+
+  // ── Galleries ──────────────────────────────────────────────────────────────
+  // Value noise: a random value at every NOISE_CELL lattice point, blended
+  // between them, so whole stretches of rock are dear or cheap and a Gallery
+  // takes long bends rather than a staircase.
+  const lattice = Array.from({ length: Math.ceil(ROWS / NOISE_CELL) + 2 },
+    () => Array.from({ length: Math.ceil(COLS / NOISE_CELL) + 2 }, () => Math.random()));
+  const smooth = t => t * t * (3 - 2 * t);
+  const noise = Array.from({ length: ROWS }, (_, row) => Array.from({ length: COLS }, (_, col) => {
+    const gx = col / NOISE_CELL, gy = row / NOISE_CELL;
+    const x0 = Math.floor(gx), y0 = Math.floor(gy);
+    const tx = smooth(gx - x0), ty = smooth(gy - y0);
+    const top = lattice[y0][x0] * (1 - tx) + lattice[y0][x0 + 1] * tx;
+    const bottom = lattice[y0 + 1][x0] * (1 - tx) + lattice[y0 + 1][x0 + 1] * tx;
+    return top * (1 - ty) + bottom * ty;
+  }));
+  const galleries = [];
+  // The Gallery's core cells are never closed by any later pass.
+  const core = new Set();
+  for (const clearing of clearings) {
+    const start = clearing.landing[Math.floor(clearing.landing.length / 2)];
+    const path = windingPath(start, hubCenter, (col, row) =>
+      carvable(col, row) || landingKeys.has(key(col, row)), noise);
+    if (!path) return null;
+    const cells = [];
+    // The side a Gallery widens to drifts slowly, so its wall reads as one
+    // ragged edge rather than a zigzag.
+    let widenSide = Math.random() < 0.5 ? 1 : -1;
+    path.forEach((cell, i) => {
+      open(cell.col, cell.row);
+      core.add(key(cell.col, cell.row));
+      cells.push(cell);
+      if (Math.random() < 0.15) widenSide = -widenSide;
+      // Across the path: perpendicular to the step that reached this cell.
+      const prev = path[i - 1] ?? path[i + 1] ?? cell;
+      const stepCol = cell.col - prev.col, stepRow = cell.row - prev.row;
+      const across = stepCol !== 0 ? [0, 1] : [1, 0];
+      const reach = Math.random() < GALLERY_BULGE_CHANCE ? [widenSide, -widenSide]
+        : Math.random() < GALLERY_WIDEN_CHANCE ? [widenSide] : [];
+      for (const sideSign of reach) {
+        const col = cell.col + across[0] * sideSign, row = cell.row + across[1] * sideSign;
+        if (carvable(col, row)) { open(col, row); cells.push({ col, row }); }
+      }
+    });
+    galleries.push({ side: clearing.side, cells, core: path });
+  }
+
+  // ── side pockets ───────────────────────────────────────────────────────────
+  // Dead ends budding off a Gallery: a short stub sideways, then a small
+  // chamber. A pocket may not touch the Hub or another Gallery's opening
+  // directly, so it reads as a place off the way, not part of it.
+  const pockets = [];
+  const pocketTarget = randInt(POCKET_COUNT.min, POCKET_COUNT.max);
+  const hubKeys = new Set(hub.map(c => key(c.col, c.row)));
+  for (let attempt = 0; attempt < 40 && pockets.length < pocketTarget; attempt++) {
+    const gallery = galleries[randInt(0, galleries.length - 1)];
+    // Skip the first few cells (the landing's mouth) and the Hub end.
+    if (gallery.core.length < 8) continue;
+    const from = gallery.core[randInt(3, gallery.core.length - 4)];
+    const [dc, dr] = [[1, 0], [-1, 0], [0, 1], [0, -1]][randInt(0, 3)];
+    const stubLength = randInt(POCKET_STUB.min, POCKET_STUB.max);
+    const stub = [];
+    let ok = true;
+    for (let i = 1; i <= stubLength; i++) {
+      const col = from.col + dc * i, row = from.row + dr * i;
+      if (!carvable(col, row) || hubKeys.has(key(col, row))) { ok = false; break; }
+      stub.push({ col, row });
+    }
+    if (!ok || stub.length === 0) continue;
+    // The stub must break new rock past its first cell, or it is no dead end.
+    if (stub.slice(1).some(c => caveGrid[c.row][c.col] === 0)) continue;
+    const end = stub[stub.length - 1];
+    const radius = rand(POCKET_RADIUS.min, POCKET_RADIUS.max);
+    const chamber = [];
+    const pr = Math.ceil(radius);
+    for (let y = -pr; y <= pr; y++) for (let x = -pr; x <= pr; x++) {
+      if (Math.hypot(x, y) > radius) continue;
+      const col = end.col + x + dc, row = end.row + y + dr;
+      if (!carvable(col, row) || hubKeys.has(key(col, row))) continue;
+      if (caveGrid[row][col] === 0 && !stub.some(s => s.col === col && s.row === row)) continue;
+      chamber.push({ col, row });
+    }
+    if (chamber.length < 3) continue;
+    for (const c of [...stub, ...chamber]) open(c.col, c.row);
+    pockets.push({
+      center: { col: end.col + dc, row: end.row + dr },
+      cells: chamber,
+      stub,
+      gallerySide: gallery.side,
+    });
+  }
+
+  // ── Smoothing ──────────────────────────────────────────────────────────────
+  // One pass that rounds the walls: rock with five or more open neighbours
+  // opens (a carvable cell only), and an open nub with a single open
+  // neighbour fills, unless it is Gallery core, a landing, a clearing or a
+  // pocket cell.
+  const pocketKeys = new Set();
+  for (const p of pockets) for (const c of [...p.cells, ...p.stub]) pocketKeys.add(key(c.col, c.row));
+  const next = caveGrid.map(row => [...row]);
+  for (let row = 1; row < ROWS - 1; row++) {
+    for (let col = 1; col < COLS - 1; col++) {
+      let openCount = 0;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        if ((dr || dc) && caveGrid[row + dr][col + dc] === 0) openCount++;
+      }
+      const k = key(col, row);
+      if (caveGrid[row][col] === 1 && openCount >= 5 && carvable(col, row)) next[row][col] = 0;
+      else if (caveGrid[row][col] === 0 && openCount <= 1 && !core.has(k) &&
+               !landingKeys.has(k) && !clearingKeys.has(k) && !pocketKeys.has(k)) next[row][col] = 1;
+    }
+  }
+  for (let row = 0; row < ROWS; row++) caveGrid[row] = next[row];
+
+  return {
+    clearings, clearingKeys, landingKeys, caveGrid,
+    hub: { center: hubCenter, cells: hub.filter(c => caveGrid[c.row][c.col] === 0) },
+    galleries, pockets,
+  };
+}
+
+/**
+ * Check a layout's promises (also run over many rooms by the layout check):
+ * every landing reaches every other on plane 1, the Hub is reached, and no
+ * landing is rock. Returns a list of failures; empty means sound.
+ */
+export function validateUndergroundLayout(layout) {
+  const failures = [];
+  const landings = layout.clearings.flatMap(c => c.landing);
+  for (const l of landings) if (layout.caveGrid[l.row][l.col] !== 0) failures.push(`landing ${l.col},${l.row} is rock`);
+  // Plane-1 walk: clearings are left out, so a path through one doesn't count.
+  const caveOnly = layout.caveGrid.map((row, r) => row.map((v, c) =>
+    (v === 0 && !layout.clearingKeys.has(key(c, r))) ? 0 : 1));
+  const seen = reachableFrom(caveOnly, landings[0]);
+  for (const l of landings) if (!seen.has(key(l.col, l.row))) failures.push(`landing ${l.col},${l.row} cut off`);
+  const hc = layout.hub.center;
+  if (!seen.has(key(hc.col, hc.row))) failures.push('hub cut off');
+  for (const p of layout.pockets) {
+    if (!seen.has(key(p.center.col, p.center.row))) failures.push(`pocket ${p.center.col},${p.center.row} cut off`);
+  }
+  return failures;
+}
+
+/**
+ * Generate a U room's layout, rerolling until it validates. The fallback is
+ * the last attempt with its Galleries' straight Manhattan cores, which
+ * cannot fail to connect; in practice the first attempt or two pass.
+ */
+export function generateUndergroundLayout() {
+  for (let i = 0; i < LAYOUT_ATTEMPTS; i++) {
+    const layout = buildLayout();
+    if (layout && validateUndergroundLayout(layout).length === 0) return layout;
+  }
+  // GALLERY_WANDER is a constant, so the reroll budget ran out on bad luck
+  // alone. Keep rolling: buildLayout only fails when a corner bite or Hub
+  // jitter boxed a Gallery in, which the next roll redraws.
+  let layout = null;
+  while (!layout || validateUndergroundLayout(layout).length > 0) layout = buildLayout();
+  return layout;
+}
+
+/** Is this cell part of an Exit Clearing of the room's Underground? */
+export function isUndergroundClearing(underground, col, row) {
+  return !!underground?.clearingKeys?.has(key(col, row));
+}
+
+/** Is this cell a Ramp's landing (the cave-side cell just inside it)? */
+export function isUndergroundLanding(underground, col, row) {
+  return !!underground?.landingKeys?.has(key(col, row));
+}
