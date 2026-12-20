@@ -109,9 +109,9 @@ No augment. U in gray keeps the Green base under gray mist rules. Confirm this d
 
 ## Phasing (one commit each, `npm run build` green before each)
 1. Layout generator and placer refactor: asymmetric clearings, variable ramps, structured cave, all existing contents preserved. Data-driven landings, trail and spawn zones.
-2. Surface tells. Barricade fit, removing the exemption (#602).
-3. Cave water and the sunk find.
-4. Sealed Alcove (Green) with chests. Vein moved in.
+2. Barricade fit, removing the exemption (#602). Shipped 2026-12-20. The surface tells moved to the phases they point to: a tell over nothing would mislead.
+3. Cave water and the sunk find, and the damp-patch tell over the Cave Pool.
+4. Sealed Alcove (Green) with chests, and the cracks tell over it. Vein moved in.
 5. Cave dweller (after the user ratifies its name and trade).
 6. Red: plane-1 boulders, then cave-ins (telegraph, damage, reshape with BFS guard, boulder drop), then the empowered-boulder seal.
 7. Yellow: Charged Rocks and charged pools, then findable bottles, then the bring-lightning targets and the seal.

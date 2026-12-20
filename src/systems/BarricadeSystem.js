@@ -5,6 +5,7 @@ import { tickTriggers, setTriggerVisual, readTrigger, overlapsCell } from './tri
 import { isExitLetterTile } from './ExitSystem.js';
 import { createBurstParticles } from './WorldEffectsSystem.js';
 import { isCellProtected } from './roomFeatures.js';
+import { isUndergroundClearing, isRampClearance } from './undergroundLayout.js';
 import { createPushRock } from './PushRock.js';
 import { createWatcherEye, eyeClouds } from './WatcherEye.js';
 import { markDeepLava } from './DeepLava.js';
@@ -114,11 +115,10 @@ export class BarricadeSystem {
     // the whole ask. Whatever the run is carrying, the bridge is the answer.
     if (room.type === ROOM_TYPES.RIDGE) return;
 
-    // The Underground's exits are shallow clearings cut into obsidian, with no
-    // room for a plug and its triggers, and the obsidian isn't structural to
-    // _fits, so a plug carved through the surface wall. Exempt until the U room
-    // is redesigned with Barricade clearance (bug #602).
-    if (room.underground) return;
+    // A cave without Exit Clearings (the Bat Belfry, a Sinkhole cave) has no
+    // surface floor mapped out for a plug to stand on. The U room has: there
+    // _isStructureCell keeps a Barricade inside its clearings.
+    if (room.underground && !room.underground.clearingKeys) return;
 
     // An insisted direction takes that exit and outranks any roll: a way out
     // the run keeps choosing is answered whether or not the room felt like it.
@@ -185,6 +185,10 @@ export class BarricadeSystem {
           ...(descriptor.rollables || [])]
         .map(spec => laneCell(direction, spec.depth, spec.across))
     ];
+    // A Foot Race needs a run. The Race Flag lands on the floor walked from the
+    // player, and in an Underground that floor is one Exit Clearing: a few cells
+    // of finish line, a race that asks nothing.
+    if (descriptor.shape === 'footrace' && room.underground?.clearingKeys) return false;
     return cells.every(({ col, row }) => !this._isStructureCell(room, col, row));
   }
 
@@ -192,8 +196,16 @@ export class BarricadeSystem {
   // scattered across it: off the grid, walled in the collision map, inside a
   // structure's protected region, or holding one of its structural objects.
   // Scatter (grass, rocks, bushes) doesn't count — _clearCell sweeps that.
+  //
+  // In the Underground the surface floor is only its Exit Clearings: every
+  // other cell is obsidian over the cave, and a Barricade is a plane-0 thing.
+  // Inside a clearing, the Ramp, its caps and the row it is taken from stay
+  // clear, so a plug or a fixture never shuts the way down.
   _isStructureCell(room, col, row) {
     if (col < 0 || col >= GRID.COLS || row < 0 || row >= GRID.ROWS) return true;
+    const underground = room.underground;
+    if (underground?.clearingKeys &&
+        (!isUndergroundClearing(underground, col, row) || isRampClearance(underground, col, row))) return true;
     if (room.collisionMap?.[row]?.[col]) return true;
     if (isCellProtected(room, col, row)) return true;
     const cs = GRID.CELL_SIZE;

@@ -1287,9 +1287,12 @@ export class RoomGenerator {
     const hasPickaxe = ownsPickaxe(this.game?.player?.quickSlots) ||
       ownsPickaxe(inv?.itemChest) || ownsPickaxe(inv?.pendingChestDeposits);
     if (!hasPickaxe) {
-      // Off the border row and off the Ramp row (its Ramp and caps).
+      // Off the border row, off the Ramp row (its Ramp and caps), and out of
+      // the exit lane's plug footprint, so a Barricade raised there never
+      // walls the pickaxe in.
       const pickaxeClearing = clearings[Math.floor(Math.random() * clearings.length)];
-      const rampRow = new Set([...pickaxeClearing.ramp, ...pickaxeClearing.caps].map(c => `${c.col},${c.row}`));
+      const rampRow = new Set([...pickaxeClearing.ramp, ...pickaxeClearing.caps, ...pickaxeClearing.plugFootprint]
+        .map(c => `${c.col},${c.row}`));
       const pickCells = pickaxeClearing.cells.filter(c =>
         c.col > 1 && c.row > 1 && c.col < COLS - 2 && c.row < ROWS - 2 && !rampRow.has(`${c.col},${c.row}`));
       const cell = pickCells[Math.floor(Math.random() * pickCells.length)];
@@ -1321,6 +1324,7 @@ export class RoomGenerator {
       clearings,
       clearingKeys: layout.clearingKeys,
       landingKeys: layout.landingKeys,
+      rampClearanceKeys: layout.rampClearanceKeys,
       hub: layout.hub,
       galleries: layout.galleries,
       pockets: layout.pockets,

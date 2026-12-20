@@ -351,7 +351,8 @@ identity, not standard programming terms.
 ### Exit Clearing
 - **Definition:** The open surface ground at one of the Underground's four exits, cut out of the
   obsidian shelf. Every clearing differs from the others in width (5-9), depth (4-6), offset along its edge and
-  ragged corners. The exit lane always runs through it. Its innermost row carries the Ramp.
+  ragged corners. The exit lane always runs through it. Its innermost row carries the Ramp. Its
+  lane is always kept whole, three cells across and two deep, so it can hold a Barricade.
 - **In code:** `layout.clearings[]` (`{side, cells, ramp, caps, landing, spawn}`);
   `isUndergroundClearing(underground, col, row)`. A room's spawn zone for a direction is the
   `spawn` of the clearing opposite it.
@@ -3520,7 +3521,9 @@ identity, not standard programming terms.
   answers by opening or not. Unlike the Graveyard Divider it is meant to be cleared — by force,
   by tool, by sacrifice, or by neutralizing what it is made of. A room raises at most one, never
   across its south exit, and never before the third room of a zone unless the Three Room approach
-  is what raised it.
+  is what raised it. In the Underground it stands only on an Exit Clearing, never over the
+  obsidian, and leaves the Ramp, its cap rocks and the row in front of it clear; a Foot Race is
+  never raised there, because a clearing has no run for it.
 - **In code:** `BarricadeSystem`, with the `barricades` catalogue holding every one that exists
   and `laneCell`/`laneCells` giving a layout an exit's own frame of reference so it can be
   authored once and raised any direction. Live state is `room.barricade` and never `game.*` — it
@@ -3589,7 +3592,8 @@ identity, not standard programming terms.
 
 ### Watcher Eye
 - **Definition:** The red roll Barricade's trigger: an eye in the lane in front of a sealed plug.
-  It shuts when it sees the player come within three cells, and a melee blow on it while it is
+  It shuts when it sees the player come within three cells on its own plane (a player in the
+  Underground's cave below it is out of sight), and a melee blow on it while it is
   open is the only thing that lifts the plug. It does not see a player who is rolling, hidden by
   the Cyan roll or wearing the Moss Cloak, nor one behind a sight-blocking cloud (steam, the
   Smoke Bomb's smoke, Bloom Mantle pollen). So the dagger's roll-end stab is the answer, and so is

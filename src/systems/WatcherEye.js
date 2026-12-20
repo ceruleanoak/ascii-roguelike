@@ -1,6 +1,6 @@
 import { GRID } from '../game/GameConfig.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
-import { isInteriorActive } from './PlaneSystem.js';
+import { isInteriorActive, canInteractWithObject } from './PlaneSystem.js';
 
 /**
  * WatcherEye — the Watcher Eye trigger kind ('eye'): an eye set in front of a
@@ -115,7 +115,7 @@ export function strikeWatcherEye(obj, byPlayer) {
 }
 
 /**
- * Whether an eye at `eye.position` sees the player: within `cells` (cell
+ * Whether an eye at `eye.position` sees the player: on its plane, within `cells` (cell
  * centre to cell centre), not hidden or cloaked, the exemptions enemyVision
  * gives, and with no sight-blocking cloud on the line between them. A Watcher
  * Eye is blind to a roll too, which is what makes it a mastery gate; a Sentry
@@ -131,6 +131,9 @@ export function strikeWatcherEye(obj, byPlayer) {
  */
 export function sees(eye, player, { cells = NOTICE_CELLS, seesRolls = false, clouds = null } = {}) {
   if (!player?.position) return false;
+  // An eye sees only its own plane: a player in the cave below it is out of
+  // sight, however close.
+  if (!canInteractWithObject(player, eye)) return false;
   if (player.hidden || player.mossCloakActive) return false;
   if (!seesRolls && player.dodgeRoll?.active) return false;
   const cs = GRID.CELL_SIZE;

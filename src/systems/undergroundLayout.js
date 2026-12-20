@@ -100,10 +100,12 @@ function buildClearing(side) {
   const capRight = capLeft + rampWidth + 1;
 
   // Cells no corner bite may take: the exit lane, the Ramp row's caps and Ramp,
-  // and the row in front of the Ramp (its approach).
+  // the row in front of the Ramp (its approach), and the plug footprint.
   const keep = new Set();
   for (let d = 1; d <= depth; d++) keep.add(key(MID, d));
   for (let a = capLeft; a <= capRight; a++) { keep.add(key(a, depth)); keep.add(key(a, depth - 1)); }
+  // The plug footprint too, so every exit can hold a Barricade (bug #602).
+  for (let a = MID - 1; a <= MID + 1; a++) for (let d = 1; d <= 2; d++) keep.add(key(a, d));
 
   const local = new Set();
   for (let a = a0; a <= a1; a++) for (let d = 1; d <= depth; d++) local.add(key(a, d));
@@ -134,6 +136,11 @@ function buildClearing(side) {
     ramp: rampAs.map(a => toCell(side, a, depth)),
     caps: [toCell(side, capLeft, depth), toCell(side, capRight, depth)],
     landing: rampAs.map(a => toCell(side, a, depth + 1)),
+    // The surface row the Ramp is taken from (the row in front of it).
+    approach: rampAs.map(a => toCell(side, a, depth - 1)),
+    // The first two rows of the exit lane, where a Barricade's plug stands
+    // (BarricadeSystem.laneFootprint at its default depth and spread).
+    plugFootprint: [MID - 1, MID, MID + 1].flatMap(a => [1, 2].map(d => toCell(side, a, d))),
     // Where a player arriving from the opposite exit lands: on the exit
     // lane, three cells in (the same spot the fixed layout used).
     spawn: toCell(side, MID, 3),
@@ -199,6 +206,12 @@ function buildLayout() {
   for (const c of clearings) for (const cell of c.cells) clearingKeys.add(key(cell.col, cell.row));
   const landingKeys = new Set();
   for (const c of clearings) for (const cell of c.landing) landingKeys.add(key(cell.col, cell.row));
+  // The cells that keep each Ramp takeable from its clearing: the Ramp, its
+  // cap rocks and its approach row. Nothing built on the surface stands here.
+  const rampClearanceKeys = new Set();
+  for (const c of clearings) {
+    for (const cell of [...c.ramp, ...c.caps, ...c.approach]) rampClearanceKeys.add(key(cell.col, cell.row));
+  }
 
   // The rock rind: every cell beside a clearing stays rock on plane 1, except
   // a Ramp's own landing, so the cave reaches the surface only by a Ramp.
@@ -351,7 +364,7 @@ function buildLayout() {
   for (let row = 0; row < ROWS; row++) caveGrid[row] = next[row];
 
   return {
-    clearings, clearingKeys, landingKeys, caveGrid,
+    clearings, clearingKeys, landingKeys, rampClearanceKeys, caveGrid,
     hub: { center: hubCenter, cells: hub.filter(c => caveGrid[c.row][c.col] === 0) },
     galleries, pockets,
   };
@@ -380,9 +393,8 @@ export function validateUndergroundLayout(layout) {
 }
 
 /**
- * Generate a U room's layout, rerolling until it validates. The fallback is
- * the last attempt with its Galleries' straight Manhattan cores, which
- * cannot fail to connect; in practice the first attempt or two pass.
+ * Generate a U room's layout, rerolling until it validates. In practice the
+ * first attempt or two pass.
  */
 export function generateUndergroundLayout() {
   for (let i = 0; i < LAYOUT_ATTEMPTS; i++) {
@@ -405,4 +417,9 @@ export function isUndergroundClearing(underground, col, row) {
 /** Is this cell a Ramp's landing (the cave-side cell just inside it)? */
 export function isUndergroundLanding(underground, col, row) {
   return !!underground?.landingKeys?.has(key(col, row));
+}
+
+/** Is this cell a Ramp, one of its cap rocks, or the row it is taken from? */
+export function isRampClearance(underground, col, row) {
+  return !!underground?.rampClearanceKeys?.has(key(col, row));
 }
