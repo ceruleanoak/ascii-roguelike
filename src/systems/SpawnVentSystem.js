@@ -62,6 +62,8 @@ export class SpawnVentSystem {
   // spawn iframes, as RoomGenerator.spawnEnemiesFrom gives a spawner's child.
   _spawnFrom(floor, vent) {
     const { game } = this;
+    // The zone's band only, not its Dungeon Band: a vent sends a stream, and
+    // a Dungeon Band's enemies are lone finds.
     const enemyChar = vent.enemyChar ?? getZoneRandomEnemy(vent.depth, vent.zone);
     if (!enemyChar) return;
     const { x, y } = vent.obj.position;

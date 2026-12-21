@@ -2986,8 +2986,8 @@ export const SPAWN_TABLES = {
   2: ['r', 'o', '^', 'G'],                    // Depth 2-4: Add bats and goblins (G has item pickup)
   5: ['o', '^', 'G', 'S', 'L'],                // Depth 5-7: Add looter
   8: ['G', 'S', 'O', 'W', 'F', 'N'],          // Depth 8-10: Add fire elemental, necromancer
-  11: ['S', 'O', 'W', 'K', 'I', 'N', 'G'],    // Depth 11-14: Add ice golem, knight (K has item pickup)
-  15: ['O', 'W', 'K', 'T', 'F', 'I', 'N', 'G', 'L']  // Depth 15+: All enemies
+  11: ['S', 'O', 'W', 'K', 'N', 'G'],         // Depth 11-14: Add knight (K has item pickup)
+  15: ['O', 'W', 'K', 'T', 'F', 'N', 'G', 'L']  // Depth 15+: All enemies (the Ice Golem is a Dungeon Band's)
 };
 
 // Zone-specific spawn tables (independent difficulty progression per zone)
@@ -3017,7 +3017,7 @@ export const ZONE_SPAWN_TABLES = {
     0: ['w', 'c'],                          // L1-2: Frost Wolves, Breeze Wisps (intro push)
     3: ['w', 'X', 'c'],                    // L3-5: Add Ice Wraiths
     6: ['X', 'w', 'U', 'u'],               // L6-8: Add Frozen Constructs, Glacier Crabs
-    9: ['w', 'U', 'C', 'I', 'u', 'x', 'D', 'y'] // L9-10: Add Cryomancers, Ice Golems, Steam Specters, Frozen Duelists, Yetis
+    9: ['w', 'U', 'C', 'u', 'x', 'D', 'y'] // L9-10: Add Cryomancers, Steam Specters, Frozen Duelists, Yetis
   },
 
   'yellow': {
@@ -3071,6 +3071,26 @@ export function getRandomEnemy(depth) {
   return char;
 }
 
+// Dungeon Bands: enemies a zone adds to its spawn band only on a Dungeon
+// floor's own roster, keyed by depth threshold like ZONE_SPAWN_TABLES. A
+// band lists only the additions, so it never stands alone and cutting an
+// enemy from it can't empty a floor.
+export const DUNGEON_BANDS = {
+  // The Ice Golem sleeps until something moves fast near it: a lone thing
+  // found in a Dungeon or the U room's cave, never one of an open room's crowd.
+  'cyan': {
+    9: ['I']
+  }
+};
+
+// The band of `bands` (threshold -> roster) that covers `depth`: the highest
+// threshold at or below it. Null when `bands` is missing or none is reached.
+function bandAt(bands, depth) {
+  if (!bands) return null;
+  const threshold = Object.keys(bands).map(Number).sort((a, b) => b - a).find(t => depth >= t);
+  return threshold === undefined ? null : bands[threshold];
+}
+
 // Get random enemy for specific zone (zone-aware spawning)
 // `excluded` lists Enemy chars a room keeps out of its random spawns (a letter
 // template's `excludedEnemies`). Returns null when the exclusion empties the
@@ -3082,21 +3102,18 @@ export function getZoneRandomEnemy(depth, zoneType, excluded = null) {
     return getRandomEnemy(depth);
   }
 
-  // Find highest depth threshold <= current depth
-  const thresholds = Object.keys(zoneTables)
-    .map(Number)
-    .sort((a, b) => b - a);
-
-  let table = zoneTables[0];
-  for (const threshold of thresholds) {
-    if (depth >= threshold) {
-      table = zoneTables[threshold];
-      break;
-    }
-  }
-
+  let table = bandAt(zoneTables, depth) ?? zoneTables[0];
   if (excluded?.length) table = table.filter(c => !excluded.includes(c));
   if (table.length === 0) return null;
+  return table[Math.floor(Math.random() * table.length)];
+}
+
+// A random enemy for a Dungeon floor's own roster: the zone's band plus its
+// Dungeon Band at this depth.
+export function getDungeonRandomEnemy(depth, zoneType) {
+  const zoneTables = ZONE_SPAWN_TABLES[zoneType];
+  if (!zoneTables) return getRandomEnemy(depth);
+  const table = [...(bandAt(zoneTables, depth) ?? zoneTables[0]), ...(bandAt(DUNGEON_BANDS[zoneType], depth) ?? [])];
   return table[Math.floor(Math.random() * table.length)];
 }
 

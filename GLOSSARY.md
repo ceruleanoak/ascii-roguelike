@@ -3856,6 +3856,17 @@ identity, not standard programming terms.
 - **Not:** a Shutter (opened by clearing the floor), a Lock Block, or a Puzzle Room's Exit
   (which the room's triggers open instead).
 
+### Dungeon Band
+- **Definition:** The enemies a zone adds to its spawn band only for a Dungeon floor's own
+  enemies, from a depth on. It lists only additions, never a whole roster, so the zone's band
+  still spawns beside it. Its enemies are lone finds rather than a room's crowd: the Ice Golem is
+  cyan's, from depth 9, and outside a Dungeon it lives only in the Underground's cave.
+- **In code:** `DUNGEON_BANDS` in `src/data/enemies.js` (zone -> depth threshold -> chars), read by
+  `getDungeonRandomEnemy()` from `DungeonFloorGenerator._spawnEnemies`. A Spawn Vent rolls the
+  zone's band alone. The CLI can edit its enemies and switch them off (`spawnTableEnemies`,
+  `disableEnemies` in `CanonOverlay.js`).
+- **Not:** a zone's spawn band (`ZONE_SPAWN_TABLES`), a Dungeon recipe, an `E` Enemy Spawn mark.
+
 ### Spawn Vent
 - **Definition:** A breakable dungeon fixture that keeps producing enemies on its own cell, with
   at most `maxAlive` of its enemies alive at once and one new enemy every `interval` seconds.
@@ -4185,7 +4196,7 @@ identity, not standard programming terms.
 
 ### Disabled Enemy
 - **Definition:** An enemy switched off in the CLI's Enemies CUSTOMIZE table. It never spawns
-  at random: it is cut from every zone and legacy spawn band. Bosses, summons and scripted
+  at random: it is cut from every zone and legacy spawn band, and from every Dungeon Band. Bosses, summons and scripted
   rooms still place it. The last enemy a band has left can't be switched off. The counterpart
   of a Disabled Weapon.
 - **In code:** `canon.disabledEnemies[glyph]`; `disableEnemies()` in

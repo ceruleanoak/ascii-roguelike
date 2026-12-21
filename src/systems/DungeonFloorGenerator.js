@@ -12,7 +12,7 @@ import { Enemy } from '../entities/Enemy.js';
 import { Item } from '../entities/Item.js';
 import { BOMB_BAG_CHAR } from './BombBagSystem.js';
 import { SIMPLE_KEY_CHAR, ARROW_BUNDLE_CHAR, ITEMS } from '../data/items.js';
-import { getZoneRandomEnemy } from '../data/enemies.js';
+import { getDungeonRandomEnemy } from '../data/enemies.js';
 import { applyZoneCombatModifiers } from '../data/zones.js';
 import {
   pickRandomTemplateName, applyTemplateToCollisionMap, getTemplateWaterCells, getTemplateBombableCells,
@@ -475,7 +475,7 @@ export class DungeonFloorGenerator {
     // that has no 'E' marks at all.
     const pool = this._shuffled(spawnCells || []);
     for (let i = 0; i < count; i++) {
-      const enemyChar = getZoneRandomEnemy(depth, zone);
+      const enemyChar = getDungeonRandomEnemy(depth, zone);
       if (!enemyChar) continue;
       // Random placement keeps 2 rows clear above the South up-stairs, where
       // a player descending North lands (DungeonSystem._landingAnchorFor).

@@ -28,7 +28,7 @@ import { ITEMS, INGREDIENTS, ITEM_TYPES, WEAPON_TIERS } from '../data/items.js';
 import { RECIPES, findRecipe } from '../data/recipes.js';
 import { CHARACTER_TYPES } from '../data/characters.js';
 import { STYLE_FIELDS } from '../data/weaponStyles.js';
-import { ENEMIES, ZONE_SPAWN_TABLES, SPAWN_TABLES } from '../data/enemies.js';
+import { ENEMIES, ZONE_SPAWN_TABLES, SPAWN_TABLES, DUNGEON_BANDS } from '../data/enemies.js';
 import { findEnemyStyle, STRENGTH_TIERS } from '../data/enemyStyles.js';
 import { BACKGROUND_OBJECTS } from '../game/GameConfig.js';
 
@@ -111,10 +111,10 @@ export function isFreeEnemyGlyph(glyph) {
     && !Object.hasOwn(ENEMIES, glyph) && !INGREDIENTS[glyph] && !BACKGROUND_OBJECTS[glyph];
 }
 
-/** Every enemy in a zone spawn table, in table order, each once. */
+/** Every enemy in a zone spawn table or Dungeon Band, in table order, each once. */
 export function spawnTableEnemies() {
   const chars = new Set();
-  for (const bands of Object.values(ZONE_SPAWN_TABLES)) {
+  for (const bands of [...Object.values(ZONE_SPAWN_TABLES), ...Object.values(DUNGEON_BANDS)]) {
     for (const band of Object.values(bands)) band.forEach(c => chars.add(c));
   }
   return [...chars];
@@ -160,7 +160,8 @@ function addEnemy(glyph, entry, fields) {
 /**
  * Cut Disabled Enemies out of every random spawn band, zone and legacy. A
  * band the cut would empty keeps its roster: the CLI refuses that toggle, so
- * only a hand-edited store gets here.
+ * only a hand-edited store gets here. A Dungeon Band lists only additions to
+ * its zone's band, so it may go empty.
  */
 function disableEnemies(chars) {
   if (!chars.length) return;
@@ -173,6 +174,9 @@ function disableEnemies(chars) {
   };
   for (const bands of Object.values(ZONE_SPAWN_TABLES)) cut(bands);
   cut(SPAWN_TABLES);
+  for (const bands of Object.values(DUNGEON_BANDS)) {
+    for (const threshold of Object.keys(bands)) bands[threshold] = bands[threshold].filter(c => !disabled.has(c));
+  }
 }
 
 const familyOf = data => data.weaponSubtype || data.weaponType;

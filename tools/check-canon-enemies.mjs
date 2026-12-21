@@ -47,6 +47,7 @@ const bandsWith = (bands, glyph) => Object.keys(bands).filter(t => bands[t].incl
 const shipped = await boot();
 const SHIPPED_TABLES = structuredClone(shipped.enemies.ZONE_SPAWN_TABLES);
 const SHIPPED_LEGACY = structuredClone(shipped.enemies.SPAWN_TABLES);
+const SHIPPED_DUNGEON = structuredClone(shipped.enemies.DUNGEON_BANDS);
 const SHIPPED_KEYS = Object.keys(shipped.enemies.ENEMIES).sort();
 const SHIPPED_SKELETON = structuredClone(shipped.enemies.ENEMIES.S);
 const [glyph, badStyleGlyph, badZoneGlyph, badTierGlyph] = Array.from({ length: 94 }, (_, i) => String.fromCharCode(0x21 + i))
@@ -120,6 +121,7 @@ check(seeded.store.forget(), 'FORGET failed');
 const forgotten = await boot();
 check(isDeepStrictEqual(forgotten.enemies.ZONE_SPAWN_TABLES, SHIPPED_TABLES), 'FORGET left the zone spawn tables changed');
 check(isDeepStrictEqual(forgotten.enemies.SPAWN_TABLES, SHIPPED_LEGACY), 'FORGET left the legacy spawn tables changed');
+check(isDeepStrictEqual(forgotten.enemies.DUNGEON_BANDS, SHIPPED_DUNGEON), 'FORGET left the Dungeon Bands changed');
 check(isDeepStrictEqual(Object.keys(forgotten.enemies.ENEMIES).sort(), SHIPPED_KEYS), 'FORGET left an authored enemy registered');
 
 if (failures.length) {
