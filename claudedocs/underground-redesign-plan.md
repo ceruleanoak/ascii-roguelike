@@ -70,7 +70,7 @@ How it builds the room:
 - `BarricadeSystem.raiseForRoom` (`:121`) exempts `room.underground`. Once the clearings fit a plug, drop the exemption and close #602. That needs `_fits` to treat obsidian as structural, or the clearing to fit the plug without carving obsidian.
 
 ## Discoveries (Green base)
-- **Cave water.** The Cave Pool is shallow (user, 2026-12-20): `≈` only, no deep centre. Bottle fill should work through the existing water-tile paths. The Sunken Glint sits only on deep `~`, so no glint: the damp-patch tell over it on the surface carries the find instead. What lies there is a Forgotten Memento, still to be decided (planning inbox).
+- **Cave water.** The Cave Pool is shallow (user, 2026-12-20), no deep centre. Shipped as ordinary shallow `~` water, not `≈`: the Cave River glyph is decorative and not wired into bottle fill or the water states, and the Yellow Charged Pool needs the electrified state. Bottles fill there through the existing water-tile path (checked in 200 rooms). The Sunken Glint sits only on deep `~`, so no glint: the damp-patch tell over it on the surface carries the find instead. What lies there is a Forgotten Memento, still to be decided (planning inbox).
 - **Cave dweller: the Troglodyte** (user, 2026-12-20). One neutral NPC in the nook. It teaches food as a resource (user, 2026-12-20): the trade is food for a hint, one line per interaction (`getDialogueLines`, DialogueSystem), in the plain in-world voice the Weapons Master keeps. The hints cover bombs, the Onyx Hammer, rolling rocks, Moss, feeding animals, trapping animals and hunting where it snows. Each hint is picked at random from the set. Still open: its glyph (printable ASCII, not an enemy's) and which foods it takes.
 - **Sealed Alcove.** Chests inside. The Green seal is the existing false-obsidian/vein logic, recast as the alcove door: mine the hidden trail to reach it. The vein marker `⊙` and the Crystal Maul payoff move inside. Plane-1 cave lighting (`caveFogRadius`) stays.
 - **Alcove chests teach a mechanic** (user, 2026-12-20). They hold Bombs, or sometimes the Onyx Hammer, and the cave gives each a place to be used:
@@ -114,7 +114,7 @@ No augment. U in gray keeps the Green base under gray mist rules. Confirm this d
 ## Phasing (one commit each, `npm run build` green before each)
 1. Layout generator and placer refactor: asymmetric clearings, variable ramps, structured cave, all existing contents preserved. Data-driven landings, trail and spawn zones.
 2. Barricade fit, removing the exemption (#602). Shipped 2026-12-20. The surface tells moved to the phases they point to: a tell over nothing would mislead.
-3. Cave water and the sunk find, and the damp-patch tell over the Cave Pool.
+3. Cave water and the damp-patch tell over the Cave Pool. Shipped 2026-12-20, with a bigger cave (user: the caves felt small): Hub radius 3.2-4.4, 3-5 pockets of radius 1.6-2.6 on 2-4 cell stubs, and nearly half of them branch to a second chamber. Open cave floor went from ~129 cells to ~173 a room. The Forgotten Memento waits on its planning session.
 4. Sealed Alcove (Green) with chests, and the cracks tell over it. Vein moved in.
 5. Cave dweller (after the user ratifies its name and trade).
 6. Red: plane-1 boulders, then cave-ins (telegraph, damage, reshape with BFS guard, boulder drop), then the empowered-boulder seal.

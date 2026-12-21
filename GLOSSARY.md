@@ -336,12 +336,14 @@ identity, not standard programming terms.
 - **Definition:** The U Room. Its surface (plane 0) is an obsidian shelf the player can't cross,
   except for the four Exit Clearings. Its cave (plane 1) is the only way between them: from each
   clearing a Ramp leads down, a Gallery runs on to the Hub, and side pockets open off the
-  Galleries as dead ends. The cave holds the glittering rocks, the enemies (resting round the
-  Hub), the secret vein under a hidden trail of false obsidian, and sometimes a Lantern. Every
+  Galleries as dead ends, some branching on to a second chamber. The cave holds the Cave Pool,
+  the glittering rocks, the enemies (resting round the Hub), the secret vein under a hidden
+  trail of false obsidian, and sometimes a Lantern. Every
   visit is laid out anew. Exits stay locked until the room is cleared.
 - **In code:** `ROOM_TYPES.UNDERGROUND`; geometry from `undergroundLayout.generateUndergroundLayout`
   (pure), placed by `RoomGenerator.generateUndergroundRoom`; `room.underground` (`clearings`,
-  `clearingKeys`, `landingKeys`, `hub`, `galleries`, `pockets`, `entrances`, `entranceAxis: 'all'`,
+  `clearingKeys`, `landingKeys`, `hub`, `galleries`, `pockets` (a branch has `parent`, its
+  pocket's index), `cavePool`, `entrances`, `entranceAxis: 'all'`,
   `caveFogRadius`, `caveGrid`); the vein is `undergroundVein.js`. Spec:
   `claudedocs/underground-redesign-plan.md`.
 - **Not:** the Bat Belfry (it shares the two-plane cave but keeps the old fixed clearings); a
@@ -384,6 +386,19 @@ identity, not standard programming terms.
   Galleries meet and its enemies rest.
 - **In code:** `layout.hub` (`{center, cells}`); enemy placement clusters round `hub.center`.
 - **Not:** the Drowned Warren's flooded hub (its surfacing point); REST (the safe hub of a run).
+
+### Cave Pool
+- **Definition:** The Underground's patch of shallow water (4-9 cells) on plane 1, in its
+  largest side pocket or, one visit in four, the Hub. It is ordinary shallow water: a Bottle
+  fills there, it wets whoever wades it, and it takes the water states (frozen, electrified).
+  Nothing is placed on it. The obsidian above it on the surface is damp, a darker blue-grey
+  stone, so the shelf maps the water below without a word.
+- **In code:** `layout.cavePool` (`{home: 'pocket' | 'hub', pocketIndex, cells, cellKeys}`,
+  `buildCavePool` in `undergroundLayout.js`); `isCavePool(underground, col, row)`; stamped as `~`
+  `typeId: 'water'` with `renderOnlyOnPlane: 1`; the damp obsidian is
+  `UNDERGROUND_DAMP_OBSIDIAN_COLOR` in `RoomGenerator.js`. A Gallery's core never runs under it.
+- **Not:** deep water (`deepWater`, no Sunken Glint here); the Cave River `≈` (the Sinkhole and
+  Aquifer's decorative water, not wired into the water states); a Puddle left by rain.
 
 ### Headland
 - **Definition:** The rocky point an Ocean (`O`) Room's coast pushes out into the sea, in the

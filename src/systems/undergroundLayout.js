@@ -13,8 +13,10 @@ import { GRID } from '../game/GameConfig.js';
  *
  * Cave (plane 1): solid rock, carved. A Gallery winds from each Ramp's landing
  * to the Hub, a rough chamber near the middle; side pockets bud off the
- * Galleries as dead ends. The cave keeps a one-cell rock rind round every
- * clearing, so the only way between the planes is a Ramp.
+ * Galleries as dead ends, some branching on to a second chamber. The Cave
+ * Pool, shallow water, lies in the largest pocket or the Hub. The cave keeps
+ * a one-cell rock rind round every clearing, so the only way between the
+ * planes is a Ramp.
  *
  * Coordinates are grid cells inside the room border (1..COLS-2 / 1..ROWS-2).
  * Each side is built in edge-local terms: `a` runs along the edge, `d` is the
@@ -48,11 +50,18 @@ const REST_CORRIDOR = { minA: 10, maxA: 20, maxD: 3 };
 // Chance each of a clearing's four corners is bitten off (the ragged edge).
 const CORNER_BITE_CHANCE = 0.5;
 
-const HUB_RADIUS = { min: 2.8, max: 3.8 };
+const HUB_RADIUS = { min: 3.2, max: 4.4 };
 const HUB_JITTER = 2; // cells the Hub's centre may stray from the middle
-const POCKET_COUNT = { min: 2, max: 4 };
-const POCKET_STUB = { min: 2, max: 3 };
-const POCKET_RADIUS = { min: 1.2, max: 1.9 };
+const POCKET_COUNT = { min: 3, max: 5 };
+const POCKET_STUB = { min: 2, max: 4 };
+const POCKET_RADIUS = { min: 1.6, max: 2.6 };
+// Chance a pocket branches: a second chamber buds off its far wall, so a
+// dead end can lead on to a deeper one.
+const POCKET_BRANCH_CHANCE = 0.45;
+const POCKET_ATTEMPTS = 80;
+// The Cave Pool: shallow water in the largest pocket, or now and then the Hub.
+const CAVE_POOL_SIZE = { min: 4, max: 9 };
+const CAVE_POOL_HUB_CHANCE = 0.25;
 // How much a Gallery wanders: per-cell path cost is 1 + noise * this, over
 // coarse value noise (one random value per NOISE_CELL block, blended), so a
 // Gallery takes long bends round the dear ground. 0 is a straight run.
@@ -200,6 +209,55 @@ function reachableFrom(grid, start) {
   return seen;
 }
 
+/**
+ * The Cave Pool: a patch of shallow water grown from the middle of the
+ * largest pocket (or, now and then, the Hub), never over a Gallery's core.
+ * Returns { home: 'pocket' | 'hub', pocketIndex, cells, cellKeys } or null
+ * when no home is big enough.
+ */
+function buildCavePool(pockets, hubCells, core, caveGrid) {
+  const isOpen = c => caveGrid[c.row][c.col] === 0 && !core.has(key(c.col, c.row));
+  let home = 'pocket';
+  let pocketIndex = -1;
+  let ground = [];
+  pockets.forEach((p, i) => {
+    const cells = p.cells.filter(isOpen);
+    if (cells.length > ground.length) { ground = cells; pocketIndex = i; }
+  });
+  const hubGround = hubCells.filter(isOpen);
+  if ((Math.random() < CAVE_POOL_HUB_CHANCE || ground.length < CAVE_POOL_SIZE.min) &&
+      hubGround.length >= CAVE_POOL_SIZE.min * 2) {
+    home = 'hub';
+    pocketIndex = -1;
+    ground = hubGround;
+  }
+  if (ground.length < CAVE_POOL_SIZE.min) return null;
+
+  // Grow from the cell nearest the home's middle. In a pocket the pool leaves
+  // at least one dry cell; in the Hub it takes at most a third of the floor.
+  const groundKeys = new Set(ground.map(c => key(c.col, c.row)));
+  const mid = ground.reduce((s, c) => ({ col: s.col + c.col / ground.length, row: s.row + c.row / ground.length }), { col: 0, row: 0 });
+  const seed = ground.reduce((best, c) =>
+    Math.hypot(c.col - mid.col, c.row - mid.row) < Math.hypot(best.col - mid.col, best.row - mid.row) ? c : best);
+  const cap = home === 'hub' ? Math.floor(ground.length / 3) : ground.length - 1;
+  const size = Math.min(randInt(CAVE_POOL_SIZE.min, CAVE_POOL_SIZE.max), cap);
+  const cellKeys = new Set([key(seed.col, seed.row)]);
+  const cells = [seed];
+  while (cells.length < size) {
+    const frontier = [];
+    for (const c of cells) for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const k = key(c.col + dc, c.row + dr);
+      if (groundKeys.has(k) && !cellKeys.has(k)) frontier.push({ col: c.col + dc, row: c.row + dr });
+    }
+    if (frontier.length === 0) break;
+    const next = frontier[randInt(0, frontier.length - 1)];
+    cellKeys.add(key(next.col, next.row));
+    cells.push(next);
+  }
+  if (cells.length < CAVE_POOL_SIZE.min) return null;
+  return { home, pocketIndex, cells, cellKeys };
+}
+
 function buildLayout() {
   const clearings = SIDES.map(buildClearing);
   const clearingKeys = new Set();
@@ -297,48 +355,66 @@ function buildLayout() {
   }
 
   // ── side pockets ───────────────────────────────────────────────────────────
-  // Dead ends budding off a Gallery: a short stub sideways, then a small
-  // chamber. A pocket may not touch the Hub or another Gallery's opening
-  // directly, so it reads as a place off the way, not part of it.
+  // Dead ends budding off a Gallery: a stub sideways, then a chamber. A
+  // pocket may not touch the Hub or another Gallery's opening directly, so it
+  // reads as a place off the way, not part of it. Some pockets branch: a
+  // second chamber buds off the first one's far wall, one more dead end
+  // deeper in.
   const pockets = [];
   const pocketTarget = randInt(POCKET_COUNT.min, POCKET_COUNT.max);
   const hubKeys = new Set(hub.map(c => key(c.col, c.row)));
-  for (let attempt = 0; attempt < 40 && pockets.length < pocketTarget; attempt++) {
-    const gallery = galleries[randInt(0, galleries.length - 1)];
-    // Skip the first few cells (the landing's mouth) and the Hub end.
-    if (gallery.core.length < 8) continue;
-    const from = gallery.core[randInt(3, gallery.core.length - 4)];
-    const [dc, dr] = [[1, 0], [-1, 0], [0, 1], [0, -1]][randInt(0, 3)];
+  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  // Try to carve a stub from `from` in direction (dc, dr) and a chamber past
+  // it. Returns the pocket, or null when it would run into open ground.
+  const budPocket = (from, dc, dr, gallerySide, parent) => {
     const stubLength = randInt(POCKET_STUB.min, POCKET_STUB.max);
     const stub = [];
-    let ok = true;
     for (let i = 1; i <= stubLength; i++) {
       const col = from.col + dc * i, row = from.row + dr * i;
-      if (!carvable(col, row) || hubKeys.has(key(col, row))) { ok = false; break; }
+      if (!carvable(col, row) || hubKeys.has(key(col, row))) return null;
       stub.push({ col, row });
     }
-    if (!ok || stub.length === 0) continue;
     // The stub must break new rock past its first cell, or it is no dead end.
-    if (stub.slice(1).some(c => caveGrid[c.row][c.col] === 0)) continue;
+    if (stub.slice(1).some(c => caveGrid[c.row][c.col] === 0)) return null;
     const end = stub[stub.length - 1];
+    const center = { col: end.col + dc, row: end.row + dr };
     const radius = rand(POCKET_RADIUS.min, POCKET_RADIUS.max);
     const chamber = [];
     const pr = Math.ceil(radius);
     for (let y = -pr; y <= pr; y++) for (let x = -pr; x <= pr; x++) {
       if (Math.hypot(x, y) > radius) continue;
-      const col = end.col + x + dc, row = end.row + y + dr;
+      const col = center.col + x, row = center.row + y;
       if (!carvable(col, row) || hubKeys.has(key(col, row))) continue;
-      if (caveGrid[row][col] === 0 && !stub.some(s => s.col === col && s.row === row)) continue;
+      // A chamber breaks only new rock: it never merges into a passage.
+      if (caveGrid[row][col] === 0) return null;
       chamber.push({ col, row });
     }
-    if (chamber.length < 3) continue;
+    if (chamber.length < 4) return null;
     for (const c of [...stub, ...chamber]) open(c.col, c.row);
-    pockets.push({
-      center: { col: end.col + dc, row: end.row + dr },
-      cells: chamber,
-      stub,
-      gallerySide: gallery.side,
-    });
+    return { center, cells: chamber, stub, gallerySide, parent, direction: [dc, dr] };
+  };
+  for (let attempt = 0; attempt < POCKET_ATTEMPTS && pockets.length < pocketTarget; attempt++) {
+    const gallery = galleries[randInt(0, galleries.length - 1)];
+    // Skip the first few cells (the landing's mouth) and the Hub end.
+    if (gallery.core.length < 8) continue;
+    const from = gallery.core[randInt(3, gallery.core.length - 4)];
+    const [dc, dr] = DIRS[randInt(0, 3)];
+    // Start the stub from the Gallery's edge, past any widened cell.
+    let edge = from;
+    while (caveGrid[edge.row + dr]?.[edge.col + dc] === 0) edge = { col: edge.col + dc, row: edge.row + dr };
+    const pocket = budPocket(edge, dc, dr, gallery.side, null);
+    if (!pocket) continue;
+    pockets.push(pocket);
+    if (Math.random() >= POCKET_BRANCH_CHANCE) continue;
+    // Branch off the chamber's far side: straight on, or turned to either hand.
+    const [pc, pr] = pocket.direction;
+    for (const [bc, br] of [[pc, pr], [pr, pc], [-pr, -pc]].sort(() => Math.random() - 0.5)) {
+      // The chamber's furthest cell that way is where the branch's stub starts.
+      const far = pocket.cells.reduce((best, c) =>
+        (c.col * bc + c.row * br > best.col * bc + best.row * br ? c : best), pocket.cells[0]);
+      const branch = budPocket(far, bc, br, gallery.side, pockets.length - 1);
+      if (branch) { pockets.push(branch); break; }
+    }
   }
 
   // ── Smoothing ──────────────────────────────────────────────────────────────
@@ -363,10 +439,14 @@ function buildLayout() {
   }
   for (let row = 0; row < ROWS; row++) caveGrid[row] = next[row];
 
+  const hubCells = hub.filter(c => caveGrid[c.row][c.col] === 0);
+  const cavePool = buildCavePool(pockets, hubCells, core, caveGrid);
+  if (!cavePool) return null;
+
   return {
     clearings, clearingKeys, landingKeys, rampClearanceKeys, caveGrid,
-    hub: { center: hubCenter, cells: hub.filter(c => caveGrid[c.row][c.col] === 0) },
-    galleries, pockets,
+    hub: { center: hubCenter, cells: hubCells },
+    galleries, pockets, cavePool,
   };
 }
 
@@ -388,6 +468,10 @@ export function validateUndergroundLayout(layout) {
   if (!seen.has(key(hc.col, hc.row))) failures.push('hub cut off');
   for (const p of layout.pockets) {
     if (!seen.has(key(p.center.col, p.center.row))) failures.push(`pocket ${p.center.col},${p.center.row} cut off`);
+  }
+  if (!layout.cavePool) failures.push('no cave pool');
+  else for (const c of layout.cavePool.cells) {
+    if (!seen.has(key(c.col, c.row))) failures.push(`cave pool ${c.col},${c.row} cut off`);
   }
   return failures;
 }
@@ -417,6 +501,11 @@ export function isUndergroundClearing(underground, col, row) {
 /** Is this cell a Ramp's landing (the cave-side cell just inside it)? */
 export function isUndergroundLanding(underground, col, row) {
   return !!underground?.landingKeys?.has(key(col, row));
+}
+
+/** Is this cell under the Cave Pool's water? */
+export function isCavePool(underground, col, row) {
+  return !!underground?.cavePool?.cellKeys?.has(key(col, row));
 }
 
 /** Is this cell a Ramp, one of its cap rocks, or the row it is taken from? */

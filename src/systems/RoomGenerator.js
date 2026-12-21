@@ -27,10 +27,12 @@ import { generateRecipeSign, generateSpellSign } from './roomSigns.js';
 import { seedRodChest } from './rodChest.js';
 import { seedMetalPlatform, makeZoneLava, islandLavaFeatures } from './MetalPlatformSystem.js';
 import { placeSecretVein, carveFalseObsidianTrail } from './undergroundVein.js';
-import { generateUndergroundLayout, isUndergroundClearing, isUndergroundLanding, RAMP_GLYPH, RAMP_DIRECTION, OPPOSITE_SIDE } from './undergroundLayout.js';
+import { generateUndergroundLayout, isUndergroundClearing, isUndergroundLanding, isCavePool, RAMP_GLYPH, RAMP_DIRECTION, OPPOSITE_SIDE } from './undergroundLayout.js';
 
 // Chance a U room leaves a Lantern (♁) on a cave passage, underground only.
 const U_ROOM_LANTERN_CHANCE = 0.25;
+// Obsidian over the Cave Pool (plain obsidian is #333333): damp stone.
+const UNDERGROUND_DAMP_OBSIDIAN_COLOR = '#2a3648';
 
 // Zone-boss arena → letter template key. Boss rooms are entered without a
 // letter (cheat warp) or with an arbitrary one (normal progression), so we
@@ -1123,8 +1125,9 @@ export class RoomGenerator {
     // width and position along the clearing's inner row.
     const layout = generateUndergroundLayout();
     const { clearings, caveGrid } = layout;
-    const underground = { clearingKeys: layout.clearingKeys, landingKeys: layout.landingKeys };
+    const underground = { clearingKeys: layout.clearingKeys, landingKeys: layout.landingKeys, cavePool: layout.cavePool };
     const isInClearing = (col, row) => isUndergroundClearing(underground, col, row);
+    const inPool = (col, row) => isCavePool(underground, col, row);
 
     // Layer 0 (surface) is obsidian everywhere outside the clearings:
     // unbreakable rock, dark rendering. A hidden trail of ordinary breakable
@@ -1146,13 +1149,27 @@ export class RoomGenerator {
         // on both planes" — without this flag, plane-0 rocks would draw on
         // top of the plane-1 cave walls.)
         obj.surfaceOnly = true;
+        // The obsidian over the Cave Pool is damp: a darker, bluer stone
+        // that maps the water below without a word.
+        if (inPool(c, r)) obj.color = obj.animationColor = UNDERGROUND_DAMP_OBSIDIAN_COLOR;
         room.backgroundObjects.push(obj);
       }
     }
 
-    // Clearings plus the cave-side landing of every Ramp: kept out of every
-    // placement pass below.
-    const isReserved = (col, row) => isInClearing(col, row) || isUndergroundLanding(underground, col, row);
+    // Clearings, the cave-side landing of every Ramp, and the Cave Pool: kept
+    // out of every placement pass below.
+    const isReserved = (col, row) =>
+      isInClearing(col, row) || isUndergroundLanding(underground, col, row) || inPool(col, row);
+
+    // ── Cave Pool: shallow water on plane 1 ──────────────────────────────────
+    // Ordinary shallow water (no deepWater), so bottles fill, the player
+    // gets wet, and it takes the water states (frozen, electrified) as any
+    // puddle does.
+    for (const { col, row } of layout.cavePool.cells) {
+      const water = new BackgroundObject('~', col * GRID.CELL_SIZE, row * GRID.CELL_SIZE, { typeId: 'water' });
+      water.data = { ...water.data, renderOnlyOnPlane: 1 };
+      room.backgroundObjects.push(water);
+    }
 
     // ── Ramps (^v<>) on each clearing's inner row ────────────────────────────
     // PhysicsSystem.updatePlane groups a side's Ramp cells into one gate, so a
@@ -1328,6 +1345,7 @@ export class RoomGenerator {
       hub: layout.hub,
       galleries: layout.galleries,
       pockets: layout.pockets,
+      cavePool: layout.cavePool,
       entrances: entranceData,
       entranceAxis: 'all',
       caveFogRadius: 5,
