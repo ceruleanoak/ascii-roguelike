@@ -8,6 +8,6 @@
   "keyGate": { "pushChance": 0.5 },
   "hidingPlace": "pushRock",
   "spurs": { "count": [0, 1], "depth": [1, 1], "keyBias": 0.3 },
-  "pressure": { "enemiesPerBasement": 1, "depthPerBasement": 2 },
+  "pressure": { "enemiesPerBasement": 1 },
   "trapRoomRewards": ["‡", "⟘", "ᚠ", "⫫"]
 }

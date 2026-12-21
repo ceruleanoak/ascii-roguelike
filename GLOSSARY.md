@@ -3858,9 +3858,10 @@ identity, not standard programming terms.
 
 ### Dungeon Band
 - **Definition:** The enemies a zone adds to its spawn band only for a Dungeon floor's own
-  enemies, from a depth on. It lists only additions, never a whole roster, so the zone's band
-  still spawns beside it. Its enemies are lone finds rather than a room's crowd: the Ice Golem is
-  cyan's, from depth 9, and outside a Dungeon it lives only in the Underground's cave.
+  enemies, from a Delve Depth on. It lists only additions, never a whole roster, so the zone's
+  band still spawns beside it. Its enemies are lone finds rather than a room's crowd: the Ice
+  Golem is cyan's, from depth 9 (Basement B-3 down), and outside a Dungeon it lives only in the
+  Underground's cave.
 - **In code:** `DUNGEON_BANDS` in `src/data/enemies.js` (zone -> depth threshold -> chars), read by
   `getDungeonRandomEnemy()` from `DungeonFloorGenerator._spawnEnemies`. A Spawn Vent rolls the
   zone's band alone. The CLI can edit its enemies and switch them off (`spawnTableEnemies`,
@@ -3920,8 +3921,8 @@ identity, not standard programming terms.
   (`{ chance, reveals }` — the per-visit chance of one Hidden Descent, and the Reveals that may
   open it); `keyGate` (`{ pushChance }` — the per-visit chance that the Skull Key's door gets a
   Push Rock alternative: a hidden `push` edge from the same floor to the same floor, on another
-  footprint, under a gate rock); `spurs` (`{ count, depth, keyBias }` — see Spur); `pressure` (`{ enemiesPerBasement, depthPerBasement }` — what
-  each Basement below B-1 adds to a floor's enemy count and spawn depth); `trapRoomRewards` (the
+  footprint, under a gate rock); `spurs` (`{ count, depth, keyBias }` — see Spur); `pressure` (`{ enemiesPerBasement }` — what
+  each Basement below B-1 adds to a floor's enemy count; its enemy depth is its Delve Depth); `trapRoomRewards` (the
   weapons the Trap Room may give). Every recipe
   is batch-checked by `npm run check:graphs` (`tools/check-dungeon-graphs.mjs`).
 - **Not:** a Dungeon Graph (the concrete layout one visit rolls from it); a crafting recipe.
@@ -4107,6 +4108,17 @@ identity, not standard programming terms.
   `node.basement` when the Dungeon Graph is rolled; `generateNode` copies it to
   `floor.basement`; `HutInteriorOverlay` draws the label.
 - **Not:** Depth (the Zone's room count); a Floor Kind; the old `floorIndex` stack.
+
+### Delve Depth
+- **Definition:** The depth a Dungeon floor counts as, set by its Basement alone: 3 per Basement
+  (B-1 is 3, B-2 is 6, B-3 is 9, B-4 is 12). The floor's enemies roll from its zone's band at
+  that depth (and its Dungeon Band), take the depth stat multiplier at it, and its Spawn Vents
+  spawn at it. The zone depth outside when the player went in plays no part, so a Dungeon is as
+  hard wherever it was found.
+- **In code:** `DungeonFloorGenerator.DELVE_DEPTH_PER_BASEMENT`; `generateNode` sets
+  `ctx.depth` from `node.basement`.
+- **Not:** Depth (the Zone's room count, which the Dungeon ignores); the Basement number itself;
+  the recipe's `pressure` (extra enemies per Basement, not depth).
 
 ### Stair Transition
 - **Definition:** The animated floor change when the player takes a Dungeon staircase with SPACE.

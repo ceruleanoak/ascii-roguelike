@@ -9,6 +9,6 @@
   "hidingPlace": "stillness",
   "heroCache": { "kinds": ["watched"], "chance": 0.4 },
   "spurs": { "count": [1, 2], "depth": [1, 2], "keyBias": 0.7 },
-  "pressure": { "enemiesPerBasement": 0, "depthPerBasement": 2 },
+  "pressure": { "enemiesPerBasement": 0 },
   "trapRoomRewards": ["⇒", "ⲯ", "⍖", "⍑"]
 }

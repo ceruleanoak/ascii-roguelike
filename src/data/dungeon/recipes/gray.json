@@ -11,6 +11,6 @@
   "crusherLane": { "chance": 1, "crushers": [3, 6] },
   "crusherDoorway": { "chance": 1, "count": [1, 2], "minBasement": 2 },
   "spurs": { "count": [1, 1], "depth": [2, 2], "keyBias": 1 },
-  "pressure": { "enemiesPerBasement": 1, "depthPerBasement": 1 },
+  "pressure": { "enemiesPerBasement": 1 },
   "trapRoomRewards": ["⫯", "∻", "ᚨ", "⸸", "‡", "⟘", "⇒", "ⲯ"]
 }

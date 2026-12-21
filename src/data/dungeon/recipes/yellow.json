@@ -9,6 +9,6 @@
   "hidingPlace": "crystal",
   "heroCache": { "kinds": ["sealed"], "chance": 0.4 },
   "spurs": { "count": [1, 1], "depth": [1, 1], "keyBias": 0.5 },
-  "pressure": { "enemiesPerBasement": 0.5, "depthPerBasement": 1 },
+  "pressure": { "enemiesPerBasement": 0.5 },
   "trapRoomRewards": ["ᚨ", "⸸", "⚲", "⌾"]
 }

@@ -149,9 +149,8 @@ export function validateRecipe(recipe) {
     if (!(keyBias >= 0 && keyBias <= 1)) errors.push('spurs.keyBias must be between 0 and 1');
   }
   if (recipe.pressure !== undefined) {
-    const { enemiesPerBasement, depthPerBasement } = recipe.pressure ?? {};
+    const { enemiesPerBasement } = recipe.pressure ?? {};
     if (!(enemiesPerBasement >= 0)) errors.push('pressure.enemiesPerBasement must be a number >= 0');
-    if (!(Number.isInteger(depthPerBasement) && depthPerBasement >= 0)) errors.push('pressure.depthPerBasement must be an integer >= 0');
   }
   return errors;
 }

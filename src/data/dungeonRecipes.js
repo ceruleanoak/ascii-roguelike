@@ -21,10 +21,10 @@
 //                 beside the Skull Key's door (a hidden 'push' edge)
 //   trapRoomRewards  the weapons a Trap Room may leave for clearing it
 //                 (item chars; npm run check:data checks each is a weapon)
-//   pressure      { enemiesPerBasement, depthPerBasement } — how much
-//                 harder each Basement below B-1 gets: extra enemies per
-//                 Basement (fractions accumulate) and zone depths added to
-//                 the enemy pick (DungeonFloorGenerator._enemyCount/_enemyDepth)
+//   pressure      { enemiesPerBasement } — how many extra enemies each
+//                 Basement below B-1 adds (fractions accumulate;
+//                 DungeonFloorGenerator._enemyCount). A floor's enemy depth
+//                 is its Delve Depth, set by the Basement, not by the recipe
 //   spurs         { count, depth, keyBias } — how many Spurs (0-2) a visit
 //                 hangs off the Entrance or a corridor, how many floors
 //                 each runs (1-2), and the chance the Skull Key lies at a

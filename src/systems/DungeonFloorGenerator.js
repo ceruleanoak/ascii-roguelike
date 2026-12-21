@@ -492,11 +492,16 @@ export class DungeonFloorGenerator {
   }
 
   // ─── Difficulty Progression ──────────────────────────────────────────────
-  // Each Floor Kind's B-1 enemy count, [min, max]. A floor deeper than B-1
-  // adds the recipe's pressure.enemiesPerBasement for every Basement below
-  // the Entrance, and draws its enemies from pressure.depthPerBasement zone
-  // depths further on (tougher spawn bands, the Enemy depth stat multiplier),
-  // so going down always costs more than the floor above.
+  // A floor's depth is its Delve Depth (GLOSSARY): DELVE_DEPTH_PER_BASEMENT
+  // zone depths per Basement (B-1 = 3, B-2 = 6, ...), whatever the zone depth
+  // outside was when the player went in. Its enemies roll from the zone band
+  // at that depth (and the zone's Dungeon Band), and the Enemy depth stat
+  // multiplier reads it, as do the floor's Spawn Vents. Each Floor Kind's
+  // B-1 enemy count is below, [min, max]; a floor deeper than B-1 adds the
+  // recipe's pressure.enemiesPerBasement for every Basement below the
+  // Entrance. So going down always costs more than the floor above.
+  static DELVE_DEPTH_PER_BASEMENT = 3;
+
   static ENEMY_COUNTS = {
     entrance: [2, 4], corridor: [3, 5], branch: [4, 6], trapRoom: [5, 7],
   };
@@ -505,7 +510,6 @@ export class DungeonFloorGenerator {
     const pressure = getDungeonRecipe(ctx.zone)?.pressure ?? {};
     return {
       enemiesPerBasement: pressure.enemiesPerBasement ?? 0,
-      depthPerBasement: pressure.depthPerBasement ?? 0,
     };
   }
 
@@ -518,10 +522,6 @@ export class DungeonFloorGenerator {
     const [min, max] = DungeonFloorGenerator.ENEMY_COUNTS[kind];
     const base = min + Math.floor(Math.random() * (max - min + 1));
     return base + Math.floor(this._basementsDown(ctx) * this._pressure(ctx).enemiesPerBasement);
-  }
-
-  _enemyDepth(ctx) {
-    return ctx.depth + this._basementsDown(ctx) * this._pressure(ctx).depthPerBasement;
   }
 
   _makeViewport(cols, rows) {
@@ -702,12 +702,14 @@ export class DungeonFloorGenerator {
    * comes back stamped with its Floor Kind and node id — the identity the
    * rest of the Dungeon dispatches on.
    */
-  generateNode(nodeId, depth) {
+  generateNode(nodeId) {
     const graph = this.game.dungeonSystem.interiorState.graph;
     const node = graph?.nodes[nodeId];
     if (!node) return null;
     const ctx = {
-      nodeId, node, depth,
+      nodeId, node,
+      // Delve Depth: the Basement sets it, never the zone depth outside.
+      depth: (node.basement ?? 1) * DungeonFloorGenerator.DELVE_DEPTH_PER_BASEMENT,
       zone: this.game.currentRoom?.zone || 'gray',
       edges: edgesFrom(graph, nodeId),
       upFrom: edgeInto(graph, nodeId)?.from ?? null,
@@ -747,7 +749,7 @@ export class DungeonFloorGenerator {
 
     const descents = this._makeGraphDescents(ctx, backgroundObjects);
 
-    const enemies = this._spawnEnemies(this._enemyCount('entrance', ctx), this._enemyDepth(ctx), zone,
+    const enemies = this._spawnEnemies(this._enemyCount('entrance', ctx), ctx.depth, zone,
       { collisionMap, backgroundObjects, pickOpenCell, rows, cols, spawnCells });
 
     return {
@@ -787,7 +789,7 @@ export class DungeonFloorGenerator {
     // visit's Trial (North, open — a quick low-tier grab) or the Trap Room.
     const descents = this._makeGraphDescents(ctx, backgroundObjects);
 
-    const enemies = this._spawnEnemies(this._enemyCount('corridor', ctx), this._enemyDepth(ctx), zone,
+    const enemies = this._spawnEnemies(this._enemyCount('corridor', ctx), ctx.depth, zone,
       { collisionMap, backgroundObjects, pickOpenCell, rows, cols, spawnCells });
 
     return {
@@ -856,7 +858,7 @@ export class DungeonFloorGenerator {
     // gauntlet with a tier-2 reward on clear).
     const descents = this._makeGraphDescents(ctx, backgroundObjects);
 
-    const enemies = this._spawnEnemies(this._enemyCount('branch', ctx), this._enemyDepth(ctx), zone,
+    const enemies = this._spawnEnemies(this._enemyCount('branch', ctx), ctx.depth, zone,
       { collisionMap, backgroundObjects, pickOpenCell, rows, cols, spawnCells });
 
     return {
@@ -907,7 +909,7 @@ export class DungeonFloorGenerator {
     const up = this._makeGraphStairsUp(ctx, false);
     backgroundObjects.push(up.obj);
     const descents = this._makeGraphDescents(ctx, backgroundObjects);
-    const enemies = this._spawnEnemies(this._enemyCount('branch', ctx), this._enemyDepth(ctx), zone,
+    const enemies = this._spawnEnemies(this._enemyCount('branch', ctx), ctx.depth, zone,
       { collisionMap, backgroundObjects, pickOpenCell, rows, cols, spawnCells });
 
     return {
@@ -1065,7 +1067,7 @@ export class DungeonFloorGenerator {
     const stairsUpObj = this._makeStairsUp(true);
     backgroundObjects.push(stairsUpObj);
 
-    const enemies = this._spawnEnemies(this._enemyCount('trapRoom', ctx), this._enemyDepth(ctx), zone,
+    const enemies = this._spawnEnemies(this._enemyCount('trapRoom', ctx), ctx.depth, zone,
       { collisionMap, backgroundObjects, pickOpenCell, rows, cols, spawnCells });
 
     // Reward must be reachable from the room's entry point (the up-stairs the

@@ -163,8 +163,7 @@ export class DungeonSystem {
     if (!state?.graph?.nodes[nodeId]) return null;
     game.currentRoom.dungeon.interiorGenerated = true;
     if (!state.floors[nodeId]) {
-      const depth = game.getCurrentZoneDepth ? game.getCurrentZoneDepth() : 1;
-      state.floors[nodeId] = game.dungeonFloorGenerator.generateNode(nodeId, depth);
+      state.floors[nodeId] = game.dungeonFloorGenerator.generateNode(nodeId);
     }
     return state.floors[nodeId];
   }
