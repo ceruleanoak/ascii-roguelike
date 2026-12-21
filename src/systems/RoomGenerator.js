@@ -26,8 +26,9 @@ import { attachVault } from './vaultWalls.js';
 import { generateRecipeSign, generateSpellSign } from './roomSigns.js';
 import { seedRodChest } from './rodChest.js';
 import { seedMetalPlatform, makeZoneLava, islandLavaFeatures } from './MetalPlatformSystem.js';
-import { placeSecretVein, carveFalseObsidianTrail } from './undergroundVein.js';
-import { generateUndergroundLayout, isUndergroundClearing, isUndergroundLanding, isCavePool, RAMP_GLYPH, RAMP_DIRECTION, OPPOSITE_SIDE } from './undergroundLayout.js';
+import { placeSealedAlcove, placeBombableRocks } from './undergroundAlcove.js';
+import { placeCaveMud } from './undergroundMud.js';
+import { generateUndergroundLayout, isUndergroundClearing, isUndergroundLanding, isCavePool, isSealedAlcove, isBombableClosed, RAMP_GLYPH, RAMP_DIRECTION, OPPOSITE_SIDE } from './undergroundLayout.js';
 
 // Chance a U room leaves a Lantern (♁) on a cave passage, underground only.
 const U_ROOM_LANTERN_CHANCE = 0.25;
@@ -1125,14 +1126,15 @@ export class RoomGenerator {
     // width and position along the clearing's inner row.
     const layout = generateUndergroundLayout();
     const { clearings, caveGrid } = layout;
-    const underground = { clearingKeys: layout.clearingKeys, landingKeys: layout.landingKeys, cavePool: layout.cavePool };
+    const underground = {
+      clearingKeys: layout.clearingKeys, landingKeys: layout.landingKeys, cavePool: layout.cavePool,
+      alcove: layout.alcove, bombableRocks: layout.bombableRocks,
+    };
     const isInClearing = (col, row) => isUndergroundClearing(underground, col, row);
     const inPool = (col, row) => isCavePool(underground, col, row);
 
     // Layer 0 (surface) is obsidian everywhere outside the clearings:
-    // unbreakable rock, dark rendering. A hidden trail of ordinary breakable
-    // rock is carved later (after the secret vein position is chosen) so the
-    // only way through is finding it. Positions are grid-aligned (no sub-cell
+    // unbreakable rock, dark rendering. Positions are grid-aligned (no sub-cell
     // jitter): jitter once bled rock hitboxes into a clearing and trapped the
     // player at the moment of the plane-1 → plane-0 transition.
     for (let r = 1; r < ROWS - 1; r++) {
@@ -1156,10 +1158,15 @@ export class RoomGenerator {
       }
     }
 
-    // Clearings, the cave-side landing of every Ramp, and the Cave Pool: kept
-    // out of every placement pass below.
+    // Clearings, the cave-side landing of every Ramp, the Cave Pool, the
+    // Sealed Alcove with its seal, and the Bombable rocks' own cells: kept out
+    // of every placement pass below. The ground the Bombable rocks close off
+    // stays open to it (isBombableClosed), so something waits behind them.
+    const plugKeys = new Set(layout.bombableRocks.cells.map(c => `${c.col},${c.row}`));
     const isReserved = (col, row) =>
-      isInClearing(col, row) || isUndergroundLanding(underground, col, row) || inPool(col, row);
+      isInClearing(col, row) || isUndergroundLanding(underground, col, row) || inPool(col, row) ||
+      isSealedAlcove(underground, col, row) || plugKeys.has(`${col},${row}`);
+    const isClosedOff = cell => isBombableClosed(underground, cell.col, cell.row);
 
     // ── Cave Pool: shallow water on plane 1 ──────────────────────────────────
     // Ordinary shallow water (no deepWater), so bottles fill, the player
@@ -1219,6 +1226,9 @@ export class RoomGenerator {
     const onCore = cell => coreKeys.has(`${cell.col},${cell.row}`);
     this._shuffleArray(passageCells);
     passageCells.sort((a, b) => onCore(a) - onCore(b));
+    // One glittering rock always waits behind the Bombable rocks.
+    const behind = passageCells.findIndex(isClosedOff);
+    if (behind > 0) passageCells.unshift(...passageCells.splice(behind, 1));
     const rockCount = this.randInt(5, 10);
     let rocksPlaced = 0;
     for (const cell of passageCells) {
@@ -1228,31 +1238,8 @@ export class RoomGenerator {
       rocksPlaced++;
     }
 
-    // ── Wet mud patches in cave passages (red zone only) ─────────────────────
-    if (room.zone === 'red') {
-      const mudPatchCount = this.randInt(3, 5);
-      const mudCells = passageCells.slice(rocksPlaced);
-      this._shuffleArray(mudCells);
-      let mudPatchesPlaced = 0;
-      let mudCellIdx = 0;
-      for (let p = 0; p < mudPatchCount && mudCellIdx < mudCells.length; p++) {
-        const patchSize = this.randInt(3, 5);
-        const center = mudCells[mudCellIdx++];
-        for (let t = 0; t < patchSize && mudCellIdx < mudCells.length; t++) {
-          const cell = mudCells[mudCellIdx++];
-          const mud = new BackgroundObject('~', cell.col * GRID.CELL_SIZE, cell.row * GRID.CELL_SIZE);
-          mud.data = { ...mud.data, renderOnlyOnPlane: 1 };
-          mud.typeId = 'mud_wet';
-          mud.color = '#664422';
-          mud.animationColor = '#664422';
-          mud.name = 'Wet Mud';
-          mud.slowing = true;
-          mud.environmental = true;
-          room.backgroundObjects.push(mud);
-          mudPatchesPlaced++;
-        }
-      }
-    }
+    // ── Wet mud patches in cave passages (red zone only, undergroundMud.js) ──
+    if (room.zone === 'red') placeCaveMud(room, passageCells.slice(rocksPlaced));
 
     // ── Spawn enemies in cave with plane 1 + rest state ───────────────────────
     // Centralize spawns round the Hub so enemies cluster in the middle rather
@@ -1267,7 +1254,8 @@ export class RoomGenerator {
     const usedCells = new Set();
     let spawned = 0;
     const CENTER_RADIUS = 5;
-    const remainingPassage = passageCells.slice(rockCount);
+    // Never behind the Bombable rocks: the exits wait on every enemy.
+    const remainingPassage = passageCells.slice(rockCount).filter(cell => !isClosedOff(cell));
     const hubCenter = layout.hub.center;
     const centralCells = remainingPassage.filter(cell =>
       Math.abs(cell.col - hubCenter.col) <= CENTER_RADIUS &&
@@ -1316,18 +1304,17 @@ export class RoomGenerator {
       if (cell) room.items.push(new Item('⛏', cell.col * GRID.CELL_SIZE, cell.row * GRID.CELL_SIZE));
     }
 
-    // ── Place 1 secret vein pair + its hidden false-obsidian trail ────────────
-    // (undergroundVein.js). Candidates are the passage cells not used by
-    // glittering rocks or enemies.
-    const veinCandidates = passageCells.slice(rockCount + enemyCount).filter(cell => !onCore(cell));
-    const veinCell = placeSecretVein(room, veinCandidates);
-    if (veinCell) carveFalseObsidianTrail(room, veinCell, clearings.flatMap(c => c.cells));
+    // ── The Sealed Alcove (vein and Chests inside) and the Bombable rocks ────
+    // (undergroundAlcove.js). The cracked obsidian goes over the surface
+    // fill placed above.
+    placeSealedAlcove(room, layout.alcove);
+    placeBombableRocks(room, layout.bombableRocks);
 
     // ── One U room in four leaves a Lantern down in the caves ────────────────
-    // Plane 1 only: it lies on a passage cell no glittering rock or enemy
-    // took, and never on the vein marker, so it is found by going under.
+    // Plane 1 only: it lies off the Galleries' core on a passage cell no
+    // glittering rock took, so it is found by going under.
     if (Math.random() < U_ROOM_LANTERN_CHANCE) {
-      const lanternCells = veinCandidates.filter(cell => cell !== veinCell);
+      const lanternCells = passageCells.slice(rockCount + enemyCount).filter(cell => !onCore(cell));
       if (lanternCells.length > 0) {
         const cell = lanternCells[Math.floor(Math.random() * lanternCells.length)];
         const lantern = new Item('♁', cell.col * GRID.CELL_SIZE, cell.row * GRID.CELL_SIZE);
@@ -1346,6 +1333,8 @@ export class RoomGenerator {
       galleries: layout.galleries,
       pockets: layout.pockets,
       cavePool: layout.cavePool,
+      alcove: layout.alcove,
+      bombableRocks: layout.bombableRocks,
       entrances: entranceData,
       entranceAxis: 'all',
       caveFogRadius: 5,

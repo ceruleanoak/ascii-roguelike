@@ -1,7 +1,7 @@
 import { GRID } from '../game/GameConfig.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
 import { FriendlyGoblin } from '../entities/FriendlyGoblin.js';
-import { isInteriorActive } from './PlaneSystem.js';
+import { isInteriorActive, objectOnPlane, planeOf } from './PlaneSystem.js';
 
 /**
  * CavernSystem — owns the Cavern: the small secret interior hidden behind a
@@ -82,8 +82,11 @@ export class CavernSystem {
    * (BoulderSystem), which breaks anything a bomb breaks — nothing else in the
    * game can open a Bombable Rock. Also opens a bombable Vault wall
    * (InteractionSystem.tryBombVaultWall). Returns true when anything broke.
+   *
+   * `plane` is the layer the blast went off on, the player's by default: a
+   * bomb in the U room's cave never breaks a rock on the surface above it.
    */
-  bombBlast(x, y, radius) {
+  bombBlast(x, y, radius, plane = planeOf(this.game.player)) {
     const { game } = this;
     // A V room's Vault wall (every zone but yellow) is a surface structure —
     // an interior blast can't reach it.
@@ -94,7 +97,7 @@ export class CavernSystem {
     // Snapshot the rocks first: revealing a door appends to the same list.
     const rocks = backgroundObjects.filter(obj =>
       obj.data?.bombable && !obj.destroyed && !obj.destroyAfterAnimation &&
-      this._withinBlast(obj, x, y, radius));
+      objectOnPlane(obj, plane) && this._withinBlast(obj, x, y, radius));
 
     for (const rock of rocks) {
       rock.destroyAfterAnimation = true;

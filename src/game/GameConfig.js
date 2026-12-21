@@ -1064,9 +1064,10 @@ export const BACKGROUND_OBJECTS = {
       default: { animation: 'bounce', message: null }
     }
   },
-  // Secret vein rock — surface (plane 0). Same grid position as a '⊙' underground marker.
-  // Requires a pickaxe to mine (glitteringRock with no minHammerLevel — see
-  // InteractionSystem.resolveGlitteringRockDamage).
+  // Secret vein rock — the U room's Sealed Alcove (plane 1), drawn as a red '⊙'
+  // by undergroundAlcove.js (its '@' key is the player's glyph, so it is never
+  // shown). Requires a pickaxe to mine (glitteringRock with no minHammerLevel
+  // — see InteractionSystem.resolveGlitteringRockDamage).
   // Drops a Crystal Maul (T4 weapon) when destroyed.
   '@': {
     name: 'Secret Vein Rock',
@@ -1098,22 +1099,6 @@ export const BACKGROUND_OBJECTS = {
     slowing: 0.8,
     interactions: {
       default: { animation: 'shake', message: null }
-    }
-  },
-  // Red vein marker — underground only (plane 1). Floats above the cave floor as a visual hint
-  // that a secret vein rock exists directly above on the surface. Indestructible and non-solid.
-  '⊙': {
-    name: 'Red Vein Marker',
-    color: '#ff3333',
-    hp: null,
-    indestructible: true,
-    solid: true,
-    bulletInteraction: 'block',
-    flammability: 'none',
-    conductivity: 'none',
-    renderOnlyOnPlane: 1,
-    interactions: {
-      default: { animation: 'none', message: null }
     }
   },
   // Sealed Vault Door — the two leaves of one door set into the Vault's south
@@ -1824,6 +1809,28 @@ export const BACKGROUND_OBJECT_VARIANTS = {
     hp: null,
     solid: true,
     collisionShape: 'ellipse',
+    interactions: {
+      default: { animation: 'bounce', message: null }
+    }
+  },
+  // Alcove Seal — the door of the U room's Sealed Alcove (undergroundAlcove.js):
+  // 1-3 cells of the cave wall past the deepest pocket's far wall. It keeps the
+  // wall's glyph, a shade lighter, and answers to the pickaxe alone (a
+  // glittering rock with no minHammerLevel, InteractionSystem.
+  // resolveGlitteringRockDamage). An explosive shot or spell breaks it as it
+  // breaks any glittering rock (CombatSystem.createExplosion); a Bomb's blast
+  // opens Bombable rocks only. The cracked obsidian above is the tell.
+  'alcove_seal': {
+    char: '}',
+    name: 'Alcove Seal',
+    color: '#6a5a48',
+    hp: 3,
+    glitteringRock: true,
+    solid: true,
+    bulletInteraction: 'block',
+    flammability: 'none',
+    conductivity: 'none',
+    renderOnlyOnPlane: 1,
     interactions: {
       default: { animation: 'bounce', message: null }
     }

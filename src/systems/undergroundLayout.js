@@ -14,7 +14,9 @@ import { GRID } from '../game/GameConfig.js';
  * Cave (plane 1): solid rock, carved. A Gallery winds from each Ramp's landing
  * to the Hub, a rough chamber near the middle; side pockets bud off the
  * Galleries as dead ends, some branching on to a second chamber. The Cave
- * Pool, shallow water, lies in the largest pocket or the Hub. The cave keeps
+ * Pool, shallow water, lies in the largest pocket or the Hub. Past the
+ * deepest pocket's far wall, the Sealed Alcove waits behind its seal, and
+ * one other pocket is closed off by Bombable rocks. The cave keeps
  * a one-cell rock rind round every clearing, so the only way between the
  * planes is a Ramp.
  *
@@ -62,6 +64,12 @@ const POCKET_ATTEMPTS = 80;
 // The Cave Pool: shallow water in the largest pocket, or now and then the Hub.
 const CAVE_POOL_SIZE = { min: 4, max: 9 };
 const CAVE_POOL_HUB_CHANCE = 0.25;
+// The Sealed Alcove: a chamber of new rock past the deepest pocket's far wall,
+// reached only through its Alcove Seal (1-3 cells).
+const ALCOVE_SEAL_LENGTH = { min: 1, max: 3 };
+const ALCOVE_RADIUS = { min: 1.6, max: 2.3 };
+const ALCOVE_MIN_CELLS = 5;
+const ALCOVE_ATTEMPTS = 4; // per pocket and direction
 // How much a Gallery wanders: per-cell path cost is 1 + noise * this, over
 // coarse value noise (one random value per NOISE_CELL block, blended), so a
 // Gallery takes long bends round the dear ground. 0 is a straight run.
@@ -195,12 +203,18 @@ function windingPath(start, goal, allowed, noise) {
   return path;
 }
 
-function reachableFrom(grid, start) {
+const STEPS_4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const STEPS_8 = [...STEPS_4, [1, 1], [1, -1], [-1, 1], [-1, -1]];
+
+// Open cells (grid value 0) reached from `start`. `diagonal` also steps
+// corner to corner: the stricter test for "is this place sealed off", since a
+// player squeezes past where two rocks only touch at a corner.
+function reachableFrom(grid, start, diagonal = false) {
   const seen = new Set([key(start.col, start.row)]);
   const queue = [start];
   while (queue.length > 0) {
     const { col, row } = queue.shift();
-    for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    for (const [dc, dr] of diagonal ? STEPS_8 : STEPS_4) {
       const c = col + dc, r = row + dr;
       const k = key(c, r);
       if (!seen.has(k) && grid[r]?.[c] === 0) { seen.add(k); queue.push({ col: c, row: r }); }
@@ -256,6 +270,122 @@ function buildCavePool(pockets, hubCells, core, caveGrid) {
   }
   if (cells.length < CAVE_POOL_SIZE.min) return null;
   return { home, pocketIndex, cells, cellKeys };
+}
+
+/**
+ * The Sealed Alcove: a chamber dug past the far wall of the pocket deepest
+ * from the Hub (by walking distance; never the Cave Pool's pocket), behind its
+ * Alcove Seal, a run of 1-3 cells straight on from that wall. The chamber
+ * breaks only new rock and touches nothing open but its seal, so until the
+ * seal breaks there is no way in, not even corner to corner.
+ * Opens the chamber and seal in `caveGrid` (the placer stands the seal there)
+ * and returns { pocketIndex, seal, mouth, cells, cellKeys, sealKeys }, or null:
+ * `seal` runs from the pocket outward, `mouth` is the chamber cell past it.
+ */
+function buildSealedAlcove(pockets, cavePool, hubCenter, caveGrid, carvable) {
+  const walk = new Map();
+  const queue = [hubCenter];
+  walk.set(key(hubCenter.col, hubCenter.row), 0);
+  while (queue.length > 0) {
+    const { col, row } = queue.shift();
+    const d = walk.get(key(col, row));
+    for (const [dc, dr] of STEPS_4) {
+      const k = key(col + dc, row + dr);
+      if (!walk.has(k) && caveGrid[row + dr]?.[col + dc] === 0) {
+        walk.set(k, d + 1);
+        queue.push({ col: col + dc, row: row + dr });
+      }
+    }
+  }
+  const depth = p => walk.get(key(p.center.col, p.center.row)) ?? -1;
+  const order = pockets.map((_, i) => i)
+    .filter(i => i !== cavePool.pocketIndex && depth(pockets[i]) >= 0)
+    .sort((a, b) => depth(pockets[b]) - depth(pockets[a]));
+  const isRock = (col, row) => caveGrid[row]?.[col] === 1;
+
+  for (const pocketIndex of order) {
+    const pocket = pockets[pocketIndex];
+    const [pc, pr] = pocket.direction;
+    // Straight on, or turned to either hand; never back toward the Gallery.
+    for (const [dc, dr] of [[pc, pr], [pr, pc], [-pr, -pc]].sort(() => Math.random() - 0.5)) {
+      const floor = pocket.cells.filter(c => caveGrid[c.row][c.col] === 0);
+      if (floor.length === 0) continue;
+      const far = floor.reduce((best, c) =>
+        (c.col * dc + c.row * dr > best.col * dc + best.row * dr ? c : best), floor[0]);
+      for (let attempt = 0; attempt < ALCOVE_ATTEMPTS; attempt++) {
+        const seal = [];
+        const sealLength = randInt(ALCOVE_SEAL_LENGTH.min, ALCOVE_SEAL_LENGTH.max);
+        for (let i = 1; i <= sealLength; i++) seal.push({ col: far.col + dc * i, row: far.row + dr * i });
+        if (!seal.every(c => carvable(c.col, c.row) && isRock(c.col, c.row))) continue;
+        const sealKeys = new Set(seal.map(c => key(c.col, c.row)));
+        const end = seal[seal.length - 1];
+        const mouth = { col: end.col + dc, row: end.row + dr };
+        const radius = rand(ALCOVE_RADIUS.min, ALCOVE_RADIUS.max);
+        const center = { col: end.col + dc * 2, row: end.row + dr * 2 };
+        const cells = [];
+        const span = Math.ceil(radius);
+        for (let y = -span; y <= span; y++) for (let x = -span; x <= span; x++) {
+          if (Math.hypot(x, y) > radius) continue;
+          const col = center.col + x, row = center.row + y;
+          if (sealKeys.has(key(col, row)) || !carvable(col, row) || !isRock(col, row)) continue;
+          cells.push({ col, row });
+        }
+        const cellKeys = new Set(cells.map(c => key(c.col, c.row)));
+        if (cells.length < ALCOVE_MIN_CELLS || !cellKeys.has(key(mouth.col, mouth.row))) continue;
+        // Sealed: no chamber cell borders open ground, corners included.
+        const sealed = cells.every(c => STEPS_8.every(([x, y]) => {
+          const k = key(c.col + x, c.row + y);
+          return cellKeys.has(k) || sealKeys.has(k) || isRock(c.col + x, c.row + y);
+        }));
+        if (!sealed) continue;
+        for (const c of [...seal, ...cells]) caveGrid[c.row][c.col] = 0;
+        return { pocketIndex, seal, mouth, cells, cellKeys, sealKeys };
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Bombable rocks: one side pocket closed off at its stub, so the Alcove's
+ * Bombs have a place to be used. Never the Cave Pool's or the Alcove's
+ * pocket, nor a pocket either one branches from, so what lies behind is
+ * always optional. The plug is one stub cell (with any open cell beside it
+ * across the stub) that cuts the pocket off, corners included.
+ * Returns { pocketIndex, cells, closedKeys }, or null.
+ */
+function buildBombableRocks(pockets, cavePool, alcove, caveGrid, start, core) {
+  const ancestors = i => {
+    const chain = new Set();
+    for (let j = i; j !== null && j >= 0; j = pockets[j].parent) chain.add(j);
+    return chain;
+  };
+  const kept = new Set([...ancestors(alcove.pocketIndex),
+    ...(cavePool.pocketIndex >= 0 ? ancestors(cavePool.pocketIndex) : [])]);
+  const candidates = pockets.map((_, i) => i).filter(i => !kept.has(i)).sort(() => Math.random() - 0.5);
+  const before = reachableFrom(caveGrid, start, true);
+
+  for (const pocketIndex of candidates) {
+    const pocket = pockets[pocketIndex];
+    const [dc, dr] = pocket.direction;
+    for (const s of pocket.stub) {
+      if (caveGrid[s.row][s.col] !== 0 || core.has(key(s.col, s.row))) continue;
+      const cells = [s];
+      for (const sign of [1, -1]) {
+        const c = { col: s.col + dr * sign, row: s.row + dc * sign };
+        if (caveGrid[c.row]?.[c.col] === 0 && !core.has(key(c.col, c.row))) cells.push(c);
+      }
+      const grid = caveGrid.map(row => [...row]);
+      for (const c of cells) grid[c.row][c.col] = 1;
+      const after = reachableFrom(grid, start, true);
+      // Closed means the chamber's whole floor is out of reach.
+      const floor = pocket.cells.filter(c => caveGrid[c.row][c.col] === 0);
+      if (floor.length === 0 || floor.some(c => after.has(key(c.col, c.row)))) continue;
+      const closedKeys = new Set([...before].filter(k => !after.has(k) && !cells.some(c => key(c.col, c.row) === k)));
+      return { pocketIndex, cells, closedKeys };
+    }
+  }
+  return null;
 }
 
 function buildLayout() {
@@ -442,11 +572,17 @@ function buildLayout() {
   const hubCells = hub.filter(c => caveGrid[c.row][c.col] === 0);
   const cavePool = buildCavePool(pockets, hubCells, core, caveGrid);
   if (!cavePool) return null;
+  const alcove = buildSealedAlcove(pockets, cavePool, hubCenter, caveGrid, carvable);
+  if (!alcove) return null;
+  // Walked from the Hub with the clearings left out, as the validator does.
+  const caveOnly = caveGrid.map((row, r) => row.map((v, c) => (v === 0 && !clearingKeys.has(key(c, r))) ? 0 : 1));
+  const bombableRocks = buildBombableRocks(pockets, cavePool, alcove, caveOnly, hubCenter, core);
+  if (!bombableRocks) return null;
 
   return {
     clearings, clearingKeys, landingKeys, rampClearanceKeys, caveGrid,
     hub: { center: hubCenter, cells: hubCells },
-    galleries, pockets, cavePool,
+    galleries, pockets, cavePool, alcove, bombableRocks,
   };
 }
 
@@ -473,6 +609,35 @@ export function validateUndergroundLayout(layout) {
   else for (const c of layout.cavePool.cells) {
     if (!seen.has(key(c.col, c.row))) failures.push(`cave pool ${c.col},${c.row} cut off`);
   }
+
+  // The Sealed Alcove: open once its seal breaks, shut (corners included)
+  // while it stands, and its seal reached without breaking anything.
+  const { alcove, bombableRocks } = layout;
+  if (!alcove) failures.push('no sealed alcove');
+  else {
+    for (const c of [...alcove.seal, ...alcove.cells]) {
+      if (!seen.has(key(c.col, c.row))) failures.push(`alcove ${c.col},${c.row} unreachable`);
+    }
+    const shut = caveOnly.map(row => [...row]);
+    for (const c of alcove.seal) shut[c.row][c.col] = 1;
+    const seenShut = reachableFrom(shut, landings[0], true);
+    if (alcove.cells.some(c => seenShut.has(key(c.col, c.row)))) failures.push('alcove not sealed');
+    // Bombs come from inside, so a Bombable rock can't stand between a
+    // Ramp and the seal, nor between Ramps, the Hub or the pool.
+    if (bombableRocks) {
+      for (const c of bombableRocks.cells) shut[c.row][c.col] = 1;
+      const seenPlugged = reachableFrom(shut, landings[0]);
+      const must = [...landings, hc, ...(layout.cavePool?.cells ?? [])];
+      for (const c of must) if (!seenPlugged.has(key(c.col, c.row))) failures.push(`bombable rocks cut off ${c.col},${c.row}`);
+      const [s0] = alcove.seal;
+      if (!STEPS_4.some(([x, y]) => seenPlugged.has(key(s0.col + x, s0.row + y)))) failures.push('bombable rocks cut off the alcove seal');
+      const seenClosed = reachableFrom(shut, landings[0], true);
+      if (bombableRocks.closedKeys.size === 0 || [...bombableRocks.closedKeys].some(k => seenClosed.has(k))) {
+        failures.push('bombable rocks close nothing');
+      }
+    }
+  }
+  if (!bombableRocks) failures.push('no bombable rocks');
   return failures;
 }
 
@@ -506,6 +671,19 @@ export function isUndergroundLanding(underground, col, row) {
 /** Is this cell under the Cave Pool's water? */
 export function isCavePool(underground, col, row) {
   return !!underground?.cavePool?.cellKeys?.has(key(col, row));
+}
+
+/** Is this cell inside the Sealed Alcove or under its seal? */
+export function isSealedAlcove(underground, col, row) {
+  const k = key(col, row);
+  return !!(underground?.alcove?.cellKeys?.has(k) || underground?.alcove?.sealKeys?.has(k));
+}
+
+/** Is this cell a Bombable rock, or ground it closes off? */
+export function isBombableClosed(underground, col, row) {
+  const k = key(col, row);
+  const rocks = underground?.bombableRocks;
+  return !!(rocks?.closedKeys?.has(k) || rocks?.cells?.some(c => key(c.col, c.row) === k));
 }
 
 /** Is this cell a Ramp, one of its cap rocks, or the row it is taken from? */

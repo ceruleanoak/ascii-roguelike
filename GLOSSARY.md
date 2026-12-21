@@ -337,14 +337,15 @@ identity, not standard programming terms.
   except for the four Exit Clearings. Its cave (plane 1) is the only way between them: from each
   clearing a Ramp leads down, a Gallery runs on to the Hub, and side pockets open off the
   Galleries as dead ends, some branching on to a second chamber. The cave holds the Cave Pool,
-  the glittering rocks, the enemies (resting round the Hub), the secret vein under a hidden
-  trail of false obsidian, and sometimes a Lantern. Every
+  the glittering rocks, the enemies (resting round the Hub), the Sealed Alcove past its deepest
+  pocket, one other pocket closed off by Bombable rocks, and sometimes a Lantern. Every
   visit is laid out anew. Exits stay locked until the room is cleared.
 - **In code:** `ROOM_TYPES.UNDERGROUND`; geometry from `undergroundLayout.generateUndergroundLayout`
   (pure), placed by `RoomGenerator.generateUndergroundRoom`; `room.underground` (`clearings`,
   `clearingKeys`, `landingKeys`, `hub`, `galleries`, `pockets` (a branch has `parent`, its
-  pocket's index), `cavePool`, `entrances`, `entranceAxis: 'all'`,
-  `caveFogRadius`, `caveGrid`); the vein is `undergroundVein.js`. Spec:
+  pocket's index), `cavePool`, `alcove`, `bombableRocks`, `entrances`, `entranceAxis: 'all'`,
+  `caveFogRadius`, `caveGrid`); the Alcove and the Bombable rocks are placed by
+  `undergroundAlcove.js`, the red zone's Wet Mud by `undergroundMud.js`. Spec:
   `claudedocs/underground-redesign-plan.md`.
 - **Not:** the Bat Belfry (it shares the two-plane cave but keeps the old fixed clearings); a
   Sinkhole cave (carved under a Grass Room); the Tunnel (`T`, one-axis); an Interior (both planes
@@ -378,7 +379,7 @@ identity, not standard programming terms.
   Hub. Mostly two cells wide, with bulges in places. Its core path is kept clear of anything
   solid, so every Ramp always reaches every other.
 - **In code:** `layout.galleries[]` (`{side, cells, core}`), carved by a cheapest path over value
-  noise (`windingPath`); rocks and the vein keep off `core`.
+  noise (`windingPath`); glittering rocks and enemies keep off `core`.
 - **Not:** a Drowned Warren Arm (flooded, ends in a pocket); a Dungeon corridor.
 
 ### Hub
@@ -399,6 +400,29 @@ identity, not standard programming terms.
   `UNDERGROUND_DAMP_OBSIDIAN_COLOR` in `RoomGenerator.js`. A Gallery's core never runs under it.
 - **Not:** deep water (`deepWater`, no Sunken Glint here); the Cave River `≈` (the Sinkhole and
   Aquifer's decorative water, not wired into the water states); a Puddle left by rain.
+
+### Sealed Alcove
+- **Definition:** The Underground's hidden chamber (5 cells or more), on plane 1 past the far wall
+  of its deepest side pocket, shut off behind an Alcove Seal. It holds two Chests, one a Bomb and
+  the other a Bomb or, one time in four, the Onyx Hammer, so what it teaches is what opens the
+  Bombable rocks. Its deepest cell holds the secret vein, a red `⊙` the pickaxe mines for the
+  Crystal Maul. The obsidian over it on the surface is cracked (`ø`), so the shelf points at it the
+  way the damp stone points at the Cave Pool. Nothing else is placed inside.
+- **In code:** `layout.alcove` (`{pocketIndex, seal, mouth, cells, cellKeys, sealKeys}`,
+  `buildSealedAlcove` in `undergroundLayout.js`); `isSealedAlcove(underground, col, row)` (cells
+  and seal); filled by `placeSealedAlcove` (`undergroundAlcove.js`), the vein being the `'@'`
+  Background Object drawn as `⊙`. The layout check fails any visit where the Alcove can be
+  reached, even diagonally, with its seal standing.
+- **Not:** the `ALCOVE` Dungeon floor pattern; the Shopkeeper's alcove; a Cavern (behind a
+  Bombable rock, in the surface rooms); a Vault.
+
+### Alcove Seal
+- **Definition:** The 1-3 cells of cave wall that shut the Sealed Alcove. It looks like the wall
+  around it, a shade lighter, and only the pickaxe breaks it (an explosive shot or spell does
+  too, as it does any glittering rock; a Bomb does not).
+- **In code:** the `alcove_seal` Background Object variant (`GameConfig.js`, char `}`,
+  `glitteringRock` with no `minHammerLevel`, `renderOnlyOnPlane: 1`), placed on `alcove.seal`.
+- **Not:** a Bombable rock; a Lock Block; the Pyramid's seal.
 
 ### Headland
 - **Definition:** The rocky point an Ocean (`O`) Room's coast pushes out into the sea, in the
@@ -3690,8 +3714,13 @@ identity, not standard programming terms.
 - **Definition:** A rock that can technically be destroyed, but only by bombs. It hides a
   Cavern's entrance among the Cavern Rocks and looks the same as them. On a push-seal Cavern it
   is also a Push Rock.
+  In the Underground's cave, a plug of 1-3 of them closes one side pocket off at its stub, with a
+  glittering rock always waiting behind.
 - **In code:** the `bombable_rock` Background Object variant (`GameConfig.js`, `bombable: true`),
-  broken by `CavernSystem.bombBlast()` from the Bomb consumable and the Remote Bomb trap.
+  broken by `CavernSystem.bombBlast()` from the Bomb consumable, the Remote Bomb trap and a rolling
+  rock, only on the blast's plane (the player's by default). The Underground's plug is
+  `layout.bombableRocks` (`{pocketIndex, cells, closedKeys}`, `buildBombableRocks`;
+  `isBombableClosed`), placed with `renderOnlyOnPlane: 1` by `placeBombableRocks`.
 - **Not:** "cracked rock", "weak wall", "breakable rock".
 
 ### Push Rock
