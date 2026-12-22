@@ -21,13 +21,30 @@ function backgroundObjectsOf(game) {
 // grassStealth detection and universal player/item/enemy concealment.
 // `countBent` also counts blades bent to '/' '\' by something passing
 // through — still standing, just leaning — so a hop doesn't thin its own cover.
+//
+// Only the objects around the standing cell are read, through PhysicsSystem's
+// per-cell Background Object index (rebuilt each update; a list it wasn't
+// built from is rebuilt on lookup). The renderer asks this for every
+// ingredient, item and enemy each frame, and a G room holds ~1,800 objects,
+// so a full scan per glyph was most of a frame with a pile of drops on the
+// grass. The index buckets objects by hitbox, the test below by position: a
+// hitbox starts within one cell right/below its position (its offset is under
+// a cell, or negative to center a box wider than a cell, which then covers
+// the position's own cell). So the 3x3 block that holds the plus, grown one
+// cell right and down, holds every object the test can count. The cell test
+// decides as before.
 export function isOnTallGrass(game, x, y, { countBent = false } = {}) {
   const cs = GRID.CELL_SIZE;
   const cx = Math.floor(x / cs);
   const cy = Math.floor(y / cs);
   let onCell = 0;
   let nearby = 0;
-  for (const obj of backgroundObjectsOf(game)) {
+  const objects = backgroundObjectsOf(game);
+  const index = game.physicsSystem?.objectIndex;
+  const candidates = index
+    ? index.near(objects, (cx - 1) * cs, (cy - 1) * cs, cs * 4 - 1, cs * 4 - 1, 0)
+    : objects;
+  for (const obj of candidates) {
     if (obj.destroyed) continue;
     const blade = obj.char === '|' || (countBent && isStandingBlade(obj));
     if (!blade) continue;

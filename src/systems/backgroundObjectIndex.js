@@ -14,8 +14,10 @@ import { GRID } from '../game/GameConfig.js';
  * - `near()` returns objects in their list order, so a loop that stops at the
  *   first match or lets a later object win behaves as it did.
  * - It holds no object that wasn't in the list at its last `build()`, and a
- *   list that changed length since is rebuilt on the next `near()`. Objects
- *   moving between builds (a rolling boulder) are covered by `near()`'s margin.
+ *   list that changed length or last element since is rebuilt on the next
+ *   `near()` (the last element catches a splice and a push in one frame,
+ *   which keeps the length but shifts every position). Objects moving between
+ *   builds (a rolling boulder) are covered by `near()`'s margin.
  *
  * Small lists skip the buckets: `near()` hands back the list itself.
  */
@@ -27,19 +29,27 @@ export class BackgroundObjectIndex {
   constructor() {
     this._source = null;
     this._length = -1;
+    this._last = null;      // the list's last element at build()
     this._buckets = null;   // Array<Array<number>> of list positions, per cell
     this._originX = 0;
     this._originY = 0;
     this._cols = 0;
     this._rows = 0;
     this._seen = new Int32Array(0);
+    this._positions = new Int32Array(0); // near()'s scratch list of hit positions
     this._stamp = 0;
     this._deepSnow = [];    // the deep-snow tiles of the list, in list order
   }
 
+  /** True when `objects` is not the list the buckets were built from. */
+  _stale(objects) {
+    return objects !== this._source || objects.length !== this._length
+      || (this._length > 0 && objects[this._length - 1] !== this._last);
+  }
+
   /** The deep-snow tiles of `objects` (the ones that compact), in list order. */
   deepSnowIn(objects) {
-    if (objects !== this._source || objects.length !== this._length) this.build(objects);
+    if (this._stale(objects)) this.build(objects);
     return this._deepSnow;
   }
 
@@ -47,6 +57,7 @@ export class BackgroundObjectIndex {
   build(objects) {
     this._source = objects;
     this._length = objects?.length ?? 0;
+    this._last = this._length ? objects[this._length - 1] : null;
     this._deepSnow = [];
     for (const obj of objects ?? []) {
       if (obj.char === '█' && obj._variantData?.compactColor) this._deepSnow.push(obj);
@@ -87,6 +98,7 @@ export class BackgroundObjectIndex {
     }
     this._buckets = buckets;
     if (this._seen.length < objects.length) this._seen = new Int32Array(objects.length);
+    if (this._positions.length < objects.length) this._positions = new Int32Array(objects.length);
   }
 
   /**
@@ -95,7 +107,7 @@ export class BackgroundObjectIndex {
    * when the list is too small to index.
    */
   near(objects, x, y, w, h, margin = GRID.CELL_SIZE) {
-    if (objects !== this._source || objects.length !== this._length) this.build(objects);
+    if (this._stale(objects)) this.build(objects);
     if (!this._buckets) return objects;
 
     const cs = GRID.CELL_SIZE;
@@ -113,7 +125,10 @@ export class BackgroundObjectIndex {
     }
     const stamp = ++this._stamp;
     const seen = this._seen;
-    const hits = [];
+    // Positions gather in a reused typed array: its numeric sort needs no
+    // comparator call per step, which was most of a lookup's cost.
+    const positions = this._positions;
+    let n = 0;
     for (let r = r0; r <= r1; r++) {
       for (let c = c0; c <= c1; c++) {
         const bucket = this._buckets[r * this._cols + c];
@@ -121,12 +136,13 @@ export class BackgroundObjectIndex {
           const i = bucket[k];
           if (seen[i] === stamp) continue;
           seen[i] = stamp;
-          hits.push(i);
+          positions[n++] = i;
         }
       }
     }
-    hits.sort((a, b) => a - b);
-    for (let k = 0; k < hits.length; k++) hits[k] = objects[hits[k]];
+    if (n > 1) positions.subarray(0, n).sort();
+    const hits = new Array(n);
+    for (let k = 0; k < n; k++) hits[k] = objects[positions[k]];
     return hits;
   }
 }
