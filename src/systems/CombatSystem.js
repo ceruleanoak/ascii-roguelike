@@ -33,6 +33,7 @@ import { enemyOverlapsBox, enemyNearestPoint, enemyVisualAnchor, enemyEffectSour
 import { countsAsBoss } from '../entities/bossTest.js';
 import { hasDetectedPlayer } from '../entities/enemyVision.js';
 import { shedMoss } from './MossyRock.js';
+import { markMining } from './miningMark.js';
 
 // Default maximum travel distance (in pixels) for gun bullets. Roughly 2/3 of a
 // room — keeps cross-room sniping in check while still feeling powerful.
@@ -833,6 +834,8 @@ export class CombatSystem {
 
           if (this.checkMeleeCollisionWithObject(attack, obj)) {
             if (attack.owner && vaultWallBlocksReach(room, attack.owner, obj)) continue;
+            // A pickaxe on stone is heard (miningMark.js: the Ice Golem).
+            markMining(this.game, attack, obj);
             // Glittering rocks answer to the pickaxe, the Flail, and a hammer
             // of their minHammerLevel — other weapons bounce off
             // (InteractionSystem.resolveGlitteringRockDamage).
@@ -850,32 +853,14 @@ export class CombatSystem {
               continue;
             }
 
-            // Whip strikes on a Stump or Tree grab hold and reel the player in
-            // — the Whip Trial's hook-post pull, generalized to ordinary
-            // terrain once the player has learned the trick. Checked before
-            // the material gates below so a whip swing grabs on instead of
-            // thunking off (Tree) or chopping/harvesting (Stump);
-            // PhysicsSystem.updateEntity's hookedByWhip handling owns the
-            // actual traversal + i-frames, this only sets the target. Safe
-            // above the gates because it only ever fires on 'Y'/'ŋ', and no
-            // object with either char is obsidian, a rock, or a boulder.
-            if (attack.weaponSubtype === 'whip' && (obj.char === 'Y' || obj.char === 'ŋ') && attack.owner) {
-              attack.owner.hookedByWhip = { targetX: obj.position.x, targetY: obj.position.y };
-              // Flash the grabbed object in the whip's own color — the
-              // interaction cue that this hit latched on rather than
-              // chopping/thunking (equipped whip variants each carry a
-              // distinct color; see items.js).
-              obj.flashColor(attack.color);
-              continue;
-            }
-
             // A Watcher Eye takes only a melee blow, and only the player's.
             if (strikeWatcherEye(obj, attack.owner === this.game.player)) {
               attack.hasHitObject = true;
               continue;
             }
 
-            // Cinder Hammer: a tree or bush is felled to dust (WeaponEffectsSystem).
+            // A whip latching onto a Tree or Stump; the Cinder Hammer felling a
+            // tree or bush to dust (WeaponEffectsSystem.onObjectHit).
             if (this.game.weaponEffectsSystem?.onObjectHit(attack, obj)) continue;
 
             // Onyx Hammer: an unbreakable rock leaves its cell rolling.

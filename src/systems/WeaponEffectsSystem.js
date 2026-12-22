@@ -25,7 +25,8 @@
  *   rootDuration      — seconds the hit roots the enemy in place, reusing the
  *                       Trident's pinnedDuration (Rootstaff)
  *
- * Object-hit flags (onObjectHit, injected onto attacks by Item.createMeleeAttack):
+ * Object-hit flags (onObjectHit, injected onto attacks by Item.createMeleeAttack;
+ * onObjectHit also latches a whip onto a Tree or Stump, by weaponSubtype):
  *   fellsToDust — char of the consumable whose dust the felling throws up
  *                 (Cinder Hammer → Bone Dust 'ᐧ'). A hit on a burnable tree
  *                 or bush destroys it outright, and the first one each swing
@@ -102,10 +103,29 @@ export class WeaponEffectsSystem {
     if (data.dustBurst) this._dustBurst(player, data);
   }
 
+  // Whip strikes on a Stump or Tree grab hold and reel the player in — the
+  // Whip Trial's hook-post pull, generalized to ordinary terrain once the
+  // player has learned the trick. Runs ahead of the material gates
+  // (CombatSystem) so a whip swing grabs on instead of thunking off (Tree) or
+  // chopping/harvesting (Stump); PhysicsSystem.updateEntity's hookedByWhip
+  // handling owns the actual traversal + i-frames, this only sets the target.
+  // Safe ahead of the gates because it only ever fires on 'Y'/'ŋ', and no
+  // object with either char is obsidian, a rock, a boulder or a Watcher Eye.
+  _whipLatch(attack, obj) {
+    if (attack.weaponSubtype !== 'whip' || (obj.char !== 'Y' && obj.char !== 'ŋ') || !attack.owner) return false;
+    attack.owner.hookedByWhip = { targetX: obj.position.x, targetY: obj.position.y };
+    // Flash the grabbed object in the whip's own color — the interaction cue
+    // that this hit latched on rather than chopping/thunking (equipped whip
+    // variants each carry a distinct color; see items.js).
+    obj.flashColor(attack.color);
+    return true;
+  }
+
   // Called for each background object a melee attack touches, before the
   // smash gates (CombatSystem). True when the hit was handled here and the
   // ordinary object-hit path should skip it.
   onObjectHit(attack, obj) {
+    if (this._whipLatch(attack, obj)) return true;
     if (!attack.fellsToDust || !FELLABLE_CHARS.has(obj.char) || !obj.isFlammable()) return false;
     const result = obj.takeDamage(obj.hp, false);
     if (!result.destroyed) return false;

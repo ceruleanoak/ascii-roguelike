@@ -1252,7 +1252,10 @@ export class RoomGenerator {
     // max-density enemy count at the player.
     const minEnemies = Math.min(2 + Math.floor(this.currentDepth / 4), 3);
     const maxEnemies = Math.min(3 + Math.floor(this.currentDepth / 3), 6);
-    const enemyCount = this.randInt(minEnemies, maxEnemies);
+    // Cyan: the Ice Golem alone, asleep in the Hub (GLOSSARY "Ice Golem").
+    // Nothing else lives here.
+    const loneGolem = room.zone === 'cyan';
+    const enemyCount = loneGolem ? 1 : this.randInt(minEnemies, maxEnemies);
     const usedCells = new Set();
     let spawned = 0;
     const CENTER_RADIUS = 5;
@@ -1275,12 +1278,14 @@ export class RoomGenerator {
       // Keep away from entrances and clearings
       if (isInClearing(cell.col, cell.row)) continue;
       usedCells.add(key);
-      const enemyChar = getZoneRandomEnemy(this.currentDepth, room.zone);
+      const enemyChar = loneGolem ? 'I' : getZoneRandomEnemy(this.currentDepth, room.zone);
       const ex = cell.col * GRID.CELL_SIZE;
       const ey = cell.row * GRID.CELL_SIZE;
       const enemy = new Enemy(enemyChar, ex, ey, this.currentDepth);
       enemy.plane = 1;
       enemy.state = 'rest';
+      // The Golem is a beast to get past, not a fight the exits wait on.
+      if (loneGolem) enemy.uncounted = true;
       enemy.setCollisionMap(room.collisionMap);
       enemy.setBackgroundObjects(room.backgroundObjects);
       this.addEnemyToRoom(room, enemy);

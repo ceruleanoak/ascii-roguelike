@@ -1837,7 +1837,7 @@ export const ENEMIES = {
   'I': {
     char: 'I',
     name: 'Ice Golem',
-    description: 'A walking glacier. Its frozen shell reflects projectiles — but drops the shield to strike.',
+    description: 'A sleeping glacier, woken by footsteps close by and by the pickaxe. Its frozen shell reflects projectiles — but drops the shield to strike.',
     spellDescription: 'REFLECTS. THEN STRIKES.',
     trueName: 'ISSKAPTR',
     mass: 5,
@@ -1846,13 +1846,33 @@ export const ENEMIES = {
     acceleration: 40,   // Glacial inertia — barely moves, hard to stop
     damage: 4,
     attackRange: GRID.CELL_SIZE * 2.5,  // 2.5 units (heavy reach)
-    aggroRange: GRID.CELL_SIZE * 8,   // 8 units
+    // A beast of very small senses: it notices only what comes right up to it.
+    aggroRange: GRID.CELL_SIZE * 2,
+    visionLength: GRID.CELL_SIZE * 3,
     attackCooldown: 2.5,
     attackWindup: 1.2,  // Long telegraph — read the windup
     windupMovement: 'advance',  // Heavy golem keeps closing during windup
     attackType: 'melee',
     decisionInterval: 0.8,
     color: '#aaddff',
+    // Mining is heard: a pickaxe on stone anywhere on its plane leaves it a
+    // memory mark at the stone, and it walks there (miningMark.js).
+    hearsMining: true,
+    // Dormant until disturbed: a target MOVING within 2 cells (one standing
+    // still, or creeping by in short steps, goes unnoticed: 60 px/s is a third
+    // of the player's walk), a hit, or
+    // mining heard. Losing the target, it gives up and settles back to sleep
+    // where it stands: Search abandons to Withdraw, Withdraw ends at once in
+    // Dormant. No Alert: it never wanders. The mark may be across the room
+    // at a glacier's pace, so Search does not go stale on the way.
+    states: {
+      dormant: { wake: { radius: GRID.CELL_SIZE * 2, onMotion: 60, onDamage: true, onMark: true } },
+      approach: { movement: 'close' },
+      strike: {},
+      recover: { duration: 0.4, variant: 'retreat', speed: 0.5 },
+      search: { staleAfter: 60 },
+      withdraw: { duration: 0, to: 'dormant' },
+    },
     reflectShield: {
       enabled: true,
       arcDegrees: 360,

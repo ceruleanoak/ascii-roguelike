@@ -490,7 +490,9 @@ identity, not standard programming terms.
   Cave-in drops are the ammunition. In yellow it is a dull stone with dead metal in it, broken
   only by current arriving: a shock weapon's hit, a charged body against it, or electrified water
   touching it (a Bottle of Electrified Water from the Charged Pool, thrown at it). It too goes
-  all at once. In every zone the pocket floor just before the seal is kept clear.
+  all at once. In cyan it is the Green seal, but mining it is heard: every pickaxe blow on it
+  leaves the Ice Golem a memory mark there. In every zone the pocket floor just before the seal
+  is kept clear.
 - **In code:** the `alcove_seal` Background Object variant (`GameConfig.js`, char `}`,
   `glitteringRock` with no `minHammerLevel`, `renderOnlyOnPlane: 1`), placed on `alcove.seal`;
   red's is `alcove_seal_red` (`breaksToEmpoweredRock`, `BoulderSystem._breakEmpoweredSeal`);
@@ -885,7 +887,11 @@ identity, not standard programming terms.
 - **In code:** `src/entities/enemyStates/dormant.js`; wake condition is
   `data.states.dormant.wake` (`onDamage`, `radius`); declared by default only by the `ambusher`
   movement-style preset, and per instance by an Asleep Enemy. `Enemy.takeDamage` reports a hit
-  through `EnemyStateMachine.noteDamage()` (`machine.wounded`, cleared each frame).
+  through `EnemyStateMachine.noteDamage()` (`machine.wounded`, cleared each frame). Two more
+  wake options: `onMotion` (px/s) lets only a target moving at least that fast wake it inside the
+  radius, so one standing still goes unnoticed; `onMark` wakes it into Search when mining heard
+  leaves it a memory mark (`miningMark.js` → `EnemyStateMachine.noteMark()`, `machine.marked`).
+  Both are the Ice Golem's.
 - **Not:** the REST Game State (unrelated); the Sniper's private `hidden` sub-state or the
   Flock's `perch` (candidates to fold in later, not yet migrated).
 
@@ -3987,6 +3993,23 @@ identity, not standard programming terms.
   zone's band alone. The CLI can edit its enemies and switch them off (`spawnTableEnemies`,
   `disableEnemies` in `CanonOverlay.js`).
 - **Not:** a zone's spawn band (`ZONE_SPAWN_TABLES`), a Dungeon recipe, an `E` Enemy Spawn mark.
+
+### Ice Golem
+- **Definition:** The `I` Enemy: a slow glacier that sleeps until disturbed. It wakes only to a
+  target *moving* within 2 cells (standing still, or creeping in short steps, goes unnoticed), to
+  a hit, or to mining: every pickaxe blow on stone on its plane leaves it a memory mark at the
+  stone, and it walks there at a glacier's pace. Its senses stay small awake (2-cell aggro,
+  3-cell sight), and when it loses the target it settles back to sleep where it stands. Its
+  frozen shell reflects every projectile but drops for the strike, and it dies in a freezing
+  blast. It lives only in Dungeons (cyan's Dungeon Band) and alone in the cyan Underground's cave,
+  where the exits do not wait on it.
+- **In code:** `ENEMIES['I']` (`src/data/enemies.js`): `states` with Dormant
+  `wake: { radius, onMotion, onDamage, onMark }`, no Alert, Search abandoning to a zero-length
+  Withdraw `to: 'dormant'`; `hearsMining` read by `src/systems/miningMark.js` (called from
+  CombatSystem's melee object loop). The cyan U spawn is `RoomGenerator.generateUndergroundRoom`
+  (`loneGolem`, `uncounted`).
+- **Not:** an Ice Golem variant: the rework is of `I` itself, everywhere it spawns. Not Asleep
+  (a chance roll on any Enemy; the Golem sleeps by design).
 
 ### Spawn Vent
 - **Definition:** A breakable dungeon fixture that keeps producing enemies on its own cell, with

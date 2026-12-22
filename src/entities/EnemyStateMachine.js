@@ -153,6 +153,7 @@ export class EnemyStateMachine {
     this.dt = 0;
     this.wounded = false;
     this.alarmed = false;
+    this.marked = false;
     // A bounded ring the sandbox reads for its transition log. The machine owns
     // it so nothing has to be added to Enemy.js to make transitions observable —
     // EnemyDebug's console STATE line fires once per frame at the end of
@@ -183,6 +184,12 @@ export class EnemyStateMachine {
   // `alarmed` on its next frame and wakes; an authored Dormant one sleeps on.
   noteAlarm() {
     this.alarmed = true;
+  }
+
+  // Mining heard (miningMark.js) left a memory mark on this Enemy: a Dormant
+  // that declares `wake.onMark` reads `marked` next frame and wakes into Search.
+  noteMark() {
+    this.marked = true;
   }
 
   // The config an enemy authored for a State, or null if it does not declare it.
@@ -267,6 +274,7 @@ export class EnemyStateMachine {
     const to = state?.next?.(enemy, ctx, this);
     this.wounded = false;
     this.alarmed = false;
+    this.marked = false;
     if (!to) return;
 
     // The State just entered acts on the frame it was entered. Without this the

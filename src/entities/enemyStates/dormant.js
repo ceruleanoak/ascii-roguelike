@@ -16,6 +16,8 @@ import { moveStill } from '../enemyMovement.js';
 const SNORE_SECONDS = 1.6;
 const SNORE_COLOR = '#aaccff';
 
+const speedOf = body => Math.hypot(body?.velocity?.vx ?? 0, body?.velocity?.vy ?? 0);
+
 export default {
   id: 'dormant',
 
@@ -41,10 +43,18 @@ export default {
     if (cfg.asleep && machine.alarmed) {
       return { id: 'approach', cause: 'woken by an alarm' };
     }
+    // Mining heard leaves a memory mark (miningMark.js); an Enemy that wakes
+    // to it goes to the mark rather than at the target.
+    if (wake.onMark && machine.marked && enemy.lastKnownPosition) {
+      return { id: 'search', cause: 'woken by mining' };
+    }
     const radius = wake.radius ?? GRID.CELL_SIZE * 4;
     // A sleeper sleeps through a Cyan Rogue slipping by hidden.
     const unheard = cfg.asleep && enemy.target?.dodgeRoll?.hideTimer > 0;
-    if (ctx.distance < radius && ctx.samePlane && !unheard) {
+    // `onMotion` (px/s): only a target moving at least this fast wakes it. One
+    // standing still inside the radius goes unnoticed (the Ice Golem).
+    const still = wake.onMotion != null && speedOf(enemy.target) < wake.onMotion;
+    if (ctx.distance < radius && ctx.samePlane && !unheard && !still) {
       return { id: 'approach', cause: `target within ${Math.round(radius)}px` };
     }
     return null;
