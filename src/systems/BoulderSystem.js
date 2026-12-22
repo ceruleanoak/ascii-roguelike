@@ -356,7 +356,7 @@ export class BoulderSystem {
       const onBorder = cellCol === 0 || cellCol === cols - 1 ||
                        cellRow === 0 || cellRow === rows - 1;
       const intoWall = !(onSurface && onBorder) &&
-        (!!collisionMap?.[cellRow]?.[cellCol] || this._caveSolidAt(cellCol, cellRow, r.plane));
+        (!!collisionMap?.[cellRow]?.[cellCol] || this._caveSolidAt(cellCol, cellRow, r.plane, r));
       if (intoWall) {
         // Red zone Vault: a boulder into the wall breaks it instead of
         // deflecting — the boulder is spent on the break.
@@ -557,6 +557,7 @@ export class BoulderSystem {
       if (r.plane === PLANE_TUNNEL) game.caveInSystem?.rumble();
       return true;
     }
+    if (r.empowered && this._breakEmpoweredSeal(r)) return true;
     for (const obj of game._activeBackgroundObjects()) {
       if (obj.destroyed || !(obj.puzzleSignal || obj.data?.rockBreakable)) continue;
       if (!objectOnPlane(obj, r.plane)) continue;
@@ -569,6 +570,42 @@ export class BoulderSystem {
       return true;
     }
     return false;
+  }
+
+  // An empowered rock touching a `breaksToEmpoweredRock` object (the red
+  // Alcove Seal) brings down it and every one like it joined to it, the whole
+  // seal at once, as a Rubble Wall comes down whole. Returns true on a break.
+  _breakEmpoweredSeal(r) {
+    const game = this.game;
+    const cs = GRID.CELL_SIZE;
+    const seals = game._activeBackgroundObjects().filter(o =>
+      !o.destroyed && o.data?.breaksToEmpoweredRock && objectOnPlane(o, r.plane));
+    const struck = seals.find(o => {
+      const dx = (o.position.x + cs / 2) - r.x;
+      const dy = (o.position.y + cs / 2) - r.y;
+      return dx * dx + dy * dy < HIT_RADIUS * HIT_RADIUS;
+    });
+    if (!struck) return false;
+    const cell = o => [Math.round(o.position.x / cs), Math.round(o.position.y / cs)];
+    const broken = new Set([struck]);
+    const queue = [struck];
+    while (queue.length) {
+      const [c, rr] = cell(queue.shift());
+      for (const o of seals) {
+        if (broken.has(o)) continue;
+        const [oc, or] = cell(o);
+        if (Math.abs(oc - c) + Math.abs(or - rr) !== 1) continue;
+        broken.add(o);
+        queue.push(o);
+      }
+    }
+    for (const o of broken) {
+      o.destroyed = true;
+      createExplosionAftermath(game, o.position.x + cs / 2, o.position.y + cs / 2, { shake: 6, shakeDuration: 0.3, smoke: 6, spread: cs });
+    }
+    game.renderer?.markBackgroundDirty?.();
+    game.caveInSystem?.rumble();
+    return true;
   }
 
   // Lightweight objects (bushes, brambles, mushrooms, tall grass) are crushed
@@ -593,7 +630,7 @@ export class BoulderSystem {
   // or fragment on the cave plane bounces off them, and off the Ramps and the
   // Exit Clearings too: a cave rock never rolls up to the surface. On the
   // surface this is false and the collisionMap alone decides, as it always has.
-  _caveSolidAt(col, row, plane) {
+  _caveSolidAt(col, row, plane, rock = null) {
     if (plane !== PLANE_TUNNEL) return false;
     const underground = this.game.currentRoom?.underground;
     if (isUndergroundClearing(underground, col, row)) return true;
@@ -604,6 +641,7 @@ export class BoulderSystem {
       if (!(obj.data?.tunnelWall || obj.data?.solid)) continue;
       // What a rolling rock breaks is not a wall to it: _strikeFixtures meets it first.
       if (obj.data?.bombable || obj.data?.rockBreakable || obj.puzzleSignal) continue;
+      if (obj.data?.breaksToEmpoweredRock && rock?.empowered) continue;
       if (Math.round(obj.position.x / cs) === col && Math.round(obj.position.y / cs) === row) return true;
     }
     return false;

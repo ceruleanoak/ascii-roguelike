@@ -457,9 +457,14 @@ identity, not standard programming terms.
 ### Alcove Seal
 - **Definition:** The 1-3 cells of cave wall that shut the Sealed Alcove. It looks like the wall
   around it, a shade lighter, and only the pickaxe breaks it (an explosive shot or spell does
-  too, as it does any glittering rock; a Bomb does not).
+  too, as it does any glittering rock; a Bomb does not). In red it is a redder stone that
+  neither the pickaxe nor a Bomb touches: a plain rolling rock bounces off it, and only an
+  empowered rock (one a hammer has struck) brings it down, the whole seal at once. The rocks a
+  Cave-in drops are the ammunition.
 - **In code:** the `alcove_seal` Background Object variant (`GameConfig.js`, char `}`,
-  `glitteringRock` with no `minHammerLevel`, `renderOnlyOnPlane: 1`), placed on `alcove.seal`.
+  `glitteringRock` with no `minHammerLevel`, `renderOnlyOnPlane: 1`), placed on `alcove.seal`;
+  red's is `alcove_seal_red` (`breaksToEmpoweredRock`, `BoulderSystem._breakEmpoweredSeal`),
+  chosen by `SEAL_BY_ZONE` in `undergroundAlcove.js`.
 - **Not:** a Bombable rock; a Lock Block; the Pyramid's seal.
 
 ### Headland

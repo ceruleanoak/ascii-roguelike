@@ -1857,6 +1857,27 @@ export const BACKGROUND_OBJECT_VARIANTS = {
       default: { animation: 'bounce', message: null }
     }
   },
+  // Alcove Seal, red — the red U room's seal (undergroundAlcove.js). The
+  // pickaxe and Bombs do nothing to it, and a plain rolling rock bounces off;
+  // only an empowered rock (one a hammer has struck, BoulderSystem) brings it
+  // down, the whole seal at once. The Cave-ins drop the rocks: the hazard is
+  // the key. A redder stone than the cave wall, so the eye finds it.
+  'alcove_seal_red': {
+    char: '}',
+    name: 'Alcove Seal',
+    color: '#7a4a3a',
+    hp: null,
+    indestructible: true,
+    breaksToEmpoweredRock: true,
+    solid: true,
+    bulletInteraction: 'block',
+    flammability: 'none',
+    conductivity: 'none',
+    renderOnlyOnPlane: 1,
+    interactions: {
+      default: { animation: 'bounce', message: null }
+    }
+  },
   // Push Rock — a 'push' trigger (src/systems/PushRock.js) that slides one
   // cell when leaned on. Deliberately identical to Cavern Rock on screen, for
   // the same reason the Bombable Rock is: the rocks around it never move, and

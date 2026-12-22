@@ -7,7 +7,8 @@ import { BackgroundObject } from '../entities/BackgroundObject.js';
  * "Alcove Seal", "Bombable rock".
  *
  * The Alcove (plane 1) sits past the deepest pocket's far wall behind its
- * Alcove Seal, cave wall the pickaxe breaks. Inside: two Chests (Bombs, or
+ * Alcove Seal, cave wall the pickaxe breaks. In red the seal breaks instead
+ * to an empowered rolling rock (`alcove_seal_red`, BoulderSystem). Inside: two Chests (Bombs, or
  * now and then the Onyx Hammer) and the secret vein, the red `⊙` rock that
  * drops the Crystal Maul. On the surface, the obsidian above the Alcove is
  * cracked (`ø`), so the shelf points at it the way the damp patch points at
@@ -18,6 +19,10 @@ import { BackgroundObject } from '../entities/BackgroundObject.js';
  */
 
 const CS = GRID.CELL_SIZE;
+
+// Each zone's Alcove Seal, the door its verb opens. A zone not listed keeps
+// the Green seal (pickaxe).
+const SEAL_BY_ZONE = { red: 'alcove_seal_red' };
 
 const BOMB = '⊗';
 const ONYX_HAMMER = '⬢';
@@ -50,8 +55,9 @@ function onCavePlane(obj) {
  * obsidian already placed over the Alcove's cells.
  */
 export function placeSealedAlcove(room, alcove) {
+  const typeId = SEAL_BY_ZONE[room.zone] ?? 'alcove_seal';
   for (const { col, row } of alcove.seal) {
-    room.backgroundObjects.push(new BackgroundObject('}', col * CS, row * CS, { typeId: 'alcove_seal' }));
+    room.backgroundObjects.push(new BackgroundObject('}', col * CS, row * CS, { typeId }));
   }
 
   // Deepest first: the vein at the cell farthest from the mouth, the Chests
