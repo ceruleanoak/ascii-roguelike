@@ -1,7 +1,7 @@
 import { GRID } from '../game/GameConfig.js';
 import { Item } from '../entities/Item.js';
 import { findRecipe } from '../data/recipes.js';
-import { isInteriorActive } from './PlaneSystem.js';
+import { isInteriorActive, canInteractWithObject } from './PlaneSystem.js';
 import {
   ALL_STARTER_INGREDIENTS,
   starterPotionForIngredient,
@@ -244,6 +244,8 @@ export class AlchemySystem {
     const px = game.player.position.x + C / 2;
     const py = game.player.position.y + C / 2;
     for (const obj of game._activeBackgroundObjects()) {
+      // A cave's water fills a Bottle only from the cave (the U room's pool).
+      if (!canInteractWithObject(game.player, obj)) continue;
       const state = this._liquidStateOf(obj);
       if (!state) continue;
       const cx = obj.position.x + C / 2;

@@ -353,9 +353,33 @@ export class ElectricitySystem {
         if (!e.data?.affinities?.includes('electric')) continue;
         this.seedUnderBody(e);
       }
+      this._seedFromChargedRocks();
     }
 
     this._shockOnElectrifiedSlime();
+  }
+
+  /**
+   * Charged Rocks (yellow U room) are ambient sources too: each seeds the
+   * water beside it, on its own plane. A no-op while that water is still
+   * electrified, so the pool is re-charged as each tail decays and stays a
+   * Charged Pool for as long as the rock stands.
+   */
+  _seedFromChargedRocks() {
+    const bg = this.game._activeBackgroundObjects?.() ?? [];
+    const rocks = bg.filter(o => o.data?.chargedRock && o.charged && !o.destroyed);
+    if (rocks.length === 0) return;
+    const C = GRID.CELL_SIZE;
+    const cellKey = (obj, dc = 0, dr = 0) =>
+      `${Math.round(obj.position.x / C) + dc},${Math.round(obj.position.y / C) + dr},${planeOf(obj)}`;
+    const water = new Map();
+    for (const o of bg) if (!o.destroyed && o.isWater?.()) water.set(cellKey(o), o);
+    for (const rock of rocks) {
+      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const tile = water.get(cellKey(rock, dc, dr));
+        if (tile) this.seedFromObject(tile, bg);
+      }
+    }
   }
 
   /**

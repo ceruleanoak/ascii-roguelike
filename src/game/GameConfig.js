@@ -1835,6 +1835,27 @@ export const BACKGROUND_OBJECT_VARIANTS = {
       default: { animation: 'bounce', message: null }
     }
   },
+  // Charged Rock — yellow U room (undergroundCharge.js): a cave wall cell that
+  // holds a charge for good (`charged` with an endless chargeTimer, set by the
+  // placer), so it blinks live on the foreground like the Ascent's spire. It
+  // stands against the Cave Pool, and ElectricitySystem's ambient scan re-seeds
+  // the water it touches each time the old charge there decays: a Charged Pool.
+  'charged_rock': {
+    char: '}',
+    name: 'Charged Rock',
+    color: '#8a7a3a',
+    bulletInteraction: 'block',
+    flammability: 'none',
+    conductivity: 'none',
+    indestructible: true,
+    hp: null,
+    solid: true,
+    chargedRock: true,
+    renderOnlyOnPlane: 1,
+    interactions: {
+      default: { animation: 'bounce', message: null }
+    }
+  },
   // Alcove Seal — the door of the U room's Sealed Alcove (undergroundAlcove.js):
   // 1-3 cells of the cave wall past the deepest pocket's far wall. It keeps the
   // wall's glyph, a shade lighter, and answers to the pickaxe alone (a

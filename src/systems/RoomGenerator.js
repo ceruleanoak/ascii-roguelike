@@ -28,6 +28,7 @@ import { seedRodChest } from './rodChest.js';
 import { seedMetalPlatform, makeZoneLava, islandLavaFeatures } from './MetalPlatformSystem.js';
 import { placeSealedAlcove, placeBombableRocks } from './undergroundAlcove.js';
 import { placeCaveMud } from './undergroundMud.js';
+import { placeChargedRock, placeCaveBottles } from './undergroundCharge.js';
 import { placeClearingPickaxe, placeCaveLantern, placeTroglodyte } from './undergroundFinds.js';
 import { generateUndergroundLayout, isUndergroundClearing, isUndergroundLanding, isCavePool, isSealedAlcove, isBombableClosed, isTroglodyteNook, RAMP_GLYPH, RAMP_DIRECTION, OPPOSITE_SIDE } from './undergroundLayout.js';
 
@@ -1298,6 +1299,12 @@ export class RoomGenerator {
     // ── The Troglodyte in his nook, and now and then a Lantern off the core ──
     placeTroglodyte(room, layout.nook);
     placeCaveLantern(room, passageCells.slice(rockCount + enemyCount).filter(cell => !onCore(cell)));
+
+    // ── Yellow: a Charged Rock at the Cave Pool, Empty Bottles in the pockets ─
+    if (room.zone === 'yellow') {
+      placeChargedRock(room, layout);
+      placeCaveBottles(room, layout);
+    }
 
     // ── Store underground metadata ────────────────────────────────────────────
     room.underground = {

@@ -421,6 +421,30 @@ identity, not standard programming terms.
 - **Not:** deep water (`deepWater`, no Sunken Glint here); the Cave River `≈` (the Sinkhole and
   Aquifer's decorative water, not wired into the water states); a Puddle left by rain.
 
+### Charged Rock
+- **Definition:** The yellow Underground's lightning source: one cave wall cell against the Cave
+  Pool that holds its charge for good, blinking live. The water it touches is charged again each
+  time the old charge there decays, so the pool beside it is a **Charged Pool**. If the pool lies
+  out in the Hub and touches no wall, the rock stands on the floor beside it, off every Gallery's
+  core.
+- **In code:** `charged_rock` (`chargedRock: true`, `renderOnlyOnPlane: 1`); stood by
+  `placeChargedRock` in `src/systems/undergroundCharge.js`, which sets `charged` with an endless
+  `chargeTimer`; the re-seeding is `ElectricitySystem._seedFromChargedRocks`, part of its ambient
+  scan.
+- **Not:** the Ascent's Lightning Spire (struck by lightning, its charge runs out), or a
+  `conductive` object (charged only while current reaches it).
+
+### Charged Pool
+- **Definition:** A Cave Pool kept electrified by the Charged Rock beside it, for as long as the
+  rock stands: water that shocks whoever wades it and fills a Bottle as a Bottle of Electrified
+  Water (`ε`). Yellow's U room also leaves 1-2 Empty Bottles in its side pockets, so the charge
+  can be carried off and thrown.
+- **In code:** no object of its own: the Cave Pool's `~` water tiles, kept in `waterState
+  'electrified'` by `ElectricitySystem._seedFromChargedRocks`; the bottles are
+  `placeCaveBottles` (`undergroundCharge.js`).
+- **Not:** water electrified for a moment by a strike, a shock weapon or a thrown `ε`, which
+  decays and stays out.
+
 ### Sealed Alcove
 - **Definition:** The Underground's hidden chamber (5 cells or more), on plane 1 past the far wall
   of its deepest side pocket, shut off behind an Alcove Seal. It holds two Chests, one a Bomb and

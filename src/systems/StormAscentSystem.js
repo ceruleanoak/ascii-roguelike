@@ -26,6 +26,7 @@ import { GRID } from '../game/GameConfig.js';
 import { MAX_PIPS } from './StatusEffects.js';
 import { absorbsZap } from './ImbuePoolSystem.js';
 import { tickPlacedRods } from './LightningSpire.js';
+import { planeOf } from './PlaneSystem.js';
 
 // Metal weapon subtypes that conduct electricity
 const METAL_SUBTYPES = new Set([
@@ -159,7 +160,9 @@ export class StormAscentSystem {
     if (!player || player.invulnerabilityTimer > 0) return;
 
     for (const obj of this.game._activeBackgroundObjects()) {
-      if (obj.destroyed || !obj.charged) continue;
+      // Only what shares the player's plane: a U room's Charged Rock is under
+      // the surface, not on it.
+      if (obj.destroyed || !obj.charged || planeOf(obj) !== planeOf(player)) continue;
       const dx = player.position.x - obj.position.x;
       const dy = player.position.y - obj.position.y;
       if (Math.sqrt(dx * dx + dy * dy) <= GRID.CELL_SIZE * 0.8) {
@@ -186,7 +189,7 @@ export class StormAscentSystem {
     for (const enemy of this.game._activeEnemies()) {
       if (enemy.hp <= 0 || enemy.collapsed) continue;
       for (const obj of bg) {
-        if (obj.destroyed || !obj.charged) continue;
+        if (obj.destroyed || !obj.charged || planeOf(obj) !== planeOf(enemy)) continue;
         const dx = enemy.position.x - obj.position.x;
         const dy = enemy.position.y - obj.position.y;
         if (Math.sqrt(dx * dx + dy * dy) <= GRID.CELL_SIZE * 0.8) {
