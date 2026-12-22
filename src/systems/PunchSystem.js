@@ -159,8 +159,9 @@ export class PunchSystem {
 
   // Hand the blow to CombatSystem as a live player melee hitbox on the fist's
   // box, carrying the thrower's forward step as its `lunge`. Objects are
-  // skipped, a Brick Wall excepted: an unarmed SPACE beside one interacts with
-  // it (main.js), and the Punch's damage is not for objects.
+  // skipped, a Brick Wall and a Centipede segment's husk excepted: an unarmed
+  // SPACE beside a Brick Wall interacts with it (main.js), and the Punch's
+  // damage is not for objects.
   _land(punch, armor) {
     const player = punch.owner;
     // Dragon Gauntlets (or any armor authoring punchDamage/punchKnockback)
@@ -171,7 +172,9 @@ export class PunchSystem {
       x: center.x + Math.cos(punch.facing) * punch.reach - fist / 2,
       y: center.y + Math.sin(punch.facing) * punch.reach - fist / 2,
     };
-    this._strikeBrickWall(this._hitPosition(player, punch.facing, punch.reach));
+    const hitPosition = this._hitPosition(player, punch.facing, punch.reach);
+    this._strikeBrickWall(hitPosition);
+    this._breakHusk(hitPosition);
     this.game.combatSystem.createAttack({
       type: 'melee',
       char: '',
@@ -204,6 +207,24 @@ export class PunchSystem {
       if (Math.abs(obj.position.x - position.x) >= CELL) continue;
       if (Math.abs(obj.position.y - position.y) >= CELL) continue;
       this.game.barricadeSystem.strikePlug(obj);
+      return;
+    }
+  }
+
+  // A dead Centipede segment's husk (`breaksToPunch`, CentipedeSystem
+  // ._convertToRock) breaks to a single Punch, whatever the blow's damage.
+  // The break goes through the object's own takeDamage and CombatSystem's
+  // destroy queue, so it cracks and clears like any broken rock (and, being
+  // dropsNothing, yields nothing). Same active-layer read as the Brick Wall.
+  _breakHusk(position) {
+    for (const obj of this.game._activeBackgroundObjects()) {
+      if (!obj.breaksToPunch || obj.destroyed || obj.destroyAfterAnimation) continue;
+      if (Math.abs(obj.position.x - position.x) >= CELL) continue;
+      if (Math.abs(obj.position.y - position.y) >= CELL) continue;
+      const result = obj.takeDamage(obj.hp);
+      if (result.effect) {
+        this.game.combatSystem.objectDestroyEvents.push({ obj, effect: result.effect });
+      }
       return;
     }
   }

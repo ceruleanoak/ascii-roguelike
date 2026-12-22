@@ -281,6 +281,10 @@ export class BackgroundObject {
     // rocks and its petrified segment husks wear a rock's body without its
     // rock harvest.
     this.dropsNothing = false;
+    // Per-instance override: one Punch breaks this object (PunchSystem), the
+    // way it breaks a Brick Wall. Only a dead Centipede segment's husk wears
+    // it, so bare hands are never shut in behind the rocks a Centipede leaves.
+    this.breaksToPunch = false;
 
     // Wand system properties
     this.rock = this.data.rock || false; // Negates magic/elemental effects

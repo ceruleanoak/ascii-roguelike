@@ -2742,7 +2742,7 @@ identity, not standard programming terms.
   small forward step of the thrower into it, and ready again 0.3 seconds later. It holds a weapon's priority on SPACE: a Background Object in reach is
   touched by the same press but never takes the Punch's place (only a Maze cover object still
   recovering from a hit swallows the press). Its hit skips Background Objects and a Maze's cover
-  objects, except a Brick Wall, which it always brings down. An empty slot may be selected while another slot can fight, but the first SPACE there
+  objects, except a Brick Wall and a dead Centipede segment's husk, which it always brings down. An empty slot may be selected while another slot can fight, but the first SPACE there
   Punches once and returns the hand to that slot, a weapon first. So the Punch stays the attack
   only when no slot can fight. Not thrown at REST or in NEUTRAL rooms. Armor can harden it:
   the Dragon Gauntlets (𐤕, Scale + Scale at the Dragon Forge) raise its damage and give it knockback.

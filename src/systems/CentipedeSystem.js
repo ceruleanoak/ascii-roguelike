@@ -432,6 +432,8 @@ export class CentipedeSystem {
     rock.bulletInteraction = 'interact-destroy';
     // A husk, not a quarry: breaking it yields no rock harvest.
     rock.dropsNothing = true;
+    // Bare hands can clear it too: a Punch breaks it in one blow.
+    rock.breaksToPunch = true;
     room.backgroundObjects.push(rock);
   }
 
