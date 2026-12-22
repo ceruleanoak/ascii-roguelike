@@ -1,7 +1,8 @@
 import { DEATH_CAUSES } from '../data/deathCauses.js';
 import { GRID, ROOM_TYPES } from '../game/GameConfig.js';
-import { isInteriorActive, activeInteriorFloor } from './PlaneSystem.js';
+import { isInteriorActive, activeInteriorFloor, planeOf, objectOnPlane, PLANE_SURFACE, PLANE_TUNNEL } from './PlaneSystem.js';
 import { isLavaTile } from './LavaContact.js';
+import { isUndergroundClearing } from './undergroundLayout.js';
 import { createExplosionAftermath } from './WorldEffectsSystem.js';
 
 const BOULDER_SPEED      = 60;   // px/s
@@ -200,6 +201,7 @@ export class BoulderSystem {
       if (game.combatSystem) {
         for (const attack of game.combatSystem.getMeleeAttacks()) {
           if (!attack.canSmash && !attack.isBlunt) continue;
+          if ((attack.shooterPlane ?? PLANE_SURFACE) !== r.plane) continue;
           const adx = r.x - attack.position.x;
           const ady = r.y - attack.position.y;
           if (adx * adx + ady * ady > DEFLECT_RADIUS * DEFLECT_RADIUS) continue;
@@ -224,7 +226,7 @@ export class BoulderSystem {
       const rRow = Math.floor(r.y / GRID.CELL_SIZE);
       let onLava = false;
       for (const obj of game._activeBackgroundObjects()) {
-        if (!isLavaTile(obj)) continue;
+        if (!isLavaTile(obj) || !objectOnPlane(obj, r.plane)) continue;
         if (Math.floor(obj.position.x / GRID.CELL_SIZE) === rCol &&
             Math.floor(obj.position.y / GRID.CELL_SIZE) === rRow) {
           onLava = true;
@@ -242,7 +244,7 @@ export class BoulderSystem {
       // Deflector triangles bend the boulder via the same shape used for
       // bullets and the player. Hypotenuse → 90°; legs → U-turn. Empowered
       // and normal boulders behave the same way.
-      const onDeflector = this.findDeflectorAt(r.x, r.y);
+      const onDeflector = this.findDeflectorAt(r.x, r.y, r.plane);
       if (onDeflector) {
         if (r.lastDeflector !== onDeflector) {
           r.lastDeflector = onDeflector;
@@ -272,8 +274,10 @@ export class BoulderSystem {
         else r.hitCooldowns.set(entity, next);
       }
 
-      // Damage player — the rock only moves while its space is the player's.
-      if (!r.hitCooldowns.has(game.player)) {
+      // Damage player — the rock only moves while its space is the player's,
+      // and only touches them on its own plane (a cave rock rolls under a
+      // player standing on the U room's surface).
+      if (!r.hitCooldowns.has(game.player) && planeOf(game.player) === r.plane) {
         const dx = (game.player.position.x + GRID.CELL_SIZE / 2) - r.x;
         const dy = (game.player.position.y + GRID.CELL_SIZE / 2) - r.y;
         const roll = game.player.dodgeRoll;
@@ -301,6 +305,7 @@ export class BoulderSystem {
       for (const enemy of game._activeEnemies()) {
         if (r.hitCooldowns.has(enemy)) continue;
         if (enemy.isBossEntity) continue;   // boss immune to own summoned boulders
+        if (planeOf(enemy) !== r.plane) continue;
         const dx = (enemy.position.x + GRID.CELL_SIZE / 2) - r.x;
         const dy = (enemy.position.y + GRID.CELL_SIZE / 2) - r.y;
         if (dx * dx + dy * dy < HIT_RADIUS * HIT_RADIUS) {
@@ -323,7 +328,7 @@ export class BoulderSystem {
 
       // A rolling rock that reaches a Shed's small door breaks it open and
       // is spent on it, like the Vault wall below.
-      if (game.hutSystem?.tryBreakShedDoor(r.x, r.y, GRID.CELL_SIZE / 2)) {
+      if (r.plane === PLANE_SURFACE && game.hutSystem?.tryBreakShedDoor(r.x, r.y, GRID.CELL_SIZE / 2)) {
         this.rocks.splice(i, 1);
         continue;
       }
@@ -350,11 +355,12 @@ export class BoulderSystem {
       }
       const onBorder = cellCol === 0 || cellCol === cols - 1 ||
                        cellRow === 0 || cellRow === rows - 1;
-      const intoWall = !(onSurface && onBorder) && !!collisionMap?.[cellRow]?.[cellCol];
+      const intoWall = !(onSurface && onBorder) &&
+        (!!collisionMap?.[cellRow]?.[cellCol] || this._caveSolidAt(cellCol, cellRow, r.plane));
       if (intoWall) {
         // Red zone Vault: a boulder into the wall breaks it instead of
         // deflecting — the boulder is spent on the break.
-        if (onSurface && game.interactionSystem?.tryBreakVaultWall(r.x, r.y, GRID.CELL_SIZE / 2)) {
+        if (onSurface && r.plane === PLANE_SURFACE && game.interactionSystem?.tryBreakVaultWall(r.x, r.y, GRID.CELL_SIZE / 2)) {
           this.rocks.splice(i, 1);
           continue;
         }
@@ -374,16 +380,16 @@ export class BoulderSystem {
   _explodeOnRock(r, space) {
     const game = this.game;
     for (const other of this.rocks) {
-      if (other === r || other.space !== space || other.spent) continue;
+      if (other === r || other.space !== space || other.spent || other.plane !== r.plane) continue;
       const dx = other.x - r.x;
       const dy = other.y - r.y;
       if (dx * dx + dy * dy >= ROCK_CONTACT_RADIUS * ROCK_CONTACT_RADIUS) continue;
       other.spent = true;
-      this._burst((r.x + other.x) / 2, (r.y + other.y) / 2, space);
+      this._burst((r.x + other.x) / 2, (r.y + other.y) / 2, space, r.plane);
       return true;
     }
     for (const obj of game._activeBackgroundObjects()) {
-      if (!isPlainRock(obj)) continue;
+      if (!isPlainRock(obj) || !objectOnPlane(obj, r.plane)) continue;
       const ox = obj.position.x + GRID.CELL_SIZE / 2;
       const oy = obj.position.y + GRID.CELL_SIZE / 2;
       const dx = ox - r.x;
@@ -392,14 +398,15 @@ export class BoulderSystem {
       // Shattered, not harvested: an exploded rock leaves nothing behind.
       obj.destroyed = true;
       game.renderer?.markBackgroundDirty?.();
-      this._burst((r.x + ox) / 2, (r.y + oy) / 2, space);
+      this._burst((r.x + ox) / 2, (r.y + oy) / 2, space, r.plane);
       return true;
     }
     return false;
   }
 
   // The explosion itself: a ring of fragments plus the shared smoke/shake.
-  _burst(x, y, space) {
+  // The fragments fly on the burst's plane.
+  _burst(x, y, space, plane) {
     const hits = new Set();
     const base = Math.random() * Math.PI * 2;
     for (let k = 0; k < FRAGMENT_COUNT; k++) {
@@ -410,6 +417,7 @@ export class BoulderSystem {
         vy: Math.sin(angle) * FRAGMENT_SPEED,
         life: FRAGMENT_LIFE,
         space,
+        plane,
         char: FRAGMENT_CHARS[k % FRAGMENT_CHARS.length],
         hits
       });
@@ -433,13 +441,14 @@ export class BoulderSystem {
       f.y += f.vy * deltaTime;
       const col = Math.floor(f.x / cs);
       const row = Math.floor(f.y / cs);
-      if (f.life <= 0 || col < 0 || col >= cols || row < 0 || row >= rows || collisionMap?.[row]?.[col]) {
+      if (f.life <= 0 || col < 0 || col >= cols || row < 0 || row >= rows ||
+          collisionMap?.[row]?.[col] || this._caveSolidAt(col, row, f.plane)) {
         this.fragments.splice(i, 1);
         continue;
       }
 
       const player = game.player;
-      if (player && player.hp > 0 && !f.hits.has(player)) {
+      if (player && player.hp > 0 && !f.hits.has(player) && planeOf(player) === f.plane) {
         const dx = (player.position.x + cs / 2) - f.x;
         const dy = (player.position.y + cs / 2) - f.y;
         if (dx * dx + dy * dy < FRAGMENT_HIT_RADIUS * FRAGMENT_HIT_RADIUS) {
@@ -452,7 +461,7 @@ export class BoulderSystem {
       }
 
       for (const enemy of game._activeEnemies()) {
-        if (f.hits.has(enemy) || enemy.hp <= 0 || enemy.isBossEntity) continue;
+        if (f.hits.has(enemy) || enemy.hp <= 0 || enemy.isBossEntity || planeOf(enemy) !== f.plane) continue;
         const dx = (enemy.position.x + cs / 2) - f.x;
         const dy = (enemy.position.y + cs / 2) - f.y;
         if (dx * dx + dy * dy >= FRAGMENT_HIT_RADIUS * FRAGMENT_HIT_RADIUS) continue;
@@ -467,16 +476,20 @@ export class BoulderSystem {
     return { rocks: this.rocks, warnings: this.warnings };
   }
 
-  // Rocks rolling in the space the player is in — what a renderer draws.
+  // Rocks rolling in the space and on the plane the player is in — what a
+  // renderer draws.
   activeRocks() {
     const space = this._activeSpace();
-    return space ? this.rocks.filter(r => r.space === space) : [];
+    const plane = planeOf(this.game.player);
+    return space ? this.rocks.filter(r => r.space === space && r.plane === plane) : [];
   }
 
-  // Fragments of exploded rocks in the player's space — drawn with the rocks.
+  // Fragments of exploded rocks in the player's space and plane — drawn with
+  // the rocks.
   activeFragments() {
     const space = this._activeSpace();
-    return space ? this.fragments.filter(f => f.space === space) : [];
+    const plane = planeOf(this.game.player);
+    return space ? this.fragments.filter(f => f.space === space && f.plane === plane) : [];
   }
 
   /**
@@ -495,7 +508,7 @@ export class BoulderSystem {
     const x = obj.position.x + GRID.CELL_SIZE / 2;
     const y = obj.position.y + GRID.CELL_SIZE / 2;
     const away = this._awayFromPlayer(x, y);
-    const rock = this._makeRock(x, y, null, away.vx, away.vy, space);
+    const rock = this._makeRock(x, y, null, away.vx, away.vy, space, planeOf(game.player));
     rock.empowered = true;
     // Grace the striker, and mark this swing as having moved the rock so the
     // redirect pass doesn't strike it a second time while the swing lingers.
@@ -526,9 +539,10 @@ export class BoulderSystem {
   // it hit something, which spends the rock.
   _strikeFixtures(r) {
     const game = this.game;
-    if (game.cavernSystem?.bombBlast(r.x, r.y, BREAK_RADIUS)) return true;
+    if (game.cavernSystem?.bombBlast(r.x, r.y, BREAK_RADIUS, r.plane)) return true;
     for (const obj of game._activeBackgroundObjects()) {
       if (obj.destroyed || !(obj.puzzleSignal || obj.data?.rockBreakable)) continue;
+      if (!objectOnPlane(obj, r.plane)) continue;
       const dx = (obj.position.x + GRID.CELL_SIZE / 2) - r.x;
       const dy = (obj.position.y + GRID.CELL_SIZE / 2) - r.y;
       if (dx * dx + dy * dy >= HIT_RADIUS * HIT_RADIUS) continue;
@@ -548,6 +562,7 @@ export class BoulderSystem {
     const game = this.game;
     for (const obj of game._activeBackgroundObjects()) {
       if (!obj.data?.lightweight || obj.destroyed || obj.destroyAfterAnimation) continue;
+      if (!objectOnPlane(obj, r.plane)) continue;
       const dx = (obj.position.x + GRID.CELL_SIZE / 2) - r.x;
       const dy = (obj.position.y + GRID.CELL_SIZE / 2) - r.y;
       if (dx * dx + dy * dy >= HIT_RADIUS * HIT_RADIUS) continue;
@@ -556,18 +571,41 @@ export class BoulderSystem {
     }
   }
 
-  _makeRock(x, y, direction, vx, vy, space) {
-    return { x, y, direction, vx, vy, space, empowered: false, lastDeflector: null, animFrame: 0, animTimer: 0, hitCooldowns: new Map() };
+  // The U room's cave has no collisionMap of its own: its walls are solid
+  // plane-1 objects (Cave Wall `}`, the Alcove Seal, glittering rocks). A rock
+  // or fragment on the cave plane bounces off them, and off the Ramps and the
+  // Exit Clearings too: a cave rock never rolls up to the surface. On the
+  // surface this is false and the collisionMap alone decides, as it always has.
+  _caveSolidAt(col, row, plane) {
+    if (plane !== PLANE_TUNNEL) return false;
+    const underground = this.game.currentRoom?.underground;
+    if (isUndergroundClearing(underground, col, row)) return true;
+    if (underground?.entrances?.some(e => e.col === col && e.row === row)) return true;
+    const cs = GRID.CELL_SIZE;
+    for (const obj of this.game._activeBackgroundObjects()) {
+      if (obj.destroyed || obj.destroyAfterAnimation || !objectOnPlane(obj, plane)) continue;
+      if (!(obj.data?.tunnelWall || obj.data?.solid)) continue;
+      if (Math.round(obj.position.x / cs) === col && Math.round(obj.position.y / cs) === row) return true;
+    }
+    return false;
+  }
+
+  // `plane` is the plane the rock rolls on: the surface, or the U room's cave
+  // (PLANE_TUNNEL). Everything it touches is on that plane only.
+  _makeRock(x, y, direction, vx, vy, space, plane = PLANE_SURFACE) {
+    return { x, y, direction, vx, vy, space, plane, empowered: false, lastDeflector: null, animFrame: 0, animTimer: 0, hitCooldowns: new Map() };
   }
 
   // Find a deflector whose 1.5× triangle contains the given pixel point.
   // Shared by projectile / boulder / thrown-weapon systems so they all hit
   // the same visible shape.
-  findDeflectorAt(pixelX, pixelY) {
+  // `plane`, when given, limits the search to deflectors on that plane.
+  findDeflectorAt(pixelX, pixelY, plane = null) {
     const game = this.game;
     if (!game._activeBackgroundObjects()?.length) return null;
     for (const obj of game._activeBackgroundObjects()) {
       if (!obj.data?.boulderDeflector || obj.destroyed) continue;
+      if (plane !== null && !objectOnPlane(obj, plane)) continue;
       if (pointInDeflector(obj, pixelX, pixelY)) return obj;
     }
     return null;
