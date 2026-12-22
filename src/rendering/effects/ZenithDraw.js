@@ -25,6 +25,13 @@ const LINE_SAG = 5;              // px a line sags at its middle
 const TRAIL = [0, 0.06, 0.12];   // mote trail: how far behind the head each glyph lags (progress units)
 const LIT_BEHIND_PX = 26;        // pennants this far behind the energy's head are still lit
 const LIT_AHEAD_PX = 4;          // and this far ahead of it already
+// A standing character is drawn half a cell up from their station, so the '@'
+// rises out of the ring instead of sitting inside it. Unifont 16px, middle
+// baseline: the '@' inks rows -5..5 and the ring '⦾' rows -6..5 around the same
+// centre, so unlifted the '@' is wholly inside the ring; lifted 8px it inks
+// -13..-3 and only its bottom 4 rows overlap the ring's top. Drawn only: the
+// station's position (p.cx, p.cy) is unchanged.
+const STANDING_LIFT_PX = GRID.CELL_SIZE / 2;
 
 // Clouds, by how many cells a low cell lies from the mountain: the veil that
 // sinks the ground there, and how thick the mist motes over it are. Thin at
@@ -100,7 +107,7 @@ export function drawZenithGathering(renderer, game) {
   // Each rescued character not being played stands on their own platform.
   for (const type of system.standingCharacters(game)) {
     const p = zenith.platforms.find(pl => pl.characterType === type);
-    if (p) renderer.drawEntity(p.cx, p.cy, '@', CHARACTER_TYPES[type].color);
+    if (p) renderer.drawEntity(p.cx, p.cy - STANDING_LIFT_PX, '@', CHARACTER_TYPES[type].color);
   }
 
   // The five motes climb their pennant lines to the cairn, gathering speed as they go.
