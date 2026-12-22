@@ -96,6 +96,11 @@ export function chargedColor(obj, originalColor) {
 export function renderChargedObjects(renderer, game, shouldRender) {
   for (const obj of game.backgroundObjects) {
     if (!obj.charged || obj.destroyed) continue;
+    // A charged object that is breaking (a Sea Urchin's spines coming away)
+    // shows its crack on the animating-objects pass; drawing its whole glyph
+    // here, after that pass, would cover the crack and leave it looking
+    // unbroken until the animation ends and it vanishes.
+    if (obj.destroyAfterAnimation) continue;
     // Water tiles blink through the foreground water pass already.
     if (obj.char === '~') continue;
     if (!shouldRender(obj)) continue;
