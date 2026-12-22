@@ -11,9 +11,7 @@ import { BackgroundObject } from '../entities/BackgroundObject.js';
  * to an empowered rolling rock (`alcove_seal_red`, BoulderSystem), and in
  * yellow to current arriving (`alcove_seal_yellow`, ElectricitySystem). Inside: two Chests (Bombs, or
  * now and then the Onyx Hammer) and the secret vein, the red `⊙` rock that
- * drops the Crystal Maul. On the surface, the obsidian above the Alcove is
- * cracked (`ø`), so the shelf points at it the way the damp patch points at
- * the Cave Pool.
+ * drops the Crystal Maul. The surface above gives nothing away.
  *
  * The Bombs have somewhere to go: one other side pocket is closed off at its
  * stub by Bombable rocks. Whatever lies behind is optional.
@@ -35,14 +33,6 @@ const ONYX_HAMMER_CHANCE = 0.25;
 const VEIN_CHAR = '⊙';
 const VEIN_COLOR = '#ff3333';
 
-// Cracked obsidian: the obsidian glyph struck through, a shade lighter.
-const CRACKED_OBSIDIAN_CHAR = 'ø';
-const CRACKED_OBSIDIAN_COLOR = '#4a4a4a';
-// About half the Alcove's cells are cracked above, never fewer than this.
-const MIN_CRACKS = 2;
-
-const cellOf = obj => `${Math.round(obj.position.x / CS)},${Math.round(obj.position.y / CS)}`;
-
 // A copy of the object's shared data that draws, collides and is struck on
 // plane 1 only. The registry entry itself is never touched.
 function onCavePlane(obj) {
@@ -51,9 +41,8 @@ function onCavePlane(obj) {
 }
 
 /**
- * Stand the Alcove Seal, fill the Alcove (vein deepest, Chests beside it, the
- * mouth kept clear), and crack the obsidian above it. Expects the surface
- * obsidian already placed over the Alcove's cells.
+ * Stand the Alcove Seal and fill the Alcove (vein deepest, Chests beside it,
+ * the mouth kept clear).
  */
 export function placeSealedAlcove(room, alcove) {
   const typeId = SEAL_BY_ZONE[room.zone] ?? 'alcove_seal';
@@ -82,20 +71,6 @@ export function placeSealedAlcove(room, alcove) {
     chest.chestContents = item;
     room.backgroundObjects.push(chest);
   });
-
-  // Crack the obsidian over about half the Alcove.
-  const above = new Map();
-  for (const obj of room.backgroundObjects) {
-    if (obj.obsidian && obj.surfaceOnly) above.set(cellOf(obj), obj);
-  }
-  const shuffled = [...alcove.cells].sort(() => Math.random() - 0.5);
-  const crackCount = Math.max(MIN_CRACKS, Math.ceil(alcove.cells.length / 2));
-  for (const { col, row } of shuffled.slice(0, crackCount)) {
-    const obsidian = above.get(`${col},${row}`);
-    if (!obsidian) continue;
-    obsidian.char = obsidian.animationChar = CRACKED_OBSIDIAN_CHAR;
-    obsidian.color = obsidian.animationColor = CRACKED_OBSIDIAN_COLOR;
-  }
 }
 
 /** Close the chosen pocket's stub with Bombable rocks on plane 1. */

@@ -32,9 +32,6 @@ import { placeChargedRock, placeCaveBottles, placeHubWater } from './underground
 import { placeClearingPickaxe, placeCaveLantern, placeTroglodyte } from './undergroundFinds.js';
 import { generateUndergroundLayout, isUndergroundClearing, isUndergroundLanding, isCavePool, isSealedAlcove, isAlcoveFront, isBombableClosed, isTroglodyteNook, RAMP_GLYPH, RAMP_DIRECTION, OPPOSITE_SIDE } from './undergroundLayout.js';
 
-// Obsidian over the Cave Pool (plain obsidian is #333333): damp stone.
-const UNDERGROUND_DAMP_OBSIDIAN_COLOR = '#2a3648';
-
 // Zone-boss arena → letter template key. Boss rooms are entered without a
 // letter (cheat warp) or with an arbitrary one (normal progression), so we
 // force the dedicated arena template by zone here.
@@ -1151,9 +1148,6 @@ export class RoomGenerator {
         // on both planes" — without this flag, plane-0 rocks would draw on
         // top of the plane-1 cave walls.)
         obj.surfaceOnly = true;
-        // The obsidian over the Cave Pool is damp: a darker, bluer stone
-        // that maps the water below without a word.
-        if (inPool(c, r)) obj.color = obj.animationColor = UNDERGROUND_DAMP_OBSIDIAN_COLOR;
         room.backgroundObjects.push(obj);
       }
     }
@@ -1296,8 +1290,7 @@ export class RoomGenerator {
     placeClearingPickaxe(room, clearings, this.game);
 
     // ── The Sealed Alcove (vein and Chests inside) and the Bombable rocks ────
-    // (undergroundAlcove.js). The cracked obsidian goes over the surface
-    // fill placed above.
+    // (undergroundAlcove.js).
     placeSealedAlcove(room, layout.alcove);
     placeBombableRocks(room, layout.bombableRocks);
 

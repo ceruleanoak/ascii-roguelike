@@ -412,12 +412,10 @@ identity, not standard programming terms.
 - **Definition:** The Underground's patch of shallow water (4-9 cells) on plane 1, in its
   largest side pocket or, one visit in four, the Hub. It is ordinary shallow water: a Bottle
   fills there, it wets whoever wades it, and it takes the water states (frozen, electrified).
-  Nothing is placed on it. The obsidian above it on the surface is damp, a darker blue-grey
-  stone, so the shelf maps the water below without a word.
+  Nothing is placed on it, and the surface above gives no sign of it.
 - **In code:** `layout.cavePool` (`{home: 'pocket' | 'hub', pocketIndex, cells, cellKeys}`,
   `buildCavePool` in `undergroundLayout.js`); `isCavePool(underground, col, row)`; stamped as `~`
-  `typeId: 'water'` with `renderOnlyOnPlane: 1`; the damp obsidian is
-  `UNDERGROUND_DAMP_OBSIDIAN_COLOR` in `RoomGenerator.js`. A Gallery's core never runs under it.
+  `typeId: 'water'` with `renderOnlyOnPlane: 1`. A Gallery's core never runs under it.
 - **Not:** deep water (`deepWater`, no Sunken Glint here); the Cave River `≈` (the Sinkhole and
   Aquifer's decorative water, not wired into the water states); a Puddle left by rain.
 
@@ -453,8 +451,7 @@ identity, not standard programming terms.
   of its deepest side pocket, shut off behind an Alcove Seal. It holds two Chests, one a Bomb and
   the other a Bomb or, one time in four, the Onyx Hammer, so what it teaches is what opens the
   Bombable rocks. Its deepest cell holds the secret vein, a red `⊙` the pickaxe mines for the
-  Crystal Maul. The obsidian over it on the surface is cracked (`ø`), so the shelf points at it the
-  way the damp stone points at the Cave Pool. Nothing else is placed inside.
+  Crystal Maul. Nothing else is placed inside, and the surface above gives no sign of it.
 - **In code:** `layout.alcove` (`{pocketIndex, seal, mouth, cells, cellKeys, sealKeys}`,
   `buildSealedAlcove` in `undergroundLayout.js`); `isSealedAlcove(underground, col, row)` (cells
   and seal); filled by `placeSealedAlcove` (`undergroundAlcove.js`), the vein being the `'@'`

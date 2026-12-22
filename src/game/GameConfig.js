@@ -1882,7 +1882,7 @@ export const BACKGROUND_OBJECT_VARIANTS = {
   // glittering rock with no minHammerLevel, InteractionSystem.
   // resolveGlitteringRockDamage). An explosive shot or spell breaks it as it
   // breaks any glittering rock (CombatSystem.createExplosion); a Bomb's blast
-  // opens Bombable rocks only. The cracked obsidian above is the tell.
+  // opens Bombable rocks only.
   'alcove_seal': {
     char: '}',
     name: 'Alcove Seal',
