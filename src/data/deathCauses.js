@@ -25,6 +25,12 @@ export const DEATH_CAUSES = {
     color: '#aaaaaa',
     description: 'Rolls through whatever is in its path.'
   },
+  caveIn: {
+    name: 'Cave-in',
+    char: '%',
+    color: '#8a7a66',
+    description: 'Brings the roof down where the dust falls.'
+  },
   lightning: {
     name: 'Lightning',
     char: '!',

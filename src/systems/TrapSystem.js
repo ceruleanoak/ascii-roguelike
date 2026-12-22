@@ -1341,6 +1341,7 @@ export class TrapSystem {
       createExplosionAftermath(game, cx, cy, { shake: 9, shakeDuration: 0.45, smoke: 14, spread: r * 0.5 });
       // A bomb is the only thing that opens a Bombable Rock (Cavern entrance).
       game.cavernSystem.bombBlast(cx, cy, r);
+      game.caveInSystem?.rumble();   // and in the red U room's cave, shakes the roof
     } else if (trapData.effect === 'snare') {
       // Snare Trap: a beast-affinity enemy caught in the radius is rooted in place
       // permanently (reuses the Trident-pin immobilizer). Non-beasts walk through it

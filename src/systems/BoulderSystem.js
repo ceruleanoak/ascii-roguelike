@@ -364,6 +364,8 @@ export class BoulderSystem {
           this.rocks.splice(i, 1);
           continue;
         }
+        // A cave rock striking stone shakes the roof (CaveInSystem.rumble).
+        if (r.plane === PLANE_TUNNEL) game.caveInSystem?.rumble();
         r.x = prevX;
         r.y = prevY;
         r.vx *= -1;
@@ -423,6 +425,7 @@ export class BoulderSystem {
       });
     }
     createExplosionAftermath(this.game, x, y, { shake: 5, shakeDuration: 0.25, smoke: 8, spread: GRID.CELL_SIZE });
+    if (plane === PLANE_TUNNEL) this.game.caveInSystem?.rumble();
     this.game.audioSystem?.playSFX?.('rock_explode');
   }
 
@@ -519,7 +522,18 @@ export class BoulderSystem {
 
     obj.destroyed = true;
     game.renderer?.markBackgroundDirty?.();
+    game.caveInSystem?.rumble();   // a hammer knocking stone loose is loud
     return true;
+  }
+
+  /**
+   * A rock a red U room's Cave-in shakes loose (CaveInSystem._dropRocks):
+   * rolling on the cave plane from (x, y) along (vx, vy), not empowered.
+   */
+  dropCaveRock(x, y, vx, vy) {
+    const room = this.game.currentRoom;
+    if (!room) return;
+    this.rocks.push(this._makeRock(x, y, null, vx, vy, room, PLANE_TUNNEL));
   }
 
   // Cardinal unit heading pointing away from the player, by the larger of
@@ -539,7 +553,10 @@ export class BoulderSystem {
   // it hit something, which spends the rock.
   _strikeFixtures(r) {
     const game = this.game;
-    if (game.cavernSystem?.bombBlast(r.x, r.y, BREAK_RADIUS, r.plane)) return true;
+    if (game.cavernSystem?.bombBlast(r.x, r.y, BREAK_RADIUS, r.plane)) {
+      if (r.plane === PLANE_TUNNEL) game.caveInSystem?.rumble();
+      return true;
+    }
     for (const obj of game._activeBackgroundObjects()) {
       if (obj.destroyed || !(obj.puzzleSignal || obj.data?.rockBreakable)) continue;
       if (!objectOnPlane(obj, r.plane)) continue;
@@ -585,6 +602,8 @@ export class BoulderSystem {
     for (const obj of this.game._activeBackgroundObjects()) {
       if (obj.destroyed || obj.destroyAfterAnimation || !objectOnPlane(obj, plane)) continue;
       if (!(obj.data?.tunnelWall || obj.data?.solid)) continue;
+      // What a rolling rock breaks is not a wall to it: _strikeFixtures meets it first.
+      if (obj.data?.bombable || obj.data?.rockBreakable || obj.puzzleSignal) continue;
       if (Math.round(obj.position.x / cs) === col && Math.round(obj.position.y / cs) === row) return true;
     }
     return false;

@@ -1600,6 +1600,28 @@ export const BACKGROUND_OBJECT_VARIANTS = {
       default: { animation: 'bounce', message: null }
     }
   },
+  // Cave-in Rubble — what a red U room's Cave-in leaves where the roof came
+  // down (CaveInSystem). Cave-plane only. It closes the cave the way a wall
+  // does, but `bombable`: a Bomb's blast clears it (CavernSystem.bombBlast),
+  // and so does a rolling rock, which breaks whatever a bomb breaks
+  // (BoulderSystem._strikeFixtures). The Rubble Wall's '%' for the same
+  // reason: broken stone, not a rock to swing at.
+  'cave_in_rubble': {
+    char: '%',
+    name: 'Cave-in Rubble',
+    color: '#7a6250',
+    bulletInteraction: 'block',
+    flammability: 'none',
+    conductivity: 'none',
+    indestructible: true,
+    bombable: true,
+    hp: null,
+    solid: true,
+    renderOnlyOnPlane: 1,
+    interactions: {
+      default: { animation: 'bounce', message: null }
+    }
+  },
   // Brick Wall — the red fist gate's plug (barricades.js PUNCH_LOCK). Nothing
   // but a Punch opens it (PunchSystem._strikeBrickWall → BarricadeSystem
   // .strikePlug), which brings the whole plug down at once. Every swing, shot

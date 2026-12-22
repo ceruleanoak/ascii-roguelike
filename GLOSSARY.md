@@ -390,6 +390,24 @@ identity, not standard programming terms.
 - **In code:** `layout.hub` (`{center, cells}`); enemy placement clusters round `hub.center`.
 - **Not:** the Drowned Warren's flooded hub (its surfacing point); REST (the safe hub of a run).
 
+### Cave-in
+- **Definition:** The red Underground's hazard. While the player is in the cave, the roof comes
+  down near them every 9-15 seconds, and sooner after a loud event (a Bomb, a rolling rock
+  striking stone, a hammer knocking a rock loose). For 0.8 s dust and pebbles fall on the 1-3
+  cells about to collapse; then whatever stands there is hurt, the empty cells fill with
+  **Cave-in Rubble** (`%`), and 1 or 2 rocks drop loose and roll off down the cave, where a blunt
+  blow still turns them. The cave changes shape during the visit, but a cell fills only if every
+  Ramp landing still reaches the Hub; otherwise a Cave Wall beside it gives way instead.
+  Clearings, landings, the Hub's centre, the Cave Pool, the Sealed Alcove, the Troglodyte's nook
+  and the pocket behind the Bombable rocks are never struck, and an opening never breaks into
+  the Alcove or that pocket. Rubble is bombable, and a rolling rock breaks it too.
+- **In code:** `CaveInSystem` (`src/systems/CaveInSystem.js`; `rumble()` is the loud-event hook,
+  called from `detonateBomb`, the Bomb trap, and BoulderSystem's burst, strike and cave-wall
+  bounce); the rubble is `cave_in_rubble` (`bombable`, `renderOnlyOnPlane: 1`); the loose rocks
+  are `BoulderSystem.dropCaveRock`; the tell is the `caveInTells` Frame Pass; death cause
+  `DEATH_CAUSES.caveIn`. All its state is the current room's.
+- **Not:** Rockfall (the surface red-zone hazard, `_hasRockfall`, which excludes U), or a Barricade.
+
 ### Cave Pool
 - **Definition:** The Underground's patch of shallow water (4-9 cells) on plane 1, in its
   largest side pocket or, one visit in four, the Hub. It is ordinary shallow water: a Bottle

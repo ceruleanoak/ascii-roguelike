@@ -56,6 +56,7 @@ export function detonateBomb(game, x, y, { damage, radius, enemies, particles, c
   createBurstParticles(game, particles, x, y, 20, color || '#ff4400');
   createExplosionAftermath(game, x, y, { shake: 10, shakeDuration: 0.5, smoke: 16, spread: radius * 0.5 });
   game.cavernSystem.bombBlast(x, y, radius);
+  game.caveInSystem?.rumble();   // a Bomb in the red U room's cave brings the next Cave-in sooner
 }
 
 // The Explosive Bow's arrow (proj.bombBlast) detonates as a Bomb wherever it

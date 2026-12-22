@@ -138,6 +138,8 @@ export const FRAME_PASSES = {
     { id: 'debris', on: everywhere, draw: (rc, game, owner) => er(rc).drawDebris(game, isInterior(owner)) },
     { id: 'ingredients', on: { ...everywhere, neutral: PLAIN_PRIZES }, draw: (rc, game, owner) => er(rc).drawIngredients(game, isInterior(owner)) },
     { id: 'items', on: { ...everywhere, neutral: PLAIN_PRIZES }, draw: (rc, game, owner) => er(rc).drawItems(game, isInterior(owner)) },
+    // The red U room's Cave-in tell: dust falling where the roof will come down.
+    { id: 'caveInTells', on: surfaceOnly('Cave-ins fall only in the U room\'s cave, a surface Room (CaveInSystem)'), draw: (rc, game) => game.caveInSystem?.drawTells(rc.renderer) },
     { id: 'placedTraps', on: everywhere, draw: (rc, game, owner) => er(rc).drawPlacedTraps(game, isInterior(owner)) },
   ],
 

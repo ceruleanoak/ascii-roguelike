@@ -82,6 +82,7 @@ import { PlayerDamageSystem } from './systems/PlayerDamageSystem.js';
 import { ThreeSlotGlobeSystem } from './systems/ThreeSlotGlobeSystem.js';
 import { BossSystem } from './systems/BossSystem.js';
 import { BoulderSystem } from './systems/BoulderSystem.js';
+import { CaveInSystem } from './systems/CaveInSystem.js';
 import { SeaSerpentSystem } from './systems/SeaSerpentSystem.js';
 import { CentipedeSystem } from './systems/CentipedeSystem.js';
 import { SpellSystem } from './systems/SpellSystem.js';
@@ -277,6 +278,7 @@ class Game {
     this.cheatWarpSystem = new CheatWarpSystem();          // cheat-menu warp destinations (zone/depth/boss/room/maze)
     this.bossSystem = new BossSystem(this);
     this.boulderSystem = new BoulderSystem(this);
+    this.caveInSystem = new CaveInSystem(this);            // the red U room's Cave-ins
     this.centipedeSystem = new CentipedeSystem(this);
     this.seaSerpentSystem = new SeaSerpentSystem(this); // the Sunken Hold's twin hidden boss
     this.spellSystem = new SpellSystem(this);
@@ -2383,6 +2385,7 @@ class Game {
 
       // Update boulder system (red zone rolling boulder hazard)
       this.boulderSystem.update(deltaTime);
+      this.caveInSystem.update(deltaTime);   // rest-parity: absent because REST has no Underground
       this.centipedeSystem.update(deltaTime);
 
       // Update fishing system before death check so Rusalka kills are caught this frame
