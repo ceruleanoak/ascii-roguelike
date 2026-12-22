@@ -388,6 +388,39 @@ function buildBombableRocks(pockets, cavePool, alcove, caveGrid, start, core) {
   return null;
 }
 
+/**
+ * The Troglodyte's nook: a side pocket that holds nothing else (not the Cave
+ * Pool's, not the Sealed Alcove's, not the pocket the Bombable rocks close).
+ * He sits on its floor cell farthest from the Hub. With no pocket free, he
+ * sits at the Hub's edge instead. Returns { pocketIndex, home, cellKeys }:
+ * `cellKeys` is the ground kept clear for him (his pocket's floor, or his
+ * Hub cell and its neighbours).
+ */
+function buildTroglodyteNook(pockets, cavePool, alcove, bombableRocks, hub, caveGrid, core) {
+  const taken = new Set([cavePool.pocketIndex, alcove.pocketIndex, bombableRocks.pocketIndex]);
+  const isFloor = c => caveGrid[c.row][c.col] === 0 && !core.has(key(c.col, c.row)) &&
+    !cavePool.cellKeys.has(key(c.col, c.row)) && !bombableRocks.closedKeys.has(key(c.col, c.row));
+  const farthest = cells => cells.reduce((best, c) =>
+    Math.hypot(c.col - hub.center.col, c.row - hub.center.row) >
+    Math.hypot(best.col - hub.center.col, best.row - hub.center.row) ? c : best);
+  const free = pockets.map((p, i) => ({ i, floor: p.cells.filter(isFloor) }))
+    .filter(({ i, floor }) => !taken.has(i) && floor.length > 0)
+    .sort(() => Math.random() - 0.5);
+  if (free.length > 0) {
+    const { i, floor } = free[0];
+    return { pocketIndex: i, home: farthest(floor), cellKeys: new Set(floor.map(c => key(c.col, c.row))) };
+  }
+  const hubFloor = hub.cells.filter(isFloor);
+  if (hubFloor.length === 0) return null;
+  const home = farthest(hubFloor);
+  const cellKeys = new Set();
+  for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+    const c = { col: home.col + dc, row: home.row + dr };
+    if (caveGrid[c.row]?.[c.col] === 0) cellKeys.add(key(c.col, c.row));
+  }
+  return { pocketIndex: -1, home, cellKeys };
+}
+
 function buildLayout() {
   const clearings = SIDES.map(buildClearing);
   const clearingKeys = new Set();
@@ -578,11 +611,13 @@ function buildLayout() {
   const caveOnly = caveGrid.map((row, r) => row.map((v, c) => (v === 0 && !clearingKeys.has(key(c, r))) ? 0 : 1));
   const bombableRocks = buildBombableRocks(pockets, cavePool, alcove, caveOnly, hubCenter, core);
   if (!bombableRocks) return null;
+  const nook = buildTroglodyteNook(pockets, cavePool, alcove, bombableRocks, { center: hubCenter, cells: hubCells }, caveGrid, core);
+  if (!nook) return null;
 
   return {
     clearings, clearingKeys, landingKeys, rampClearanceKeys, caveGrid,
     hub: { center: hubCenter, cells: hubCells },
-    galleries, pockets, cavePool, alcove, bombableRocks,
+    galleries, pockets, cavePool, alcove, bombableRocks, nook,
   };
 }
 
@@ -638,6 +673,11 @@ export function validateUndergroundLayout(layout) {
     }
   }
   if (!bombableRocks) failures.push('no bombable rocks');
+  if (!layout.nook) failures.push('no nook');
+  else {
+    const h = layout.nook.home;
+    if (!seen.has(key(h.col, h.row))) failures.push(`nook ${h.col},${h.row} cut off`);
+  }
   return failures;
 }
 
@@ -677,6 +717,11 @@ export function isCavePool(underground, col, row) {
 export function isSealedAlcove(underground, col, row) {
   const k = key(col, row);
   return !!(underground?.alcove?.cellKeys?.has(k) || underground?.alcove?.sealKeys?.has(k));
+}
+
+/** Is this cell ground kept clear for the Troglodyte? */
+export function isTroglodyteNook(underground, col, row) {
+  return !!underground?.nook?.cellKeys?.has(key(col, row));
 }
 
 /** Is this cell a Bombable rock, or ground it closes off? */

@@ -28,10 +28,9 @@ import { seedRodChest } from './rodChest.js';
 import { seedMetalPlatform, makeZoneLava, islandLavaFeatures } from './MetalPlatformSystem.js';
 import { placeSealedAlcove, placeBombableRocks } from './undergroundAlcove.js';
 import { placeCaveMud } from './undergroundMud.js';
-import { generateUndergroundLayout, isUndergroundClearing, isUndergroundLanding, isCavePool, isSealedAlcove, isBombableClosed, RAMP_GLYPH, RAMP_DIRECTION, OPPOSITE_SIDE } from './undergroundLayout.js';
+import { placeClearingPickaxe, placeCaveLantern, placeTroglodyte } from './undergroundFinds.js';
+import { generateUndergroundLayout, isUndergroundClearing, isUndergroundLanding, isCavePool, isSealedAlcove, isBombableClosed, isTroglodyteNook, RAMP_GLYPH, RAMP_DIRECTION, OPPOSITE_SIDE } from './undergroundLayout.js';
 
-// Chance a U room leaves a Lantern (♁) on a cave passage, underground only.
-const U_ROOM_LANTERN_CHANCE = 0.25;
 // Obsidian over the Cave Pool (plain obsidian is #333333): damp stone.
 const UNDERGROUND_DAMP_OBSIDIAN_COLOR = '#2a3648';
 
@@ -1128,7 +1127,7 @@ export class RoomGenerator {
     const { clearings, caveGrid } = layout;
     const underground = {
       clearingKeys: layout.clearingKeys, landingKeys: layout.landingKeys, cavePool: layout.cavePool,
-      alcove: layout.alcove, bombableRocks: layout.bombableRocks,
+      alcove: layout.alcove, bombableRocks: layout.bombableRocks, nook: layout.nook,
     };
     const isInClearing = (col, row) => isUndergroundClearing(underground, col, row);
     const inPool = (col, row) => isCavePool(underground, col, row);
@@ -1159,13 +1158,15 @@ export class RoomGenerator {
     }
 
     // Clearings, the cave-side landing of every Ramp, the Cave Pool, the
-    // Sealed Alcove with its seal, and the Bombable rocks' own cells: kept out
-    // of every placement pass below. The ground the Bombable rocks close off
-    // stays open to it (isBombableClosed), so something waits behind them.
+    // Sealed Alcove with its seal, the Bombable rocks' own cells and the
+    // Troglodyte's nook: kept out of every placement pass below. The ground
+    // the Bombable rocks close off stays open to it (isBombableClosed), so
+    // something waits behind them.
     const plugKeys = new Set(layout.bombableRocks.cells.map(c => `${c.col},${c.row}`));
     const isReserved = (col, row) =>
       isInClearing(col, row) || isUndergroundLanding(underground, col, row) || inPool(col, row) ||
-      isSealedAlcove(underground, col, row) || plugKeys.has(`${col},${row}`);
+      isSealedAlcove(underground, col, row) || plugKeys.has(`${col},${row}`) ||
+      isTroglodyteNook(underground, col, row);
     const isClosedOff = cell => isBombableClosed(underground, cell.col, cell.row);
 
     // ── Cave Pool: shallow water on plane 1 ──────────────────────────────────
@@ -1285,24 +1286,8 @@ export class RoomGenerator {
       spawned++;
     }
 
-    // ── Spawn one pickaxe in a clearing so the player can find it ─────────────
-    // Pickaxe is unique: skip while one is owned (slots/chest/pending deposits).
-    const inv = this.game?.inventorySystem;
-    const ownsPickaxe = (list) => list?.some(s => s?.char === '⛏');
-    const hasPickaxe = ownsPickaxe(this.game?.player?.quickSlots) ||
-      ownsPickaxe(inv?.itemChest) || ownsPickaxe(inv?.pendingChestDeposits);
-    if (!hasPickaxe) {
-      // Off the border row, off the Ramp row (its Ramp and caps), and out of
-      // the exit lane's plug footprint, so a Barricade raised there never
-      // walls the pickaxe in.
-      const pickaxeClearing = clearings[Math.floor(Math.random() * clearings.length)];
-      const rampRow = new Set([...pickaxeClearing.ramp, ...pickaxeClearing.caps, ...pickaxeClearing.plugFootprint]
-        .map(c => `${c.col},${c.row}`));
-      const pickCells = pickaxeClearing.cells.filter(c =>
-        c.col > 1 && c.row > 1 && c.col < COLS - 2 && c.row < ROWS - 2 && !rampRow.has(`${c.col},${c.row}`));
-      const cell = pickCells[Math.floor(Math.random() * pickCells.length)];
-      if (cell) room.items.push(new Item('⛏', cell.col * GRID.CELL_SIZE, cell.row * GRID.CELL_SIZE));
-    }
+    // ── The pickaxe in a clearing (undergroundFinds.js) ──────────────────────
+    placeClearingPickaxe(room, clearings, this.game);
 
     // ── The Sealed Alcove (vein and Chests inside) and the Bombable rocks ────
     // (undergroundAlcove.js). The cracked obsidian goes over the surface
@@ -1310,18 +1295,9 @@ export class RoomGenerator {
     placeSealedAlcove(room, layout.alcove);
     placeBombableRocks(room, layout.bombableRocks);
 
-    // ── One U room in four leaves a Lantern down in the caves ────────────────
-    // Plane 1 only: it lies off the Galleries' core on a passage cell no
-    // glittering rock took, so it is found by going under.
-    if (Math.random() < U_ROOM_LANTERN_CHANCE) {
-      const lanternCells = passageCells.slice(rockCount + enemyCount).filter(cell => !onCore(cell));
-      if (lanternCells.length > 0) {
-        const cell = lanternCells[Math.floor(Math.random() * lanternCells.length)];
-        const lantern = new Item('♁', cell.col * GRID.CELL_SIZE, cell.row * GRID.CELL_SIZE);
-        lantern.plane = 1;
-        room.items.push(lantern);
-      }
-    }
+    // ── The Troglodyte in his nook, and now and then a Lantern off the core ──
+    placeTroglodyte(room, layout.nook);
+    placeCaveLantern(room, passageCells.slice(rockCount + enemyCount).filter(cell => !onCore(cell)));
 
     // ── Store underground metadata ────────────────────────────────────────────
     room.underground = {
@@ -1335,6 +1311,7 @@ export class RoomGenerator {
       cavePool: layout.cavePool,
       alcove: layout.alcove,
       bombableRocks: layout.bombableRocks,
+      nook: layout.nook,
       entrances: entranceData,
       entranceAxis: 'all',
       caveFogRadius: 5,

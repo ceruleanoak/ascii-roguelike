@@ -2016,7 +2016,7 @@ export function generateSettlementRoom(gen, room) {
  * Pushes every pre-generated / persistent neutral NPC attached to `room`
  * into `game.neutralCharacters` on room entry (Pearl-guide fairy, shore
  * Fisherman, Settlement errand traveler, caldera Weapons Master, roaming
- * Alchemist, the Storyteller), and spawns the Errand room's traveler fresh when applicable.
+ * Alchemist, the Storyteller, the Troglodyte), and spawns the Errand room's traveler fresh when applicable.
  * Extracted out of main.js's room-entry path (arch budget) — a growing list
  * of "spawns from room generation, joins the fight" NPCs doesn't belong
  * accreting inline in the orchestrator.
@@ -2044,6 +2044,11 @@ export function spawnRoomNeutralCharacters(game, room) {
       game.errandSystem.replaceBetrayedTravelers(game.neutralCharacters, room, game);
       room.settlementErrand = null;
     }
+  }
+
+  // The U room's Troglodyte, in his nook on plane 1
+  if (room.troglodyte) {
+    game.neutralCharacters.push(room.troglodyte);
   }
 
   // Rare Red Zone caldera Weapons Master

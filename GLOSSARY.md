@@ -338,14 +338,16 @@ identity, not standard programming terms.
   clearing a Ramp leads down, a Gallery runs on to the Hub, and side pockets open off the
   Galleries as dead ends, some branching on to a second chamber. The cave holds the Cave Pool,
   the glittering rocks, the enemies (resting round the Hub), the Sealed Alcove past its deepest
-  pocket, one other pocket closed off by Bombable rocks, and sometimes a Lantern. Every
+  pocket, one other pocket closed off by Bombable rocks, the Troglodyte in a pocket of his own,
+  and sometimes a Lantern. Every
   visit is laid out anew. Exits stay locked until the room is cleared.
 - **In code:** `ROOM_TYPES.UNDERGROUND`; geometry from `undergroundLayout.generateUndergroundLayout`
   (pure), placed by `RoomGenerator.generateUndergroundRoom`; `room.underground` (`clearings`,
   `clearingKeys`, `landingKeys`, `hub`, `galleries`, `pockets` (a branch has `parent`, its
-  pocket's index), `cavePool`, `alcove`, `bombableRocks`, `entrances`, `entranceAxis: 'all'`,
+  pocket's index), `cavePool`, `alcove`, `bombableRocks`, `nook`, `entrances`, `entranceAxis: 'all'`,
   `caveFogRadius`, `caveGrid`); the Alcove and the Bombable rocks are placed by
-  `undergroundAlcove.js`, the red zone's Wet Mud by `undergroundMud.js`. Spec:
+  `undergroundAlcove.js`, the red zone's Wet Mud by `undergroundMud.js`, the pickaxe, Lantern
+  and Troglodyte by `undergroundFinds.js`. Spec:
   `claudedocs/underground-redesign-plan.md`.
 - **Not:** the Bat Belfry (it shares the two-plane cave but keeps the old fixed clearings); a
   Sinkhole cave (carved under a Grass Room); the Tunnel (`T`, one-axis); an Interior (both planes
@@ -415,6 +417,24 @@ identity, not standard programming terms.
   reached, even diagonally, with its seal standing.
 - **Not:** the `ALCOVE` Dungeon floor pattern; the Shopkeeper's alcove; a Cavern (behind a
   Bombable rock, in the surface rooms); a Vault.
+
+### Troglodyte
+- **Definition:** The Underground's cave dweller, a neutral NPC (`&`, earth brown) who sits in a
+  side pocket of his own on plane 1, or at the Hub's edge when no pocket is free. He trades
+  food for hints: Feed thrown or dropped within his reach is eaten, and each meal buys one hint,
+  drawn at random and not repeated until all have been told. The hints teach what the world
+  never explains: Bombs, the Onyx Hammer, rolling rocks, Moss, feeding animals, trapping
+  animals, hunting where it snows. Unfed, he says only that he is hungry. Fed with the player
+  near, he tells the hint at once; otherwise SPACE beside him tells it, and keeps telling it
+  until he eats again.
+- **In code:** `src/entities/Troglodyte.js` (a `NeutralCharacter`, `plane = PLANE_TUNNEL`); the
+  lines are `TROGLODYTE_HINTS` / `TROGLODYTE_HUNGRY_LINE` (`src/data/troglodyteHints.js`); his
+  nook is `layout.nook` (`{pocketIndex, home, cellKeys}`, `buildTroglodyteNook`),
+  `isTroglodyteNook(underground, col, row)`, kept clear of rocks and enemies; placed as
+  `room.troglodyte` (`placeTroglodyte`, `undergroundFinds.js`) and seated by
+  `spawnRoomNeutralCharacters`. What he has told lives on the instance, so each U room's
+  Troglodyte starts over.
+- **Not:** an enemy; a Companion; the Miner (`k`, an enemy); a shop (nothing is sold).
 
 ### Alcove Seal
 - **Definition:** The 1-3 cells of cave wall that shut the Sealed Alcove. It looks like the wall
