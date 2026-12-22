@@ -11,12 +11,16 @@ import { planeOf } from './PlaneSystem.js';
  * its charge for good. ElectricitySystem re-seeds the water it touches, so the
  * pool is a Charged Pool: a source of electricity the player can always come
  * back to. Empty Bottles lie in the side pockets, so the charge can be carried
- * off as a Bottle of Electrified Water (ε) and thrown where it is wanted.
+ * off as a Bottle of Electrified Water (ε) and thrown where it is wanted:
+ * at the Alcove Seal (alcove_seal_yellow), at the water the Hub's resting
+ * enemies stand in, or carried up to a circuit Barricade's dead pole.
  */
 
 const CS = GRID.CELL_SIZE;
 const EMPTY_BOTTLE = 'B';
 const BOTTLES = { min: 1, max: 2 };
+// Chance a resting enemy's neighbouring cell stays dry, so each patch is ragged.
+const HUB_WATER_SPREAD = 0.4;
 const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 const key = (col, row) => `${col},${row}`;
@@ -96,4 +100,40 @@ export function placeCaveBottles(room, { pockets, cavePool, caveGrid }) {
     bottle.plane = 1;
     room.items.push(bottle);
   }
+}
+
+/**
+ * Shallow water in the Hub, under the shockable enemies resting there: each one's own
+ * cell and the open floor beside it. Current brought to any of it (a thrown
+ * Bottle of Electrified Water, a shock weapon's hit) runs through the patch
+ * and shocks the pack where they stand. Ordinary water, as the Cave Pool is.
+ * Expects the enemies and the cave's objects and items already placed.
+ */
+export function placeHubWater(room, { hub, caveGrid, cavePool }) {
+  const hubKeys = new Set(hub.cells.map(c => key(c.col, c.row)));
+  const occupied = new Set(room.backgroundObjects
+    .filter(o => !o.destroyed && planeOf(o) === 1).map(cellOf));
+  for (const item of room.items) if (item.plane === 1) occupied.add(cellOf(item));
+  const wet = new Map();
+  for (const enemy of room.enemies) {
+    if (enemy.plane !== 1 || enemy.state !== 'rest') continue;
+    // An electric-affinity enemy would charge the water itself from the first
+    // frame (ElectricitySystem's ambient sources); the patch waits dead for
+    // the player's current, so it lies only under enemies current can shock.
+    if (enemy.data?.affinities?.includes('electric')) continue;
+    const col = Math.round(enemy.position.x / CS), row = Math.round(enemy.position.y / CS);
+    if (!hubKeys.has(key(col, row))) continue;
+    for (const [dc, dr] of [[0, 0], ...SIDES]) {
+      const c = col + dc, r = row + dr, k = key(c, r);
+      if (caveGrid[r]?.[c] !== 0 || !hubKeys.has(k) || occupied.has(k) || cavePool?.cellKeys.has(k)) continue;
+      if (dc !== 0 || dr !== 0) { if (Math.random() < HUB_WATER_SPREAD) continue; }
+      wet.set(k, { col: c, row: r });
+    }
+  }
+  for (const { col, row } of wet.values()) {
+    const water = new BackgroundObject('~', col * CS, row * CS, { typeId: 'water' });
+    water.data = { ...water.data, renderOnlyOnPlane: 1 };
+    room.backgroundObjects.push(water);
+  }
+  return wet.size;
 }

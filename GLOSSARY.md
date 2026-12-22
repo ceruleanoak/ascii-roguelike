@@ -438,10 +438,13 @@ identity, not standard programming terms.
 - **Definition:** A Cave Pool kept electrified by the Charged Rock beside it, for as long as the
   rock stands: water that shocks whoever wades it and fills a Bottle as a Bottle of Electrified
   Water (`ε`). Yellow's U room also leaves 1-2 Empty Bottles in its side pockets, so the charge
-  can be carried off and thrown.
+  can be carried off and thrown: at the yellow Alcove Seal, at the shallow water lying under the
+  Hub's resting enemies (shocking the pack where it stands), or up to a circuit Barricade's dead
+  pole.
 - **In code:** no object of its own: the Cave Pool's `~` water tiles, kept in `waterState
   'electrified'` by `ElectricitySystem._seedFromChargedRocks`; the bottles are
-  `placeCaveBottles` (`undergroundCharge.js`).
+  `placeCaveBottles` and the Hub water `placeHubWater` (`undergroundCharge.js`; never under an
+  electric-affinity enemy, which would charge it itself).
 - **Not:** water electrified for a moment by a strike, a shock weapon or a thrown `ε`, which
   decays and stays out.
 
@@ -484,11 +487,17 @@ identity, not standard programming terms.
   too, as it does any glittering rock; a Bomb does not). In red it is a redder stone that
   neither the pickaxe nor a Bomb touches: a plain rolling rock bounces off it, and only an
   empowered rock (one a hammer has struck) brings it down, the whole seal at once. The rocks a
-  Cave-in drops are the ammunition.
+  Cave-in drops are the ammunition. In yellow it is a dull stone with dead metal in it, broken
+  only by current arriving: a shock weapon's hit, a charged body against it, or electrified water
+  touching it (a Bottle of Electrified Water from the Charged Pool, thrown at it). It too goes
+  all at once. In every zone the pocket floor just before the seal is kept clear.
 - **In code:** the `alcove_seal` Background Object variant (`GameConfig.js`, char `}`,
   `glitteringRock` with no `minHammerLevel`, `renderOnlyOnPlane: 1`), placed on `alcove.seal`;
-  red's is `alcove_seal_red` (`breaksToEmpoweredRock`, `BoulderSystem._breakEmpoweredSeal`),
-  chosen by `SEAL_BY_ZONE` in `undergroundAlcove.js`.
+  red's is `alcove_seal_red` (`breaksToEmpoweredRock`, `BoulderSystem._breakEmpoweredSeal`);
+  yellow's is `alcove_seal_yellow` (`breaksToCurrent`, `conductivity: 'metal'`, broken by
+  `ElectricitySystem._breakToCurrent` when `currentReaches` it or `receiveCurrent` is handed it),
+  chosen by `SEAL_BY_ZONE` in `undergroundAlcove.js`. The kept-clear cell is `alcove.front`
+  (`isAlcoveFront`).
 - **Not:** a Bombable rock; a Lock Block; the Pyramid's seal.
 
 ### Headland

@@ -8,7 +8,8 @@ import { BackgroundObject } from '../entities/BackgroundObject.js';
  *
  * The Alcove (plane 1) sits past the deepest pocket's far wall behind its
  * Alcove Seal, cave wall the pickaxe breaks. In red the seal breaks instead
- * to an empowered rolling rock (`alcove_seal_red`, BoulderSystem). Inside: two Chests (Bombs, or
+ * to an empowered rolling rock (`alcove_seal_red`, BoulderSystem), and in
+ * yellow to current arriving (`alcove_seal_yellow`, ElectricitySystem). Inside: two Chests (Bombs, or
  * now and then the Onyx Hammer) and the secret vein, the red `⊙` rock that
  * drops the Crystal Maul. On the surface, the obsidian above the Alcove is
  * cracked (`ø`), so the shelf points at it the way the damp patch points at
@@ -22,7 +23,7 @@ const CS = GRID.CELL_SIZE;
 
 // Each zone's Alcove Seal, the door its verb opens. A zone not listed keeps
 // the Green seal (pickaxe).
-const SEAL_BY_ZONE = { red: 'alcove_seal_red' };
+const SEAL_BY_ZONE = { red: 'alcove_seal_red', yellow: 'alcove_seal_yellow' };
 
 const BOMB = '⊗';
 const ONYX_HAMMER = '⬢';

@@ -1856,6 +1856,26 @@ export const BACKGROUND_OBJECT_VARIANTS = {
       default: { animation: 'bounce', message: null }
     }
   },
+  // Yellow's Alcove Seal: cave wall with a vein of dead metal in it. Nothing
+  // breaks it but current arriving (`breaksToCurrent`, ElectricitySystem): an
+  // electric hit, a charged body against it, or electrified water touching it,
+  // which a thrown Bottle of Electrified Water from the Charged Pool brings.
+  'alcove_seal_yellow': {
+    char: '}',
+    name: 'Alcove Seal',
+    color: '#7a7040',
+    bulletInteraction: 'block',
+    flammability: 'none',
+    conductivity: 'metal',
+    indestructible: true,
+    hp: null,
+    breaksToCurrent: true,
+    solid: true,
+    renderOnlyOnPlane: 1,
+    interactions: {
+      default: { animation: 'clang', message: null }
+    }
+  },
   // Alcove Seal — the door of the U room's Sealed Alcove (undergroundAlcove.js):
   // 1-3 cells of the cave wall past the deepest pocket's far wall. It keeps the
   // wall's glyph, a shade lighter, and answers to the pickaxe alone (a

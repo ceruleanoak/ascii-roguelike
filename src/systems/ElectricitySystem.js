@@ -354,9 +354,86 @@ export class ElectricitySystem {
         this.seedUnderBody(e);
       }
       this._seedFromChargedRocks();
+      this._breakWhereCurrentReaches();
     }
 
     this._shockOnElectrifiedSlime();
+  }
+
+  /**
+   * Is current arriving at `obj` by any route but a wire? It is charged;
+   * electrified water or slime lies in its own cell or touches it, on its
+   * own plane; or a body carrying current stands against it: the same
+   * carriers this system treats as live (zap pip 2+, or electric affinity).
+   * The circuit Barricade's dead pole and the yellow Alcove Seal both ask it.
+   */
+  currentReaches(obj) {
+    if (!obj || obj.destroyed) return false;
+    if (obj.charged) return true;
+    const C = GRID.CELL_SIZE;
+    const plane = planeOf(obj);
+    const cx = obj.position.x + C / 2;
+    const cy = obj.position.y + C / 2;
+    for (const [dx, dy] of [[0, 0], [C, 0], [-C, 0], [0, C], [0, -C]]) {
+      if (this.isLiveAt(cx + dx, cy + dy, plane, C / 2)) return true;
+    }
+    const bodies = [...(this.game._activeEnemies?.() ?? []), this.game.player];
+    for (const e of bodies) {
+      if (!e || e.isDying || e.hp <= 0 || planeOf(e) !== plane) continue;
+      const zap = e.statusEffects?.zap;
+      const live = (zap?.active && zap.stacks >= 2) || e.data?.affinities?.includes('electric');
+      if (!live) continue;
+      if (Math.hypot(e.position.x + C / 2 - cx, e.position.y + C / 2 - cy) <= C * 1.3) return true;
+    }
+    return false;
+  }
+
+  /**
+   * An electric weapon or shot struck a conductor (ElectricConduction). An
+   * object that breaks to current (`breaksToCurrent`) breaks.
+   */
+  receiveCurrent(obj) {
+    if (obj?.data?.breaksToCurrent && !obj.destroyed && !obj.destroyAfterAnimation) this._breakToCurrent(obj);
+  }
+
+  // Ambient check: any `breaksToCurrent` object current has reached breaks.
+  _breakWhereCurrentReaches() {
+    const struck = (this.game._activeBackgroundObjects?.() ?? [])
+      .find(o => o.data?.breaksToCurrent && !o.destroyAfterAnimation && this.currentReaches(o));
+    if (struck) this._breakToCurrent(struck);
+  }
+
+  /**
+   * Break `struck` and every `breaksToCurrent` object joined to it, side by
+   * side on its plane: the whole yellow Alcove Seal goes at once, the way
+   * red's goes to an empowered rock (BoulderSystem._breakEmpoweredSeal).
+   */
+  _breakToCurrent(struck) {
+    const game = this.game;
+    const C = GRID.CELL_SIZE;
+    const plane = planeOf(struck);
+    const joined = (game._activeBackgroundObjects?.() ?? []).filter(o =>
+      !o.destroyed && !o.destroyAfterAnimation && o.data?.breaksToCurrent && planeOf(o) === plane);
+    const cell = o => [Math.round(o.position.x / C), Math.round(o.position.y / C)];
+    const broken = new Set([struck]);
+    const queue = [struck];
+    while (queue.length) {
+      const [c, r] = cell(queue.shift());
+      for (const o of joined) {
+        if (broken.has(o)) continue;
+        const [oc, or] = cell(o);
+        if (Math.abs(oc - c) + Math.abs(or - r) !== 1) continue;
+        broken.add(o);
+        queue.push(o);
+      }
+    }
+    for (const o of broken) {
+      o.destroyAfterAnimation = true;
+      o._playAnimation?.('crack');
+    }
+    this._emitSparks([...broken], isInteriorActive(game));
+    game.audioSystem?.playSFX?.('water_zap');
+    game.renderer?.markBackgroundDirty?.();
   }
 
   /**

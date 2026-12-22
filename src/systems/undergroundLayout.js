@@ -279,7 +279,7 @@ function buildCavePool(pockets, hubCells, core, caveGrid) {
  * breaks only new rock and touches nothing open but its seal, so until the
  * seal breaks there is no way in, not even corner to corner.
  * Opens the chamber and seal in `caveGrid` (the placer stands the seal there)
- * and returns { pocketIndex, seal, mouth, cells, cellKeys, sealKeys }, or null:
+ * and returns { pocketIndex, seal, mouth, front, cells, cellKeys, sealKeys }, or null:
  * `seal` runs from the pocket outward, `mouth` is the chamber cell past it.
  */
 function buildSealedAlcove(pockets, cavePool, hubCenter, caveGrid, carvable) {
@@ -339,7 +339,9 @@ function buildSealedAlcove(pockets, cavePool, hubCenter, caveGrid, carvable) {
         }));
         if (!sealed) continue;
         for (const c of [...seal, ...cells]) caveGrid[c.row][c.col] = 0;
-        return { pocketIndex, seal, mouth, cells, cellKeys, sealKeys };
+        // `front`: the pocket floor before the seal, kept clear so every zone's
+        // verb can reach the seal (a rock, a swing, a splash of water).
+        return { pocketIndex, seal, mouth, front: far, cells, cellKeys, sealKeys };
       }
     }
   }
@@ -717,6 +719,12 @@ export function isCavePool(underground, col, row) {
 export function isSealedAlcove(underground, col, row) {
   const k = key(col, row);
   return !!(underground?.alcove?.cellKeys?.has(k) || underground?.alcove?.sealKeys?.has(k));
+}
+
+/** Is this the floor before the Alcove Seal, kept clear so the seal can be reached? */
+export function isAlcoveFront(underground, col, row) {
+  const front = underground?.alcove?.front;
+  return !!front && front.col === col && front.row === row;
 }
 
 /** Is this cell ground kept clear for the Troglodyte? */

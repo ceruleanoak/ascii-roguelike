@@ -565,27 +565,7 @@ export class BarricadeSystem {
   /** Is electricity arriving at the dead pole by any route but a tripline? */
   _poleEnergized(barricade, pole) {
     if (barricade.poleStruck || pole.charged) return true;
-    const C = GRID.CELL_SIZE;
-    const cx = pole.position.x + C / 2;
-    const cy = pole.position.y + C / 2;
-    // Electrified water or slime in the pole's own cell or touching it.
-    const es = this.game.electricitySystem;
-    if (es) {
-      for (const [dx, dy] of [[0, 0], [C, 0], [-C, 0], [0, C], [0, -C]]) {
-        if (es.isLiveAt(cx + dx, cy + dy, 0, C / 2)) return true;
-      }
-    }
-    // A body carrying current against it: the same carriers ElectricitySystem
-    // treats as live (zap pip 2+, or electric affinity).
-    const bodies = [...(this.game._activeEnemies?.() ?? []), this.game.player];
-    for (const e of bodies) {
-      if (!e || e.isDying || e.hp <= 0) continue;
-      const zap = e.statusEffects?.zap;
-      const live = (zap?.active && zap.stacks >= 2) || e.data?.affinities?.includes('electric');
-      if (!live) continue;
-      if (Math.hypot(e.position.x + C / 2 - cx, e.position.y + C / 2 - cy) <= C * 1.3) return true;
-    }
-    return false;
+    return !!this.game.electricitySystem?.currentReaches(pole);
   }
 
   /**

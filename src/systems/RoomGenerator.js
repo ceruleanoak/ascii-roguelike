@@ -28,9 +28,9 @@ import { seedRodChest } from './rodChest.js';
 import { seedMetalPlatform, makeZoneLava, islandLavaFeatures } from './MetalPlatformSystem.js';
 import { placeSealedAlcove, placeBombableRocks } from './undergroundAlcove.js';
 import { placeCaveMud } from './undergroundMud.js';
-import { placeChargedRock, placeCaveBottles } from './undergroundCharge.js';
+import { placeChargedRock, placeCaveBottles, placeHubWater } from './undergroundCharge.js';
 import { placeClearingPickaxe, placeCaveLantern, placeTroglodyte } from './undergroundFinds.js';
-import { generateUndergroundLayout, isUndergroundClearing, isUndergroundLanding, isCavePool, isSealedAlcove, isBombableClosed, isTroglodyteNook, RAMP_GLYPH, RAMP_DIRECTION, OPPOSITE_SIDE } from './undergroundLayout.js';
+import { generateUndergroundLayout, isUndergroundClearing, isUndergroundLanding, isCavePool, isSealedAlcove, isAlcoveFront, isBombableClosed, isTroglodyteNook, RAMP_GLYPH, RAMP_DIRECTION, OPPOSITE_SIDE } from './undergroundLayout.js';
 
 // Obsidian over the Cave Pool (plain obsidian is #333333): damp stone.
 const UNDERGROUND_DAMP_OBSIDIAN_COLOR = '#2a3648';
@@ -1166,7 +1166,7 @@ export class RoomGenerator {
     const plugKeys = new Set(layout.bombableRocks.cells.map(c => `${c.col},${c.row}`));
     const isReserved = (col, row) =>
       isInClearing(col, row) || isUndergroundLanding(underground, col, row) || inPool(col, row) ||
-      isSealedAlcove(underground, col, row) || plugKeys.has(`${col},${row}`) ||
+      isSealedAlcove(underground, col, row) || isAlcoveFront(underground, col, row) || plugKeys.has(`${col},${row}`) ||
       isTroglodyteNook(underground, col, row);
     const isClosedOff = cell => isBombableClosed(underground, cell.col, cell.row);
 
@@ -1300,10 +1300,12 @@ export class RoomGenerator {
     placeTroglodyte(room, layout.nook);
     placeCaveLantern(room, passageCells.slice(rockCount + enemyCount).filter(cell => !onCore(cell)));
 
-    // ── Yellow: a Charged Rock at the Cave Pool, Empty Bottles in the pockets ─
+    // ── Yellow: a Charged Rock at the Cave Pool, Empty Bottles in the pockets,
+    // water under the Hub's resting enemies ──────────────────────────────────
     if (room.zone === 'yellow') {
       placeChargedRock(room, layout);
       placeCaveBottles(room, layout);
+      placeHubWater(room, layout);
     }
 
     // ── Store underground metadata ────────────────────────────────────────────

@@ -15,6 +15,8 @@ export function conductElectricity(combatSystem, sourceObj, damage, enemies, pla
 
   // A circuit Barricade's dead pole counts an electric hit as current arriving.
   combatSystem.game?.barricadeSystem?.receiveCurrent(sourceObj);
+  // An object that breaks to current (the yellow Alcove Seal) breaks.
+  combatSystem.game?.electricitySystem?.receiveCurrent(sourceObj);
 
   for (const enemy of enemies) {
     if (!enemy.isWet || !enemy.isWet()) continue;
