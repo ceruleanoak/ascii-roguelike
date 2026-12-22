@@ -2813,13 +2813,13 @@ class Game {
 
         this.saveRestLoadout();
 
-        // Save EXPLORE room state before returning to REST (prevents room cycling cheat)
-        captureExploreRoomForRest(this);
-
         // Clear combat system (projectiles, melee attacks, etc.) before transitioning
         this.combatSystem.clear();
 
         this.animateExitWarp('south', () => {
+          // Save EXPLORE room state as the player leaves, after the warp walk
+          // (prevents room cycling cheat; why here: captureExploreRoomForRest).
+          captureExploreRoomForRest(this);
           this.stateMachine.transition(GAME_STATES.REST);
         });
         // Don't reset depth - it should persist to show max depth reached

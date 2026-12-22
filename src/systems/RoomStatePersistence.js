@@ -58,6 +58,14 @@ export function getSavedExploreRoomState(inv) {
  * `CharacterSystem.switchToCharacterAtRest`. A full game-over (all
  * characters dead) skips
  * this — `_resetRunToRest` discards the whole run anyway.
+ *
+ * Call it at the moment the room is left, never earlier. The restore resumes
+ * the live room object but rebuilds its enemy list from this snapshot, so any
+ * change the room takes after the capture is half-kept. The south exit's warp
+ * walk keeps the room ticking; a companion crow's dive landing in that window
+ * split a Centipede whose struck segment was gone from its chain but still in
+ * the snapshot, and it came back idle, unkillable and holding the exits shut.
+ * So the south exit captures inside the warp's callback, as the player leaves.
  */
 export function captureExploreRoomForRest(game) {
   saveExploreRoomState(
