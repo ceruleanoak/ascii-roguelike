@@ -355,8 +355,10 @@ export class InteractionSystem {
     game.audioSystem?.playSFX?.('vault_switch');
   }
 
-  // Artifact ⚜ → wise fellow: consume the artifact, unlock the rare-tier hint
-  // for the current zone. Returns true if a wise fellow in range took it.
+  // Artifact ⚜ → wise fellow: consume the artifact, buy one rare-tier hint
+  // for the current zone. Returns true if a wise fellow in range took it. Once
+  // he has told every rare line he knows he takes no more, and SPACE falls
+  // through to ordinary talk (which cycles the lines already bought).
   tryGiveArtifactToWiseFellow(npcArray) {
     const game = this.game;
     if (!npcArray) return false;
@@ -370,8 +372,9 @@ export class InteractionSystem {
         game.player.position.y - npc.position.y
       );
       if (dist > GRID.CELL_SIZE * 2) continue;
-      if (!game.removeIngredient('⚜')) continue;
-      npc.unlockRareHint(game.currentRoom?.zone || 'green', game.unlockedRareSayings);
+      if (!game.hasIngredient('⚜')) continue;
+      if (!npc.unlockRareHint(game.currentRoom?.zone || 'green', game.unlockedRareSayings)) continue;
+      game.removeIngredient('⚜');
       // The Artifact spins over to him, and he answers the moment it lands —
       // no second press: a give with no reply read as the trade failing
       // (bug #318). The dialogue opens in _updateArtifactArc.

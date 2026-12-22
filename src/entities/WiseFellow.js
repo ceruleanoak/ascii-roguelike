@@ -13,7 +13,9 @@ export class WiseFellow extends NeutralCharacter {
     super('w', '#e8c060', x, y);
     this.persuadeRefusal = 'YOU FOOLISHLY\nSERVE.'; // he knows of the Three, and fears it
     this.hintText = null; // set by HutSystem via setHint() after construction
-    this.rareHintText = null; // bought with an Artifact — see unlockRareHint()
+    // Rare lines bought with Artifacts, newest first — see unlockRareHint().
+    // Lives on the instance, so it dies with the hut.
+    this.boughtHints = [];
   }
 
   /**
@@ -33,34 +35,35 @@ export class WiseFellow extends NeutralCharacter {
   }
 
   /**
-   * Swap to a rare-tier hint (gated by Artifact ⚜ payment — see
+   * Buy one rare-tier hint (gated by Artifact ⚜ payment — see
    * InteractionSystem.tryGiveArtifactToWiseFellow, which tosses the Artifact
    * to him and opens the dialogue box on the new line when it lands, with no
-   * second press). Re-callable — each Artifact buys
-   * a fresh rare hint roll.
+   * second press). Each Artifact buys a line he has not yet told: the roll is
+   * drawn without replacement from the zone's `rareSayings`, so several
+   * Artifacts buy several different hints rather than re-rolling the same
+   * small pool. Returns false, taking nothing, once every line is bought —
+   * InteractionSystem then leaves the Artifact in the pack.
    *
    * `earned` carries lines this run unlocked by doing something rather than
    * paying for something (currently: dungeon-boss victory sayings). They join
    * the roll instead of replacing it, so the reward is a chance at knowledge
    * the wallet cannot reach — not a guaranteed line that pre-empts the pool.
-   *
-   * The bought line sits beside his standing saying rather than replacing
-   * it, so after an Artifact he alternates between the two.
    */
   unlockRareHint(zoneName, earned = []) {
     const rare = ZONES[zoneName]?.rareSayings ?? [];
-    const pool = Array.isArray(earned) && earned.length ? [...rare, ...earned] : rare;
-    if (pool.length > 0) {
-      this.rareHintText = pool[Math.floor(Math.random() * pool.length)];
-    } else {
-      this.rareHintText = 'WE WILL SPEAK IN ANOTHER PLACE.';
-    }
+    const pool = Array.isArray(earned) && earned.length ? [...rare, ...earned] : [...rare];
+    if (pool.length === 0) pool.push('WE WILL SPEAK IN ANOTHER PLACE.');
+    const untold = pool.filter(line => !this.boughtHints.includes(line));
+    if (untold.length === 0) return false;
+    this.boughtHints.unshift(untold[Math.floor(Math.random() * untold.length)]);
+    return true;
   }
 
   getDialogueLines() {
-    // Bought line first, so the Artifact toss opens on it; DialogueSystem
-    // then tells one line per SPACE and wraps, cycling the two.
-    return [this.rareHintText, this.hintText].filter(Boolean);
+    // Newest bought line first, so the Artifact toss opens on it; then the
+    // earlier bought lines and his standing saying. DialogueSystem tells one
+    // line per SPACE and wraps, so nothing an Artifact bought is lost.
+    return [...this.boughtHints, this.hintText].filter(Boolean);
   }
 
   update(dt, game) {
