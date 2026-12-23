@@ -2,7 +2,6 @@ import { GRID } from '../game/GameConfig.js';
 import { Particle } from '../entities/Particle.js';
 import { Ingredient } from '../entities/Ingredient.js';
 import { ITEMS } from '../data/items.js';
-import { PYRAMID_FLOOR_WORD } from '../data/legendOfThree.js';
 import { applyCipher } from '../data/cipher.js';
 import { paintDescentVisual, paintStairsUpVisual } from '../data/dungeonFloorTemplates.js';
 import { fireStrikesTorch } from './torchIgnition.js';
@@ -568,10 +567,12 @@ export class DungeonPuzzleSystem {
     // the Vault descent (the Artifact ⚜ drops alongside it — the trophy the
     // player carries out either way).
     this.revealEdges(floor, 'offering');
-    // HELP appears on the floor between the Slots, in the Spectacles cipher
-    // (drawn by HutInteriorOverlay; the Spectacles read it as English).
-    const startCol = FLOOR_WORD_COL - Math.floor(PYRAMID_FLOOR_WORD.length / 2);
-    floor.floorWriting = [...PYRAMID_FLOOR_WORD].map((letter, i) => ({
+    // The zone's antithesis word (green: GENEROSITY) appears on the floor
+    // between the Slots, in the Spectacles cipher (drawn by
+    // HutInteriorOverlay; the Spectacles read it as English).
+    const word = floor.floorWord ?? '';
+    const startCol = FLOOR_WORD_COL - Math.floor(word.length / 2);
+    floor.floorWriting = [...word].map((letter, i) => ({
       char: applyCipher(letter),
       x: (startCol + i) * GRID.CELL_SIZE,
       y: FLOOR_WORD_ROW * GRID.CELL_SIZE,

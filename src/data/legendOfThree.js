@@ -28,8 +28,11 @@ export const ENGRAVED_STONE = {
 };
 
 // Written on the Pyramid's floor in the Spectacles cipher once all three
-// Slots are named: the Help register of the Legend of Three.
-export const PYRAMID_FLOOR_WORD = 'HELP';
+// Slots are named: the antithesis of the zone's word (green is Greed).
+// A zone with no entry writes nothing.
+export const PYRAMID_FLOOR_WORDS = {
+  green: 'GENEROSITY',
+};
 
 /** Returns { justice, truth, help } chars for a zone, or null if unauthored. */
 export function getLegendOfThree(zone) {

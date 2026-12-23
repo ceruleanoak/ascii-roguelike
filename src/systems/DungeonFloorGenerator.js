@@ -20,7 +20,7 @@ import {
   getTemplateSpawnCells, getReservedFootprintCells, paintDescentVisual, paintStairsUpVisual,
   STAIRS_COL, STAIRS_UP_ROW, EXIT_ROW,
 } from '../data/dungeonFloorTemplates.js';
-import { getLegendOfThree, ENGRAVED_STONE } from '../data/legendOfThree.js';
+import { getLegendOfThree, ENGRAVED_STONE, PYRAMID_FLOOR_WORDS } from '../data/legendOfThree.js';
 import { SLOT_CHROME } from '../data/slotChrome.js';
 import { pickWeaponTutorial } from '../data/dungeon/weaponTutorials.js';
 import {
@@ -1003,8 +1003,10 @@ export class DungeonFloorGenerator {
       descents, // the offering unlocks the descent into the Vault
       pyramidSlots,
       engravedStone,
-      // The cipher word written on the floor once every Slot is named
-      // (DungeonPuzzleSystem._checkPyramidComplete); null until then.
+      // The zone's antithesis word, written on the floor in the cipher once
+      // every Slot is named (DungeonPuzzleSystem._checkPyramidComplete);
+      // floorWriting is null until then.
+      floorWord: PYRAMID_FLOOR_WORDS[zone] ?? null,
       floorWriting: null,
       // Only zones with real legendOfThree.js content are solvable; unauthored
       // zones get a dormant/inert pyramid (same shape as puzzles.js's

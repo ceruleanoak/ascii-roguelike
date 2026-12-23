@@ -4288,8 +4288,9 @@ identity, not standard programming terms.
   they will ENTER." It is the one stone in the game that explains something (an exception the
   user ratified on 2026-12-22): a Pyramid Slot fills when the player, standing at it, types the
   wanted item's name (letters only, so FORTUNEDAGGER) and presses ENTER. The item stays with the
-  player. Once all three are named, HELP is written on the floor in the Spectacles cipher.
-- **In code:** `ENGRAVED_STONE` and `PYRAMID_FLOOR_WORD` (`src/data/legendOfThree.js`);
+  player. Once all three are named, the antithesis of the zone's word is written on the floor in
+  the Spectacles cipher (green, Greed: GENEROSITY).
+- **In code:** `ENGRAVED_STONE` and `PYRAMID_FLOOR_WORDS` (`src/data/legendOfThree.js`);
   `floor.engravedStone` (a DialogueSystem speaker) and `floor.floorWriting`, built by
   `DungeonFloorGenerator._generatePyramid` and `DungeonPuzzleSystem._checkPyramidComplete`.
   Naming is `DungeonPuzzleSystem.onKeyDown`, a buffer kept apart from the 9-letter Spell buffer.
