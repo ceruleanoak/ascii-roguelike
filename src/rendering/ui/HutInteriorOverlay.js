@@ -1,7 +1,7 @@
 import { GRID } from '../../game/GameConfig.js';
 import { activeInteriorFloor } from '../../systems/PlaneSystem.js';
 import { drawInteriorFrame } from './interiorFrame.js';
-import { drawInteriorVisionFogOverlay } from './torchLight.js';
+import { drawInteriorVisionFogOverlay, isInPlayerTorchLight } from './torchLight.js';
 import {
   TORCH_LIGHT_RADIUS, TORCH_ALPHA_HIGH, TORCH_ALPHA_LOW,
   TORCH_PULSE_SPEED, TORCH_LIT_COLOR, TORCH_UNLIT_COLOR,
@@ -205,11 +205,14 @@ export class HutInteriorOverlay {
 
     // The solved Pyramid's floor word (DungeonPuzzleSystem._checkPyramidComplete),
     // carved in the Slots' stone; in the Greek cipher, which the Spectacles
-    // read as English.
+    // read as English. Like the Three Room's frame colors, a letter shows only
+    // inside a carried light's glow (isInPlayerTorchLight); without a Torch or
+    // a Fire Berry the floor is bare.
     if (game.activeFloor.floorWriting) {
       const spectaclesOn = isSpectaclesActive(game);
       ctx.fillStyle = SLOT_CHROME.STONE;
       for (const glyph of game.activeFloor.floorWriting) {
+        if (!isInPlayerTorchLight(game, glyph.x + GRID.CELL_SIZE / 2, glyph.y + GRID.CELL_SIZE / 2)) continue;
         ctx.fillText(spectaclesTransform(glyph.char, spectaclesOn),
           glyph.x + GRID.CELL_SIZE / 2, glyph.y + GRID.CELL_SIZE / 2);
       }
