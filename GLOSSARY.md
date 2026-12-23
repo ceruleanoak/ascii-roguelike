@@ -2578,7 +2578,8 @@ identity, not standard programming terms.
 
 ### Wish
 - **Definition:** The run's currency of three. Spending one permanently destroys a quick slot
-  (the first wish slot 0, then 1, then 2) — holding-power traded for power. Knowing a Wish
+  (the first wish slot 0, then 1, then 2) — holding-power traded for power. The first one
+  spent, of any kind, begins the Cursed Run. Knowing a Wish
   Spell is free; casting it spends a Wish.
 - **In code:** `game.wishesUsed` (0–3, run-scoped); `WishSystem.spend(game)` is the one place a
   Wish is consumed (bumps the count, destroys the slot, moves its item, clears the REST-saved
@@ -3547,9 +3548,9 @@ identity, not standard programming terms.
 - **Not:** a zone spawn table (it ignores Zone and Depth).
 
 ### Cursed Run
-- **Definition:** The state a run enters the moment a Three Room slot cracks or the first
-  CONSUME lands. Every way in looks the same: a Wish is spent if one is left (GIVE and CONSUME
-  have spent theirs already), the screen shakes and flashes white, every sound goes muffled, and the player is held still
+- **Definition:** The state a run enters the moment its first Wish is spent, of any kind, or
+  a Three Room slot cracks, or the first CONSUME lands. Every way in looks the same: a Wish is
+  spent if one is left (a Wish Spell, GIVE and CONSUME have spent theirs already), the screen shakes and flashes white, every sound goes muffled, and the player is held still
   while power streams into them, turning them gray before the gray fades and they can move
   again. The Three Room can no
   longer be found for the rest of the run, the Graveyard fills as rooms are explored, and REST
@@ -3557,7 +3558,7 @@ identity, not standard programming terms.
   meets it with a cursed line, then stops coming; once REST has given way he returns once to
   say farewell, and from then on EXPLORE's way back to REST is shut, its door gray.
 - **In code:** `game.cursedRun`, set only by `CursedRunSystem.begin(game, { spendWish })` —
-  called from `ThreeRoomSystem._beginCurse`, `ConsumeSystem.confirm` and the Death Fight's
+  called from `WishSystem.spend` (every spent Wish), `ThreeRoomSystem._beginCurse`, `ConsumeSystem.confirm` and the Death Fight's
   nameless CONSUME (`DeathFightSystem._consume`); the hold is an
   AnimationSystem lock, the draws are `CurseMarkDraw.js`, the muffle is `AudioSystem.muffle`. Everything the flag
   changes outside the Three Room is owned by `CursedRunSystem`, including when REST itself

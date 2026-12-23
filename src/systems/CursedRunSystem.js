@@ -186,16 +186,20 @@ export class CursedRunSystem {
   // ── The curse begins ───────────────────────────────────────────────────────
 
   /**
-   * The one way a run becomes Cursed: a Three Room slot cracking (a wrong
-   * offering or GIVE) or the first CONSUME. Spends a wish when one is left
-   * (callers that already spent theirs — GIVE, CONSUME — pass
-   * `spendWish: false`), starts the Curse Clock, shakes the screen, flashes
-   * white and plays the Curse Mark. An already-Cursed run is untouched.
+   * The one way a run becomes Cursed: any wish spent (WishSystem.spend calls
+   * this with `spendWish: false`), a Three Room slot cracking (a wrong
+   * offering or GIVE) or the first CONSUME. Spends a wish when one is left,
+   * starts the Curse Clock, shakes the screen, flashes white and plays the
+   * Curse Mark. An already-Cursed run is untouched.
    * @returns {boolean} true when this call began the curse
    */
   begin(game, { spendWish = true } = {}) {
     if (game.cursedRun) return false;
-    if (spendWish && game.wishSystem?.hasWish(game)) game.wishSystem.spend(game);
+    // Spending the wish begins the curse itself (it calls back in here with
+    // spendWish: false), so with a wish left that is the whole begin.
+    if (spendWish && game.wishSystem?.hasWish(game)) {
+      return game.wishSystem.spend(game) && game.cursedRun;
+    }
     game.cursedRun = true;
     if (this._curseStartedAt === null) this._curseStartedAt = performance.now();
     game.renderController?.screenShake?.trigger();

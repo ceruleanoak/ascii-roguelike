@@ -11,7 +11,8 @@ export const MAX_WISHES = 3;
  * Every Wish Spell spends through spend(), the one place a wish is consumed
  * (claudedocs/three-voice-plan.md §9). Each wish permanently destroys one
  * quick slot — wish 1 takes slot 0, wish 2 slot 1, wish 3 slot 2 — the "give
- * up" layer's core trade: holding-power converted into power.
+ * up" layer's core trade: holding-power converted into power. The first wish
+ * spent, of any kind, also begins the Cursed Run (CursedRunSystem.begin).
  *
  * Extracted from main.js (flagged twice in claudedocs/review) so the
  * orchestrator stays dispatch-only.
@@ -67,6 +68,9 @@ export class WishSystem {
     game.updateUI?.();
     // The slot breaks where the player can see it happen.
     game.menuSystem?.animateBrokenSlot(slotIdx);
+    // Every wish curses the run: the first one spent, of any kind, begins
+    // the Cursed Run (a no-op once the run is already Cursed).
+    game.cursedRunSystem?.begin(game, { spendWish: false });
     return true;
   }
 

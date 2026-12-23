@@ -232,7 +232,7 @@ Spectacles. The curse teaches the words the curse made you pay for.
 
 ## 7b. The Cursed Run deepens
 
-The cost of wishing is that the run becomes *more cursed* (user, 2026-10-29). All of
+The cost of wishing is that the run becomes *more cursed* (user, 2026-10-29). Any Wish spent, of any kind, begins the curse (user, 2026-12-22; `WishSystem.spend`). All of
 it is owned by `CursedRunSystem`, whose escalation is counted in cursed rooms
 explored (`_roomsExplored`).
 
