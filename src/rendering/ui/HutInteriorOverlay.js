@@ -30,6 +30,7 @@ import { drawCustomSprite } from '../sprites/customSprites.js';
 
 const BORDER_COLOR = '#c8a96e';
 const ARMED_STAIR_COLOR = '#ffffff';
+const BLOCKED_STAIR_COLOR = '#ff3333';
 
 // Cavern and Aquifer floors borrow the Underground's plane-1 cave palette ('}'
 // Cave Wall, #554433) so they read as the same rock, not a building.
@@ -203,7 +204,9 @@ export class HutInteriorOverlay {
 
     // ── 4. Interior background objects ─────────────────────────────────────────
     // The staircase SPACE would take right now shows white (DungeonSystem.armedStairObj).
+    // One an enemy stands on shows red (DungeonSystem.stairBlocked).
     const armedStair = game.player.inDungeon ? game.dungeonSystem.armedStairObj() : null;
+    const blockedStairs = game.dungeonSystem.blockedStairObjs();
     for (const obj of game.activeFloor.backgroundObjects) {
       if (obj.destroyed) continue;
       if (obj.onFire && !obj.isCampfire) continue; // drawn by the shared flicker pass below
@@ -221,7 +224,9 @@ export class HutInteriorOverlay {
       // A run that has to read as one piece (a pipe, a fence) draws its customSprite;
       // its half-width glyph would read as dashes (rulebook G3).
       if (drawCustomSprite(ctx, cx, cy, obj, renderData.color)) continue;
-      ctx.fillStyle = obj === armedStair ? ARMED_STAIR_COLOR : renderData.color;
+      ctx.fillStyle = obj === armedStair ? ARMED_STAIR_COLOR
+        : blockedStairs.has(obj) ? BLOCKED_STAIR_COLOR
+        : renderData.color;
       ctx.fillText(renderData.char, cx, cy);
     }
 

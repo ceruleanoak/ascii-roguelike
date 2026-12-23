@@ -232,12 +232,35 @@ export class DungeonSystem {
     const transition = this.nearTransition();
     if (transition?.kind === 'descend') {
       const { descent } = transition;
-      return descent.active && !descent.locked ? descent.obj : null;
+      return descent.active && !descent.locked && !this.stairBlocked(descent.obj) ? descent.obj : null;
     }
     if (transition?.kind === 'ascend' && !game.activeFloor.stairsUpLocked) {
-      return game.activeFloor.stairsUpObj ?? null;
+      const obj = game.activeFloor.stairsUpObj ?? null;
+      return obj && !this.stairBlocked(obj) ? obj : null;
     }
     return null;
+  }
+
+  /**
+   * True while a living enemy stands on this staircase's cell: SPACE won't
+   * take it, and HutInteriorOverlay draws it red. Clearing the enemy off
+   * (killing or luring it) opens the stairs again.
+   */
+  stairBlocked(stairObj) {
+    if (!stairObj) return false;
+    const { x, y } = stairObj.position;
+    return this.game._activeEnemies().some(enemy => enemy.hp > 0 && this._overlapsCell(enemy, x, y));
+  }
+
+  /** Every staircase on the active floor that an enemy stands on (see stairBlocked). */
+  blockedStairObjs() {
+    const floor = this.game.activeFloor;
+    const blocked = new Set();
+    if (!this.game.player?.inDungeon || !floor) return blocked;
+    const stairs = (floor.descents ?? []).filter(d => d.active).map(d => d.obj);
+    if (floor.stairsUpObj) stairs.push(floor.stairsUpObj);
+    for (const obj of stairs) if (this.stairBlocked(obj)) blocked.add(obj);
+    return blocked;
   }
 
   // ─── Entry Detection (exterior → floor 0) ────────────────────────────────
@@ -710,6 +733,12 @@ export class DungeonSystem {
 
     if (this.stairTransition.isActive()) return true;
     const transition = this.nearTransition();
+    if (transition && !this.armedStairObj()) {
+      // Standing on a staircase an enemy blocks: SPACE does nothing here
+      // rather than falling through to a puzzle action.
+      const obj = transition.kind === 'descend' ? transition.descent.obj : game.activeFloor.stairsUpObj;
+      if (this.stairBlocked(obj)) return true;
+    }
     if (transition?.kind === 'descend' && transition.descent.active && !transition.descent.locked) {
       this.stairTransition.begin('down', () => this._descend(transition.descent));
       return true;

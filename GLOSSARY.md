@@ -4263,7 +4263,8 @@ identity, not standard programming terms.
 
 ### Stair Transition
 - **Definition:** The animated floor change when the player takes a Dungeon staircase with SPACE.
-  The staircase that SPACE would take shows white. The world pauses. A zoomed-in camera first
+  The staircase that SPACE would take shows white; one a living enemy stands on shows red and
+  SPACE won't take it until the enemy moves off or dies. The world pauses. A zoomed-in camera first
   eases fully open, then the player fades out (slowly, over 0.4s). The floor flies off inside
   the dungeon's border, which stays put, upward when going down a Basement and downward when
   climbing to an earlier one, and the new floor flies in from the other side. The player then
@@ -4272,7 +4273,8 @@ identity, not standard programming terms.
 - **In code:** `StairTransition` in `src/systems/StairTransition.js`, a PauseSystem modal owned by
   `DungeonSystem` (`dungeonSystem.stairTransition`). It is started from
   `DungeonSystem.handleSpacePress` and ticked through `PauseSystem.update`.
-  `DungeonSystem.armedStairObj()` names the white staircase, and `HutInteriorOverlay` draws it.
+  `DungeonSystem.armedStairObj()` names the white staircase, `DungeonSystem.stairBlocked()` /
+  `blockedStairObjs()` the red ones, and `HutInteriorOverlay` draws them.
   `sceneShift()` drives `drawInteriorFrame`'s `shiftY` (it moves the panel's contents under its
   clip, never the panel), and `playerAlpha()` drives the `playerGlyph` Frame Pass. The
   `zoomOut` beat takes `cameraZoomSystem.holdZoom(1)` and ticks the camera itself, since the
