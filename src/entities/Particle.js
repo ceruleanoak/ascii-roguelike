@@ -73,6 +73,23 @@ export function createWetDrop(x, y, color = WET_DROP_COLOR) {
   return p;
 }
 
+// Factory function to create one Secret Mote: a faint fleck of dust rising
+// slowly off floor writing that is hidden until torch light reaches it (the
+// solved Pyramid's floor word, DungeonPuzzleSystem._emitSecretMotes).
+// (x, y) is the hidden cell's top-left; the mote starts anywhere on it.
+export const SECRET_MOTE_COLOR = '#8a8070';
+export function createSecretMote(x, y) {
+  const vx = (Math.random() - 0.5) * 4;
+  const vy = -(6 + Math.random() * 6); // a slow rise
+  const lifetime = 1.6 + Math.random() * 1.0;
+  const ox = Math.random() * GRID.CELL_SIZE;
+  const oy = GRID.CELL_SIZE * (0.3 + Math.random() * 0.5);
+  const p = new Particle(x + ox - GRID.CELL_SIZE / 2, y + oy - GRID.CELL_SIZE / 2, '·', SECRET_MOTE_COLOR, { vx, vy }, lifetime);
+  p.decelerationRate = 0.995; // keeps drifting rather than stopping dead
+  p.boundToGrid = false;
+  return p;
+}
+
 // Factory function to create a single steam puff trail particle
 // Emitted while an entity moves through/out of a steam cloud
 export function createSteamPuff(x, y) {

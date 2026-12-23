@@ -1,5 +1,6 @@
 import { GRID } from '../game/GameConfig.js';
-import { Particle } from '../entities/Particle.js';
+import { Particle, createSecretMote } from '../entities/Particle.js';
+import { isInPlayerTorchLight } from '../rendering/ui/torchLight.js';
 import { Ingredient } from '../entities/Ingredient.js';
 import { ITEMS } from '../data/items.js';
 import { applyCipher } from '../data/cipher.js';
@@ -27,6 +28,8 @@ const TYPED_NAME_MAX = 24;
 // Where the solved Pyramid's floor word is written: centred between the
 // Justice Slot (row 8) and the Truth/Help Slots (row 14).
 const FLOOR_WORD_ROW = 11;
+// How often, across the whole word, a Secret Mote rises off it (scant).
+const SECRET_MOTES_PER_SECOND = 1.5;
 const FLOOR_WORD_COL = 12;
 
 /** What a Pyramid Slot is named by: its item's name, letters only, uppercase. */
@@ -70,6 +73,7 @@ export class DungeonPuzzleSystem {
     }
 
     this._updateFixtures(floor, dt);
+    if (floor.floorWriting) this._emitSecretMotes(floor, dt);
 
     if (floor.kind === 'trapRoom') {
       this._updateTrapRoom(floor);
@@ -504,6 +508,18 @@ export class DungeonPuzzleSystem {
     if (/^[a-z]$/i.test(e.key)) {
       this._typedName = (this._typedName + e.key.toUpperCase()).slice(-TYPED_NAME_MAX);
     }
+  }
+
+  // Secret Motes: while the solved Pyramid's floor word lies in the dark, a
+  // few faint flecks drift up off its letters, a sign that something is
+  // there for torch light to show. A letter inside the carried light's glow
+  // is showing already (HutInteriorOverlay), so it gives off none.
+  _emitSecretMotes(floor, dt) {
+    if (Math.random() >= SECRET_MOTES_PER_SECOND * dt) return;
+    const glyph = floor.floorWriting[Math.floor(Math.random() * floor.floorWriting.length)];
+    const cs = GRID.CELL_SIZE;
+    if (isInPlayerTorchLight(this.game, glyph.x + cs / 2, glyph.y + cs / 2)) return;
+    this.game.particles.push(tagInteriorPlane(this.game, createSecretMote(glyph.x + cs / 2, glyph.y + cs / 2)));
   }
 
   /** The nearest unfilled Slot in reach of the player, or null. */
