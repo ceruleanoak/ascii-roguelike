@@ -4291,7 +4291,7 @@ identity, not standard programming terms.
   player. Once all three are named, the antithesis of the zone's word is written on the floor in
   the Spectacles cipher (green, Greed: GENEROSITY). As with the Three Room's frame colors, a letter
   shows only inside a carried light's glow (`isInPlayerTorchLight`), so without a Torch or a Fire
-  Berry the floor looks bare.
+  Berry the floor looks bare, save for the Secret Motes rising off it.
 - **In code:** `ENGRAVED_STONE` and `PYRAMID_FLOOR_WORDS` (`src/data/legendOfThree.js`);
   `floor.engravedStone` (a DialogueSystem speaker) and `floor.floorWriting`, built by
   `DungeonFloorGenerator._generatePyramid` and `DungeonPuzzleSystem._checkPyramidComplete`.
@@ -4299,6 +4299,16 @@ identity, not standard programming terms.
   `HutInteriorOverlay` draws the floor word.
 - **Not:** a Spell Sign (floor writing hidden in surface grass); an Offering (the Three Room's
   placed items). Typing a Slot's name is not a Spell, and the narrator never answers it.
+
+### Secret Mote
+- **Definition:** A faint fleck of stone-grey dust (`·`) drifting slowly up off something that is
+  hidden until torch light reaches it: the sign that a carried light has something to show there.
+  Scant, a few a second at most. A spot already inside the carried light's glow gives off none,
+  since it is showing. Today only the solved Pyramid's floor word gives them off.
+- **In code:** `createSecretMote` / `SECRET_MOTE_COLOR` (`src/entities/Particle.js`), emitted by
+  `DungeonPuzzleSystem._emitSecretMotes` at `SECRET_MOTES_PER_SECOND` across the whole word.
+- **Not:** the glitter a puzzle-signal object gives when hit (`glitterHit`), steam puffs
+  (`createSteamPuff`), or a Flood Panel's dark-to-lit shading.
 
 ### Reveal
 - **Definition:** What opens a Dungeon descent. `open` needs nothing; `key` spends the Skull
