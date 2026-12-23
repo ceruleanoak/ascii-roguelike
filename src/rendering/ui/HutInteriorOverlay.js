@@ -10,6 +10,7 @@ import { drawCoinArc, drawDonationArc } from '../effects/ArcTossEffects.js';
 import { drawErrandConfirmPanel } from './ErrandConfirmOverlay.js';
 import { drawTamedRats, drawGolems } from './CompanionRenderers.js';
 import { SLOT_CHROME } from '../../data/slotChrome.js';
+import { isSpectaclesActive, spectaclesTransform } from '../../data/cipher.js';
 import { drawFramePasses } from '../framePasses.js';
 import { drawCustomSprite } from '../sprites/customSprites.js';
 
@@ -199,6 +200,18 @@ export class HutInteriorOverlay {
         for (const trigger of game.activeFloor.triggers) {
           if (trigger.kind === 'torch') drawTorchFixture(trigger, trigger.active);
         }
+      }
+    }
+
+    // The solved Pyramid's floor word (DungeonPuzzleSystem._checkPyramidComplete),
+    // carved in the Slots' stone; in the Greek cipher, which the Spectacles
+    // read as English.
+    if (game.activeFloor.floorWriting) {
+      const spectaclesOn = isSpectaclesActive(game);
+      ctx.fillStyle = SLOT_CHROME.STONE;
+      for (const glyph of game.activeFloor.floorWriting) {
+        ctx.fillText(spectaclesTransform(glyph.char, spectaclesOn),
+          glyph.x + GRID.CELL_SIZE / 2, glyph.y + GRID.CELL_SIZE / 2);
       }
     }
 

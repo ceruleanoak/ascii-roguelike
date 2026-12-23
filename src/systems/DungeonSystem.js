@@ -708,7 +708,7 @@ export class DungeonSystem {
    * SPACE near interior exit door (floor 0): exit the dungeon.
    * SPACE on a descent/up-stairs footprint: descend/ascend.
    * Otherwise delegates to DungeonPuzzleSystem for puzzle-specific SPACE
-   * actions (Key Vault unlock, Pyramid offering).
+   * actions (Key Vault unlock, the Pyramid's Engraved Stone).
    * Returns true if handled (prevents default SPACE behavior).
    */
   handleSpacePress() {

@@ -1,7 +1,9 @@
 import { GRID } from '../game/GameConfig.js';
 import { Particle } from '../entities/Particle.js';
 import { Ingredient } from '../entities/Ingredient.js';
-import { ITEMS, ITEM_TYPES } from '../data/items.js';
+import { ITEMS } from '../data/items.js';
+import { PYRAMID_FLOOR_WORD } from '../data/legendOfThree.js';
+import { applyCipher } from '../data/cipher.js';
 import { paintDescentVisual, paintStairsUpVisual } from '../data/dungeonFloorTemplates.js';
 import { fireStrikesTorch } from './torchIgnition.js';
 import { tickTriggers, overlapsCell, setTriggerVisual } from './triggerMachine.js';
@@ -21,6 +23,17 @@ import FOOTPRINT_CONTRACT from '../data/dungeon/footprintContract.json';
 // Proximity radius for door/switch/slot interaction (px from cell center) —
 // mirrors DungeonSystem's DOOR_INTERACT_RADIUS.
 const INTERACT_RADIUS = GRID.CELL_SIZE * 2;
+// The longest Pyramid Slot name the typed letters hold (FORTUNEDAGGER is 13).
+const TYPED_NAME_MAX = 24;
+// Where the solved Pyramid's floor word is written: centred between the
+// Justice Slot (row 8) and the Truth/Help Slots (row 14).
+const FLOOR_WORD_ROW = 11;
+const FLOOR_WORD_COL = 12;
+
+/** What a Pyramid Slot is named by: its item's name, letters only, uppercase. */
+function pyramidSlotName(slot) {
+  return (ITEMS[slot.requiredChar]?.name ?? '').toUpperCase().replace(/[^A-Z]/g, '');
+}
 // A Lock Block opens from any of the 8 cells around it — the Progression
 // Solver (dungeon/progressionSolver.js LOCK_REACH_CELLS) assumes the same.
 const LOCK_BLOCK_REACH = GRID.CELL_SIZE * 1.5;
@@ -31,7 +44,7 @@ const LOCK_BLOCK_REACH = GRID.CELL_SIZE * 1.5;
  * rework (plan Phase 2/3). DungeonSystem owns lifecycle (enter/exit/ascend/
  * descend); this file owns what makes a floor's footprints/slots change
  * state — key consumption, companion-switch puzzles, the enemies-clear
- * gate, and the Legend of Three pyramid's offer/fill/solve flow.
+ * gate, and the Legend of Three pyramid's naming/fill/solve flow.
  *
  * Called from DungeonSystem.update()/handleSpacePress() every tick the
  * player is inside a dungeon interior; every method no-ops harmlessly on
@@ -42,6 +55,9 @@ export class DungeonPuzzleSystem {
     this.game = game;
     // The floor the Compass last beeped on, so it beeps once per arrival.
     this._compassBeepFloor = null;
+    // Pyramid naming (onKeyDown): the Slot being named and the letters typed at it.
+    this._namingSlot = null;
+    this._typedName = '';
   }
 
   // ─── Per-tick update ──────────────────────────────────────────────────────
@@ -380,7 +396,7 @@ export class DungeonPuzzleSystem {
     if (this._tryOpenLockBlock(floor)) return true;
     if (this._tryUnlockKeyGate(floor)) return true;
     if (floor.kind === 'pyramid') {
-      if (this._tryDepositPyramid(floor)) return true;
+      if (this._tryReadEngravedStone(floor)) return true;
     }
     return false;
   }
@@ -460,40 +476,58 @@ export class DungeonPuzzleSystem {
     return true;
   }
 
-  // Pyramid — "walk up + offer" verb (WellSystem/FountainSystem precedent).
-  // Each slot takes its item from wherever that item's type lives: a
-  // consumable (green: Bread) from the equipped consumables, armor (green:
-  // Compass) off the player, a weapon (green: Fortune Dagger) from the quick
-  // slots, where Item exposes .char directly. One deposit per SPACE press.
-  _tryDepositPyramid(floor) {
+  // Pyramid — naming. Standing at a Slot, the player types the wanted
+  // item's name and presses ENTER (RETURN): the Slot fills and the item stays
+  // with the player. Only letters count, so FORTUNEDAGGER names the Fortune
+  // Dagger and SPACE never breaks a name. The letters typed are this system's
+  // own, apart from the 9-letter Spell buffer, so a long name fits. Like a
+  // Spell, junk typed before the name doesn't block it. Walking to another
+  // Slot, or away from all of them, forgets what was typed.
+  // main.js hands every keydown here (dispatch only).
+  onKeyDown(e) {
     const { game } = this;
-    const player = game.player;
-    for (const key of Object.keys(floor.pyramidSlots)) {
-      const slot = floor.pyramidSlots[key];
-      if (slot.filled || !slot.requiredChar) continue;
-      if (!this._nearCell(player, slot.obj.position.x, slot.obj.position.y, INTERACT_RADIUS)) continue;
-
-      if (slot.itemType === ITEM_TYPES.CONSUMABLE) {
-        const slots = game.inventorySystem?.equippedConsumables || [];
-        const idx = slots.findIndex(it => it?.char === slot.requiredChar || it?.data?.char === slot.requiredChar);
-        if (idx < 0) continue;
-        slots[idx] = null;
-      } else if (slot.itemType === ITEM_TYPES.ARMOR) {
-        const inv = game.inventorySystem;
-        if (inv?.equippedArmor?.char !== slot.requiredChar) continue;
-        inv.equippedArmor = null;
-        inv.applyEquipmentEffectsToPlayer(player);
-      } else {
-        const qs = player.quickSlots || [];
-        const idx = qs.findIndex(it => it?.char === slot.requiredChar);
-        if (idx < 0) continue;
-        qs[idx] = null;
-      }
-
-      this._fillPyramidSlot(floor, slot);
-      return true;
+    const floor = game.activeFloor;
+    const slot = game.player?.inDungeon && floor?.kind === 'pyramid'
+      && floor.legendAuthored && !floor.puzzleSolved
+      ? this._pyramidSlotInReach(floor) : null;
+    if (!slot || slot !== this._namingSlot) {
+      this._namingSlot = slot;
+      this._typedName = '';
     }
-    return false;
+    if (!slot) return;
+
+    if (e.key === 'Enter') {
+      const named = this._typedName.endsWith(pyramidSlotName(slot));
+      this._typedName = '';
+      if (named) this._fillPyramidSlot(floor, slot);
+      return;
+    }
+    if (/^[a-z]$/i.test(e.key)) {
+      this._typedName = (this._typedName + e.key.toUpperCase()).slice(-TYPED_NAME_MAX);
+    }
+  }
+
+  /** The nearest unfilled Slot in reach of the player, or null. */
+  _pyramidSlotInReach(floor) {
+    const player = this.game.player;
+    let nearest = null;
+    let nearestDist = Infinity;
+    for (const slot of Object.values(floor.pyramidSlots)) {
+      if (slot.filled || !slot.requiredChar) continue;
+      const { x, y } = slot.obj.position;
+      if (!this._nearCell(player, x, y, INTERACT_RADIUS)) continue;
+      const dist = Math.hypot(player.position.x - x, player.position.y - y);
+      if (dist < nearestDist) { nearest = slot; nearestDist = dist; }
+    }
+    return nearest;
+  }
+
+  /** SPACE beside the Pyramid's Engraved Stone reads it. */
+  _tryReadEngravedStone(floor) {
+    const stone = floor.engravedStone;
+    if (!stone) return false;
+    if (!this._nearCell(this.game.player, stone.position.x, stone.position.y, INTERACT_RADIUS)) return false;
+    return this.game.dialogueSystem.talk(stone);
   }
 
   _fillPyramidSlot(floor, slot) {
@@ -501,7 +535,7 @@ export class DungeonPuzzleSystem {
     const color = ITEMS[slot.requiredChar]?.color || '#ffcc00';
     slot.filled = true;
     // The Slot has shown its wanted glyph all along, dimmed in SLOT_CHROME
-    // .PENDING (DungeonFloorGenerator._generatePyramid) — satisfying it is
+    // .PENDING (DungeonFloorGenerator._generatePyramid) — naming it is
     // purely a repaint into the item's own color. The stone brackets around
     // it don't change; they're masonry, not state.
     slot.obj.color = color;
@@ -534,6 +568,14 @@ export class DungeonPuzzleSystem {
     // the Vault descent (the Artifact ⚜ drops alongside it — the trophy the
     // player carries out either way).
     this.revealEdges(floor, 'offering');
+    // HELP appears on the floor between the Slots, in the Spectacles cipher
+    // (drawn by HutInteriorOverlay; the Spectacles read it as English).
+    const startCol = FLOOR_WORD_COL - Math.floor(PYRAMID_FLOOR_WORD.length / 2);
+    floor.floorWriting = [...PYRAMID_FLOOR_WORD].map((letter, i) => ({
+      char: applyCipher(letter),
+      x: (startCol + i) * GRID.CELL_SIZE,
+      y: FLOOR_WORD_ROW * GRID.CELL_SIZE,
+    }));
     const reward = Object.assign(
       new Ingredient('⚜', 12 * GRID.CELL_SIZE, 18 * GRID.CELL_SIZE),
       { hutPlane: true }

@@ -20,7 +20,7 @@ import {
   getTemplateSpawnCells, getReservedFootprintCells, paintDescentVisual, paintStairsUpVisual,
   STAIRS_COL, STAIRS_UP_ROW, EXIT_ROW,
 } from '../data/dungeonFloorTemplates.js';
-import { getLegendOfThree } from '../data/legendOfThree.js';
+import { getLegendOfThree, ENGRAVED_STONE } from '../data/legendOfThree.js';
 import { SLOT_CHROME } from '../data/slotChrome.js';
 import { pickWeaponTutorial } from '../data/dungeon/weaponTutorials.js';
 import {
@@ -951,15 +951,13 @@ export class DungeonFloorGenerator {
     // (Help). Each is built in the game's ubiquitous Slot shape: '[' + the
     // wanted item's glyph + ']', in the same masonry the Puzzle Room's weapon
     // pedestal uses (SLOT_CHROME). The glyph sits dimmed in PENDING until the
-    // offering lands, so each register states its own requirement without a
-    // word of instruction — DungeonPuzzleSystem._fillPyramidSlot repaints it
-    // in the item's own color on deposit.
+    // Slot is named, so each register shows what it wants — the player has to
+    // know its name. Standing at a Slot and typing that name + ENTER
+    // (DungeonPuzzleSystem.onKeyDown) fills it, and _fillPyramidSlot repaints
+    // the glyph in the item's own color. The item itself stays with the player.
     //
     // Columns are 4 apart around STAIRS_COL (12), so the three 3-cell frames
     // (7-9, 11-13, 15-17) never touch.
-    // Which inventory a slot draws from is the wanted item's own type (its
-    // ITEMS entry), never authored here: a hand-written per-slot type once
-    // sent green's Bread to the weapon quick slots and softlocked the Vault (#470).
     const legend = getLegendOfThree(zone);
     const slotDefs = [
       { key: 'justice', row: 8,  col: STAIRS_COL },
@@ -979,9 +977,20 @@ export class DungeonFloorGenerator {
       );
       pyramidSlots[def.key] = {
         row: def.row, col: def.col, obj: slotObj,
-        requiredChar, itemType: ITEMS[requiredChar]?.type ?? null, filled: !requiredChar,
+        requiredChar, filled: !requiredChar,
       };
     }
+
+    // The Engraved Stone, beside the way in. SPACE reads it in a DialogueBox
+    // (DungeonPuzzleSystem.handleSpacePress); `engravedStone` is its speaker.
+    const stoneObj = this._makeSlotCell(STAIRS_COL - 3, STAIRS_UP_ROW - 1, ENGRAVED_STONE.char, ENGRAVED_STONE.color);
+    backgroundObjects.push(stoneObj);
+    const engravedStone = {
+      position: stoneObj.position,
+      char: ENGRAVED_STONE.char,
+      color: ENGRAVED_STONE.color,
+      getDialogueLines: () => [ENGRAVED_STONE.text],
+    };
 
     return {
       type: 'DUNGEON_FLOOR',
@@ -993,6 +1002,10 @@ export class DungeonFloorGenerator {
       ascendTo: this._ascendToFor(ctx),
       descents, // the offering unlocks the descent into the Vault
       pyramidSlots,
+      engravedStone,
+      // The cipher word written on the floor once every Slot is named
+      // (DungeonPuzzleSystem._checkPyramidComplete); null until then.
+      floorWriting: null,
       // Only zones with real legendOfThree.js content are solvable; unauthored
       // zones get a dormant/inert pyramid (same shape as puzzles.js's
       // DORMANT_PUZZLE) rather than an instantly-"solved" or crashing floor.

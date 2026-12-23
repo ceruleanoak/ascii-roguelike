@@ -577,18 +577,11 @@ class Game {
         this.keys.tab = true;
         e.preventDefault();
       }
-      // Space/Shift/Enter: detect spell FIRST so spells can preempt game-state handlers
+      this.dungeonPuzzleSystem.onKeyDown(e); // Pyramid Slot naming (letters + ENTER)
       if (e.key === 'Enter') this.deathFightSystem.onEnterKey();
-      if (e.key === ' ' || e.key === 'Shift' || e.key === 'Enter') {
-        this.spellSystem.detect(this.keyBuffer);
-        this.keyBuffer = [];
-        this.keyFlashMap = {};
-        if (this.cheatMenu.isOpen) { e.preventDefault(); return; } // CHEAT spell: don't also attack/roll
-      } else if (e.key.length === 1) {
-        const upper = e.key.toUpperCase();
-        this.keyBuffer.push(upper);
-        if (this.keyBuffer.length > 9) this.keyBuffer.shift();
-        this.keyFlashMap[upper] = performance.now();
+      // Space/Shift/Enter: detect spell FIRST so spells can preempt game-state handlers
+      if (this.spellSystem.takeKey(e) && this.cheatMenu.isOpen) {
+        e.preventDefault(); return; // CHEAT spell: don't also attack/roll
       }
 
       if (key === ' ') {

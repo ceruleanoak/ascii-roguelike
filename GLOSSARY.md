@@ -4282,10 +4282,25 @@ identity, not standard programming terms.
 - **Not:** the exit to the surface (climbing out of the Entrance is instant); a CheatMenu warp
   (`debugWarpTo`); ScreenFade.
 
+### Engraved Stone
+- **Definition:** The stone beside a Dungeon Pyramid's up-stairs. SPACE reads it in a DialogueBox:
+  "Those who seek a RETURN to the true path need only speak three truths with their hands, then
+  they will ENTER." It is the one stone in the game that explains something (an exception the
+  user ratified on 2026-12-22): a Pyramid Slot fills when the player, standing at it, types the
+  wanted item's name (letters only, so FORTUNEDAGGER) and presses ENTER. The item stays with the
+  player. Once all three are named, HELP is written on the floor in the Spectacles cipher.
+- **In code:** `ENGRAVED_STONE` and `PYRAMID_FLOOR_WORD` (`src/data/legendOfThree.js`);
+  `floor.engravedStone` (a DialogueSystem speaker) and `floor.floorWriting`, built by
+  `DungeonFloorGenerator._generatePyramid` and `DungeonPuzzleSystem._checkPyramidComplete`.
+  Naming is `DungeonPuzzleSystem.onKeyDown`, a buffer kept apart from the 9-letter Spell buffer.
+  `HutInteriorOverlay` draws the floor word.
+- **Not:** a Spell Sign (floor writing hidden in surface grass); an Offering (the Three Room's
+  placed items). Typing a Slot's name is not a Spell, and the narrator never answers it.
+
 ### Reveal
 - **Definition:** What opens a Dungeon descent. `open` needs nothing; `key` spends the Skull
   Key; `panels` is Green's floor-panel NPC puzzle on the Branch; `offering` is the Pyramid's
-  Legend of Three; `clear` fires once the floor holds no counted enemy and no standing Spawn
+  Legend of Three, once all three Slots are named (the Reveal keeps its old id); `clear` fires once the floor holds no counted enemy and no standing Spawn
   Vent (the same moment its Shutters open); `triggers` fires once every trigger on a numbered
   floor is active at once (the same moment its Trigger Blocks open); `push` fires once the
   floor's gate rock is shoved off its footprint. A floor *emits* a Reveal when its puzzle is solved, and every locked descent

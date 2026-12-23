@@ -56,6 +56,29 @@ export class SpellSystem {
   }
 
   /**
+   * One keydown into the Spell buffer (game.keyBuffer). SPACE, Shift or
+   * Enter submits the buffer to detect() and clears it, returning true; any
+   * other printable key adds its letter (the buffer keeps the last 9) and
+   * flashes it for ContextHints. main.js's keydown hands every key here.
+   */
+  takeKey(e) {
+    const game = this.game;
+    if (e.key === ' ' || e.key === 'Shift' || e.key === 'Enter') {
+      this.detect(game.keyBuffer);
+      game.keyBuffer = [];
+      game.keyFlashMap = {};
+      return true;
+    }
+    if (e.key.length === 1) {
+      const upper = e.key.toUpperCase();
+      game.keyBuffer.push(upper);
+      if (game.keyBuffer.length > 9) game.keyBuffer.shift();
+      game.keyFlashMap[upper] = performance.now();
+    }
+    return false;
+  }
+
+  /**
    * Scan keyBuffer from the end for a matching spell or follow-up.
    * Call before clearing the buffer.
    * @param {string[]} keyBuffer

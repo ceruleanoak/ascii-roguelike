@@ -18,6 +18,19 @@ export const LEGEND_OF_THREE = {
   },
 };
 
+// The Engraved Stone beside the Pyramid's up-stairs (DungeonFloorGenerator.
+// _generatePyramid). RETURN and ENTER are the keyboard's own names for the
+// key that names a Slot (DungeonPuzzleSystem.onKeyDown).
+export const ENGRAVED_STONE = {
+  char: '⎍',
+  color: '#8a8070',
+  text: 'Those who seek a RETURN to the true path need only speak three truths with their hands, then they will ENTER.',
+};
+
+// Written on the Pyramid's floor in the Spectacles cipher once all three
+// Slots are named: the Help register of the Legend of Three.
+export const PYRAMID_FLOOR_WORD = 'HELP';
+
 /** Returns { justice, truth, help } chars for a zone, or null if unauthored. */
 export function getLegendOfThree(zone) {
   return LEGEND_OF_THREE[zone] || null;
