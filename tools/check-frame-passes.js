@@ -47,9 +47,37 @@ const OWNER_FILES = {
 const REGISTRY_FILE = 'src/rendering/framePasses.js';
 
 // Shared helpers that ALSO draw enemies (status pips, parry tell, dizzy
-// orbit). Owner files may call them for enemies; only a player-argument call
-// counts as bypassing the registry.
-const ENTITY_GENERIC = new Set(['drawStatusPips', 'drawParryIndicator', 'drawDizzyOrbitals']);
+// orbit). Owner files may call them for enemies; only a call that draws the
+// player counts as bypassing the registry. Each lists the argument indices
+// that say whose state is drawn (the holder, or the position it is drawn
+// at); a player passed elsewhere — the target an enemy's parry faces — is
+// not the player being drawn.
+const ENTITY_GENERIC = new Map([
+  ['drawStatusPips', [1]],
+  ['drawParryIndicator', [1, 2]],
+  ['drawDizzyOrbitals', [1, 2, 3]],
+]);
+
+// The top-level arguments of the first `name(` call on `line` (one-line calls).
+function callArgs(line, name) {
+  const start = line.search(new RegExp(`\\b${name}\\(`));
+  if (start === -1) return [];
+  const args = [];
+  let depth = 0, current = '';
+  for (let i = line.indexOf('(', start) + 1; i < line.length; i++) {
+    const ch = line[i];
+    if (depth === 0 && ch === ')') { args.push(current); return args; }
+    if (depth === 0 && ch === ',') { args.push(current); current = ''; continue; }
+    if ('([{'.includes(ch)) depth++;
+    if (')]}'.includes(ch)) depth--;
+    current += ch;
+  }
+  args.push(current);
+  return args;
+}
+
+const drawsPlayer = (line, name) =>
+  ENTITY_GENERIC.get(name).some(idx => /player/.test(callArgs(line, name)[idx] ?? ''));
 
 const errors = [];
 const fail = (msg) => errors.push(msg);
@@ -111,7 +139,7 @@ for (const [owner, file] of Object.entries(OWNER_FILES)) {
     }
     for (const name of importedHelpers) {
       if (!new RegExp(`\\b${name}\\(`).test(line)) continue;
-      if (ENTITY_GENERIC.has(name) && !/player/.test(line)) continue;
+      if (ENTITY_GENERIC.has(name) && !drawsPlayer(line, name)) continue;
       fail(`${file}:${i + 1}: direct call to Frame Pass helper ${name}() — it runs from the registry in ${REGISTRY_FILE}`);
     }
     for (const name of indicatorHelpers) {

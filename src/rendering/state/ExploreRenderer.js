@@ -1053,8 +1053,9 @@ export class ExploreRenderer {
       }
     }
 
-    // Parry indicator (Duelist): show ']' above enemy when parry is active
-    drawParryIndicator(this.renderer, enemy, enemy.data?.parryMechanic);
+    // Parry indicator (Duelist, Phalanx): ']' on the side the parry guards —
+    // a timed parry faces the player, as ParryMechanic.catches measures it.
+    drawParryIndicator(this.renderer, enemy, enemy.data?.parryMechanic, game.player);
 
     // Reflect shield indicator (Mirror Imp, Ice Golem): show '|' above when shield is active.
     // Asks the mechanic the same question the projectile check asks — the
