@@ -28,7 +28,8 @@ export const ENGRAVED_STONE = {
 };
 
 // Written on the Pyramid's floor in the Spectacles cipher once all three
-// Slots are named: the antithesis of the zone's word (green is Greed).
+// Slots are named: the zone's secret word, which points towards the pure
+// ending (claudedocs/zone-cosmology.md, "The pure three").
 // A zone with no entry writes nothing.
 export const PYRAMID_FLOOR_WORDS = {
   green: 'CHARITY',

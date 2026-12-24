@@ -255,8 +255,14 @@ answers.
   begin a Cursed Run after that destroys the player: a brutal animation in which
   the gray power tries to overtake them again, obliterates them instead, and ends
   the run.
+- **What Redemption undoes** *(decided 2026-12-24)*. Broken slots mend from right
+  to left, so the one it restores is the rightmost broken quick slot. The THREE
+  room can be found again, REST reopens and heals. The Forsaken don't come back.
+  The NPCs who remain have unique dialogue.
 - **The words are written, but only in the cipher.** The Pyramids write JUDGMENT,
-  TRUTH and PURPOSE on their floors, read with Spectacles.
+  TRUTH and PURPOSE on their floors, read with Spectacles: Red writes JUDGMENT,
+  Cyan TRUTH, Yellow PURPOSE, matching the THREE room's frame colors. Green
+  writes CHARITY. Gray is undecided.
 - Together the three call to veteran indie players that their definition of
   "game" may be narrow, and obscured by spectacle and graphics.
 - None of the six words appears in the game yet as one of these ideas.

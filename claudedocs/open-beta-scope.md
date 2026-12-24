@@ -77,7 +77,7 @@ Proposed as out, not yet confirmed:
 
 ## Order
 
-1. Design the Dungeons: the secret word, Pyramid and boss for each zone. Red first, since its three items exist.
+1. Design the Dungeons: the Pyramid and boss for each zone, and Gray's secret word. Red first, since its three items exist.
 2. Witch rework and the exit-letter warp indicator. They depend only on Green.
 3. Build the Dungeons, one zone at a time.
 4. Paths to Gray, then Redemption, the Holy Hammer, the Maze and the Gray King's ending.
