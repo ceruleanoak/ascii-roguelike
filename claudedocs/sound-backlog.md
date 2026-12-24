@@ -97,7 +97,7 @@ Every event in the game that has no sound of its own. The user picks and makes t
 - [ ] ★ Drink a potion (`ConsumableTriggerSystem`)
 - [ ] ★ Eat food
 - [ ] Throw or toss (`TossSystem`)
-- [ ] ★ Bomb explodes. The Ripen fuse has a sound
+- [ ] ★ Bomb explodes. The Ripen fuse has a sound. A `bomb_explode` template already exists in the SFX editor (section F)
 - [ ] Trap set down; trap springs, by kind: fire, freeze, bear (`TrapSystem` borrows `goo_hit`)
 - [ ] Tripline strung, tripped, electric contact (`WireSystem`)
 - [ ] Fill or empty a Bottle
@@ -205,3 +205,23 @@ Works today. Replace when a better one turns up.
 - [ ] Dungeon Boss track, one per Dungeon
 - [ ] REST in the Red zone and the Gray zone
 - [ ] Pure ending (not designed)
+
+## F. Made, but not heard in the game
+
+- [ ] `bomb_explode` — an SFX editor template (`tools/sfx-editor/templates/`), never rendered into the game. Made for the ★ bomb line in section C
+- [ ] Four enemy Motifs: rat, frog, bumper, skeleton. The files are in the game, but enemy music was switched off on 2026-11-16 (`MOTIFS_ENABLED` in `EnemyMotifSystem.js`). Nothing to make; only whether 1.0 wants them
+
+## G. Sounds the 1.0 design will need
+
+Only the Diamond's is built. Listed so they are chosen with the rest, not before their design settles.
+
+- [ ] Redemption picked up; the curse lifts; a slot mends
+- [ ] The second curse: the gray power obliterates the player
+- [ ] The cursed Errand: anger rising, turning violent, its miniboss fight
+- [ ] Fairy King: grants fairy dust, refuses it
+- [ ] A body found: Alchemist, Jeweler, Bridge Worker
+- [ ] Diamond breaks into Diamond Dust (silent today)
+- [ ] Holy Hammer: made holy, strikes the undead
+- [ ] Maze purified
+- [ ] Hoardmaw offers coins; escapes with them
+- [ ] South of REST opens
