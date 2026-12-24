@@ -254,7 +254,8 @@ answers.
   cursed slot and ends the Cursed Run. **It works once.** Anything that would
   begin a Cursed Run after that destroys the player: a brutal animation in which
   the gray power tries to overtake them again, obliterates them instead, and ends
-  the run.
+  the run. Nothing warns the player first *(decided 2026-12-24)*; every Wish,
+  REVIVE and CONTINUE included, would begin one.
 - **What Redemption undoes** *(decided 2026-12-24)*. Broken slots mend from right
   to left, so the one it restores is the rightmost broken quick slot. The THREE
   room can be found again, REST reopens and heals. Nobody comes back, except as
@@ -291,8 +292,9 @@ answers.
   - The **Fairy King** can help further. A Diamond used in the Fairy Fountain
     summons him. He explicitly acknowledges that an uncurse exists, but doesn't
     name it. The name Redemption is revealed only upon pickup. He also grants
-    fairy dust, but only to one who knows magic. (In code that is probably an
-    active magic meter, unconfirmed.)
+    fairy dust, but only to one who knows magic: an active magic meter, so the
+    Yellow Mage qualifies from the start. During a Cursed Run the dust replaces
+    the sprint blessing a Diamond gives; on other runs the blessing stays.
   - Holding a Pearl makes fairies likelier to appear, on any run.
 - **The words are written, but only in the cipher.** The Pyramids write JUDGMENT,
   TRUTH and PURPOSE on their floors, read with Spectacles: Red writes JUDGMENT,
