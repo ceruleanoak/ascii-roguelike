@@ -266,13 +266,21 @@ answers.
     player changes.
   - The **Bridge Worker** is murdered, building the bridge without the player.
   - The **Jeweler** and the **Alchemist** expire from exposure if they were never
-    saved. Saved before the curse, they remain through it as grateful allies.
+    saved. Saved before the curse, they remain through it as grateful allies,
+    and each speaks from their own search:
+    - The **Alchemist** was already searching for the purification, so he can
+      recognize in his friend that he needs it, that something is wrong.
+    - The **Jeweler** is searching for eternal youth (implied: she is
+      middle-aged). She mentions that the player's pale appearance could be
+      assuaged by diamond dust.
   - The Camp companion, the Wise Person and every shopkeeper never return.
   - **Rusalka's** own redemption path is unwritten. It stays in the design, but
     out of scope for 1.0.
 - **How Redemption is made** *(decided 2026-12-24)*. A Purified Potion infused
-  with fairy dust, which is crafted from a Pearl Shard and a Diamond. The dead
-  hold clues, not the parts:
+  with fairy dust, which is crafted from a Pearl Shard and Diamond Dust. (The
+  user first said a Diamond; Diamond Dust is inferred from the Jeweler's clue.)
+  A Diamond Dismantles into two Diamond Dust at the crafting table's center
+  (built 2026-12-24). The dead hold clues, not the parts:
   - The **Alchemist**, if he was never rescued: a Quagmire visit during the
     Cursed Run shows only his body. "He's dead. A note is clutched in his fist: 'If it
     could be purified...'" It points to Hot Water's link with purity.
@@ -282,7 +290,9 @@ answers.
     hint that a purity ingredient, a Diamond, was on them.
   - The **Fairy King** can help further. A Diamond used in the Fairy Fountain
     summons him. He explicitly acknowledges that an uncurse exists, but doesn't
-    name it. The name Redemption is revealed only upon pickup.
+    name it. The name Redemption is revealed only upon pickup. He also grants
+    fairy dust, but only to one who knows magic. (In code that is probably an
+    active magic meter, unconfirmed.)
   - Holding a Pearl makes fairies likelier to appear, on any run.
 - **The words are written, but only in the cipher.** The Pyramids write JUDGMENT,
   TRUTH and PURPOSE on their floors, read with Spectacles: Red writes JUDGMENT,
