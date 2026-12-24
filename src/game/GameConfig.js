@@ -276,20 +276,8 @@ export const BACKGROUND_OBJECTS = {
     }
   },
 
-  // ── Tea Party clutter ────────────────────────────────────────────────────
-  // Purely decorative, non-solid (pass-through) — the chaotic scatter of odd
-  // objects filling the outer ring of the Tea Party room (see
-  // NEUTRAL_ROOMS.teaParty). Color is rolled per-instance from a wild
-  // palette rather than fixed here, so the base `color` below is only ever
-  // the fallback if an instance somehow skips the override.
-  '♤': { name: 'Stray Card', color: '#ffffff', indestructible: true, bulletInteraction: 'pass-through', flammability: 'none', conductivity: 'none' },
-  '♧': { name: 'Stray Card', color: '#ffffff', indestructible: true, bulletInteraction: 'pass-through', flammability: 'none', conductivity: 'none' },
-  '♛': { name: 'Toppled Queen', color: '#ffffff', indestructible: true, bulletInteraction: 'pass-through', flammability: 'none', conductivity: 'none' },
-  '◑': { name: 'Stopped Clock', color: '#ffffff', indestructible: true, bulletInteraction: 'pass-through', flammability: 'none', conductivity: 'none' },
+  // The pair beside the Wise Fellow's shrine (HutSystem) — decorative, pass-through.
   '✿': { name: 'Wild Flower', color: '#ffffff', indestructible: true, bulletInteraction: 'pass-through', flammability: 'none', conductivity: 'none' },
-  '◎': { name: 'Looking Glass', color: '#ffffff', indestructible: true, bulletInteraction: 'pass-through', flammability: 'none', conductivity: 'none' },
-  '✧': { name: 'Loose Sparkle', color: '#ffffff', indestructible: true, bulletInteraction: 'pass-through', flammability: 'none', conductivity: 'none' },
-  '⊔': { name: 'Spare Teacup', color: '#ffffff', indestructible: true, bulletInteraction: 'pass-through', flammability: 'none', conductivity: 'none' },
 
   '&': {
     name: 'Bush',
@@ -1426,8 +1414,6 @@ export const BACKGROUND_OBJECT_VARIANTS = {
   // `shotOnly` gate turns every other damage path away (swings, bombs, rolls,
   // boulders), and handleBulletCollision bounces any other projectile — a staff
   // missile, a thrown bolt, a boomerang, an enemy's shot. One shot per block.
-  // Shares '◎' with the hut's Looking Glass; the typeId swaps the data, the
-  // colour tells them apart.
   'barricade_target': {
     char: '◎',
     name: 'Barricade Target',

@@ -384,7 +384,7 @@ below marked *placeholder* are for the author to replace.
 | Wise Fellow | **refuses**: `YOU FOOLISHLY SERVE.` — he knows of the Three and fears it | WiseFellow |
 | Witch | **refuses**: `NOT FOR YOU. NOT FOR IT.` *(placeholder)* — she knows of the Three and fears it, like the Wise Fellow | Witch |
 | NPCs who sell or charge (Jeweler, Alchemist, Charon, …) | works — their transaction without its cost; exact effect per NPC at build time | each NPC |
-| NPCs who take no payment (Hatter, Storyteller, Fairy King, Goblin, Camp NPC, …) | **refuse** with a placeholder line, e.g. `I HAVE NOTHING.` | each NPC |
+| NPCs who take no payment (Storyteller, Fairy King, Goblin, Camp NPC, …) | **refuse** with a placeholder line, e.g. `I HAVE NOTHING.` | each NPC |
 
 #### COMMAND (extends the existing spell)
 

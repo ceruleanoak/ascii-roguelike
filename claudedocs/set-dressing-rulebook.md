@@ -35,7 +35,7 @@ Three separate goals follow, and a space can meet one and miss another:
 | Goal | Meaning | Applies to | Best example | What it still lacks |
 |------|---------|------------|--------------|---------------------|
 | Silhouette | The shape reads, and is interesting | Everything | Hoardmaw, Witch's Hut exterior | Both took heavy instruction and several rounds |
-| Imagination | Glyphs the player has to interpret | Interiors | Tea Party clutter | Wise Fellow's room is a good foundation that doesn't reach this |
+| Imagination | Glyphs the player has to interpret | Interiors | No current example (the Tea Party was removed 2026-12-24) | Wise Fellow's room is a good foundation that doesn't reach this |
 | Interaction | At least two things to do | Huts and neutral rooms | Alchemy Lab, then the shop to a lesser degree | Not required of Exteriors |
 
 Dungeons sit at "a near-ideal tier, though they are still fairly symmetrical" and need "a final
@@ -88,7 +88,7 @@ Where it matters, the glossary's Interior and Neutral Room senses stay separate.
 | I1 | **Glyphs that dare interpretation.** A room carries glyphs the player can't name on sight. | Count distinct dressing glyphs that are not a letter, digit, keyboard symbol or a symbol with an everyday meaning (`$`, `✿`, `♥`). Minimum 3. | Ratified; the count is Provisional | "every unrecognizable glyph dares interpretation"; Wise Fellow's `$ ✿ .` score 0 |
 | I2 | **At least two interactions.** Two separate objects in the room, each with its own verb. | Count objects, not menu options. One-shot floor items and random rolls don't count. NPCs count as one object. | Ratified | Alchemy Lab. Ruling, 2026-11-01: menu branches on one object count once |
 | I3 | **Composed, not scattered.** Dressing is placed in relation to something. | For each prop, name what it's next to and why. The shared random decor (`HutSystem.js:232`, `_addDecor`) doesn't count. | Provisional | Wise Fellow's raked floor is composed; `['n','*','8','%']` is not |
-| I4 | **Provenance.** Every prop answers "who put this here, and why?" | Answer it in one line for each cluster. | Provisional | Tea Party clutter belongs to the table |
+| I4 | **Provenance.** Every prop answers "who put this here, and why?" | Answer it in one line for each cluster. | Provisional | The flowers beside the Wise Fellow's shrine belong to it |
 
 **I2 exemptions.** The minimum applies to huts and neutral rooms. Dungeon floors are exempt. Other
 exemptions are named here with a reason and are **proposed until the user confirms them**:
@@ -359,7 +359,6 @@ and Dragon Forge have no building. The Well, Fountain and Vault aren't entered.
 | Three Room | Fail | 2, Pass | Pass | Slots and door |
 | Shop | Fail | 1, or 2 with the Jeweler | Part | Conditional. The Counter is inert |
 | Wise Fellow | Fail, 0 | 1, Fail | Pass | Shrine only glows. Composed, but every glyph is familiar |
-| Tea Party | Pass | 1, Fail | Pass | `◑ ◎ ✧ ⊔`. Hatter counts; the potion is a floor item and the table is inert |
 | Leshy Grove | Fail | 1, Fail | Pass | About 94 props, but `Y % n + * ŋ` are the stock set. One interaction kind: 9 grass clusters |
 | Sunken Ship | Fail | 1, Fail | Part | 7 glints, one kind |
 | Oasis | Fail | 1, Fail | Part | Fairies. The consumable is a floor pickup |
