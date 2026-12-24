@@ -262,12 +262,26 @@ answers.
 - **What becomes of the people** *(decided 2026-12-24)*. They are expected to
   expire; redemption comes too late for them.
   - The **Errand** is corrupted during the Cursed Run, but remains, and can
-    witness the redemption.
+    witness the redemption: a truly neutral NPC whose attitude towards the
+    player changes.
   - The **Bridge Worker** is murdered, building the bridge without the player.
   - The **Jeweler** and the **Alchemist** expire from exposure.
   - The Camp companion, the Wise Person and every shopkeeper never return.
   - **Rusalka's** own redemption path is unwritten. It stays in the design, but
     out of scope for 1.0.
+- **How Redemption is made** *(decided 2026-12-24)*. A Purified Potion infused
+  with fairy dust, which is crafted from a Pearl Shard and a Diamond. The dead
+  hold clues, not the parts:
+  - The **Alchemist**, if he was never rescued: a visit during the Cursed Run
+    shows only his body. "He's dead. A note is clutched in his fist: 'If it
+    could be purified...'" It points to Hot Water's link with purity.
+  - The **Jeweler** lies dead with Pearl Shards and diamond dust, too minuscule
+    to carry.
+  - The **Bridge Worker** is a mangled body, clothes torn as though pilfered: a
+    hint that a purity ingredient, a Diamond, was on them.
+  - The **Fairy King** can help further. A Diamond used in the Fairy Fountain
+    summons him.
+  - Holding a Pearl makes fairies likelier to appear, on any run.
 - **The words are written, but only in the cipher.** The Pyramids write JUDGMENT,
   TRUTH and PURPOSE on their floors, read with Spectacles: Red writes JUDGMENT,
   Cyan TRUTH, Yellow PURPOSE, matching the THREE room's frame colors. Green
