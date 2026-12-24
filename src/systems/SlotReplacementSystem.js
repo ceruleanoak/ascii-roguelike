@@ -13,10 +13,14 @@ import { findRecipeByResult } from '../data/recipes.js';
  * freezes, a popup shows the three quick slots with a ▼ cursor, plus a
  * STORE IN CHEST option below.
  *
+ * Below the slots sit STORE IN CHEST, DISMANTLE (a crafted item, no enemies
+ * about) and USE (a consumable whose benefit is immediate — a heal, a
+ * draught — used on the spot: ConsumableTriggerSystem.useNow).
+ *
  * Controls (WASD and arrows both supported):
  *   A/D, ←/→        — move cursor between usable slots
- *   S, ↓            — jump to STORE IN CHEST
- *   W, ↑            — back up to the slot row
+ *   S, ↓            — down the options below the slots
+ *   W, ↑            — back up them, then to the slot row
  *   SPACE / ENTER   — confirm selection
  *   SHIFT           — fast path: store in chest immediately and close
  *
@@ -103,6 +107,24 @@ export class SlotReplacementSystem {
     return this.storeIndex + 1;
   }
 
+  /**
+   * USE option index — a consumable the player can use on the spot instead of
+   * keeping (ConsumableTriggerSystem.useNowTrigger: one-shot, self-only, would
+   * fire now). Follows DISMANTLE, or STORE when DISMANTLE is absent; hidden
+   * with STORE in a Puzzle Room, where the item must be slotted.
+   */
+  get useIndex() {
+    if (!this.pendingItem || this.slotType !== 'consumable' || !this.storeAvailable) return -1;
+    if (!this.game.consumableTriggerSystem.useNowTrigger(this.pendingItem, this.game.player)) return -1;
+    return (this.dismantleIndex !== -1 ? this.dismantleIndex : this.storeIndex) + 1;
+  }
+
+  /** The options below the slot row, top to bottom: STORE, DISMANTLE, USE — those offered. */
+  _optionsBelowSlots() {
+    if (!this.storeAvailable) return [];
+    return [this.storeIndex, this.dismantleIndex, this.useIndex].filter(i => i !== -1);
+  }
+
   /** Indices in equippedConsumables currently claimed by the magic meter — not real consumable slots. */
   _reservedManaSlots() {
     const meter = this.game.player.magicMeter;
@@ -185,12 +207,13 @@ export class SlotReplacementSystem {
     if (performance.now() < this.inputReadyAt) return; // brief lockout guards against accidental replacement
     const intent = menuIntent(event);
 
-    // Number key shortcuts: slots, then STORE IN CHEST, then DISMANTLE (if available)
+    const below = this._optionsBelowSlots();
+
+    // Number key shortcuts: slots, then STORE IN CHEST, DISMANTLE and USE (those offered)
     if (key >= '1' && key <= '9') {
       const optionIdx = parseInt(key) - this.firstShortcutKey;
       if (optionIdx < 0) return;
-      const maxIdx = this.dismantleIndex !== -1 ? this.dismantleIndex
-        : this.storeAvailable ? this.storeIndex : this.storeIndex - 1;
+      const maxIdx = below.length ? below[below.length - 1] : this.storeIndex - 1;
       if (optionIdx > maxIdx) return;
       const blocked = this.slotType === 'consumable' ? this._blockedConsumableSlots() : [];
       if (optionIdx < this.storeIndex && blocked.includes(optionIdx)) return;
@@ -199,9 +222,7 @@ export class SlotReplacementSystem {
         this.lastSlotSelection = optionIdx;
       }
       // Confirm immediately on number press
-      if (optionIdx === this.storeIndex) this._confirmStore();
-      else if (optionIdx === this.dismantleIndex) this._confirmDismantle();
-      else this._confirmSlot(optionIdx);
+      this._confirm(optionIdx);
       return;
     }
 
@@ -212,23 +233,28 @@ export class SlotReplacementSystem {
     } else if (intent === 'right') {
       this._moveSlot(1);
     } else if (intent === 'down') {
-      if (this.selection === this.storeIndex && this.dismantleIndex !== -1) {
-        this.selection = this.dismantleIndex;
-      } else if (this.storeAvailable && this.selection !== this.storeIndex && this.selection !== this.dismantleIndex) {
+      const at = below.indexOf(this.selection);
+      if (at === -1 && below.length) {
         this.lastSlotSelection = this.selection;
-        this.selection = this.storeIndex;
+        this.selection = below[0];
+      } else if (at !== -1 && at < below.length - 1) {
+        this.selection = below[at + 1];
       }
     } else if (intent === 'up') {
-      if (this.selection === this.dismantleIndex) {
-        this.selection = this.storeIndex;
-      } else if (this.selection === this.storeIndex) {
-        this.selection = this.lastSlotSelection;
-      }
+      const at = below.indexOf(this.selection);
+      if (at > 0) this.selection = below[at - 1];
+      else if (at === 0) this.selection = this.lastSlotSelection;
     } else if (intent === 'confirm') {
-      if (this.selection === this.storeIndex) this._confirmStore();
-      else if (this.selection === this.dismantleIndex) this._confirmDismantle();
-      else this._confirmSlot(this.selection);
+      this._confirm(this.selection);
     }
+  }
+
+  /** Carry out option `idx`: a slot, STORE IN CHEST, DISMANTLE or USE. */
+  _confirm(idx) {
+    if (idx === this.storeIndex) this._confirmStore();
+    else if (idx === this.dismantleIndex) this._confirmDismantle();
+    else if (idx === this.useIndex) this._confirmUse();
+    else this._confirmSlot(idx);
   }
 
   render(renderer, game) {
@@ -381,6 +407,17 @@ export class SlotReplacementSystem {
     }
     this.game.updateUI();
     this.game.pauseSystem.closeModal();
+  }
+
+  /** Use the pending consumable on the spot instead of keeping it (ConsumableTriggerSystem.useNow). */
+  _confirmUse() {
+    const game = this.game;
+    const item = this._takeFromWorld();
+    // useIndex only offers USE when useNow will fire; the pile is the
+    // fallback should anything have changed since, so the item is never lost.
+    if (!game.consumableTriggerSystem.useNow(item, game.player)) game.inventorySystem.stashUnequipped(item);
+    game.updateUI();
+    game.pauseSystem.closeModal();
   }
 
   /** Break the pending item back down into its recipe ingredients instead of keeping it. */

@@ -4,6 +4,8 @@ import { clearStatusEffect } from './StatusEffects.js';
 import { FAIRY_HEAL } from '../entities/Fairy.js';
 import { entityCenter } from '../game/Telegraph.js';
 import { enemyDistance, enemyInRadius, enemyNearestPoint } from './enemyHitTest.js';
+import { Item } from '../entities/Item.js';
+import { EMPTY_BOTTLE_CHAR } from './BottlesSystem.js';
 
 // Every consumable use is a throw: the item arcs up and lands before its
 // effect resolves (checkTriggerCondition only gates whether it CAN fire;
@@ -170,6 +172,43 @@ export class ConsumableTriggerSystem {
     else this.manualTriggerBottle(ref.item, game.player, game.currentRoom);
     this.disarm();
     game.updateUI();
+    return true;
+  }
+
+  /**
+   * The trigger data for using `item` the moment it comes to hand (the
+   * slot-choice prompt's USE), or null when it can't be. Only a one-shot
+   * consumable whose benefit lands on the player at once (a self-only effect:
+   * a heal, a draught, a buff) qualifies, and only when it would fire right
+   * now on a manual press. A heal at full HP has nothing to give, a reusable
+   * one has no slot to keep its cooldown, and the Gold Breath curse suspends
+   * consumable use.
+   */
+  useNowTrigger(item, player) {
+    const cd = item?.data;
+    if (!cd || cd.oneShot !== true || cd.oilEffect) return null;
+    if (!SELF_ONLY_EFFECTS.has(cd.effect) || this.game.goldBreathCurseActive) return null;
+    if (cd.effect === 'heal' && player.hp >= player.maxHp) return null;
+    return this.checkTriggerCondition(cd, player, this.game.currentRoom, item, true) || null;
+  }
+
+  /**
+   * Use `item` straight from hand, held by no slot or store: the same windup
+   * a slot starts (slotIndex null, so the per-slot writes are skipped), then
+   * spent — a stack keeps the rest on its pile, a leavesBottle potion leaves
+   * its Empty Bottle in Bottles. Returns whether it fired.
+   */
+  useNow(item, player) {
+    const triggerData = this.useNowTrigger(item, player);
+    if (!triggerData) return false;
+    const inv = this.game.inventorySystem;
+    inv.startConsumableWindup(null, item, triggerData, player);
+    if (item.data.stackable && (item.count || 1) > 1) {
+      item.count -= 1;
+      inv.stashUnequipped(item);
+    } else if (item.data.leavesBottle === true) {
+      inv.bottles.push(new Item(EMPTY_BOTTLE_CHAR, 0, 0));
+    }
     return true;
   }
 

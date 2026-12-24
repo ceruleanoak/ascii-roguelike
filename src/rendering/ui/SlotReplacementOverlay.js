@@ -7,8 +7,8 @@ import { GRID } from '../../game/GameConfig.js';
  *
  * COMPLIANCE RULE (non-instructive UI): no key hints, no explanatory labels,
  * no "X → Y" messages. The visuals speak for themselves — the incoming item
- * glyph, the three slot cells, the ▼ cursor, and the STORE IN CHEST / DISMANTLE
- * option labels are the only content allowed. Do not add instructional text here.
+ * glyph, the three slot cells, the ▼ cursor, and the STORE IN CHEST / DISMANTLE /
+ * USE option labels are the only content allowed. Do not add instructional text here.
  *
  * The options (slots, STORE IN CHEST, DISMANTLE) fade in over the system's
  * input lockout window so the brief unresponsive period reads as an
@@ -26,9 +26,13 @@ export class SlotReplacementOverlay {
     const cs = GRID.CELL_SIZE;
 
     const hasStore = state.storeAvailable;
-    const hasDismantle = state.dismantleIndex !== -1;
+    // The options under STORE IN CHEST, in order, each 1.5 cells below the last.
+    const extraOptions = [
+      { index: state.dismantleIndex, label: 'DISMANTLE' },
+      { index: state.useIndex, label: 'USE' },
+    ].filter(o => o.index !== -1);
     const boxW = cs * 12;
-    const boxH = cs * (!hasStore ? 6 : hasDismantle ? 9 : 7.5);
+    const boxH = cs * (!hasStore ? 6 : 7.5 + 1.5 * extraOptions.length);
     const boxX = Math.floor((GRID.WIDTH - boxW) / 2);
     const boxY = Math.floor((GRID.HEIGHT - boxH) / 2);
 
@@ -137,25 +141,25 @@ export class SlotReplacementOverlay {
       if (storeKey) ctx.fillText(storeKey, boxX + boxW / 2, storeY + cs * 0.6);
     }
 
-    // DISMANTLE option — only offered when the pending item has a known recipe
-    if (hasDismantle) {
-      const dismantleIndex = state.dismantleIndex;
-      const dismantleSelected = state.selection === dismantleIndex;
-      const dismantleY = storeY + cs * 1.5;
+    // DISMANTLE (a known recipe) and USE (an immediate-benefit consumable)
+    // stack under STORE, each only when offered.
+    extraOptions.forEach(({ index, label }, n) => {
+      const selected = state.selection === index;
+      const optionY = storeY + cs * 1.5 * (n + 1);
       ctx.font = `${cs}px 'Unifont', monospace`;
-      if (dismantleSelected) {
+      if (selected) {
         ctx.fillStyle = '#ffff00';
-        ctx.fillText('▼', boxX + boxW / 2, dismantleY - cs);
+        ctx.fillText('▼', boxX + boxW / 2, optionY - cs);
       }
-      ctx.fillStyle = dismantleSelected ? '#ffff00' : '#999999';
-      ctx.fillText('DISMANTLE', boxX + boxW / 2, dismantleY);
+      ctx.fillStyle = selected ? '#ffff00' : '#999999';
+      ctx.fillText(label, boxX + boxW / 2, optionY);
 
-      // Small number indicator for DISMANTLE option
+      // Small number indicator for the option
       ctx.font = `${cs * 0.5}px 'Unifont', monospace`;
       ctx.fillStyle = '#888888';
-      const dismantleKey = state.shortcutKeyFor(dismantleIndex);
-      if (dismantleKey) ctx.fillText(dismantleKey, boxX + boxW / 2, dismantleY + cs * 0.6);
-    }
+      const key = state.shortcutKeyFor(index);
+      if (key) ctx.fillText(key, boxX + boxW / 2, optionY + cs * 0.6);
+    });
 
     ctx.restore();
   }
