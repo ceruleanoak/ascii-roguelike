@@ -8,7 +8,7 @@ Bug numbers point to `known-bugs.md`. Those rows were read, not reproduced again
 
 | Item | What happens today | What it needs |
 |---|---|---|
-| **Four Dungeons can't be finished** (#618) | D rooms spawn in every zone, boosted in Gray (×2) and Red (×1.5). The Pyramid is the only way into the Vault, and only Green's has content (`src/data/legendOfThree.js`). Elsewhere it shows three empty Slots and the Vault never opens. | A Pyramid per zone: three hidden quests or mechanics that teach the antithesis of the battle below, plus its floor word. **Red:** all three items exist (`⊥` `❋` `✦`). **Yellow:** needs the Conductor's Rod. **Cyan:** needs the Haunted Clock (a weapon, effect undesigned) and Prayer Beads. **Gray:** needs its Help item; Bone Dust is tentative and breaks "Justice is a weapon". |
+| **Four Dungeons can't be finished** (#618) | D rooms spawn in every zone, boosted in Gray (×2) and Red (×1.5). The Pyramid is the only way into the Vault, and only Green's has content (`src/data/legendOfThree.js`). Elsewhere it shows three empty Slots and the Vault never opens. | A Pyramid per zone: three hidden quests or mechanics that teach the antithesis of the battle below, plus the secret word on its floor, which points towards the pure ending. **Red:** all three items exist (`⊥` `❋` `✦`). **Yellow:** needs the Conductor's Rod. **Cyan:** needs the Haunted Clock (a weapon, effect undesigned) and Prayer Beads. **Gray:** needs its Help item; Bone Dust is tentative and breaks "Justice is a weapon". |
 | **One Dungeon Boss for five zones** | All five recipes say `boss: green`, so every Vault holds the Hoardmaw. | A boss of its own for Yellow, Red, Cyan and Gray, each with a challenge that tests what its Pyramid taught. |
 | **Hoardmaw's challenge** | Touching its coins costs 10 HP and it stays, passive and killable. | It escapes if the player takes the coins. |
 | **Witch** | Curses the player into a frog and asks for "the heart of the Maw of Greed". No heart exists, there is no turn-in, and she isn't met in the Quagmire. Little points at making her hut sit. | A rework of the whole interaction, so that it points at the Green Dungeon's hidden boss. |
@@ -55,14 +55,17 @@ Pinboard #5, 6, 7, 9, 10, 11, 22, 24, 25, 26, plus Gray roster tuning (#102) and
 - Unifont loads from a third-party CDN, so the game's main font depends on that site staying up. See also #591.
 - `package.json` already says 1.0.0. There are no git tags.
 
-## 7. Not in 1.0
+## 7. Not in 1.0, or non-essential
 
 Ruled out by the user 2026-12-24: the Hatter (removed), the Rainbow Stone, and the Moon Pearl's purpose. The Sunken Hold still gives the Pearl, and it still does nothing.
 
-Proposed, not yet confirmed:
+Non-essential, not ruled out (user, 2026-12-24):
 
 - Forgotten Memento, X-room signpost, rolling-rock hazard.
 - CLI later slices and the weapon-system rework for the CLI weapon editor.
+
+Proposed as out, not yet confirmed:
+
 - Dungeon editor Graph mode and the Dungeon Item weighting (dungeon-rework-plan Phases 7 and 8).
 - Queued spells in `spell-catalogue.md`.
 - The Infinite Loop trigger, still an open decision in `zone-cosmology.md`.
@@ -70,7 +73,7 @@ Proposed, not yet confirmed:
 
 ## Order
 
-1. Design the Dungeons: the antithesis word, Pyramid and boss for each zone. Red first, since its three items exist.
+1. Design the Dungeons: the secret word, Pyramid and boss for each zone. Red first, since its three items exist.
 2. Witch rework and the exit-letter warp indicator. They depend only on Green.
 3. Build the Dungeons, one zone at a time.
 4. Pure ending, once every Dungeon is finished.

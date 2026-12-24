@@ -189,6 +189,7 @@ Death resets everything; repeats happen across runs and knowledge is the progres
 Greed/CHARITY. Each Pyramid holds three hidden quests or mechanics that teach the antithesis of the
 battle, and each battle poses a challenge. For the Hoardmaw: it offers coins, and **escapes if the
 player takes them**. That replaces the 10 HP explosion in Phase 3 above. What an escape costs is open.
+The secret word on a solved Pyramid's floor: "The secret word is meant to point towards the pure ending, which is using 3 items that represent the antithesis of the three room pyramid."
 
 New `src/systems/DungeonBossSystem.js` + per-zone spec (`src/data/dungeonBosses/*.js`):
 
