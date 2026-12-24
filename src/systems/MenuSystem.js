@@ -6,6 +6,9 @@ import { ZONES } from '../data/zones.js';
 import { GOLEM_TYPES } from '../data/golems.js';
 import { trapAlreadyEquipped } from './TrapSystem.js';
 
+
+// The pickup box's line under a Bottle's name (announceItem).
+const BOTTLE_PICKUP_HINT = 'Hold TAB to select bottles';
 export class MenuSystem {
   constructor(game) {
     this.game = game;
@@ -293,6 +296,9 @@ export class MenuSystem {
    * Queue an item for the pickup box — its glyph and its name (`label`,
    * default the item's own name) — only the first time this run the item
    * comes to hand. After that no box shows at all: the item is already known.
+   * A Bottle's box adds a smaller line under the name pointing at the TAB
+   * Bottles column, where an unslotted Bottle is chosen (the user's call,
+   * 2026-12-23: the one sanctioned key hint in the pickup box).
    */
   announceItem(char, label = null) {
     const game = this.game;
@@ -300,7 +306,8 @@ export class MenuSystem {
     game.announcedItemChars.add(char);
     const data = getItemData(char);
     const text = (label ?? data?.name ?? char).toUpperCase();
-    this._queuePickupMessage({ glyph: char, text, color: data?.color ?? null, duration: null });
+    const hint = data?.bottle ? BOTTLE_PICKUP_HINT : null;
+    this._queuePickupMessage({ glyph: char, text, hint, color: data?.color ?? null, duration: null });
   }
 
   /**
