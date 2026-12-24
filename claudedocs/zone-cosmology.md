@@ -264,7 +264,10 @@ answers.
   player didn't save expires; redemption comes too late for them.
   - The **Errand** is corrupted during the Cursed Run, but remains, and can
     witness the redemption: a truly neutral NPC whose attitude towards the
-    player changes.
+    player changes. Under the curse it is irate and doesn't trade. Every
+    interaction angers it, and if the player keeps on it turns violent. On an
+    additional visit to the E room it is a miniboss, rendered gray, cycling
+    between the AI and abilities of several magic-user NPCs.
   - The **Bridge Worker** is murdered, building the bridge without the player.
   - The **Jeweler** and the **Alchemist** expire from exposure if they were never
     saved. Saved before the curse, they remain through it as grateful allies,
@@ -281,7 +284,8 @@ answers.
   with fairy dust, which is crafted from a Pearl Shard and Diamond Dust. (The
   user first said a Diamond; Diamond Dust is inferred from the Jeweler's clue.)
   A Diamond Dismantles into two Diamond Dust at the crafting table's center
-  (built 2026-12-24). The dead hold clues, not the parts:
+  (built 2026-12-24). The dead hold clues, not the parts. Each lies
+  where they would have been met alive; the player may even expect to meet them:
   - The **Alchemist**, if he was never rescued: a Quagmire visit during the
     Cursed Run shows only his body. "He's dead. A note is clutched in his fist: 'If it
     could be purified...'" It points to Hot Water's link with purity.
@@ -293,8 +297,10 @@ answers.
     summons him. He explicitly acknowledges that an uncurse exists, but doesn't
     name it. The name Redemption is revealed only upon pickup. He also grants
     fairy dust, but only to one who knows magic: an active magic meter, so the
-    Yellow Mage qualifies from the start. During a Cursed Run the dust replaces
-    the sprint blessing a Diamond gives; on other runs the blessing stays.
+    Yellow Mage qualifies from the start. The dust replaces the sprint blessing a
+    Diamond gives, on every run. To anyone without magic he simply refuses the
+    dust, and that's enough. The Fairy Fountain isn't required for Redemption, so
+    it can stay unreachable during a Cursed Run.
   - Holding a Pearl makes fairies likelier to appear, on any run.
 - **The words are written, but only in the cipher.** The Pyramids write JUDGMENT,
   TRUTH and PURPOSE on their floors, read with Spectacles: Red writes JUDGMENT,
