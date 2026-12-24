@@ -130,13 +130,18 @@ export class SlotReplacementSystem {
 
   /**
    * Open the prompt for a ground item. Item is NOT yet removed from the world.
-   * A duplicate of something already slotted never prompts: it replaces its
-   * twin straight away (a refill), exactly as if that slot had been chosen.
+   * A weapon or armor duplicate of something already slotted never prompts:
+   * it replaces its twin straight away (a refill), exactly as if that slot
+   * had been chosen. A heal always prompts: a second Health Potion is a
+   * second heal to keep, slot or put away, not a refill of the first — heals
+   * may share slots (InventorySystem.conflictingConsumableSlot), so every
+   * slot is offered (bug-inbox 2026-12-23).
    */
   open(item, slotType = 'weapon') {
     this.slotType = slotType;
     this.lockedSlots = [];
-    const twin = this._matchingSlot(item);
+    const healTwinsKept = slotType === 'consumable' && item.data?.effect === 'heal';
+    const twin = healTwinsKept ? -1 : this._matchingSlot(item);
     if (twin !== -1) {
       this.pendingItem = item;
       this._confirmSlot(twin);

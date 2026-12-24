@@ -1207,7 +1207,13 @@ export class MenuSystem {
         game.inventorySystem.equipArmor(item);
         game.inventorySystem.applyEquipmentEffectsToPlayer(game.player);
       } else if (item.data.type === 'CONSUMABLE' && game.inventorySystem.isBottle(item)) {
-        // A crafted Bottle stows like a world pickup: a free slot, else Bottles.
+        // A crafted Bottle goes where a world pickup would: a free slot, else
+        // the prompt asks (BottlesSystem.asksForSlot).
+        if (game.bottlesSystem.asksForSlot(item, game.player)) {
+          game.slotReplacementSystem.open(item, 'consumable');
+          game.renderer.markBackgroundDirty();
+          return;
+        }
         game.bottlesSystem.stow(item, game.player);
       } else if (item.data.type === 'CONSUMABLE') {
         // A crafted stackable (Meat Jerky, Sandwich, ...) joins an existing

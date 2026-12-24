@@ -18,8 +18,10 @@
  * get the emergency triggers (heal threshold, ⚱ revive, ♔ heal-on-hit) — the
  * slot keeps its full machinery in InventorySystem/ConsumableTriggerSystem.
  * A Bottle that comes to hand, or is chosen in the Bottles column, takes a
- * free slot when there is one (stow / equipIntoFreeSlot); Bottles holds the
- * rest. A picked-up Empty Bottle comes to hand armed (pickUp).
+ * free slot when there is one (stow / equipIntoFreeSlot). A filled Bottle
+ * picked up, bought or crafted with no slot to take it asks where it goes
+ * (asksForSlot → the SlotReplacementSystem prompt: a slot, or STORE into
+ * Bottles). A picked-up Empty Bottle comes to hand armed (pickUp).
  *
  * A Bottle Ref names one Bottle wherever it sits, so the fill helpers can
  * write back without caring which store holds it:
@@ -48,6 +50,17 @@ export class BottlesSystem {
   stow(item, player) {
     this.bottles.push(item);
     return this.equipIntoFreeSlot(item, player);
+  }
+
+  // Whether a Bottle coming to hand should open the slot-choice prompt rather
+  // than drop silently into Bottles: no free slot can take it (or its twin /
+  // Exclusive Group holds one). A Health Potion the player can't equip never
+  // fires, so where it goes is theirs to choose (bug-inbox 2026-12-23). An
+  // Empty Bottle never asks — it comes to hand armed instead (pickUp).
+  asksForSlot(item, player) {
+    if (item.char === EMPTY_BOTTLE_CHAR) return false;
+    const inv = this.game.inventorySystem;
+    return inv.firstFreeConsumableSlot(player) === -1 || inv.conflictingConsumableSlot(item) !== -1;
   }
 
   // A world pickup: stow it, and an Empty Bottle comes to hand armed, as if

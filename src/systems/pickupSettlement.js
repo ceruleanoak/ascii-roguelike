@@ -1,6 +1,16 @@
 import { GAME_STATES } from '../game/GameConfig.js';
 
 /**
+ * The tryPickupItem result for a pickup that can't settle on its own: the
+ * item stays on the ground and SlotReplacementSystem.maybeOpen asks the
+ * player where it goes. `slotType` is 'weapon' (quick slots), 'armor' or
+ * 'consumable'.
+ */
+export function slotChoiceRequest(item, slotType) {
+  return { success: false, needsSlotChoice: true, slotType, pendingItem: item, droppedItem: null, message: null, removedTrap: false };
+}
+
+/**
  * Everything that follows a successful ground pickup (an
  * InventorySystem.tryPickupItem result): the blessing, the pickup box, pickup
  * sfx, the Three Room's record of what was held, and a displaced item routed

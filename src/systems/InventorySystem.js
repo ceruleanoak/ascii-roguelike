@@ -12,6 +12,7 @@
  */
 
 import { canReachLoot } from './PlaneSystem.js';
+import { slotChoiceRequest } from './pickupSettlement.js';
 import { Item } from '../entities/Item.js';
 import { createCharacterLoadout, activateCharacterLoadout } from './characterLoadout.js';
 import { GRID, GAME_STATES } from '../game/GameConfig.js';
@@ -285,7 +286,8 @@ export class InventorySystem {
   // here with a twin equipped; mergeStackableConsumable folds them in first.
   // Heals are the exception: two Health Potions in two slots is carrying two
   // heals, not doubling one effect, so a heal's twin takes a free slot like
-  // any other pickup (bug-inbox 2026-10-22).
+  // any other pickup (bug-inbox 2026-10-22), and with no free slot the prompt
+  // offers every slot instead of the twin's (bug-inbox 2026-12-23).
   conflictingConsumableSlot(item, exceptIdx = -1) {
     const group = item?.data?.exclusiveGroup;
     const twinsAllowed = item?.data?.effect === 'heal';
@@ -433,7 +435,7 @@ export class InventorySystem {
 
         // Route items to correct inventory based on type
         if (item.data.type === 'ARMOR') {
-          if (allowSlotChoice && this.equippedArmor !== null) return { success: false, needsSlotChoice: true, slotType: 'armor', pendingItem: item, droppedItem: null, message: null, removedTrap: false };
+          if (allowSlotChoice && this.equippedArmor !== null) return slotChoiceRequest(item, 'armor');
           this.armorInventory.push(item);
           this.equipArmor(item);
           this.applyEquipmentEffectsToPlayer(player);
@@ -441,9 +443,10 @@ export class InventorySystem {
           physicsSystem.removeEntity(item);
           items.splice(i, 1);
         } else if (item.data.type === 'CONSUMABLE' && this.isBottle(item)) {
-          // A Bottle takes a free slot, else waits in Bottles — never the
-          // slot-choice prompt (its count is uncapped).
+          // A Bottle takes a free slot. With none, a filled one asks where it
+          // goes (slot-choice prompt, STORE = Bottles; BottlesSystem.asksForSlot).
           // A picked-up Empty Bottle comes to hand armed (BottlesSystem.pickUp).
+          if (allowSlotChoice && this.game.bottlesSystem.asksForSlot(item, player)) return slotChoiceRequest(item, 'consumable');
           this.game.bottlesSystem.pickUp(item, player);
           item.consumed = true;
           physicsSystem.removeEntity(item);
@@ -457,7 +460,7 @@ export class InventorySystem {
             stackCount = stacked.count;
           } else if (allowSlotChoice && !this.game?.bombBagSystem?.claimsPickup(item)) {
             const emptySlot = this.firstFreeConsumableSlot(player);
-            if (emptySlot === -1 || this.conflictingConsumableSlot(item) !== -1) return { success: false, needsSlotChoice: true, slotType: 'consumable', pendingItem: item, droppedItem: null, message: null, removedTrap: false };
+            if (emptySlot === -1 || this.conflictingConsumableSlot(item) !== -1) return slotChoiceRequest(item, 'consumable');
             this.consumableInventory.push(item);
             this.equipConsumable(emptySlot, item);
             // Re-project onto the player: the HUD and the passive consumable
@@ -483,14 +486,7 @@ export class InventorySystem {
           // The item stays on the ground until the player confirms a destination.
           if (allowSlotChoice) {
             if (player.quickSlotsFull()) {
-              return {
-                success: false,
-                needsSlotChoice: true,
-                pendingItem: item,
-                droppedItem: null,
-                message: null,
-                removedTrap: false
-              };
+              return slotChoiceRequest(item, 'weapon');
             }
           }
           // Add to quick slots (weapons and traps)
