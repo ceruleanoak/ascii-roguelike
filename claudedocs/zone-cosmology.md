@@ -257,12 +257,22 @@ answers.
   the run.
 - **What Redemption undoes** *(decided 2026-12-24)*. Broken slots mend from right
   to left, so the one it restores is the rightmost broken quick slot. The THREE
-  room can be found again, REST reopens and heals. The Forsaken don't come back.
-  The NPCs who remain have unique dialogue.
+  room can be found again, REST reopens and heals. Nobody comes back, except as
+  below. Whoever remains has unique dialogue.
+- **What becomes of the people** *(decided 2026-12-24)*. They are expected to
+  expire; redemption comes too late for them.
+  - The **Errand** is corrupted during the Cursed Run, but remains, and can
+    witness the redemption.
+  - The **Bridge Worker** is murdered, building the bridge without the player.
+  - The **Jeweler** and the **Alchemist** expire from exposure.
+  - The Camp companion, the Wise Person and every shopkeeper never return.
+  - **Rusalka's** own redemption path is unwritten. It stays in the design, but
+    out of scope for 1.0.
 - **The words are written, but only in the cipher.** The Pyramids write JUDGMENT,
   TRUTH and PURPOSE on their floors, read with Spectacles: Red writes JUDGMENT,
   Cyan TRUTH, Yellow PURPOSE, matching the THREE room's frame colors. Green
-  writes CHARITY. Gray is undecided.
+  writes CHARITY. Gray writes **ESCAPE**, "the surprising antithesis of STRIVE"
+  (adjacent: determination, pursuit).
 - Together the three call to veteran indie players that their definition of
   "game" may be narrow, and obscured by spectacle and graphics.
 - None of the six words appears in the game yet as one of these ideas.
@@ -691,6 +701,9 @@ augmented rooms?
 ---
 
 ## Gray — the terminus (Death)
+
+*(Gray's word is **STRIVE**, stated by the author 2026-12-24; adjacent:
+determination, pursuit. Its antithesis, ESCAPE, is what its Pyramid writes.)*
 
 Gray (Realm of the Dead) is **not a petal** — it is the *sink* beyond the
 diagram, where every path drains. Death is the one thing all four drives share,

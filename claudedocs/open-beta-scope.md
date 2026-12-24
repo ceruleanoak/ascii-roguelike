@@ -14,7 +14,7 @@ Bug numbers point to `known-bugs.md`. Those rows were read, not reproduced again
 | **Witch** | Curses the player into a frog and asks for "the heart of the Maw of Greed". No heart exists, there is no turn-in, and she isn't met in the Quagmire. Little points at making her hut sit. | A rework of the whole interaction, so that it points at the Green Dungeon's hidden boss. |
 | **Exit-letter warp** | B-O-S-S changes the zone's depth and shows nothing. | An indicator that it happened. |
 | **The pure three** | The THREE room accepts the Onyx or Cinder Hammer, Spectacles and Mana Potion. | Holy Hammer, Spectacles won by purifying the Maze, and the Uncurse Potion "Redemption" (`zone-cosmology.md`, "The pure three"). |
-| **Redemption, the longest quest** | A Cursed Run can't be redeemed. It shuts the Three Room and closes off most of the people the quest needs. | A quest through the Alchemist, Errand, Rusalka, Jeweler and Bridge Worker. |
+| **Redemption, the longest quest** | A Cursed Run can't be redeemed. It shuts the Three Room and closes off most of the people the quest needs. | A quest through the Alchemist, Errand, Jeweler and Bridge Worker. All but the Errand expire. Rusalka's own path is not in 1.0. |
 | **Paths to Gray** | Several exist, never reviewed together. | A cleanup and refinement pass. |
 | **Gray King's secret ending** | He dies without a word and Act 2 follows. | Dialogue and an ending of its own when the Holy Hammer defeats him. |
 | **Pure ending** | The True 3 should unseal South of REST. That phase is unbuilt, so one of the three endings is missing. | Every Dungeon and the pure three finished first. Then design what South is and how it teaches EXITGAME. |
@@ -77,7 +77,7 @@ Proposed as out, not yet confirmed:
 
 ## Order
 
-1. Design the Dungeons: the Pyramid and boss for each zone, and Gray's secret word. Red first, since its three items exist.
+1. Design the Dungeons: the Pyramid and boss for each zone. Red first, since its three items exist.
 2. Witch rework and the exit-letter warp indicator. They depend only on Green.
 3. Build the Dungeons, one zone at a time.
 4. Paths to Gray, then Redemption, the Holy Hammer, the Maze and the Gray King's ending.
