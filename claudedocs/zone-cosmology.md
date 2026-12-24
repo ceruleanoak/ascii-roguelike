@@ -259,28 +259,30 @@ answers.
   to left, so the one it restores is the rightmost broken quick slot. The THREE
   room can be found again, REST reopens and heals. Nobody comes back, except as
   below. Whoever remains has unique dialogue.
-- **What becomes of the people** *(decided 2026-12-24)*. They are expected to
-  expire; redemption comes too late for them.
+- **What becomes of the people** *(decided 2026-12-24)*. Whoever the
+  player didn't save expires; redemption comes too late for them.
   - The **Errand** is corrupted during the Cursed Run, but remains, and can
     witness the redemption: a truly neutral NPC whose attitude towards the
     player changes.
   - The **Bridge Worker** is murdered, building the bridge without the player.
-  - The **Jeweler** and the **Alchemist** expire from exposure.
+  - The **Jeweler** and the **Alchemist** expire from exposure if they were never
+    saved. Saved before the curse, they remain through it as grateful allies.
   - The Camp companion, the Wise Person and every shopkeeper never return.
   - **Rusalka's** own redemption path is unwritten. It stays in the design, but
     out of scope for 1.0.
 - **How Redemption is made** *(decided 2026-12-24)*. A Purified Potion infused
   with fairy dust, which is crafted from a Pearl Shard and a Diamond. The dead
   hold clues, not the parts:
-  - The **Alchemist**, if he was never rescued: a visit during the Cursed Run
-    shows only his body. "He's dead. A note is clutched in his fist: 'If it
+  - The **Alchemist**, if he was never rescued: a Quagmire visit during the
+    Cursed Run shows only his body. "He's dead. A note is clutched in his fist: 'If it
     could be purified...'" It points to Hot Water's link with purity.
-  - The **Jeweler** lies dead with Pearl Shards and diamond dust, too minuscule
+  - The **Jeweler**, if never saved, lies dead with Pearl Shards and diamond dust, too minuscule
     to carry.
   - The **Bridge Worker** is a mangled body, clothes torn as though pilfered: a
     hint that a purity ingredient, a Diamond, was on them.
   - The **Fairy King** can help further. A Diamond used in the Fairy Fountain
-    summons him.
+    summons him. He explicitly acknowledges that an uncurse exists, but doesn't
+    name it. The name Redemption is revealed only upon pickup.
   - Holding a Pearl makes fairies likelier to appear, on any run.
 - **The words are written, but only in the cipher.** The Pyramids write JUDGMENT,
   TRUTH and PURPOSE on their floors, read with Spectacles: Red writes JUDGMENT,
