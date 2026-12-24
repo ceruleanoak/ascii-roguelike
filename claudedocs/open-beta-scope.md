@@ -2,58 +2,32 @@
 
 Audit of 2026-12-24 at `947825d`. The target is **feature complete in the current state**: everything the game already shows or promises works, sounds and pays off. New ideas wait.
 
-Bug numbers point to `known-bugs.md`. Those rows were read, not reproduced again. Delete a line here when it ships. The In/Out calls in sections 1 and 7 are proposals until the user ratifies them.
+Bug numbers point to `known-bugs.md`. Those rows were read, not reproduced again. Delete a line here when it ships. Section 1 was ratified by the user on 2026-12-24. Design notes for its entries live in `planning-inbox.md`.
 
-## 1. Unfinished content the player can already reach
+## 1. Content to build for 1.0
 
 | Item | What happens today | What it needs |
 |---|---|---|
-| **Dungeons outside Green can't be finished** (#618) | D rooms spawn in every zone, boosted in Gray (×2) and Red (×1.5). The Pyramid offering is the only way into the Vault, and only Green has one (`src/data/legendOfThree.js`). Elsewhere the Pyramid shows three empty Slots and the Vault never opens. | A Legend of Three and a floor word per zone. **Red:** all three items exist (`⊥` `❋` `✦`). **Yellow:** needs the Conductor's Rod. **Cyan:** needs the Haunted Clock (a weapon, effect undesigned) and Prayer Beads. **Gray:** needs its Help item; Bone Dust is tentative and breaks "Justice is a weapon". |
-| **One Dungeon Boss for five zones** | All five recipes say `boss: green`. Once a Vault opens, every zone holds the Hoardmaw, Green's Greed boss. | Four bosses, or a decision to ship the Hoardmaw everywhere. |
-| **Pure ending** | The True 3 should unseal South of REST. That phase is unbuilt, so one of the three endings is missing. | Design what South is and how it teaches EXITGAME, then build. |
-| **Witch's errand** | She asks a frog for "the heart of the Maw of Greed". No heart exists and there is no turn-in. | Heart drop, turn-in, reward. |
-| **Moon Pearl `☾`** | The reward for the Sunken Hold chain. It does nothing. | Its Gray hidden-letters purpose. |
-| **Hatter** (#586) | Shows a talk `!`, then SPACE does nothing. | Dialogue dispatch in NEUTRAL. |
+| **Four Dungeons can't be finished** (#618) | D rooms spawn in every zone, boosted in Gray (×2) and Red (×1.5). The Pyramid is the only way into the Vault, and only Green's has content (`src/data/legendOfThree.js`). Elsewhere it shows three empty Slots and the Vault never opens. | A Pyramid per zone: three hidden quests or mechanics that teach the antithesis of the battle below, plus its floor word. **Red:** all three items exist (`⊥` `❋` `✦`). **Yellow:** needs the Conductor's Rod. **Cyan:** needs the Haunted Clock (a weapon, effect undesigned) and Prayer Beads. **Gray:** needs its Help item; Bone Dust is tentative and breaks "Justice is a weapon". |
+| **One Dungeon Boss for five zones** | All five recipes say `boss: green`, so every Vault holds the Hoardmaw. | A boss of its own for Yellow, Red, Cyan and Gray, each with a challenge that tests what its Pyramid taught. |
+| **Hoardmaw's challenge** | Touching its coins costs 10 HP and it stays, passive and killable. | It escapes if the player takes the coins. |
+| **Witch** | Curses the player into a frog and asks for "the heart of the Maw of Greed". No heart exists, there is no turn-in, and she isn't met in the Quagmire. Little points at making her hut sit. | A rework of the whole interaction, so that it points at the Green Dungeon's hidden boss. |
+| **Exit-letter warp** | B-O-S-S changes the zone's depth and shows nothing. | An indicator that it happened. |
+| **Pure ending** | The True 3 should unseal South of REST. That phase is unbuilt, so one of the three endings is missing. | Every Dungeon finished first. Then design what South is and how it teaches EXITGAME. |
 | **Gray Vault key** | Opens with the Skull Key, which has no source outside a Dungeon. A Bomb does open it. | A key source, or accept bomb-only. |
 
 ## 2. Sound
 
-**49 events play nothing.** `playSFX` ignores unknown names, so the documented `grep "loadSFX(.*null"` finds only the first group.
+The full catalogue is `sound-backlog.md`: 43 placeholders, 6 names with no sound behind them, and the silent events that have no placeholder yet. The user makes and picks the sounds over time.
 
-**Registered as `null`, with live callers (43)**
-- Boss (Hoardmaw): `boss_roar` `boss_slam` `boss_breath` `boss_hit` `armor_break` `armor_splinter` `scale_ricochet`
-- Storm Eye: `storm_eye_mood` `storm_eye_channel` `storm_eye_calm` `storm_eye_phase` `storm_eye_hit` `storm_eye_strip` `storm_eye_catch`
-- Dungeon: `dungeon_key_pickup` `dungeon_key_use` `pyramid_fill` `pyramid_solve` `crusher_slam` `divider_shatter`
-- Vault: `vault_key_pickup` `vault_key_use` `vault_wall_break` `vault_switch`
-- Puzzle and maze: `puzzle_pulse` `puzzle_solve` `maze_flood_panel` `maze_rat_nest` `compass_beep`
-- World: `cage_slam` `cage_break` `cavern_reveal` `cave_in` `rock_explode` `tidal_wave_crash` `barricade_lift` `zenith_gather` `mist_take` `bone_rise`
-- Other: `melee_charge` `jeweler_drink` `shop_error` `chi_buzz` (the χ-blade secret's main hint, #478)
-
-**Played but never registered (5, #619):** `pickup` (9 calls), `craft` (13), `hit` (5), `water_zap` (2), `thunder` (1).
-
-**File missing, 404s (1, #620):** `craft_cycle` wants `sfx-craft-cycle.mp3`; 7 calls in `MenuSystem.js`.
-
-**Registered with no caller found (3):** `puzzle_fizzle` `plank_place` `sword_draw`. Wire or remove.
-
-**Music**
-- Dungeon ambient exists for Green and Gray. Yellow, Red and Cyan borrow Green's.
-- No Dungeon Boss has a track.
-- REST has no track of its own for Red or Gray.
-
-**Enemy voices:** 7 of 63 enemies have their own sounds. The rest share generic hit and `destroy`/`magic_death` sounds. This is variety, not a gap in function.
-
-**Files without a home**
-- `~/Downloads/death.wav` and `death-2` to `death-29.wav`: 29 different sounds, 0.11 to 2.12 s, dated 2026-12-19. Natural home: `sfx.death` on the 56 enemies without one. The long ones (19, 27, 28, 29) could suit bosses.
-- `~/Downloads`: Pure Rogue Yellow A and B and three Pure Rogue Gray Test bounces, all at the game's 94 BPM. Candidates for the Yellow Dungeon and Gray REST.
-- `public/assets/audio/motif-*.mp3` (4): shipped but switched off on purpose (`MOTIFS_ENABLED`).
-- The Zelda cartoon effects, Mother 3 and other game or commercial tracks in the same folder are other people's recordings. Don't ship them.
+Possible files in `~/Downloads`: `death.wav` and `death-2` to `death-29.wav` (29 different sounds, dated 2026-12-19) for enemy deaths, and the Pure Rogue Yellow A/B and Gray Test bounces for music. The four `motif-*.mp3` files ship but are switched off on purpose (`MOTIFS_ENABLED`). The Zelda, Mother 3 and commercial tracks in that folder are other people's recordings and can't ship.
 
 ## 3. Items and rewards that don't deliver
 
 - #162 Ruby Whip doesn't exist; its recipe gives a Primal Potion.
 - #171 Fishing never grants the Empty Bottle or Fairy.
 - #350 Max-HP gains vanish at the next room.
-- #610 Ocean pedestal can fail to appear, which blocks the Moon Pearl chain.
+- #610 Ocean pedestal can fail to appear, which blocks the Sunken Hold's reward.
 - #174 Three of four Alchemy starter potions have no distinct effect.
 - #329 Venom Pistol's lifesteal, #326 gun range and #201 six bows' arrow glyphs are ignored.
 - #65 Weak-tier rare drops can't happen. #218 the Sniper's drop pool is empty. #90 `*` formations drop nothing.
@@ -73,30 +47,32 @@ Bug numbers point to `known-bugs.md`. Those rows were read, not reproduced again
 
 ## 5. Playtests still owed
 
-Pinboard #5, 6, 7, 9, 10, 11, 22, 23, 24, 25, 26, plus Gray roster tuning (#102) and status-effect numbers (#186).
+Pinboard #5, 6, 7, 9, 10, 11, 22, 24, 25, 26, plus Gray roster tuning (#102) and status-effect numbers (#186).
 
 ## 6. Release housekeeping
 
-- **README is wrong:** it says crafting slots survive death and are kept in LocalStorage, claims 20+ recipes and 10+ enemies, and shows sample recipes.
 - Page title is "ASCII Roguelike"; there is no favicon or share preview.
 - Unifont loads from a third-party CDN, so the game's main font depends on that site staying up. See also #591.
 - `package.json` already says 1.0.0. There are no git tags.
 
-## 7. Proposed out of scope for v1.0
+## 7. Not in 1.0
 
-- Forgotten Memento: never placed in the game, so nothing is promised.
-- Rainbow Stone forge, X-room signpost, rolling-rock hazard.
+Ruled out by the user 2026-12-24: the Hatter (removed), the Rainbow Stone, and the Moon Pearl's purpose. The Sunken Hold still gives the Pearl, and it still does nothing.
+
+Proposed, not yet confirmed:
+
+- Forgotten Memento, X-room signpost, rolling-rock hazard.
 - CLI later slices and the weapon-system rework for the CLI weapon editor.
 - Dungeon editor Graph mode and the Dungeon Item weighting (dungeon-rework-plan Phases 7 and 8).
 - Queued spells in `spell-catalogue.md`.
 - The Infinite Loop trigger, still an open decision in `zone-cosmology.md`.
-- Enemy motifs, per-enemy voices beyond the files already made, and internal cleanups (#603, #245, #189, pinboard 1-4, 20, 21).
+- Enemy motifs and internal cleanups (#603, #245, #189, pinboard 1-4, 20, 21).
 
-## Proposed order
+## Order
 
-1. Red's Legend of Three: data only, and it proves the path outside Green.
-2. Sections 3 and 4.
-3. Design session: Yellow, Cyan and Gray Legend items, and the Dungeon Boss decision.
-4. Design session: Pure ending, Witch's heart, Moon Pearl.
-5. Sound pass over the 49 silent events.
-6. Playtests, then housekeeping.
+1. Design the Dungeons: the antithesis word, Pyramid and boss for each zone. Red first, since its three items exist.
+2. Witch rework and the exit-letter warp indicator. They depend only on Green.
+3. Build the Dungeons, one zone at a time.
+4. Pure ending, once every Dungeon is finished.
+5. Alongside: sections 3 and 4, playtests, and sounds as they are made.
+6. Housekeeping last.

@@ -185,6 +185,11 @@ Death resets everything; repeats happen across runs and knowledge is the progres
 
 ## Template (how this generalizes) — spine Ratified, per-zone content Open
 
+**Direction from the user, 2026-12-24 (not built).** Every Dungeon has its own Pyramid/boss pair, like
+Greed/CHARITY. Each Pyramid holds three hidden quests or mechanics that teach the antithesis of the
+battle, and each battle poses a challenge. For the Hoardmaw: it offers coins, and **escapes if the
+player takes them**. That replaces the 10 HP explosion in Phase 3 above. What an escape costs is open.
+
 New `src/systems/DungeonBossSystem.js` + per-zone spec (`src/data/dungeonBosses/*.js`):
 
 - **Every dungeon boss is a three-phase fight whose windows key to that zone's
