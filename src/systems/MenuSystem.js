@@ -175,8 +175,8 @@ export class MenuSystem {
   /**
    * The center crafting slot is interactive only when there's something to do
    * with it: a finished item to claim, or — with both ingredient slots empty —
-   * at least one crafted item in inventory to place there. Otherwise it offers
-   * no action and should not highlight or show a hint.
+   * at least one crafted item or crafted ingredient in inventory to place
+   * there. Otherwise it offers no action and should not highlight or show a hint.
    */
   isCenterCraftingSlotInteractive() {
     const game = this.game;
@@ -188,7 +188,8 @@ export class MenuSystem {
     const hasWeapon = game.player.quickSlots.some(i => i) || inv.itemChest.length > 0;
     const hasArmor = !!inv.equippedArmor || inv.armorInventory.length > 0;
     const hasConsumable = inv.equippedConsumables.some(i => i) || inv.allUnequippedConsumables().length > 0;
-    return hasWeapon || hasArmor || hasConsumable;
+    const hasCraftedIngredient = game.getIngredients().some(char => findRecipeByResult(char));
+    return hasWeapon || hasArmor || hasConsumable || hasCraftedIngredient;
   }
 
   getNearestInteractiveSlot() {
@@ -796,7 +797,12 @@ export class MenuSystem {
     }
 
     if (slotType === 'center') {
-      game.menuColumns = [weaponsList, armorList, consumableList];
+      // The centre Dismantles: ingredients join it only when a recipe makes
+      // them (crafted ingredients), since a raw drop has no pair to break into.
+      // Read from the pile itself — meter Mana and wallet coins listed above
+      // are not pile ingredients a Dismantle could take.
+      const craftedIngredients = [...new Set(game.getIngredients())].filter(char => findRecipeByResult(char));
+      game.menuColumns = [weaponsList, armorList, craftedIngredients, consumableList];
       game.selectedColumn = 1;
     } else {
       game.menuColumns = [weaponsList, armorList, ingredientList, consumableList];
