@@ -14,6 +14,9 @@ nothing fits, a new item is proposed and marked **NEW** — not yet built.
 "Justice," "Truth," or "Help." The item and how it was earned *is* the
 statement — same discipline as every other non-instructive system in the game.
 
+**Exception (2026-12-24):** a solved Pyramid writes JUDGMENT, TRUTH or PURPOSE on
+its floor, in the cipher only (`zone-cosmology.md`, "The pure three").
+
 **Intended consumption:** this list is meant to seed what shows up as notable
 finds inside Dungeon interiors (`DungeonSystem`) — not wired into any loot
 table yet. Treat this file as the design source, not an implementation.

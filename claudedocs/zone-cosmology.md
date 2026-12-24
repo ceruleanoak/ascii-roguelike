@@ -103,6 +103,10 @@ played. Carrying what Justice/Truth/Help *mean* out of the game, after the
 screen goes dark, is the other side — the one the game can never score. That
 isn't a new pillar; it's what **Choice** (below) was always a choice *about*.
 
+*(Relaxed by the author 2026-12-24: the Pyramids write JUDGMENT, TRUTH and
+PURPOSE, always in the cipher. The original rule "feels impossible to
+accomplish at this time.")*
+
 Same non-instructive rule as everywhere else in this doc: nothing on screen
 ever spells out "Justice." The item — and its provenance — is the statement,
 same discipline as the Triangle Room's proof-items below.
@@ -243,10 +247,16 @@ answers.
   doomed protagonist, drifting death by death towards the Gray Crown. That path
   comes from following the conventions of game design. The effort to subvert
   them meets **REVELATION**: there is a path other than North, the direction
-  the music and the THREE's speech keep sounding. The author may hold onto
-  REVELATION as the better adjacent word.
+  the music and the THREE's speech keep sounding. PURPOSE is the word;
+  REVELATION is kept beside it as a narrative term.
 - **The Cursed Run exists to be redeemed.** The Alchemist, the Errand, Rusalka,
-  the Jeweler and the Bridge Worker each play a part.
+  the Jeweler and the Bridge Worker each play a part. Redemption removes one
+  cursed slot and ends the Cursed Run. **It works once.** Anything that would
+  begin a Cursed Run after that destroys the player: a brutal animation in which
+  the gray power tries to overtake them again, obliterates them instead, and ends
+  the run.
+- **The words are written, but only in the cipher.** The Pyramids write JUDGMENT,
+  TRUTH and PURPOSE on their floors, read with Spectacles.
 - Together the three call to veteran indie players that their definition of
   "game" may be narrow, and obscured by spectacle and graphics.
 - None of the six words appears in the game yet as one of these ideas.
