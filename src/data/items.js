@@ -1529,7 +1529,7 @@ export const ITEMS = {
     swingBolt: '⚚',
     color: '#cc88ff'
   },
-  // Diamond Longsword (Longsword + Diamond): plain tier 2, a crit edge.
+  // Diamond Longsword (Longsword + Diamond Dust): plain tier 2, a crit edge.
   '⟡': {
     rarity: 'rare',
     char: '⟡', tier: 2, name: 'Diamond Longsword',

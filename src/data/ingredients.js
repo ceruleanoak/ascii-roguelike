@@ -69,4 +69,5 @@ export const INGREDIENTS = {
   's': { char: 's', name: 'Scale', color: '#ff00ff', value: 2.5, rarity: 'epic' },
   'v': { char: 'v', name: 'Venom', color: '#00ff44', value: 1.5, rarity: 'epic' },
   '⧫': { char: '⧫', name: 'Diamond',  color: '#eeeeff', value: 5, rarity: 'epic' },
+  '⁛': { char: '⁛', name: 'Diamond Dust', color: '#eeeeff', value: 2.5, rarity: 'epic' }, // half a Diamond; never drops, see RAW_DISMANTLES in recipes.js
 };

@@ -1,4 +1,4 @@
-import { findRecipe, findRecipeByResult } from '../data/recipes.js';
+import { findRecipe, findDismantlePair } from '../data/recipes.js';
 import { CRAFTING, EQUIPMENT, COLORS, GRID } from '../game/GameConfig.js';
 import { Item, oilAppliesTo } from '../entities/Item.js';
 import { isIngredient, isItem, getItemData } from '../data/items.js';
@@ -191,8 +191,8 @@ export class MenuSystem {
     const hasWeapon = game.player.quickSlots.some(i => i) || inv.itemChest.length > 0;
     const hasArmor = !!inv.equippedArmor || inv.armorInventory.length > 0;
     const hasConsumable = inv.equippedConsumables.some(i => i) || inv.allUnequippedConsumables().length > 0;
-    const hasCraftedIngredient = game.getIngredients().some(char => findRecipeByResult(char));
-    return hasWeapon || hasArmor || hasConsumable || hasCraftedIngredient;
+    const hasDismantlableIngredient = game.getIngredients().some(char => findDismantlePair(char));
+    return hasWeapon || hasArmor || hasConsumable || hasDismantlableIngredient;
   }
 
   getNearestInteractiveSlot() {
@@ -804,12 +804,12 @@ export class MenuSystem {
     }
 
     if (slotType === 'center') {
-      // The centre Dismantles: ingredients join it only when a recipe makes
-      // them (crafted ingredients), since a raw drop has no pair to break into.
+      // The centre Dismantles: ingredients join it only when they have a pair
+      // to break into — crafted ingredients, and raw ones with a Raw Dismantle.
       // Read from the pile itself — meter Mana and wallet coins listed above
       // are not pile ingredients a Dismantle could take.
-      const craftedIngredients = [...new Set(game.getIngredients())].filter(char => findRecipeByResult(char));
-      game.menuColumns = [weaponsList, armorList, craftedIngredients, consumableList];
+      const dismantlableIngredients = [...new Set(game.getIngredients())].filter(char => findDismantlePair(char));
+      game.menuColumns = [weaponsList, armorList, dismantlableIngredients, consumableList];
       game.selectedColumn = 1;
     } else {
       game.menuColumns = [weaponsList, armorList, ingredientList, consumableList];
@@ -1079,7 +1079,7 @@ export class MenuSystem {
     const game = this.game;
     const itemChar = typeof selectedItem === 'string' ? selectedItem : selectedItem.char;
 
-    const recipe = findRecipeByResult(itemChar);
+    const recipe = findDismantlePair(itemChar);
 
     if (recipe) {
       game.craftingSystem.stageDismantle(selectedItem, recipe);
@@ -1423,7 +1423,7 @@ export class MenuSystem {
     if (slotType === 'crafting-center' && !game.craftingSystem.centerSlot &&
         !game.craftingSystem.leftSlot && !game.craftingSystem.rightSlot) {
       const itemChar = item.char;
-      const recipe = findRecipeByResult(itemChar);
+      const recipe = findDismantlePair(itemChar);
       if (recipe) {
         game.craftingSystem.stageDismantle(item, recipe);
         clearSource();

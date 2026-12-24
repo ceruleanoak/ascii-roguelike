@@ -1509,11 +1509,19 @@ identity, not standard programming terms.
 - **Definition:** Breaking a Crafted item back into its recipe pair at the REST station. Placing
   the item in the centre slot *stages* it: the pair appears in the side slots and the item
   shows in the centre. Taking a side slot commits the Dismantle. Walking away cancels it and
-  hands the item back.
-- **In code:** `CraftingSystem.stageDismantle()` / `cancelDismantle()`, with `dismantleItem`
+  hands the item back. One raw ingredient Dismantles too: a Diamond breaks into two Diamond
+  Dust, and never goes back together.
+- **In code:** `findDismantlePair()` / `RAW_DISMANTLES` in `src/data/recipes.js`;
+  `CraftingSystem.stageDismantle()` / `cancelDismantle()`, with `dismantleItem`
   holding the live staged Item. `MenuSystem.returnCraftingSlotsWhenAway()` cancels. The same
   verb is the DISMANTLE option in SlotReplacementOverlay and the SHIFT label.
 - **Not:** a craft (the reverse direction).
+
+### Diamond Dust
+- **Definition:** Half a Diamond, the ingredient a Diamond Longsword takes. It never drops;
+  Dismantling a Diamond is the only way to get it.
+- **In code:** `⁛` in `INGREDIENTS`; `RAW_DISMANTLES` in `src/data/recipes.js`.
+- **Not:** Dust (`d`), the raw drop; a crafted item (no recipe makes it).
 
 ### Forge Recipe
 - **Definition:** A recipe with Scale as an input. It crafts only at the Dragon Forge. At the

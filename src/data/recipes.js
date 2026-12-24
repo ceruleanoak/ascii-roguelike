@@ -245,7 +245,7 @@ export const RECIPES = [
   { left: '≋', right: 'K', result: '⥊', name: 'Bullwhip' },          // Whip + Thick Fur
   { left: '≋', right: '❦', result: '∻', name: 'Vine Whip' },         // Whip + Moss
   { left: '≋', right: 'M', result: '✹', name: 'Morning Star' },      // Whip + Metal
-  { left: '⫯', right: '⧫', result: '⟡', name: 'Diamond Longsword' }, // Longsword + Diamond
+  { left: '⫯', right: '⁛', result: '⟡', name: 'Diamond Longsword' }, // Longsword + Diamond Dust
   { left: '↾', right: 'i', result: '⍖', name: 'Icicle' },            // Dagger + Ice
   { left: '↾', right: '↾', result: '⚲', name: 'Kunai' },             // Dagger + Dagger (pre-empts the dagger's tier-up cycle)
   { left: '⊦', right: 'i', result: '⍑', name: 'Ice Axe' },           // Axe + Ice
@@ -376,4 +376,22 @@ export function getRecipeResult(leftChar, rightChar) {
 export function findRecipeByResult(resultChar) {
   const recipe = RECIPES.find(r => r.result === resultChar);
   return recipe ? { left: recipe.left, right: recipe.right } : null;
+}
+
+// Raw Dismantles — raw ingredients that break apart at the REST station's
+// centre slot though no recipe makes them. One-way, so they are kept out of
+// RECIPES: a pair listed there would also craft back into its source.
+export const RAW_DISMANTLES = {
+  '⧫': { left: '⁛', right: '⁛' },   // Diamond → 2 Diamond Dust
+};
+
+/** The pair `char` Dismantles into: its recipe pair, or its Raw Dismantle. Null when it has neither. */
+export function findDismantlePair(char) {
+  return findRecipeByResult(char) ?? RAW_DISMANTLES[char] ?? null;
+}
+
+/** The raw ingredient a Dismantle must break to yield `char`, or null. */
+export function findRawDismantleSource(char) {
+  const entry = Object.entries(RAW_DISMANTLES).find(([, pair]) => pair.left === char || pair.right === char);
+  return entry ? entry[0] : null;
 }

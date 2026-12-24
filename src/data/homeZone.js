@@ -30,7 +30,7 @@
 import { ZONES, ZONE_MINERALS } from './zones.js';
 import { ZONE_SPAWN_TABLES, ENEMIES } from './enemies.js';
 import { ITEMS, INGREDIENTS, AFFINITY_POOLS, RARITY_PROFILES, RARITY } from './items.js';
-import { RECIPES, findRecipeByResult } from './recipes.js';
+import { RECIPES, findRecipeByResult, findRawDismantleSource } from './recipes.js';
 import { BACKGROUND_OBJECTS } from '../game/GameConfig.js';
 
 // Zone progression order is the authored order of ZONES itself (green, red,
@@ -212,7 +212,8 @@ for (const recipe of RECIPES) {
 
 /**
  * True when `char` can be obtained from `available` — either it drops
- * directly, or some recipe producing it has both inputs reachable.
+ * directly, some recipe producing it has both inputs reachable, or it is
+ * Dismantled out of a reachable raw ingredient (Diamond Dust).
  * `resolving` breaks recipe cycles (Hammer+Hammer=Maul style self-reference
  * chains) by treating a char already on the current path as unreachable.
  */
@@ -222,7 +223,8 @@ function isReachable(char, available, memo, resolving) {
   if (resolving.has(char)) return false;
 
   resolving.add(char);
-  let reachable = false;
+  const dismantleSource = findRawDismantleSource(char);
+  let reachable = !!dismantleSource && isReachable(dismantleSource, available, memo, resolving);
   for (const recipe of RECIPES_BY_RESULT.get(char) || []) {
     if (isReachable(recipe.left, available, memo, resolving) &&
         isReachable(recipe.right, available, memo, resolving)) {

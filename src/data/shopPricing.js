@@ -27,7 +27,7 @@ import {
   TREASURE_OFFERINGS,
   weaponElement,
 } from './items.js';
-import { findRecipeByResult } from './recipes.js';
+import { findRecipeByResult, findRawDismantleSource } from './recipes.js';
 import {
   deriveValueTier,
   getHomeZone,
@@ -51,11 +51,13 @@ const PADDING_BY_RARITY = {
 };
 
 // Raw ingredients only: a char with no recipe of its own. Crafted
-// intermediates are never drops, so they never pad a price. Coin is currency,
+// intermediates and Dismantle-only yields (Diamond Dust) are never drops, so
+// they never pad a price. Coin is currency,
 // not a padding pull; a recipe that names coin still lists it as a real input
 // (left/right), which pickPaddingIngredients never draws from.
 function rawIngredientChars() {
-  return Object.keys(INGREDIENTS).filter(char => char !== 'c' && !findRecipeByResult(char));
+  return Object.keys(INGREDIENTS)
+    .filter(char => char !== 'c' && !findRecipeByResult(char) && !findRawDismantleSource(char));
 }
 
 function shuffled(list) {
