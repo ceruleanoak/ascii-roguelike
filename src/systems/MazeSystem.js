@@ -46,8 +46,10 @@ import { MazeTrapSystem } from './MazeTrapSystem.js';
  *
  * Maze Torches (5 per maze, distributed at non-dead-end cells):
  *   - Lit by striking one with a fire attack (torchIgnition.js) — permanent once lit.
- *   - A lit torch's light radius fully shields nearby tombs from ever spawning
- *     a ghost (never selected as blink candidate, immune even in doom mode).
+ *   - Torch light shields tombs: a tomb inside any light (a lit Maze Torch's,
+ *     or the player's own — carried Torch or Fire Berry) loses no ticks to the
+ *     blink. It is never chosen as the candidate, a candidate the light reaches
+ *     is defused, and in doom mode it stops blinking until the light moves off.
  *   - Once all 5 are lit, every tomb's blink persists 3x as long (same
  *     flicker cadence, 3x the completed blinks per tick) before conversion.
  *   - Ghosts destroy any unlit torch they touch (a lit one's light destroys
@@ -567,6 +569,13 @@ export class MazeSystem {
         this._selectBlinkCandidate(mi);
       }
     }
+    // Doom mode: every survivor out of the light blinks. One the light let go
+    // of (the player walked on with a Torch) starts again from a fresh count.
+    if (mi.doomMode) {
+      for (const obj of mi.mazeObjects) {
+        if (!obj.destroyed && !obj.blinking && !this._inTorchLight(obj, mi)) this._armBlink(obj);
+      }
+    }
 
     // Tick every currently-blinking object toward ghost conversion
     const activeTorches = mi.torches.filter(t => !t.destroyed);
@@ -659,9 +668,12 @@ export class MazeSystem {
   // ─── Blink / Ghost Conversion ────────────────────────────────────────────
 
   _selectBlinkCandidate(mi) {
-    const alive = mi.mazeObjects.filter(o => !o.destroyed && !this._nearLitTorch(o, mi));
+    const alive = mi.mazeObjects.filter(o => !o.destroyed && !this._inTorchLight(o, mi));
     if (alive.length === 0) return;
-    const obj = alive[Math.floor(Math.random() * alive.length)];
+    this._armBlink(alive[Math.floor(Math.random() * alive.length)]);
+  }
+
+  _armBlink(obj) {
     obj.blinking   = true;
     obj.blinkOn    = false;
     obj.blinkTimer = BLINK_INTERVAL;
@@ -669,8 +681,8 @@ export class MazeSystem {
   }
 
   _tickBlink(obj, mi, dt, allTorchesLit) {
-    // A tomb shielded by a lit torch's light is defused mid-blink — no ghost.
-    if (this._nearLitTorch(obj, mi)) {
+    // A tomb in torch light is defused mid-blink — no tick, no ghost.
+    if (this._inTorchLight(obj, mi)) {
       obj.blinking  = false;
       obj.blinkOn   = false;
       obj.blinkCount = 0;
@@ -703,13 +715,10 @@ export class MazeSystem {
       mi.doomMode = true;
       mi.blinkCooldown = 0;
       // Every surviving object now blinks simultaneously — no more cooldown gating,
-      // except tombs shielded by a lit torch's light, which stay immune.
+      // except tombs in torch light, which stay immune.
       for (const survivor of mi.mazeObjects) {
-        if (survivor.destroyed || this._nearLitTorch(survivor, mi)) continue;
-        survivor.blinking   = true;
-        survivor.blinkOn    = false;
-        survivor.blinkTimer = BLINK_INTERVAL;
-        survivor.blinkCount = 0;
+        if (survivor.destroyed || this._inTorchLight(survivor, mi)) continue;
+        this._armBlink(survivor);
       }
     }
   }
@@ -917,8 +926,11 @@ export class MazeSystem {
     return dx * dx + dy * dy < radius * radius;
   }
 
-  _nearLitTorch(obj, mi) {
-    return mi.torches.some(t => t.lit && this._within(obj.position, t.position, TORCH_LIGHT_RADIUS));
+  // Whether a tomb stands inside any torch light: a lit Maze Torch's or the
+  // player's own. Same light test that banishes Ghosts (band 2; the rim
+  // doesn't count).
+  _inTorchLight(obj, mi) {
+    return this.torchLightBand(mi, obj.position.x, obj.position.y) >= 2;
   }
 
   /**
