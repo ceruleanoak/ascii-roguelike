@@ -218,6 +218,43 @@ The Three's voice in its room (talk words, the True 3 riddles, wishes and **GIVE
 which trades a Three Room slot for a wish word and begins a Cursed Run) is planned
 in `three-voice-plan.md`.
 
+### The pure three — JUDGMENT, TRUTH, PURPOSE
+
+*(Stated by the author 2026-12-24. Not built: `TRUE_THREE` still holds the old
+items. Supersedes the item list in "Endings" above once built.)*
+
+The True 3 all point towards **purity**. Each answers one of the three powers
+with its antithesis, and leaves the player dissatisfied with the power it
+answers.
+
+| Power | Antithesis | Pure item | How it becomes pure |
+|---|---|---|---|
+| Instinct | **JUDGMENT** | Holy Hammer (new) | A path from the Cinder Hammer ("perhaps"). Double damage against the undead. |
+| Experience | **TRUTH** | Spectacles `⊙` | Obtained by purifying the Maze. |
+| Convention | **PURPOSE** | "Redemption", the Uncurse Potion (new) | Redeeming the Cursed Run, the "longest quest". Replaces the Mana Potion, which is too common. |
+
+- **JUDGMENT** makes it likelier to get all the way north to the Gray Crown. If
+  the Gray King is defeated with it, there is a **secret ending**: a
+  conventional one, with real dialogue from the King before he expires. "A
+  manifesto on hopelessness in the pursuit of ambition."
+- **TRUTH** leads to the spoken word, and so to speaking with the THREE
+  directly, which reveals its treacherous and malcontent nature.
+- **PURPOSE**: the Witch, the Three Room and the rest of the Cursed Run imply a
+  doomed protagonist, drifting death by death towards the Gray Crown. That path
+  comes from following the conventions of game design. The effort to subvert
+  them meets **REVELATION**: there is a path other than North, the direction
+  the music and the THREE's speech keep sounding. The author may hold onto
+  REVELATION as the better adjacent word.
+- **The Cursed Run exists to be redeemed.** The Alchemist, the Errand, Rusalka,
+  the Jeweler and the Bridge Worker each play a part.
+- Together the three call to veteran indie players that their definition of
+  "game" may be narrow, and obscured by spectacle and graphics.
+- None of the six words appears in the game yet as one of these ideas.
+
+*Observation, not the author's: the three line up with the Legend's registers
+(Justice, Truth, Help), and the old True 3 already did. The hammer is Red's
+Justice, Spectacles are Cyan's Truth, the Mana Potion is Yellow's Help.*
+
 ### Path to Canon — the CLI
 
 *(Stated 2026-10-09.)* The true point of the game is to **exit** to a CLI,
