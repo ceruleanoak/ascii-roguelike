@@ -4289,7 +4289,7 @@ identity, not standard programming terms.
   user ratified on 2026-12-22): a Pyramid Slot fills when the player, standing at it, types the
   wanted item's name (letters only, so FORTUNEDAGGER) and presses ENTER. The item stays with the
   player. Once all three are named, the antithesis of the zone's word is written on the floor in
-  the Spectacles cipher (green, Greed: GENEROSITY). As with the Three Room's frame colors, a letter
+  the Spectacles cipher (green, Greed: CHARITY). As with the Three Room's frame colors, a letter
   shows only inside a carried light's glow (`isInPlayerTorchLight`), so without a Torch or a Fire
   Berry the floor looks bare, save for the Secret Motes rising off it.
 - **In code:** `ENGRAVED_STONE` and `PYRAMID_FLOOR_WORDS` (`src/data/legendOfThree.js`);

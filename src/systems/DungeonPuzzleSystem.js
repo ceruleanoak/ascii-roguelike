@@ -583,7 +583,7 @@ export class DungeonPuzzleSystem {
     // the Vault descent (the Artifact ⚜ drops alongside it — the trophy the
     // player carries out either way).
     this.revealEdges(floor, 'offering');
-    // The zone's antithesis word (green: GENEROSITY) appears on the floor
+    // The zone's antithesis word (green: CHARITY) appears on the floor
     // between the Slots, in the Spectacles cipher (drawn by
     // HutInteriorOverlay; the Spectacles read it as English).
     const word = floor.floorWord ?? '';

@@ -31,7 +31,7 @@ export const ENGRAVED_STONE = {
 // Slots are named: the antithesis of the zone's word (green is Greed).
 // A zone with no entry writes nothing.
 export const PYRAMID_FLOOR_WORDS = {
-  green: 'GENEROSITY',
+  green: 'CHARITY',
 };
 
 /** Returns { justice, truth, help } chars for a zone, or null if unauthored. */
