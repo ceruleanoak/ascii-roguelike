@@ -561,8 +561,8 @@ identity, not standard programming terms.
   (`✳`) on the wet sand at the waterline, about 8 a Room. Its spines hurt whatever touches it. A
   storm bolt landing near it, or charged sea beside it, charges it; a charged urchin zaps on
   contact instead, and only a charged one breaks when hit, dropping a loose Sea Urchin (`V`), a
-  one-shot consumable that keeps the charge. The next hit the player survives sets it off,
-  stunning and hurting every enemy close by, and it is spent.
+  one-shot consumable that keeps the charge and stacks in one quick slot. The next hit the player survives sets it off,
+  stunning and hurting every enemy close by, and one is spent.
 - **In code:** Background Object `'✳'` (`GameConfig.js`, `breaksWhenCharged`, `spines`), laid by
   `seedOceanStorm` and pricked/charged in `OceanSystem._updateStorm`; charge through
   `StormAscentSystem.charge`/`chargeAround`; item `'V'` (`items.js`, effect `urchinShock` in

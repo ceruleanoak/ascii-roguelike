@@ -2737,6 +2737,7 @@ export const ITEMS = {
     damage: 2,
     stun: 2,
     oneShot: true,
+    stackable: true, // shares one quick slot by count — see InventorySystem.mergeStackableConsumable
     color: '#b88ad8'
   },
   'v': {

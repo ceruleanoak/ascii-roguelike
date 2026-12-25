@@ -4,6 +4,7 @@ Archive of fixed bugs from `known-bugs.md`. Migrated here on resolution so the a
 
 ---
 
+| 625 | **Sea Urchins didn't stack** — `ITEMS['V']` had no `stackable`, so each one contested a quick slot | user bug-inbox 2026-12-24 | ✅ fixed — 2026-12-24 — `stackable: true`; each hit spends one of the stack |
 | 624 | **Firecracker didn't light Tinder** — its burst burned enemies only and never reached Background Objects | user bug-inbox 2026-12-24 | ✅ fixed — 2026-12-24 — `TinderSystem.igniteWithin` lights Tinder inside the burn radius; grass is left alone because the burst goes off at the thrower's feet |
 | 623 | **Golem took a dropped weapon the moment it landed** — `CompanionSystem.updateGolems` scanned `game.items` with no delay, while crows already waited 2s before going for loot | user bug-inbox 2026-12-24 | ✅ fixed — 2026-12-24 — the crows' wait moved to `src/systems/firstLook.js`; golems now use it for weapons and Mana too |
 | 620 | **`craft_cycle` points at a missing file** — `AudioSystem` loads `sfx-craft-cycle.mp3`, which is not in `public/assets/audio/`, so it 404s and all 7 calls in `MenuSystem.js` are silent. Fix: supply the file, or register `null` until it exists. | agent-observed 2026-12-24 (open beta audit) | ✅ fixed — 2026-12-24 — `sfx-craft-cycle.wav` supplied and registered |
