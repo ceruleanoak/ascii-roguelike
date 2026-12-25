@@ -1,5 +1,6 @@
 import { GRID } from '../game/GameConfig.js';
 import { isFeed } from './feed.js';
+import { firstLookOver } from './firstLook.js';
 import { canReachLoot, tagInteriorPlane } from './PlaneSystem.js';
 
 // A hurt Companion feeds itself: a tamed rat walks to Feed lying near it, a
@@ -111,7 +112,10 @@ export function feedHurtCompanions(game) {
 
   const golems = game.golems ?? [];
   if (golems.length) {
-    const mana = game.ingredients.filter(ing => ing && ing.char === MANA_CHAR && ready(ing));
+    // Mana is worth as much to the player as to a golem, so the player gets
+    // the first look at it.
+    const mana = game.ingredients.filter(ing =>
+      ing && ing.char === MANA_CHAR && stillThere(ing) && firstLookOver(ing, now));
     feedRoster(game, golems, mana, game.ingredients, golem => golem.state !== 'dead');
   }
 }

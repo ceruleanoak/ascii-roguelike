@@ -2,6 +2,7 @@ import { GRID } from '../game/GameConfig.js';
 import { isCrowFeed, isFeed } from './feed.js';
 import { Crow } from '../entities/Crow.js';
 import { feedHurtCompanions } from './companionFeed.js';
+import { firstLookOver } from './firstLook.js';
 import { inBumpFlight } from '../entities/enemyMechanics/BumpMechanic.js';
 import { NPCRat } from '../entities/NPCRat.js';
 import { Ingredient } from '../entities/Ingredient.js';
@@ -13,12 +14,6 @@ import { GOLEM_TYPES, GOLEM_CAP } from '../data/golems.js';
 import { stepOutOfWalls } from './companionWallClearance.js';
 import { carriesFeed, floatSmittenHeart, floatBrokenHeart, SMITTEN_HEART_INTERVAL } from './smitten.js';
 
-// Grace period before a wild crow may loot-seek a piece of ground loot,
-// timed from the first frame it's observed as a valid target (effectively
-// its drop/spawn time, since eligibility doesn't flicker). Gives the player
-// first look at anything that just hit the ground — including their own
-// starting gear — instead of a crow instantly swooping on it.
-const LOOT_SEEK_DELAY_MS = 2000;
 // Dirt particles per second off a digging tamed rat (NPCRat Dig).
 const DIG_DIRT_RATE = 6;
 
@@ -429,11 +424,14 @@ export class CompanionSystem {
     if (!game.golems || game.golems.length === 0) return;
     const enemies = game._activeEnemies?.() || [];
     const siblings = game.golems;
+    // Golems leave every weapon alone until the player has had a first look.
+    const weapons = (game.items ?? []).filter(it => it && lootOnActiveLayer(game, it) && firstLookOver(it));
     for (let i = game.golems.length - 1; i >= 0; i--) {
       const golem = game.golems[i];
-      if (golem.state !== 'dead' && game.items?.length) {
-        const weapon = golem.findBetterGroundWeapon(game.items.filter(it => lootOnActiveLayer(game, it)));
+      if (golem.state !== 'dead' && weapons.length) {
+        const weapon = golem.findBetterGroundWeapon(weapons);
         if (weapon) {
+          weapons.splice(weapons.indexOf(weapon), 1);
           golem.equipWeapon(weapon);
           const idx = game.items.indexOf(weapon);
           if (idx !== -1) game.items.splice(idx, 1);
@@ -685,18 +683,14 @@ export class CompanionSystem {
     const lootNow = performance.now();
     for (const ing of game.ingredients) {
       if (!ing || ing.consumed || ing.destroyed) continue;
-      if (ing.pickupReadyAt && ing.pickupReadyAt > lootNow) continue;
       if (planeOf(ing) !== PLANE_SURFACE || !lootOnSurface(ing)) continue;
-      if (ing._lootSeenAt == null) ing._lootSeenAt = lootNow;
-      if (lootNow - ing._lootSeenAt < LOOT_SEEK_DELAY_MS) continue;
+      if (!firstLookOver(ing, lootNow)) continue;
       lootItems.push(ing);
     }
     for (const it of game.items) {
       if (!it || it.consumed || it.destroyed || isFeed(it)) continue;
-      if (it.pickupReadyAt && it.pickupReadyAt > lootNow) continue;
       if (planeOf(it) !== PLANE_SURFACE || !lootOnSurface(it)) continue;
-      if (it._lootSeenAt == null) it._lootSeenAt = lootNow;
-      if (lootNow - it._lootSeenAt < LOOT_SEEK_DELAY_MS) continue;
+      if (!firstLookOver(it, lootNow)) continue;
       lootItems.push(it);
     }
 

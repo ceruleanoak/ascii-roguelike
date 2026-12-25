@@ -2493,7 +2493,8 @@ identity, not standard programming terms.
   The Fire Elemental golem is the one ranged golem (see Fire Elemental (golem)).
   A hurt tamed rat walks to Feed within six cells and a hurt golem to Mana (𝑚), whoever put
   it there, and eating it heals them to full (a rat's hit count too); `feedTarget` holds what
-  it is walking to (`src/systems/companionFeed.js`). Every Companion also heals to full on
+  it is walking to (`src/systems/companionFeed.js`). Golems and crows leave a fresh drop alone
+  for 2 seconds so the player can reach it first (`src/systems/firstLook.js`). Every Companion also heals to full on
   room entry (`onRoomEnter`), but not between Dungeon floors (`snapPetsIntoFloor`).
 - **Not:** an Enemy; not an NPC (Companions don't initiate dialogue).
 
