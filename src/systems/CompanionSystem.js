@@ -454,12 +454,30 @@ export class CompanionSystem {
     }
   }
 
+  // The frame's whole Companion pass, run by every state the pack follows the
+  // player into: EXPLORE, NEUTRAL and REST. REST has no enemies, so there the
+  // pack only follows, perches and feeds. Wild crows (updateCrows) are not
+  // Companions and stay with EXPLORE.
+  updateCompanions(deltaTime) {
+    // Crows: persistent across rooms, running their own priority FSM.
+    this.updateCompanionCrow(deltaTime);
+    this.applyEnemyDamageToCompanionCrows();
+    this.updateFollowerCrows(deltaTime);
+
+    // Rats: wild → bread-seek, then tamed movement + flee FSM, then enemy
+    // attack collision against them (mirrors camp NPC damage poll).
+    this.updateBreadSeekingRats();
+    this.updateTamedRats(deltaTime);
+    this.applyEnemyDamageToTamedRats();
+    this.updateGolemsAndDamage(deltaTime);
+  }
+
   // Combined call for the main.js update loop — keeps that call site to one
   // line, mirroring registerCompanionsWithPhysics.
   updateGolemsAndDamage(deltaTime) {
     this.updateGolems(deltaTime);
     this.applyEnemyDamageToGolems();
-    // Last in the frame's companion pass (main.js runs the rats first): hurt
+    // Last in the frame's companion pass (updateCompanions runs the rats first): hurt
     // rats walk to Feed, hurt golems to Mana, and eat it (companionFeed.js).
     feedHurtCompanions(this.game);
   }

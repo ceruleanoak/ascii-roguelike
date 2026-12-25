@@ -44,7 +44,7 @@ Possible files in `~/Downloads`: `death.wav` and `death-2` to `death-29.wav` (29
 - **Bosses:** #259 Giant Slime can be melee-spammed, #213/#214 Red boss movement and its unreadable first phase.
 - **Audio:** #156 tab audio dies after a long session, #266 music stuck after death.
 - **Performance:** #410/#500 slowdown in the Grass room, #608 exit letters flicker.
-- **Companions:** #611 rats and golems frozen in REST, #208 companion wedged on a wall.
+- **Companions:** #208 companion wedged on a wall.
 
 ## 5. Playtests still owed
 

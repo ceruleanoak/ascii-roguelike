@@ -2086,6 +2086,7 @@ class Game {
     // Update combat system (for weapon previews/attacks in rest mode)
     this.combatSystem.update(deltaTime, this.player, [], []);
     this.trapSystem.update(deltaTime);
+    this.companionSystem.updateCompanions(deltaTime);
 
     // Consumable cooldowns, auto-triggers and windup throws — same tick as
     // EXPLORE. Without it a potion fired with SPACE in REST spent its slot and
@@ -2169,7 +2170,7 @@ class Game {
       this.physicsSystem.updateDebris(this.debris, majorObjects);
     }
 
-    // Companion crow perches/follows in REST too.
+    // The crows keep flying behind the death screen.
     this.companionSystem.updateCompanionCrow(deltaTime);
     this.companionSystem.updateFollowerCrows(deltaTime);
   }
@@ -2536,17 +2537,7 @@ class Game {
     // Update idle crows (first explore room only — array is empty otherwise)
     if (explore) this.companionSystem.updateCrows(deltaTime);
 
-    // Companion crow: persistent across rooms, runs its own priority FSM.
-    this.companionSystem.updateCompanionCrow(deltaTime);
-    this.companionSystem.applyEnemyDamageToCompanionCrows();
-    this.companionSystem.updateFollowerCrows(deltaTime);
-
-    // Tamed rats: wild → bread-seek, then tamed companion movement + flee FSM,
-    // then enemy attack collision against them (mirrors camp NPC damage poll).
-    this.companionSystem.updateBreadSeekingRats();
-    this.companionSystem.updateTamedRats(deltaTime);
-    this.companionSystem.applyEnemyDamageToTamedRats();
-    this.companionSystem.updateGolemsAndDamage(deltaTime);
+    this.companionSystem.updateCompanions(deltaTime);
 
     // Age and prune sound events (used for global enemy sound detection)
     for (let i = this.soundEvents.length - 1; i >= 0; i--) {
