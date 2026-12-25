@@ -4,6 +4,8 @@ Every event in the game that has no sound of its own. The user picks and makes t
 
 **To fill a line:** put the file in `public/assets/audio/`, register it with `loadSFX('name', 'file')` in `AudioSystem.js`, and tick it here. Section A already has its call sites, so it needs only the file. Section B needs registering too. Section C needs a name and a call.
 
+**The palette (user, 2026-12-24):** square wave and noise only, the same restriction as the soundtrack. The aim is hardware nostalgia: the onboard sound of an early-80s computer, **not** the NES and not layered console voices. The candidates read that as three square voices at 50% width, one noise channel at three fixed rates, stepped volume, nothing below 110 Hz, and no filters, FM, wavetables, triangle, sine or samples.
+
 ## A. Has a placeholder (43): only the file is missing
 
 **Hoardmaw (Green Dungeon Boss)**
@@ -208,7 +210,7 @@ Works today. Replace when a better one turns up.
 
 ## F. Made, but not heard in the game
 
-- [ ] 74 candidates, two takes each for 37 events in sections A to C (`tools/sfx-editor/templates/candidates/`, 2026-12-24). Starting points for iteration; none is in the game. To judge them by ear: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs`, then open `tools/sfx-editor/renders/review.html`
+- [ ] 74 candidates, two takes each for 37 events in sections A to C (`tools/sfx-editor/templates/candidates/`, 2026-12-24). Second batch (takes c and d), made to the palette above; the first (a and b) was dropped for using other voices. Starting points for iteration; none is in the game. To judge them by ear: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs`, then open `tools/sfx-editor/renders/review.html`
 - [ ] `bomb_explode` — an SFX editor template (`tools/sfx-editor/templates/`), never rendered into the game. Made for the ★ bomb line in section C
 - [ ] Four enemy Motifs: rat, frog, bumper, skeleton. The files are in the game, but enemy music was switched off on 2026-11-16 (`MOTIFS_ENABLED` in `EnemyMotifSystem.js`). Nothing to make; only whether 1.0 wants them
 

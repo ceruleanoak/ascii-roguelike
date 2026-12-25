@@ -1,0 +1,132 @@
+{
+  "name": "candidates/broken/pickup-c",
+  "totalDuration": 0.18,
+  "bpm": 120,
+  "snapMode": "none",
+  "notes": [
+    {
+      "id": "n1",
+      "time": 0,
+      "duration": 0.18,
+      "frequency": 587.33,
+      "volume": 1,
+      "muted": false
+    }
+  ],
+  "echo": {
+    "enabled": false,
+    "delay": 0.12,
+    "scale": 0.55,
+    "count": 4
+  },
+  "layers": [
+    {
+      "instrument": {
+        "type": "square",
+        "duty": 0.5,
+        "noiseType": "lfsr",
+        "noiseFilterFreq": 0,
+        "masterGain": 0.6,
+        "filterFreq": 0,
+        "filterQ": 0.7,
+        "crushBits": 0
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 1
+        },
+        {
+          "t": 0.08704,
+          "v": 1
+        },
+        {
+          "t": 0.09259,
+          "v": 0.4
+        },
+        {
+          "t": 0.17963,
+          "v": 0.4
+        },
+        {
+          "t": 0.18519,
+          "v": 0.25
+        },
+        {
+          "t": 0.27222,
+          "v": 0.25
+        },
+        {
+          "t": 0.27778,
+          "v": 1
+        },
+        {
+          "t": 0.40556,
+          "v": 1
+        },
+        {
+          "t": 0.41111,
+          "v": 0.63
+        },
+        {
+          "t": 0.53889,
+          "v": 0.63
+        },
+        {
+          "t": 0.54444,
+          "v": 0.4
+        },
+        {
+          "t": 0.67222,
+          "v": 0.4
+        },
+        {
+          "t": 0.67778,
+          "v": 0.25
+        },
+        {
+          "t": 0.80556,
+          "v": 0.25
+        },
+        {
+          "t": 0.81111,
+          "v": 0.13
+        },
+        {
+          "t": 0.93889,
+          "v": 0.13
+        },
+        {
+          "t": 0.94444,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": 2
+        },
+        {
+          "t": 0.27222,
+          "semitones": 2
+        },
+        {
+          "t": 0.27778,
+          "semitones": 9
+        },
+        {
+          "t": 1,
+          "semitones": 9
+        }
+      ],
+      "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    }
+  ]
+}

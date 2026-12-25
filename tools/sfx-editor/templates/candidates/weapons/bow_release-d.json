@@ -1,0 +1,124 @@
+{
+  "name": "candidates/weapons/bow_release-d",
+  "totalDuration": 0.14,
+  "bpm": 120,
+  "snapMode": "none",
+  "notes": [
+    {
+      "id": "n1",
+      "time": 0,
+      "duration": 0.14,
+      "frequency": 587.33,
+      "volume": 1,
+      "muted": false
+    }
+  ],
+  "echo": {
+    "enabled": false,
+    "delay": 0.12,
+    "scale": 0.55,
+    "count": 4
+  },
+  "layers": [
+    {
+      "instrument": {
+        "type": "square",
+        "duty": 0.5,
+        "noiseType": "lfsr",
+        "noiseFilterFreq": 0,
+        "masterGain": 0.6,
+        "filterFreq": 0,
+        "filterQ": 0.7,
+        "crushBits": 0
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 1
+        },
+        {
+          "t": 0.1,
+          "v": 1
+        },
+        {
+          "t": 0.10714,
+          "v": 0.4
+        },
+        {
+          "t": 0.20714,
+          "v": 0.4
+        },
+        {
+          "t": 0.21429,
+          "v": 0.6
+        },
+        {
+          "t": 0.35,
+          "v": 0.6
+        },
+        {
+          "t": 0.35714,
+          "v": 0.378
+        },
+        {
+          "t": 0.49286,
+          "v": 0.378
+        },
+        {
+          "t": 0.5,
+          "v": 0.24
+        },
+        {
+          "t": 0.63571,
+          "v": 0.24
+        },
+        {
+          "t": 0.64286,
+          "v": 0.15
+        },
+        {
+          "t": 0.77857,
+          "v": 0.15
+        },
+        {
+          "t": 0.78571,
+          "v": 0.078
+        },
+        {
+          "t": 0.92143,
+          "v": 0.078
+        },
+        {
+          "t": 0.92857,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": -19
+        },
+        {
+          "t": 0.21429,
+          "semitones": 5
+        },
+        {
+          "t": 0.92857,
+          "semitones": -2
+        },
+        {
+          "t": 1,
+          "semitones": -2
+        }
+      ],
+      "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    }
+  ]
+}

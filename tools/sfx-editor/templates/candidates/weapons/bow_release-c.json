@@ -1,0 +1,232 @@
+{
+  "name": "candidates/weapons/bow_release-c",
+  "totalDuration": 0.15,
+  "bpm": 120,
+  "snapMode": "none",
+  "notes": [
+    {
+      "id": "n1",
+      "time": 0,
+      "duration": 0.15,
+      "frequency": 587.33,
+      "volume": 1,
+      "muted": false
+    }
+  ],
+  "echo": {
+    "enabled": false,
+    "delay": 0.12,
+    "scale": 0.55,
+    "count": 4
+  },
+  "layers": [
+    {
+      "instrument": {
+        "type": "square",
+        "duty": 0.5,
+        "noiseType": "lfsr",
+        "noiseFilterFreq": 0,
+        "masterGain": 0.6,
+        "filterFreq": 0,
+        "filterQ": 0.7,
+        "crushBits": 0
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 1
+        },
+        {
+          "t": 0.15333,
+          "v": 1
+        },
+        {
+          "t": 0.16,
+          "v": 0.63
+        },
+        {
+          "t": 0.31333,
+          "v": 0.63
+        },
+        {
+          "t": 0.32,
+          "v": 0.4
+        },
+        {
+          "t": 0.47333,
+          "v": 0.4
+        },
+        {
+          "t": 0.48,
+          "v": 0.25
+        },
+        {
+          "t": 0.63333,
+          "v": 0.25
+        },
+        {
+          "t": 0.64,
+          "v": 0.13
+        },
+        {
+          "t": 0.79333,
+          "v": 0.13
+        },
+        {
+          "t": 0.8,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": 0
+        },
+        {
+          "t": 0.10667,
+          "semitones": 0
+        },
+        {
+          "t": 0.11333,
+          "semitones": 1
+        },
+        {
+          "t": 0.22,
+          "semitones": 1
+        },
+        {
+          "t": 0.22667,
+          "semitones": 0
+        },
+        {
+          "t": 0.33333,
+          "semitones": 0
+        },
+        {
+          "t": 0.34,
+          "semitones": 1
+        },
+        {
+          "t": 0.44667,
+          "semitones": 1
+        },
+        {
+          "t": 0.45333,
+          "semitones": 0
+        },
+        {
+          "t": 0.56,
+          "semitones": 0
+        },
+        {
+          "t": 0.56667,
+          "semitones": 1
+        },
+        {
+          "t": 0.67333,
+          "semitones": 1
+        },
+        {
+          "t": 0.68,
+          "semitones": 0
+        },
+        {
+          "t": 1,
+          "semitones": 0
+        }
+      ],
+      "octave": -1,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    },
+    {
+      "instrument": {
+        "type": "noise",
+        "duty": 0.5,
+        "noiseType": "lfsr",
+        "noiseFilterFreq": 0,
+        "masterGain": 0.45,
+        "filterFreq": 0,
+        "filterQ": 0.7,
+        "crushBits": 0
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 0
+        },
+        {
+          "t": 0.12667,
+          "v": 0
+        },
+        {
+          "t": 0.13333,
+          "v": 0.5
+        },
+        {
+          "t": 0.28667,
+          "v": 0.5
+        },
+        {
+          "t": 0.29333,
+          "v": 0.315
+        },
+        {
+          "t": 0.44667,
+          "v": 0.315
+        },
+        {
+          "t": 0.45333,
+          "v": 0.2
+        },
+        {
+          "t": 0.60667,
+          "v": 0.2
+        },
+        {
+          "t": 0.61333,
+          "v": 0.125
+        },
+        {
+          "t": 0.76667,
+          "v": 0.125
+        },
+        {
+          "t": 0.77333,
+          "v": 0.065
+        },
+        {
+          "t": 0.92667,
+          "v": 0.065
+        },
+        {
+          "t": 0.93333,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": 0
+        },
+        {
+          "t": 1,
+          "semitones": 0
+        }
+      ],
+      "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    }
+  ]
+}

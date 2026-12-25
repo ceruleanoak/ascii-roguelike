@@ -1,0 +1,212 @@
+{
+  "name": "candidates/player/melee_charge-c",
+  "totalDuration": 0.61,
+  "bpm": 120,
+  "snapMode": "none",
+  "notes": [
+    {
+      "id": "n1",
+      "time": 0,
+      "duration": 0.61,
+      "frequency": 587.33,
+      "volume": 1,
+      "muted": false
+    }
+  ],
+  "echo": {
+    "enabled": false,
+    "delay": 0.12,
+    "scale": 0.55,
+    "count": 4
+  },
+  "layers": [
+    {
+      "instrument": {
+        "type": "square",
+        "duty": 0.5,
+        "noiseType": "lfsr",
+        "noiseFilterFreq": 0,
+        "masterGain": 0.6,
+        "filterFreq": 0,
+        "filterQ": 0.7,
+        "crushBits": 0
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 0.5
+        },
+        {
+          "t": 0.32623,
+          "v": 0.5
+        },
+        {
+          "t": 0.32787,
+          "v": 0.75
+        },
+        {
+          "t": 0.6541,
+          "v": 0.75
+        },
+        {
+          "t": 0.65574,
+          "v": 1
+        },
+        {
+          "t": 0.92732,
+          "v": 1
+        },
+        {
+          "t": 0.92896,
+          "v": 0.4
+        },
+        {
+          "t": 0.95464,
+          "v": 0.4
+        },
+        {
+          "t": 0.95628,
+          "v": 0.25
+        },
+        {
+          "t": 0.98197,
+          "v": 0.25
+        },
+        {
+          "t": 0.98361,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": -5.0
+        },
+        {
+          "t": 0.06393,
+          "semitones": -5.0
+        },
+        {
+          "t": 0.06557,
+          "semitones": -3.5
+        },
+        {
+          "t": 0.12951,
+          "semitones": -3.5
+        },
+        {
+          "t": 0.13115,
+          "semitones": -2.0
+        },
+        {
+          "t": 0.19508,
+          "semitones": -2.0
+        },
+        {
+          "t": 0.19672,
+          "semitones": -0.5
+        },
+        {
+          "t": 0.26066,
+          "semitones": -0.5
+        },
+        {
+          "t": 0.2623,
+          "semitones": 1.0
+        },
+        {
+          "t": 0.32623,
+          "semitones": 1.0
+        },
+        {
+          "t": 0.32787,
+          "semitones": 2.5
+        },
+        {
+          "t": 0.3918,
+          "semitones": 2.5
+        },
+        {
+          "t": 0.39344,
+          "semitones": 4.0
+        },
+        {
+          "t": 0.45738,
+          "semitones": 4.0
+        },
+        {
+          "t": 0.45902,
+          "semitones": 5.5
+        },
+        {
+          "t": 0.52295,
+          "semitones": 5.5
+        },
+        {
+          "t": 0.52459,
+          "semitones": 7.0
+        },
+        {
+          "t": 0.58852,
+          "semitones": 7.0
+        },
+        {
+          "t": 0.59016,
+          "semitones": 8.5
+        },
+        {
+          "t": 0.6541,
+          "semitones": 8.5
+        },
+        {
+          "t": 0.65574,
+          "semitones": 10.0
+        },
+        {
+          "t": 0.71967,
+          "semitones": 10.0
+        },
+        {
+          "t": 0.72131,
+          "semitones": 11.5
+        },
+        {
+          "t": 0.78525,
+          "semitones": 11.5
+        },
+        {
+          "t": 0.78689,
+          "semitones": 13.0
+        },
+        {
+          "t": 0.85082,
+          "semitones": 13.0
+        },
+        {
+          "t": 0.85246,
+          "semitones": 14.5
+        },
+        {
+          "t": 0.91639,
+          "semitones": 14.5
+        },
+        {
+          "t": 0.91803,
+          "semitones": 16.0
+        },
+        {
+          "t": 1,
+          "semitones": 16.0
+        }
+      ],
+      "octave": -1,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    }
+  ]
+}
