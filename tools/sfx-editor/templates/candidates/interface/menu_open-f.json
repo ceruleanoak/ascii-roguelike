@@ -1,0 +1,232 @@
+{
+  "name": "candidates/interface/menu_open-f",
+  "totalDuration": 0.325,
+  "bpm": 120,
+  "snapMode": "none",
+  "notes": [
+    {
+      "id": "n1",
+      "time": 0,
+      "duration": 0.325,
+      "frequency": 587.33,
+      "volume": 1,
+      "muted": false
+    }
+  ],
+  "echo": {
+    "enabled": false,
+    "delay": 0.12,
+    "scale": 0.55,
+    "count": 4
+  },
+  "layers": [
+    {
+      "instrument": {
+        "type": "noise",
+        "duty": 0.5,
+        "noiseType": "lfsr",
+        "noiseFilterFreq": 0,
+        "masterGain": 0.6,
+        "filterFreq": 0,
+        "filterQ": 0.7,
+        "crushBits": 0
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 0.5
+        },
+        {
+          "t": 0.05846,
+          "v": 0.5
+        },
+        {
+          "t": 0.06154,
+          "v": 0
+        },
+        {
+          "t": 0.38154,
+          "v": 0
+        },
+        {
+          "t": 0.38462,
+          "v": 0.7
+        },
+        {
+          "t": 0.44308,
+          "v": 0.7
+        },
+        {
+          "t": 0.44615,
+          "v": 0
+        },
+        {
+          "t": 0.76615,
+          "v": 0
+        },
+        {
+          "t": 0.76923,
+          "v": 1
+        },
+        {
+          "t": 0.81231,
+          "v": 1
+        },
+        {
+          "t": 0.81538,
+          "v": 0.4
+        },
+        {
+          "t": 0.85846,
+          "v": 0.4
+        },
+        {
+          "t": 0.86154,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": 0
+        },
+        {
+          "t": 1,
+          "semitones": 0
+        }
+      ],
+      "octave": -1,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    },
+    {
+      "instrument": {
+        "type": "square",
+        "duty": 0.5,
+        "noiseType": "lfsr",
+        "noiseFilterFreq": 0,
+        "masterGain": 0.6,
+        "filterFreq": 0,
+        "filterQ": 0.7,
+        "crushBits": 0
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 0.6
+        },
+        {
+          "t": 0.05077,
+          "v": 0.6
+        },
+        {
+          "t": 0.05385,
+          "v": 0.24
+        },
+        {
+          "t": 0.10462,
+          "v": 0.24
+        },
+        {
+          "t": 0.10769,
+          "v": 0
+        },
+        {
+          "t": 0.38154,
+          "v": 0
+        },
+        {
+          "t": 0.38462,
+          "v": 0.8
+        },
+        {
+          "t": 0.43538,
+          "v": 0.8
+        },
+        {
+          "t": 0.43846,
+          "v": 0.32
+        },
+        {
+          "t": 0.48923,
+          "v": 0.32
+        },
+        {
+          "t": 0.49231,
+          "v": 0
+        },
+        {
+          "t": 0.76615,
+          "v": 0
+        },
+        {
+          "t": 0.76923,
+          "v": 1
+        },
+        {
+          "t": 0.91231,
+          "v": 1
+        },
+        {
+          "t": 0.91538,
+          "v": 0.4
+        },
+        {
+          "t": 0.96615,
+          "v": 0.4
+        },
+        {
+          "t": 0.96923,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": 2
+        },
+        {
+          "t": 0.38154,
+          "semitones": 2
+        },
+        {
+          "t": 0.38462,
+          "semitones": -3
+        },
+        {
+          "t": 0.76615,
+          "semitones": -3
+        },
+        {
+          "t": 0.76923,
+          "semitones": -5
+        },
+        {
+          "t": 0.81846,
+          "semitones": -5
+        },
+        {
+          "t": 0.82154,
+          "semitones": 1
+        },
+        {
+          "t": 1,
+          "semitones": 1
+        }
+      ],
+      "octave": -1,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    }
+  ]
+}

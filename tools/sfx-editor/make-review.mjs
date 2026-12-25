@@ -18,14 +18,15 @@ const PLAYS = {
   craft: 'Fireplace, Press, Alchemy, Forge, Wizard', pickup: 'Alchemy, camp, Fountain, Pearl, Fairy',
   hit: 'Maze walls and traps', water_zap: 'Current through water', thunder: 'After lightning',
   craft_cycle: 'Cycling a crafting slot', player_hurt: 'The player takes damage',
-  status_taken: 'Burn, poison, freeze, stun lands', heal: 'HP restored', drink: 'Drinking a potion',
+  status_taken: 'Burn, poison, freeze, stun lands', heal: 'HP restored', drink: 'Drinking a potion (c heals, d buffs)',
   eat: 'Eating food', melee_charge: 'Heavy melee windup', armor_break: "Hoardmaw's shell gives way",
   gun_shot: 'A gun fires', bow_release: 'An arrow is loosed', bomb_blast: 'A bomb explodes',
-  bomb_explode: 'A bomb explodes (your own template)', enemy_windup: 'An enemy is about to attack',
+  bomb_explode: 'A bomb explodes (your own template)', enemy_windup: "The player's melee charge, altered", enemy_escape: 'An enemy gets away',
+  gun_single: 'A single-shot gun', whip_fire: 'Ruby Whip', whip_ice: 'Sapphire Whip', whip_lightning: 'Topaz Whip', whip_poison: 'Emerald Whip',
   exits_unlock: 'The room is cleared', catch_fire: 'Something catches fire', spell_cast: 'Any spell',
   fish_cast: 'The line hits the water', fish_bite: 'A fish bites', shop_error: "Can't afford it",
   rock_explode: 'A boulder bursts', dialogue_open: 'Dialogue opens', dialogue_advance: 'Next line',
-  menu_open: 'A menu opens', menu_close: 'A menu closes', menu_move: 'The cursor moves',
+  menu_open: 'A menu opens (box stages at 0, 0.125, 0.25 s)', menu_close: 'A menu closes', menu_move: 'The cursor moves',
   menu_choose: 'A choice is made', dungeon_key_pickup: 'Simple Key taken',
   dungeon_key_use: 'Lock Block opens', pyramid_fill: 'One Slot named', pyramid_solve: 'All three named',
   crusher_slam: 'Crusher Lane lands', vault_switch: 'Vault switch', vault_wall_break: 'Vault wall breaks',
@@ -99,7 +100,10 @@ $('copy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(
 $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([results()],{type:'text/markdown'}));a.download='sound-review-results.md';a.click();$('msg').textContent='Saved to your downloads.'};
 document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|SELECT|BUTTON)$/.test(e.target.tagName))return;const k=e.key;
 if(k==='ArrowDown')step(1);else if(k==='ArrowUp')step(-1);else if(k===' ')play(cur);else if('123'.includes(k))judge(cur,Object.keys(LABEL)[k-1]);else if(k==='n'||k==='N')rows[cur].querySelector('input').focus();else return;e.preventDefault()});
-count();select(0);
+count();
+// A later round opens on what is still to judge.
+if(SOUNDS.some(s=>get(s).v)){$('show').value='none';filter()}
+const first=rows.findIndex(r=>!r.hidden);if(first>=0)select(first);
 </script></body></html>
 `;
 const out = join(HERE, 'renders/review.html');

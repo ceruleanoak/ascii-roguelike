@@ -6,14 +6,18 @@ Every event in the game that has no sound of its own. The user picks and makes t
 
 **The palette (user, 2026-12-24):** square wave and noise only, the same restriction as the soundtrack. The aim is hardware nostalgia: the onboard sound of an early-80s computer, **not** the NES and not layered console voices. The candidates read that as three square voices at 50% width, one noise channel at three fixed rates, stepped volume, nothing below 110 Hz, and no filters, FM, wavetables, triangle, sine or samples.
 
-## A. Has a placeholder (43): only the file is missing
+**Rule (user, 2026-12-24): an enemy's windup is the player's windup for the same kind of attack, altered.** Never a sound of its own. A new player windup brings its enemy version with it.
+
+What the first review taught: no little tunes or rising arpeggios (none of 12 survived); a single unchanging beep or bare noise is too generic; dark, tense and minor work; a sound that repeats or overlaps in play (fire, thunder, crushers) must stay short and quiet.
+
+## A. Has a placeholder (37 left of 43): only the file is missing
 
 **Hoardmaw (Green Dungeon Boss)**
 - [ ] `boss_roar` — it wakes
 - [ ] `boss_slam` — jaw slam (4 moments share it)
 - [ ] `boss_breath` — breath attack
 - [ ] `boss_hit` — it takes damage
-- [ ] `armor_break` — its shell gives way
+- [x] `armor_break` — its shell gives way
 - [ ] `scale_ricochet` — a shot glances off the shell
 
 **Storm Eye (Yellow zone boss)**
@@ -24,12 +28,13 @@ Every event in the game that has no sound of its own. The user picks and makes t
 - [ ] `storm_eye_catch` — it catches the player and flings them
 
 **Dungeon and Vault**
-- [ ] `dungeon_key_pickup` — Simple Key
-- [ ] `dungeon_key_use` — Lock Block, and 5 other puzzle beats that borrow it (see D)
+- [x] `dungeon_key_pickup` — Simple Key and Skull Key
+- [x] `dungeon_key_use` — Lock Block, and 5 other puzzle beats that borrow it (see D)
 - [ ] `pyramid_fill` — one Slot named
 - [ ] `pyramid_solve` — all three named
 - [ ] `crusher_slam` — Crusher Lane lands
-- [ ] `vault_key_pickup` `vault_key_use` `vault_switch`
+- [x] `vault_switch`
+- [ ] `vault_key_pickup` `vault_key_use`
 - [ ] `vault_wall_break` — also the hut shed
 
 **Puzzles, maze and wayfinding**
@@ -42,7 +47,7 @@ Every event in the game that has no sound of its own. The user picks and makes t
 - [ ] `cage_slam` `cage_break` — captive's cage
 - [ ] `cavern_reveal` — hidden cavern opens
 - [ ] `cave_in` — red U room
-- [ ] `rock_explode` — boulder bursts
+- [x] `rock_explode` — boulder bursts
 - [ ] `barricade_lift`
 - [ ] `tidal_wave_crash` — Ocean
 - [ ] `zenith_gather` — Zenith room
@@ -54,18 +59,18 @@ Every event in the game that has no sound of its own. The user picks and makes t
 - [ ] `armor_splinter` — worn armor breaks
 - [ ] `divider_shatter` — a slot divider breaks on a Cursed Run
 - [ ] `jeweler_drink` — the Jeweler drinks
-- [ ] `shop_error` — can't afford it
+- [x] `shop_error` — can't afford it
 
 **Registered but never played (3):** `puzzle_fizzle`, `plank_place`, `sword_draw`. Bridge planks and blade draws are real moments (section C); `puzzle_fizzle` has no obvious one left.
 
-## B. Played by the code, but no sound behind the name (6)
+## B. Played by the code, but no sound behind the name (2 left of 6)
 
-- [ ] `craft` — 13 calls: Fireplace, Press, Alchemy, Forge, Wizard (#619)
+- [x] `craft` — 13 calls: Fireplace, Press, Alchemy, Forge, Wizard (#619)
 - [ ] `pickup` — 9 calls: Alchemy, camp, Fountain, Pearl, crafting menu, Fairy (#619)
-- [ ] `hit` — 5 calls: maze walls and traps (#619)
-- [ ] `water_zap` — 2 calls: current through water (#619)
+- [x] `hit` — 5 calls: maze walls and traps (#619)
+- [x] `water_zap` — 2 calls: current through water (#619)
 - [ ] `thunder` — 1 call: after lightning (#619)
-- [ ] `craft_cycle` — cycling a crafting slot; its file `sfx-craft-cycle.mp3` doesn't exist (#620)
+- [x] `craft_cycle` — cycling a crafting slot; its file `sfx-craft-cycle.mp3` doesn't exist (#620)
 
 ## C. Candidates: silent, with no placeholder
 
@@ -210,7 +215,12 @@ Works today. Replace when a better one turns up.
 
 ## F. Made, but not heard in the game
 
-- [ ] 74 candidates, two takes each for 37 events in sections A to C (`tools/sfx-editor/templates/candidates/`, 2026-12-24). Second batch (takes c and d), made to the palette above; the first (a and b) was dropped for using other voices. Starting points for iteration; none is in the game. To judge them by ear: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs`, then open `tools/sfx-editor/renders/review.html`
+- [ ] SFX candidates (`tools/sfx-editor/templates/candidates/`). To judge them by ear: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`. Takes c and d were reviewed 2026-12-24: 18 approved, 18 kept for edits, 33 declined and deleted, 6 not judged. Takes e, f and g are the rework, not yet judged
+- [ ] Approved, waiting for a call in the game:
+  - `drink-c` healing · `drink-d` power-ups and buffs
+  - `gun_shot-c` the lash of a magical whip, with an impact per element layered on it · `gun_shot-d` guns that fire several bullets
+  - `bomb_blast-c` · `dialogue_open-d` · `dialogue_advance-d` · `menu_choose-d`
+- [ ] Kept for another use: `heal-d` achievement and success · `hit-d` a different kind of hit · `water_zap-c`, `pyramid_fill-c` and `pyramid_solve-d` no home yet
 - [ ] `bomb_explode` — an SFX editor template (`tools/sfx-editor/templates/`), never rendered into the game. Made for the ★ bomb line in section C
 - [ ] Four enemy Motifs: rat, frog, bumper, skeleton. The files are in the game, but enemy music was switched off on 2026-11-16 (`MOTIFS_ENABLED` in `EnemyMotifSystem.js`). Nothing to make; only whether 1.0 wants them
 
