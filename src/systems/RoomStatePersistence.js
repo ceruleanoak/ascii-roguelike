@@ -68,17 +68,23 @@ export function getSavedExploreRoomState(inv) {
  * So the south exit captures inside the warp's callback, as the player leaves.
  */
 export function captureExploreRoomForRest(game) {
+  // A death inside an interior leaves with the surface still frozen: its real
+  // enemies are in the freezeSurfaceRoom stash and the live list is empty
+  // (#466). The snapshot takes over the stash, so the restored room must not
+  // carry one: a later interior exit would thaw it over the live list.
+  const enemies = game.currentRoom._frozenEnemies ?? game.currentRoom.enemies; // layer-guard-ok: surface contract
+  game.currentRoom._frozenEnemies = null;
   saveExploreRoomState(
     game.inventorySystem,
     game.currentRoom,
     game.items,
     game.ingredients,
     game.placedTraps,
-    game.currentRoom.enemies, // layer-guard-ok: surface contract
+    enemies,
     game.currentRoom.backgroundObjects, // layer-guard-ok: surface contract
     game.captives
   );
-  game.savedExploreEnemies = [...game.currentRoom.enemies]; // layer-guard-ok: surface contract
+  game.savedExploreEnemies = [...enemies];
   game.savedExploreBackgroundObjects = [...game.backgroundObjects]; // layer-guard-ok: surface contract
   game.savedExploreCaptives = [...game.captives];
 }
