@@ -6,11 +6,17 @@ Every event in the game that has no sound of its own. The user picks and makes t
 
 **The palette (user, 2026-12-24):** square wave and noise only, the same restriction as the soundtrack. The aim is hardware nostalgia: the onboard sound of an early-80s computer, **not** the NES and not layered console voices. The candidates read that as three square voices at 50% width, one noise channel at three fixed rates, stepped volume, nothing below 110 Hz, and no FM, wavetables, triangle, sine or samples. **A low-pass on noise is allowed** (the user asked for it on fire and on thunder's tail, 2026-12-24), but not so much that an impact goes dull.
 
-**Rule (user, 2026-12-24): an enemy's windup is the player's windup for the same kind of attack, altered.** Never a sound of its own. A new player windup brings its enemy version with it.
+**Rule (user, 2026-12-24, after playing with it): an enemy's windup is a sharp intake**, anticipation and not power charging. It replaces the earlier rule, the player's windup altered, which was annoying in play and didn't match.
+
+**Rule (user, 2026-12-24): every approved version goes in the game.** Several approvals of one sound are its takes, played in turn, not a choice between them.
+
+**Rule (user, 2026-12-24): an enemy's hit pairs with its death.** `node tools/sfx-editor/pair-hits.mjs` cuts the hits out of each death; an enemy given a `death_…` sound plays the matching `hit_…` (`hitSound.js`).
+
+**Electricity in water is noise**, a sizzle. Alternating square tones sound like a telephone.
 
 What the first review taught: no little tunes or rising arpeggios (none of 12 survived); a single unchanging beep or bare noise is too generic; dark, tense and minor work; a sound that repeats or overlaps in play (fire, thunder, crushers) must stay short and quiet.
 
-## A. Has a placeholder (31 left of 43): only the file is missing
+## A. Has a placeholder (29 left of 43): only the file is missing
 
 **Hoardmaw (Green Dungeon Boss)**
 - [ ] `boss_roar` — it wakes
@@ -44,7 +50,7 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 - [ ] `chi_buzz` — loop; the main hint for the χ-blade secret (#478)
 
 **World**
-- [ ] `cage_slam` `cage_break` — captive's cage
+- [x] `cage_slam` `cage_break` — captive's cage
 - [ ] `cavern_reveal` — hidden cavern opens
 - [ ] `cave_in` — red U room
 - [x] `rock_explode` — boulder bursts
@@ -63,13 +69,13 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 
 **Registered but never played (3):** `puzzle_fizzle`, `plank_place`, `sword_draw`. Bridge planks and blade draws are real moments (section C); `puzzle_fizzle` has no obvious one left.
 
-## B. Played by the code, but no sound behind the name (1 left of 6)
+## B. Played by the code, but no sound behind the name (0 left of 6)
 
 - [x] `craft` — 13 calls: Fireplace, Press, Alchemy, Forge, Wizard (#619)
 - [x] `pickup` — 9 calls: Alchemy, camp, Fountain, Pearl, crafting menu, Fairy (#619)
 - [x] `hit` — 5 calls: maze walls and traps (#619)
 - [x] `water_zap` — 2 calls: current through water (#619)
-- [ ] `thunder` — 1 call: after lightning (#619)
+- [x] `thunder` — 1 call: a lightning strike lands (#619)
 - [x] `craft_cycle` — cycling a crafting slot; its file `sfx-craft-cycle.mp3` doesn't exist (#620)
 
 ## C. Candidates: silent, with no placeholder
@@ -128,7 +134,7 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 - [ ] Sinkhole opens; diving into deep water (`SinkholeSystem`, `DrownedWarrenSystem`)
 - [ ] Whirlpool and Current in the Aquifer (`AquiferSystem`)
 - [ ] Sunken Ship: glint reeled in, south way opens
-- [ ] Charon takes the toll
+- [x] Charon takes the toll, once per ingredient — `charon_toll`
 
 **Fire, water and weather**
 - [x] ★ Something catches fire (`FireSystem`) — `catch_fire`
@@ -150,14 +156,16 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 - [ ] Death sounds (`sfx.death` in `enemies.js`): 40 of 63 have one. The other 23 are in review, each explained in `tools/sfx-editor/enemy-deaths.mjs` (what the enemy does, what is uncertain about it, why each candidate sounds as it does)
 - [x] An enemy gets away — `enemy_escape`
 - [x] ★ Melee windup and charge — `enemy_windup`
-- [ ] Enemy bow and wand windups: the player's own, altered (the rule above)
+- [x] Enemies taking damage — `hit_…`, paired with their deaths. The enemies without a death sound keep the three general hits
+- [ ] Enemy bow and wand windups (silent)
 - [ ] Attack strike, for enemies without a weapon
 - [ ] Charge attack, and hitting the wall (`ChargeMechanic`)
 - [ ] Thief takes something (`ThiefMechanic`)
 - [ ] Sniper beam aiming and firing (`SniperMechanic`)
 - [ ] Phalanx forms
 - [ ] Mimic wakes
-- [ ] Tongue grapple; Sapling latch
+- [x] A tongue shoots out — `tongue`: Frog, Mire Toad, Mimic, Hoardmaw, the player as a frog
+- [ ] Sapling latch
 - [ ] Enemy drinks a potion, lays a trap
 - [ ] Reflect shield; armor breaks off
 - [ ] Bat flock takes off
@@ -186,6 +194,7 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 **People and companions**
 - [x] ★ Dialogue opens, advances — `dialogue_open`, `dialogue_advance`
 - [ ] Dialogue closes; perhaps a voice blip per speaker
+- [x] A freed Captive joins — `character_join`
 - [ ] Companion recruited; companion hurt or killed
 - [ ] Errand accepted and paid (`ErrandSystem`)
 - [ ] Witch: curse lands (`polymorph` covers the change), errand given, heart handed in (rework)
@@ -222,9 +231,9 @@ Works today. Replace when a better one turns up.
 
 ## F. Made, but not heard in the game
 
-- [ ] SFX candidates (`tools/sfx-editor/templates/candidates/`). To judge them by ear: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`. Three rounds are judged and the approved ones are in the game (2026-12-24). Not yet judged: the enemy deaths, `thunder-i` and `-j`, `fish_cast-h`
+- [ ] SFX candidates (`tools/sfx-editor/templates/candidates/`). To judge them by ear: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`. Three rounds are judged and the approved ones are in the game (2026-12-24). Not yet judged: the enemy deaths and `fish_cast-h`; and, already in the game to be heard there, `thunder-i` `-j`, `menu_open-g` `-h`, `enemy_windup-g` `-h` `-i`, `tongue`, `water_zap-e` `-f`, `cage_slam`, `cage_break`, `charon_toll` and the enemy hits
 - [ ] Of the user's own deaths, `death-0` and `death-16` are approved but have no enemy, and `death-3` is not judged
-- [ ] Kept for another use: `heal-d` achievement and success · `hit-d` a different kind of hit · `pyramid_solve-d` liked, but not for the pyramid
+- [ ] Kept for another use: `heal-d` achievement and success (now a Captive joining) · `hit-d` a different kind of hit · `pyramid_solve-d` liked, but not for the pyramid
 - [ ] Four enemy Motifs: rat, frog, bumper, skeleton. The files are in the game, but enemy music was switched off on 2026-11-16 (`MOTIFS_ENABLED` in `EnemyMotifSystem.js`). Nothing to make; only whether 1.0 wants them
 
 ## G. Sounds the 1.0 design will need

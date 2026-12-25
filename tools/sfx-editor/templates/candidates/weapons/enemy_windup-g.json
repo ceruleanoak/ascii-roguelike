@@ -1,0 +1,116 @@
+{
+  "name": "candidates/weapons/enemy_windup-g",
+  "totalDuration": 0.16,
+  "bpm": 120,
+  "snapMode": "none",
+  "notes": [
+    {
+      "id": "n1",
+      "time": 0,
+      "duration": 0.16,
+      "frequency": 587.33,
+      "volume": 1,
+      "muted": false
+    }
+  ],
+  "echo": {
+    "enabled": false,
+    "delay": 0.12,
+    "scale": 0.55,
+    "count": 4
+  },
+  "layers": [
+    {
+      "instrument": {
+        "type": "noise",
+        "duty": 0.5,
+        "noiseType": "lfsr",
+        "noiseFilterFreq": 0,
+        "masterGain": 0.6,
+        "filterFreq": 5000,
+        "filterQ": 0.7,
+        "crushBits": 0
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 0.133
+        },
+        {
+          "t": 0.18125,
+          "v": 0.133
+        },
+        {
+          "t": 0.1875,
+          "v": 0.2
+        },
+        {
+          "t": 0.36875,
+          "v": 0.2
+        },
+        {
+          "t": 0.375,
+          "v": 0.267
+        },
+        {
+          "t": 0.55625,
+          "v": 0.267
+        },
+        {
+          "t": 0.5625,
+          "v": 0.4
+        },
+        {
+          "t": 0.65,
+          "v": 0.4
+        },
+        {
+          "t": 0.65625,
+          "v": 0.533
+        },
+        {
+          "t": 0.74375,
+          "v": 0.533
+        },
+        {
+          "t": 0.75,
+          "v": 0.667
+        },
+        {
+          "t": 0.8375,
+          "v": 0.667
+        },
+        {
+          "t": 0.84375,
+          "v": 0.867
+        },
+        {
+          "t": 0.93125,
+          "v": 0.867
+        },
+        {
+          "t": 0.9375,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": 0
+        },
+        {
+          "t": 1,
+          "semitones": 0
+        }
+      ],
+      "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    }
+  ]
+}

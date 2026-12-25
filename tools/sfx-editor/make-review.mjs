@@ -15,6 +15,7 @@ import { dirname, join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ENEMIES, ZONE_SPAWN_TABLES } from '../../src/data/enemies.js';
 import { ENEMY_DEATHS } from './enemy-deaths.mjs';
+import { HIT_CUTS } from './pair-hits.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TEMPLATES = join(HERE, 'templates/candidates');
@@ -25,13 +26,15 @@ const INCOMING = join(HERE, 'renders/incoming');
 // Where each sound would play, shown beside its name.
 const PLAYS = {
   craft: 'Fireplace, Press, Alchemy, Forge, Wizard', pickup: 'Alchemy, camp, Fountain, Pearl, Fairy',
-  hit: 'Maze walls and traps', water_zap: 'Current through water', thunder: 'After lightning',
+  hit: 'Maze walls and traps', water_zap: 'Current through water', thunder: 'A lightning strike lands',
   craft_cycle: 'Cycling a crafting slot', player_hurt: 'The player takes damage',
   status_taken: 'Burn, poison, freeze, stun lands', heal: 'HP restored', drink: 'Drinking a potion (c heals, d buffs)',
   eat: 'Eating food', melee_charge: 'Heavy melee windup', armor_break: "Hoardmaw's shell gives way",
   gun_shot: 'A gun fires', bow_release: 'An arrow is loosed', bomb_blast: 'A bomb explodes',
   shore_wave: 'Ocean: a wave comes in', tidal_wave_crash: 'Red Ocean: the Tidal Wave hits the west wall',
-  enemy_windup: "The player's melee charge, altered", enemy_escape: 'An enemy gets away',
+  enemy_windup: 'An enemy draws breath before a melee blow', enemy_escape: 'An enemy gets away',
+  tongue: 'A tongue shoots out: Frog, Mire Toad, Mimic, Hoardmaw, the player as a frog', charon_toll: 'Charon takes one ingredient',
+  cage_slam: "A Captive's cage lands", cage_break: "A Captive's cage breaks",
   gun_single: 'A single-shot gun', whip_fire: 'Ruby Whip', whip_ice: 'Sapphire Whip', whip_lightning: 'Topaz Whip', whip_poison: 'Emerald Whip',
   exits_unlock: 'The room is cleared', catch_fire: 'Something catches fire', spell_cast: 'Any spell',
   fish_cast: 'The line is cast', fish_bite: 'A fish bites', shop_error: "Can't afford it",
@@ -43,11 +46,15 @@ const PLAYS = {
 };
 // The part of full volume a sound would play at in the game. Rendered files all
 // peak at the same level, so a quiet sound is quiet here, not in its template.
-const VOLUMES = { catch_fire: 0.35, enemy_escape: 0.35, shore_wave: 0.3, tidal_wave_crash: 0.9 };
+const VOLUMES = { catch_fire: 0.35, enemy_escape: 0.35, shore_wave: 0.3, tidal_wave_crash: 0.9, thunder: 0.7, water_zap: 0.4, enemy_windup: 0.5, charon_toll: 0.4, menu_open: 0.35, menu_move: 0.5, menu_choose: 0.5, menu_close: 0.5 };
 // The noise files made in the same session as the deaths.
 const WAVE_SOURCES = new Set(['death-26', 'death-27', 'death-28', 'death-29']);
+// The deaths made of two sounds (AudioSystem.loadGameplaySFX).
+const DEATH_FILES = { death_tortoise: ['death_2', 'death_25'], death_phalanx: ['death_12', 'death_21'] };
+// The volume an enemy's hit plays at (hitSound.js), under its death's.
+const HIT_VOLUME = 0.6;
 const GROUPS = ['waves', 'broken', 'player', 'weapons', 'world', 'interface', 'dungeon'];
-const TITLES = { enemies: 'Enemies without a death sound', deaths: 'Enemy deaths: pick the enemies each one suits', waves: 'Waves: your four, then iterations on them', broken: 'Broken names (section B)', player: 'Player', weapons: 'Weapons', world: 'World', interface: 'Interface', dungeon: 'Dungeon and Vault' };
+const TITLES = { hits: 'Enemy hits, each cut from the death it goes with', enemies: 'Enemies without a death sound', deaths: 'Enemy deaths: pick the enemies each one suits', waves: 'Waves: your four, then iterations on them', broken: 'Broken names (section B)', player: 'Player', weapons: 'Weapons', world: 'World', interface: 'Interface', dungeon: 'Dungeon and Vault' };
 
 const sounds = [];
 const add = (group, file, extra = {}) => addWav(group, basename(file, '.wav'), readFileSync(file), extra);
@@ -81,6 +88,10 @@ if (existsSync(INCOMING)) {
   const isWave = f => WAVE_SOURCES.has(basename(f, '.wav'));
   for (const f of files) if (!isWave(f)) add('deaths', join(INCOMING, f));
   for (const f of files) if (isWave(f)) add('waves', join(INCOMING, f));
+}
+for (const n of Object.keys(HIT_CUTS)) {
+  const whose = Object.values(ENEMIES).filter(e => (DEATH_FILES[e.sfx?.death] ?? [e.sfx?.death]).includes(`death_${n}`)).map(e => e.name);
+  for (const take of [1, 2]) addWav('hits', `hit-${n}-${take}`, readFileSync(join(AUDIO, `sfx-hit-${n}-${take}.wav`)), { plays: whose.join(', '), volume: HIT_VOLUME });
 }
 for (const group of GROUPS) {
   const dir = join(TEMPLATES, group);
