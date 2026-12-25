@@ -59,7 +59,7 @@ const DEATH_FILES = { death_phalanx: ['death_12', 'death_21'] };
 // The volume an enemy's hit plays at (hitSound.js), under its death's.
 const HIT_VOLUME = 0.6;
 const GROUPS = ['enemies', 'hits', 'waves', 'broken', 'player', 'weapons', 'world', 'interface', 'dungeon'];
-const TITLES = { hits: 'Enemy hits', enemies: 'Enemy deaths, remade', deaths: 'Enemy deaths: pick the enemies each one suits', waves: 'Waves: your four, then iterations on them', broken: 'Broken names (section B)', player: 'Player', weapons: 'Weapons', world: 'World', interface: 'Interface', dungeon: 'Dungeon and Vault' };
+const TITLES = { hits: 'Enemy hits', enemies: 'Enemy deaths', deaths: 'Enemy deaths: pick the enemies each one suits', waves: 'Waves: your four, then iterations on them', broken: 'Broken names (section B)', player: 'Player', weapons: 'Weapons', world: 'World', interface: 'Interface', dungeon: 'Dungeon and Vault' };
 
 const sounds = [];
 const add = (group, file, extra = {}) => addWav(group, basename(file, '.wav'), readFileSync(file), extra);

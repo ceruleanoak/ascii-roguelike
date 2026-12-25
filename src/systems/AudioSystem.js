@@ -1723,12 +1723,8 @@ export class AudioSystem {
       this.loadSFX(`death_${n}`, `${base}assets/audio/sfx-death-${n}.wav`);
     }
     this.loadSFX('death_phalanx', [`${base}assets/audio/sfx-death-12.wav`, `${base}assets/audio/sfx-death-21.wav`]);
-    for (const name of ['maze_rat', 'rockwarden', 'ice_golem', 'betrayed_traveler', 'fairy', 'skeleton', 'risen', 'gravejumper', 'necromancer', 'looter', 'voltaic_golem', 'storm_caller', 'mourner', 'barrow_tyrant', 'hag', 'mirror_imp', 'sniper', 'goblin_brute']) {
+    for (const name of ['maze_rat', 'rockwarden', 'ice_golem', 'betrayed_traveler', 'fairy', 'skeleton', 'risen', 'gravejumper', 'necromancer', 'looter', 'voltaic_golem', 'storm_caller', 'mourner', 'barrow_tyrant', 'hag', 'mirror_imp', 'sniper', 'goblin_brute', 'wizard', 'frozen_duelist', 'ice_wraith', 'steam_specter', 'sea_snake']) {
       this.loadSFX(`death_${name}`, `${base}assets/audio/sfx-death-${name.replaceAll('_', '-')}.wav`);
-    }
-    for (const name of ['wizard', 'frozen_duelist', 'ice_wraith', 'steam_specter', 'sea_snake']) {
-      const file = `${base}assets/audio/sfx-death-${name.replaceAll('_', '-')}`;
-      this.loadSFX(`death_${name}`, [`${file}-1.wav`, `${file}-2.wav`]);
     }
     for (const name of [4, 5, 6, 8, 9, 10, 11, 14, 15, 17, 18, 19, 21, 22, 23, 25, 'humanoid', 'maze_rat', 'rockwarden', 'ice_golem', 'risen', 'gravejumper', 'voltaic_golem', 'mourner', 'barrow_tyrant', 'mirror_imp', 'sea_snake']) {
       const file = `${base}assets/audio/sfx-hit-${String(name).replaceAll('_', '-')}`;
@@ -1741,7 +1737,7 @@ export class AudioSystem {
     // A corpse that shakes and then bursts: its death as the shake begins, then the burst.
     this.loadSFX('death_rattle', `${base}assets/audio/sfx-death-rattle.wav`);  // Rockwarden and Ice Golem, whose own sound is the burst
     this.loadSFX('death_burst', [`${base}assets/audio/sfx-death-burst-1.wav`, `${base}assets/audio/sfx-death-burst-2.wav`]);  // the ring of projectiles (DeathExplosion.js)
-    this.loadSFX('miniboss_fanfare', [`${base}assets/audio/sfx-miniboss-fanfare-1.wav`, `${base}assets/audio/sfx-miniboss-fanfare-2.wav`]);  // a miniboss room is cleared (ExitSystem)
+    this.loadSFX('miniboss_fanfare', [`${base}assets/audio/sfx-miniboss-fanfare-1.wav`, `${base}assets/audio/sfx-miniboss-fanfare-2.wav`, `${base}assets/audio/sfx-miniboss-fanfare-3.wav`]);  // a miniboss room is cleared (ExitSystem)
     // Enemies: a melee windup or charge begins (windupSound.js); a tongue shoots out.
     this.loadSFX('enemy_windup', [`${base}assets/audio/sfx-enemy-windup-1.wav`, `${base}assets/audio/sfx-enemy-windup-2.wav`, `${base}assets/audio/sfx-enemy-windup-3.wav`]);
     this.loadSFX('tongue', [`${base}assets/audio/sfx-tongue-1.wav`, `${base}assets/audio/sfx-tongue-2.wav`]);  // an enemy's, or the player's as a frog
@@ -1751,7 +1747,7 @@ export class AudioSystem {
     this.loadSFX('character_join', `${base}assets/audio/sfx-character-join.wav`);  // a freed Captive joins (CaptiveSystem)
     this.loadSFX('bomb_blast', `${base}assets/audio/sfx-bomb-blast.wav`);
     this.loadSFX('exits_unlock', [`${base}assets/audio/sfx-exits-unlock-1.wav`, `${base}assets/audio/sfx-exits-unlock-2.wav`, `${base}assets/audio/sfx-exits-unlock-3.wav`]);
-    this.loadSFX('fish_cast', `${base}assets/audio/sfx-fish-cast.wav`);
+    this.loadSFX('fish_cast', [`${base}assets/audio/sfx-fish-cast-1.wav`, `${base}assets/audio/sfx-fish-cast-2.wav`, `${base}assets/audio/sfx-fish-cast-3.wav`]);
     this.loadSFX('fish_bite', `${base}assets/audio/sfx-fish-bite.wav`);
     this.loadSFX('spell_cast', [`${base}assets/audio/sfx-spell-cast-1.wav`, `${base}assets/audio/sfx-spell-cast-2.wav`]);
     // Consumables (ConsumableTriggerSystem): food, a healing drink, a buff.

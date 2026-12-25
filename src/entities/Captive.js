@@ -12,7 +12,7 @@ const CAGE_FALL_GRAVITY = 800; // px/s²
 // The miniboss's death is heard, then the fanfare, then the cage: how long
 // after the room is cleared the last two begin, in seconds.
 export const FANFARE_DELAY = 0.5;
-const CAGE_DROP_DELAY = 1.1;
+const CAGE_DROP_DELAY = 1.4;
 
 // Pacing inside the cage: still for a beat after the slam, then one step at a
 // time, leaning toward the player.
