@@ -1737,7 +1737,7 @@ export class AudioSystem {
     // A corpse that shakes and then bursts: its death as the shake begins, then the burst.
     this.loadSFX('death_rattle', `${base}assets/audio/sfx-death-rattle.wav`);  // Rockwarden and Ice Golem, whose own sound is the burst
     this.loadSFX('death_burst', [`${base}assets/audio/sfx-death-burst-1.wav`, `${base}assets/audio/sfx-death-burst-2.wav`]);  // the ring of projectiles (DeathExplosion.js)
-    this.loadSFX('miniboss_fanfare', [`${base}assets/audio/sfx-miniboss-fanfare-1.wav`, `${base}assets/audio/sfx-miniboss-fanfare-2.wav`, `${base}assets/audio/sfx-miniboss-fanfare-3.wav`]);  // a miniboss room is cleared (ExitSystem)
+    this.loadSFX('miniboss_fanfare', [`${base}assets/audio/sfx-miniboss-fanfare-1.wav`, `${base}assets/audio/sfx-miniboss-fanfare-2.wav`]);  // a miniboss room is cleared (ExitSystem)
     // Enemies: a melee windup or charge begins (windupSound.js); a tongue shoots out.
     this.loadSFX('enemy_windup', [`${base}assets/audio/sfx-enemy-windup-1.wav`, `${base}assets/audio/sfx-enemy-windup-2.wav`, `${base}assets/audio/sfx-enemy-windup-3.wav`]);
     this.loadSFX('tongue', [`${base}assets/audio/sfx-tongue-1.wav`, `${base}assets/audio/sfx-tongue-2.wav`]);  // an enemy's, or the player's as a frog
