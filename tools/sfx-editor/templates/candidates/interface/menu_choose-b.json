@@ -1,0 +1,71 @@
+{
+  "name": "candidates/interface/menu_choose-b",
+  "totalDuration": 0.24,
+  "bpm": 120,
+  "snapMode": "none",
+  "layers": [
+    {
+      "instrument": {
+        "masterGain": 0.7,
+        "type": "fm",
+        "duty": 0.5,
+        "noiseType": "white",
+        "noiseFilterFreq": 2000,
+        "fm": {
+          "ratio": 2,
+          "index": 1.5,
+          "carrier": "sine",
+          "modWave": "sine"
+        }
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 1
+        },
+        {
+          "t": 0.1667,
+          "v": 0.5
+        },
+        {
+          "t": 0.9167,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": 0
+        },
+        {
+          "t": 1,
+          "semitones": 0
+        }
+      ],
+      "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    }
+  ],
+  "notes": [
+    {
+      "id": "n1",
+      "time": 0,
+      "duration": 0.24,
+      "frequency": 1046.5,
+      "volume": 0.85,
+      "muted": false
+    }
+  ],
+  "echo": {
+    "enabled": false,
+    "delay": 0.12,
+    "scale": 0.55,
+    "count": 4
+  }
+}

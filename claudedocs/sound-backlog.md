@@ -208,6 +208,7 @@ Works today. Replace when a better one turns up.
 
 ## F. Made, but not heard in the game
 
+- [ ] 74 candidates, two takes each for 37 events in sections A to C (`tools/sfx-editor/templates/candidates/`, 2026-12-24). Starting points for iteration; none is in the game. To judge them by ear: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs`, then open `tools/sfx-editor/renders/review.html`
 - [ ] `bomb_explode` — an SFX editor template (`tools/sfx-editor/templates/`), never rendered into the game. Made for the ★ bomb line in section C
 - [ ] Four enemy Motifs: rat, frog, bumper, skeleton. The files are in the game, but enemy music was switched off on 2026-11-16 (`MOTIFS_ENABLED` in `EnemyMotifSystem.js`). Nothing to make; only whether 1.0 wants them
 

@@ -1,0 +1,107 @@
+#!/usr/bin/env node
+// Builds renders/review.html: one self-contained page for judging the rendered
+// candidates by ear. Run after rendering templates/candidates/:
+//   node tools/sfx-editor/make-review.mjs
+// Verdicts are kept in the browser, keyed by the sound's content, so a sound
+// that changes comes back unjudged and an unchanged one keeps its verdict.
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { dirname, join, basename } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const TEMPLATES = join(HERE, 'templates/candidates');
+const RENDERS = join(HERE, 'renders/candidates');
+
+// Where each sound would play, shown beside its name.
+const PLAYS = {
+  craft: 'Fireplace, Press, Alchemy, Forge, Wizard', pickup: 'Alchemy, camp, Fountain, Pearl, Fairy',
+  hit: 'Maze walls and traps', water_zap: 'Current through water', thunder: 'After lightning',
+  craft_cycle: 'Cycling a crafting slot', player_hurt: 'The player takes damage',
+  status_taken: 'Burn, poison, freeze, stun lands', heal: 'HP restored', drink: 'Drinking a potion',
+  eat: 'Eating food', melee_charge: 'Heavy melee windup', armor_break: "Hoardmaw's shell gives way",
+  gun_shot: 'A gun fires', bow_release: 'An arrow is loosed', bomb_blast: 'A bomb explodes',
+  bomb_explode: 'A bomb explodes (your own template)', enemy_windup: 'An enemy is about to attack',
+  exits_unlock: 'The room is cleared', catch_fire: 'Something catches fire', spell_cast: 'Any spell',
+  fish_cast: 'The line hits the water', fish_bite: 'A fish bites', shop_error: "Can't afford it",
+  rock_explode: 'A boulder bursts', dialogue_open: 'Dialogue opens', dialogue_advance: 'Next line',
+  menu_open: 'A menu opens', menu_close: 'A menu closes', menu_move: 'The cursor moves',
+  menu_choose: 'A choice is made', dungeon_key_pickup: 'Simple Key taken',
+  dungeon_key_use: 'Lock Block opens', pyramid_fill: 'One Slot named', pyramid_solve: 'All three named',
+  crusher_slam: 'Crusher Lane lands', vault_switch: 'Vault switch', vault_wall_break: 'Vault wall breaks',
+};
+const GROUPS = ['broken', 'player', 'weapons', 'world', 'interface', 'dungeon'];
+const TITLES = { broken: 'Broken names (section B)', player: 'Player', weapons: 'Weapons', world: 'World', interface: 'Interface', dungeon: 'Dungeon and Vault' };
+
+const sounds = [];
+const add = (group, file) => {
+  const wav = readFileSync(file);
+  const name = basename(file, '.wav');
+  const event = name.replace(/-[a-z]\d*$/, '');
+  sounds.push({ group, name, event, plays: PLAYS[event] || '', id: name + ':' + createHash('sha1').update(wav).digest('hex').slice(0, 10), wav: wav.toString('base64') });
+};
+for (const group of GROUPS) {
+  const dir = join(TEMPLATES, group);
+  if (!existsSync(dir)) continue;
+  for (const f of readdirSync(dir).filter(f => f.endsWith('.json')).sort()) {
+    const wav = join(RENDERS, f.replace(/json$/, 'wav'));
+    if (existsSync(wav)) add(group, wav); else console.warn('not rendered: ' + group + '/' + f);
+  }
+  if (group === 'weapons' && existsSync(join(RENDERS, 'bomb_explode.wav'))) add(group, join(RENDERS, 'bomb_explode.wav'));
+}
+
+const html = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sound review</title>
+<style>
+:root{color-scheme:dark;--bg:#111;--fg:#ddd;--dim:#8a8a8a;--line:#2a2a2a;--ok:#6c6;--edit:#dc5;--no:#e66}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 ui-monospace,Menlo,monospace}
+header{position:sticky;top:0;z-index:1;background:#181818;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+main{max-width:1060px;margin:0 auto;padding:0 16px 60px}h2{font-size:14px;color:var(--dim);margin:26px 0 6px;font-weight:normal}
+.row{display:grid;grid-template-columns:44px minmax(180px,1fr) auto minmax(180px,1fr);gap:12px;align-items:center;padding:6px 8px;border-left:4px solid transparent;border-bottom:1px solid var(--line)}
+.row.cur{background:#1f2430}.row[data-v=approve]{border-left-color:var(--ok)}.row[data-v=edit]{border-left-color:var(--edit)}.row[data-v=decline]{border-left-color:var(--no)}
+.row small{display:block;color:var(--dim)}button,input,select{font:inherit;color:inherit;background:#222;border:1px solid #3a3a3a;border-radius:4px;padding:5px 10px}
+button{cursor:pointer}button:hover{background:#2c2c2c}button:focus-visible,input:focus-visible{outline:2px solid #7af}
+.on[data-k=approve]{background:var(--ok);color:#000}.on[data-k=edit]{background:var(--edit);color:#000}.on[data-k=decline]{background:var(--no);color:#000}
+.row input{width:100%}#keys{color:var(--dim);font-size:12px;flex-basis:100%}#count{min-width:27ch}input[type=range]{padding:0}
+@media(max-width:760px){.row{grid-template-columns:44px 1fr}.row>:nth-child(n+3){grid-column:1/-1}}
+</style></head><body>
+<header><b>Sound review</b><span id="count" aria-live="polite"></span>
+<label>Show <select id="show"><option value="all">all</option><option value="none">not judged</option><option value="approve">approved</option><option value="edit">keep for edits</option><option value="decline">declined</option></select></label>
+<label>Volume <input id="vol" type="range" min="0" max="1" step=".05" value=".5"></label>
+<button id="copy">Copy results</button><button id="save">Save results file</button><span id="msg" aria-live="polite"></span>
+<span id="keys">↑ ↓ move and play · Space play again · 1 approve · 2 keep for edits · 3 decline · N note (Enter to leave it)</span></header>
+<main id="list"></main>
+<script>
+const SOUNDS=${JSON.stringify(sounds)},TITLES=${JSON.stringify(TITLES)};
+const LABEL={approve:'Approve',edit:'Keep for edits',decline:'Decline'},KEY='sfx-review';
+let state={};try{state=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+let cur=0,audio=null;const $=id=>document.getElementById(id),rows=[];
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{$('msg').textContent='This browser is not keeping your choices: save the results file before closing.'}};
+const get=s=>state[s.id]||(state[s.id]={v:'',note:''});
+function play(i){if(audio)audio.pause();audio=new Audio('data:audio/wav;base64,'+SOUNDS[i].wav);audio.volume=+$('vol').value;audio.play().catch(()=>{})}
+function select(i,sound){if(rows[cur])rows[cur].classList.remove('cur');cur=i;rows[i].classList.add('cur');rows[i].scrollIntoView({block:'center'});if(sound)play(i)}
+function visible(i){return !rows[i].hidden}
+function step(d){for(let i=cur+d;i>=0&&i<SOUNDS.length;i+=d)if(visible(i))return select(i,true)}
+function judge(i,v){const st=get(SOUNDS[i]);st.v=st.v===v?'':v;keep();paint(i);count()}
+function paint(i){const v=get(SOUNDS[i]).v;rows[i].dataset.v=v;rows[i].querySelectorAll('[data-k]').forEach(b=>{b.classList.toggle('on',b.dataset.k===v);b.setAttribute('aria-pressed',b.dataset.k===v)})}
+function count(){const n={approve:0,edit:0,decline:0};let left=0;SOUNDS.forEach(s=>{const v=get(s).v;v?n[v]++:left++});$('count').textContent=left+' left · '+n.approve+' approved · '+n.edit+' edits · '+n.decline+' declined'}
+function filter(){const f=$('show').value;SOUNDS.forEach((s,i)=>{const v=get(s).v;rows[i].hidden=!(f==='all'||(f==='none'?!v:v===f));rows[i].style.display=rows[i].hidden?'none':''});
+document.querySelectorAll('h2').forEach(h=>h.hidden=!SOUNDS.some((s,i)=>s.group===h.dataset.g&&visible(i)))}
+function results(){const out=['# Sound review results'];for(const v of ['approve','edit','decline','']){const l=SOUNDS.filter(s=>get(s).v===v&&(v||get(s).note));if(!l.length)continue;out.push('','## '+(LABEL[v]||'Not judged, with a note'));l.forEach(s=>out.push('- '+s.name+(get(s).note?': '+get(s).note:'')))}
+const left=SOUNDS.filter(s=>!get(s).v).length;out.push('',left+' not judged');return out.join('\\n')+'\\n'}
+let g='';SOUNDS.forEach((s,i)=>{if(s.group!==g){g=s.group;const h=document.createElement('h2');h.textContent=TITLES[g];h.dataset.g=g;$('list').append(h)}
+const r=document.createElement('div');r.className='row';r.innerHTML='<button aria-label="Play '+s.name+'">▶</button><div>'+s.name+'<small></small></div><div>'+Object.keys(LABEL).map(k=>'<button data-k="'+k+'">'+LABEL[k]+'</button>').join(' ')+'</div><input placeholder="Notes" aria-label="Notes for '+s.name+'">';
+r.querySelector('small').textContent=s.plays;const inp=r.querySelector('input');inp.value=get(s).note;inp.oninput=()=>{get(s).note=inp.value;keep()};inp.onfocus=()=>{if(cur!==i)select(i)};
+inp.onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape')inp.blur();e.stopPropagation()};
+r.firstChild.onclick=e=>{select(i,true);e.currentTarget.blur()};r.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{select(i);judge(i,b.dataset.k);b.blur()});rows.push(r);$('list').append(r);paint(i)});
+$('show').onchange=e=>{filter();e.target.blur()};
+$('copy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(results())}catch{const t=document.createElement('textarea');t.value=results();document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}$('msg').textContent=ok?'Copied. Paste it to Claude.':'Copy failed: use the results file.'};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([results()],{type:'text/markdown'}));a.download='sound-review-results.md';a.click();$('msg').textContent='Saved to your downloads.'};
+document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|SELECT|BUTTON)$/.test(e.target.tagName))return;const k=e.key;
+if(k==='ArrowDown')step(1);else if(k==='ArrowUp')step(-1);else if(k===' ')play(cur);else if('123'.includes(k))judge(cur,Object.keys(LABEL)[k-1]);else if(k==='n'||k==='N')rows[cur].querySelector('input').focus();else return;e.preventDefault()});
+count();select(0);
+</script></body></html>
+`;
+const out = join(HERE, 'renders/review.html');
+writeFileSync(out, html);
+console.log(`${sounds.length} sounds -> ${out}`);

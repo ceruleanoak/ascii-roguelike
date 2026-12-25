@@ -1,0 +1,79 @@
+{
+  "name": "candidates/dungeon/dungeon_key_pickup-b",
+  "totalDuration": 0.6,
+  "bpm": 120,
+  "snapMode": "none",
+  "layers": [
+    {
+      "instrument": {
+        "masterGain": 0.65,
+        "type": "fm",
+        "duty": 0.5,
+        "noiseType": "white",
+        "noiseFilterFreq": 2000,
+        "fm": {
+          "ratio": 3.5,
+          "index": 3,
+          "carrier": "sine",
+          "modWave": "sine"
+        }
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 1
+        },
+        {
+          "t": 0.0833,
+          "v": 0.4
+        },
+        {
+          "t": 0.6667,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": 0
+        },
+        {
+          "t": 1,
+          "semitones": 0
+        }
+      ],
+      "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    }
+  ],
+  "notes": [
+    {
+      "id": "n1",
+      "time": 0,
+      "duration": 0.12,
+      "frequency": 987.77,
+      "volume": 0.8,
+      "muted": false
+    },
+    {
+      "id": "n2",
+      "time": 0.1,
+      "duration": 0.5,
+      "frequency": 1479.98,
+      "volume": 0.9,
+      "muted": false
+    }
+  ],
+  "echo": {
+    "enabled": true,
+    "delay": 0.1,
+    "scale": 0.35,
+    "count": 2
+  }
+}

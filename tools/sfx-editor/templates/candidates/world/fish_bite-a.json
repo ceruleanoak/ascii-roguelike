@@ -1,0 +1,126 @@
+{
+  "name": "candidates/world/fish_bite-a",
+  "totalDuration": 0.34,
+  "bpm": 120,
+  "snapMode": "none",
+  "layers": [
+    {
+      "instrument": {
+        "masterGain": 0.5,
+        "type": "square",
+        "duty": 0.5,
+        "noiseType": "white",
+        "noiseFilterFreq": 2000
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 1
+        },
+        {
+          "t": 0.1176,
+          "v": 0.7
+        },
+        {
+          "t": 0.2647,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": -4
+        },
+        {
+          "t": 0.1176,
+          "semitones": 0
+        },
+        {
+          "t": 1,
+          "semitones": 0
+        }
+      ],
+      "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    },
+    {
+      "instrument": {
+        "masterGain": 0.7,
+        "type": "sine",
+        "duty": 0.5,
+        "noiseType": "white",
+        "noiseFilterFreq": 2000
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 1
+        },
+        {
+          "t": 0.2353,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": 0
+        },
+        {
+          "t": 0.2353,
+          "semitones": -14
+        },
+        {
+          "t": 1,
+          "semitones": -14
+        }
+      ],
+      "octave": -1,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    }
+  ],
+  "notes": [
+    {
+      "id": "n1",
+      "time": 0,
+      "duration": 0.08,
+      "frequency": 987.77,
+      "volume": 0.85,
+      "muted": false
+    },
+    {
+      "id": "n2",
+      "time": 0.1,
+      "duration": 0.08,
+      "frequency": 987.77,
+      "volume": 0.85,
+      "muted": false
+    },
+    {
+      "id": "n3",
+      "time": 0.2,
+      "duration": 0.12,
+      "frequency": 1318.51,
+      "volume": 0.95,
+      "muted": false
+    }
+  ],
+  "echo": {
+    "enabled": false,
+    "delay": 0.12,
+    "scale": 0.55,
+    "count": 4
+  }
+}

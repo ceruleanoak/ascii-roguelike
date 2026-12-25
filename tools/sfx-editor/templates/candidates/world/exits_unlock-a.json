@@ -1,0 +1,122 @@
+{
+  "name": "candidates/world/exits_unlock-a",
+  "totalDuration": 0.75,
+  "bpm": 120,
+  "snapMode": "none",
+  "layers": [
+    {
+      "instrument": {
+        "masterGain": 0.8,
+        "type": "noise",
+        "duty": 0.5,
+        "noiseType": "pink",
+        "noiseFilterFreq": 1500
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 1
+        },
+        {
+          "t": 0.04,
+          "v": 0.4
+        },
+        {
+          "t": 0.1067,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": 0
+        },
+        {
+          "t": 1,
+          "semitones": 0
+        }
+      ],
+      "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    },
+    {
+      "instrument": {
+        "masterGain": 0.75,
+        "type": "triangle",
+        "duty": 0.5,
+        "noiseType": "white",
+        "noiseFilterFreq": 2000
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 1
+        },
+        {
+          "t": 0.1333,
+          "v": 0.6
+        },
+        {
+          "t": 0.5333,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": 0
+        },
+        {
+          "t": 1,
+          "semitones": 0
+        }
+      ],
+      "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    }
+  ],
+  "notes": [
+    {
+      "id": "n1",
+      "time": 0,
+      "duration": 0.09,
+      "frequency": 196.0,
+      "volume": 0.9,
+      "muted": false
+    },
+    {
+      "id": "n2",
+      "time": 0.12,
+      "duration": 0.2,
+      "frequency": 587.33,
+      "volume": 0.7,
+      "muted": false
+    },
+    {
+      "id": "n3",
+      "time": 0.26,
+      "duration": 0.45,
+      "frequency": 783.99,
+      "volume": 0.85,
+      "muted": false
+    }
+  ],
+  "echo": {
+    "enabled": true,
+    "delay": 0.14,
+    "scale": 0.3,
+    "count": 2
+  }
+}

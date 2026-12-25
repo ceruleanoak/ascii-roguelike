@@ -1,0 +1,67 @@
+{
+  "name": "candidates/weapons/enemy_windup-a",
+  "totalDuration": 0.34,
+  "bpm": 120,
+  "snapMode": "none",
+  "layers": [
+    {
+      "instrument": {
+        "masterGain": 0.7,
+        "type": "sawtooth",
+        "duty": 0.5,
+        "noiseType": "white",
+        "noiseFilterFreq": 2000,
+        "filterFreq": 1300,
+        "filterQ": 5
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 0.2
+        },
+        {
+          "t": 0.8235,
+          "v": 1
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": -5
+        },
+        {
+          "t": 0.8824,
+          "semitones": 7
+        },
+        {
+          "t": 1,
+          "semitones": 7
+        }
+      ],
+      "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    }
+  ],
+  "notes": [
+    {
+      "id": "n1",
+      "time": 0,
+      "duration": 0.34,
+      "frequency": 130,
+      "volume": 0.9,
+      "muted": false
+    }
+  ],
+  "echo": {
+    "enabled": false,
+    "delay": 0.12,
+    "scale": 0.55,
+    "count": 4
+  }
+}

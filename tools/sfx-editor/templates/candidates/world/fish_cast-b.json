@@ -1,0 +1,131 @@
+{
+  "name": "candidates/world/fish_cast-b",
+  "totalDuration": 0.4,
+  "bpm": 120,
+  "snapMode": "none",
+  "layers": [
+    {
+      "instrument": {
+        "masterGain": 0.9,
+        "type": "sine",
+        "duty": 0.5,
+        "noiseType": "white",
+        "noiseFilterFreq": 2000
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 1
+        },
+        {
+          "t": 0.075,
+          "v": 0.8
+        },
+        {
+          "t": 0.3,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": 10
+        },
+        {
+          "t": 0.1,
+          "semitones": -5
+        },
+        {
+          "t": 0.3,
+          "semitones": 9
+        },
+        {
+          "t": 1,
+          "semitones": 9
+        }
+      ],
+      "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    },
+    {
+      "instrument": {
+        "masterGain": 0.35,
+        "type": "noise",
+        "duty": 0.5,
+        "noiseType": "white",
+        "noiseFilterFreq": 2000,
+        "filterFreq": 2500
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 1
+        },
+        {
+          "t": 0.05,
+          "v": 0.3
+        },
+        {
+          "t": 0.35,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": 0
+        },
+        {
+          "t": 1,
+          "semitones": 0
+        }
+      ],
+      "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    }
+  ],
+  "notes": [
+    {
+      "id": "n1",
+      "time": 0,
+      "duration": 0.16,
+      "frequency": 260,
+      "volume": 0.95,
+      "muted": false
+    },
+    {
+      "id": "n2",
+      "time": 0.17,
+      "duration": 0.12,
+      "frequency": 390,
+      "volume": 0.45,
+      "muted": false
+    },
+    {
+      "id": "n3",
+      "time": 0.28,
+      "duration": 0.1,
+      "frequency": 480,
+      "volume": 0.25,
+      "muted": false
+    }
+  ],
+  "echo": {
+    "enabled": false,
+    "delay": 0.12,
+    "scale": 0.55,
+    "count": 4
+  }
+}

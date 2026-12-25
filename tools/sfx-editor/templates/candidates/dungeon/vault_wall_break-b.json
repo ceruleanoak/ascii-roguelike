@@ -1,0 +1,114 @@
+{
+  "name": "candidates/dungeon/vault_wall_break-b",
+  "totalDuration": 0.7,
+  "bpm": 120,
+  "snapMode": "none",
+  "layers": [
+    {
+      "instrument": {
+        "masterGain": 0.75,
+        "type": "noise",
+        "duty": 0.5,
+        "noiseType": "lfsr",
+        "noiseFilterFreq": 1700
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 1
+        },
+        {
+          "t": 0.1143,
+          "v": 0.7
+        },
+        {
+          "t": 0.4286,
+          "v": 0.3
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": 0
+        },
+        {
+          "t": 1,
+          "semitones": 0
+        }
+      ],
+      "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    },
+    {
+      "instrument": {
+        "masterGain": 0.9,
+        "type": "sine",
+        "duty": 0.5,
+        "noiseType": "white",
+        "noiseFilterFreq": 2000
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 1
+        },
+        {
+          "t": 0.1429,
+          "v": 0.7
+        },
+        {
+          "t": 0.5,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": 20
+        },
+        {
+          "t": 0.1429,
+          "semitones": 0
+        },
+        {
+          "t": 0.5,
+          "semitones": -8
+        },
+        {
+          "t": 1,
+          "semitones": -8
+        }
+      ],
+      "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    }
+  ],
+  "notes": [
+    {
+      "id": "n1",
+      "time": 0,
+      "duration": 0.7,
+      "frequency": 60,
+      "volume": 0.9,
+      "muted": false
+    }
+  ],
+  "echo": {
+    "enabled": false,
+    "delay": 0.12,
+    "scale": 0.55,
+    "count": 4
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "name": "candidates/dungeon/dungeon_key_pickup-a",
+  "totalDuration": 0.6,
+  "bpm": 120,
+  "snapMode": "none",
+  "layers": [
+    {
+      "instrument": {
+        "masterGain": 0.45,
+        "type": "square",
+        "duty": 0.25,
+        "noiseType": "white",
+        "noiseFilterFreq": 2000
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 1
+        },
+        {
+          "t": 0.1,
+          "v": 0.6
+        },
+        {
+          "t": 0.4333,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": 0
+        },
+        {
+          "t": 1,
+          "semitones": 0
+        }
+      ],
+      "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    },
+    {
+      "instrument": {
+        "masterGain": 0.3,
+        "type": "triangle",
+        "duty": 0.5,
+        "noiseType": "white",
+        "noiseFilterFreq": 2000
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 1
+        },
+        {
+          "t": 0.1333,
+          "v": 0.5
+        },
+        {
+          "t": 0.4667,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": 0
+        },
+        {
+          "t": 1,
+          "semitones": 0
+        }
+      ],
+      "octave": 1,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    }
+  ],
+  "notes": [
+    {
+      "id": "n1",
+      "time": 0,
+      "duration": 0.07,
+      "frequency": 659.26,
+      "volume": 0.8,
+      "muted": false
+    },
+    {
+      "id": "n2",
+      "time": 0.07,
+      "duration": 0.07,
+      "frequency": 830.61,
+      "volume": 0.8,
+      "muted": false
+    },
+    {
+      "id": "n3",
+      "time": 0.14,
+      "duration": 0.07,
+      "frequency": 987.77,
+      "volume": 0.8,
+      "muted": false
+    },
+    {
+      "id": "n4",
+      "time": 0.21,
+      "duration": 0.36,
+      "frequency": 1318.51,
+      "volume": 0.95,
+      "muted": false
+    }
+  ],
+  "echo": {
+    "enabled": true,
+    "delay": 0.12,
+    "scale": 0.3,
+    "count": 2
+  }
+}
