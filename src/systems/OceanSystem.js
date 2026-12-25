@@ -31,6 +31,7 @@ import { updateOceanLowTide, lowTideHushed } from './oceanLowTide.js';
 import { MessageBottle } from './oceanBottle.js';
 
 const C = GRID.CELL_SIZE;
+const SHORE_WAVE_VOLUME = 0.3;
 const URCHIN = '✳';
 const URCHIN_CHANCE = 0.35;           // per beach row, at the waterline
 const SPINE_REACH = C * 0.7;          // contact distance, player/enemy to urchin
@@ -97,8 +98,11 @@ export class OceanSystem {
   _tickWaves(dt) {
     this.waveSfxTimer -= dt;
     if (this.waveSfxTimer <= 0) {
-      const variant = 1 + Math.floor(Math.random() * 3);
-      this.game.audioSystem.playSFX(`wave_${variant}`);
+      // One roll over six waves; the last three are shore_wave's takes, which
+      // are denser noise and need turning down to sit level with the others.
+      const variant = 1 + Math.floor(Math.random() * 6);
+      if (variant <= 3) this.game.audioSystem.playSFX(`wave_${variant}`);
+      else this.game.audioSystem.playSFX('shore_wave', SHORE_WAVE_VOLUME);
       this.waveSfxTimer = 3 + Math.random() * 2;
     }
   }

@@ -94,7 +94,7 @@ export function updateOceanTide(game, room, tide, dt) {
   tide.timer -= dt;
   switch (tide.phase) {
     case 'calm':
-      if (tide.timer <= 0) startEbb(room, tide);
+      if (tide.timer <= 0) startEbb(game, room, tide);
       break;
     case 'ebb':
       bareShore(game, room, tide);
@@ -111,7 +111,7 @@ export function updateOceanTide(game, room, tide, dt) {
 
 // ── ebb ──────────────────────────────────────────────────────────────────
 
-function startEbb(room, tide) {
+function startEbb(game, room, tide) {
   const { shore } = room.oceanShape;
   const water = new Map();
   for (const o of room.backgroundObjects) {
@@ -129,6 +129,7 @@ function startEbb(room, tide) {
     }
   }
   tide.phase = 'ebb';
+  game.audioSystem?.playSFX?.('wave_recede');
   tide.timer = EBB_SECONDS;
 }
 
@@ -301,7 +302,7 @@ function slam(game, entity) {
 function crashOnWestWall(game) {
   for (let row = FIRST; row <= LAST; row++) spray(game, FIRST * C, row * C + C / 2, 3);
   game.renderController?.screenShake.trigger(5, 0.4);
-  game.audioSystem?.playSFX?.('tidal_wave_crash');
+  game.audioSystem?.playSFX?.('tidal_wave_crash', 0.9);
 }
 
 // Spray thrown back east off whatever the wave struck.

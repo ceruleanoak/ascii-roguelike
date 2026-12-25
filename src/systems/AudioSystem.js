@@ -730,7 +730,7 @@ export class AudioSystem {
 
     try {
       const source = this.audioContext.createBufferSource();
-      source.buffer = this.sfxBuffers[name];
+      source.buffer = this._nextTake(name);
       source.playbackRate.value = source.buffer.duration / targetSeconds;
 
       const persistentGain = this.sfxNodeGains[name];
@@ -1612,6 +1612,8 @@ export class AudioSystem {
     this.loadSFX('wave_1', `${base}assets/audio/sfx-wave-01.wav`);
     this.loadSFX('wave_2', `${base}assets/audio/sfx-wave-03.wav`);
     this.loadSFX('wave_3', `${base}assets/audio/sfx-wave-05.wav`);
+    this.loadSFX('shore_wave', [`${base}assets/audio/sfx-shore-wave-1.wav`, `${base}assets/audio/sfx-shore-wave-2.wav`, `${base}assets/audio/sfx-shore-wave-3.wav`]);  // taken in turn with wave_1..3 (OceanSystem)
+    this.loadSFX('wave_recede', `${base}assets/audio/sfx-wave-recede.wav`);  // the sea draws back (oceanTide.js, oceanLowTide.js)
     this.loadSFX('weapon_pickup', `${base}assets/audio/sfx-weapon-pickup.wav`);
     this.loadSFX('boss_defeat', `${base}assets/audio/sfx-boss-defeat.wav`);
     this.loadSFX('coin_plink', `${base}assets/audio/sfx-coin-plink.wav`);
@@ -1652,11 +1654,11 @@ export class AudioSystem {
     this.loadSFX('barricade_lift', null); // a trigger Barricade's plug gives way
     this.loadSFX('plank_place', null);   // Platform plank laid over deep water
     // AoE melee held windup (Item.holdsWindup).
-    this.loadSFX('melee_charge', `${base}assets/audio/sfx-melee-charge.wav`);
+    this.loadSFX('melee_charge', [`${base}assets/audio/sfx-melee-charge-1.wav`, `${base}assets/audio/sfx-melee-charge-2.wav`]);
     this.loadSFX('sword_draw', null);    // § drawn from the islet stone
     this.loadSFX('cavern_reveal', null); // a bomb opens a Bombable Rock onto a Cavern door
     this.loadSFX('cage_slam', null);     // a Captive's cage lands (Cage Drop)
-    this.loadSFX('tidal_wave_crash', null);  // the red Ocean's Tidal Wave hits the west wall (oceanTide.js)
+    this.loadSFX('tidal_wave_crash', [`${base}assets/audio/sfx-tidal-wave-crash-1.wav`, `${base}assets/audio/sfx-tidal-wave-crash-2.wav`, `${base}assets/audio/sfx-tidal-wave-crash-3.wav`, `${base}assets/audio/sfx-tidal-wave-crash-4.wav`]);  // the red Ocean's Tidal Wave hits the west wall (oceanTide.js)
     this.loadSFX('crusher_slam', [`${base}assets/audio/sfx-crusher-slam-1.wav`, `${base}assets/audio/sfx-crusher-slam-2.wav`]);  // a Crusher Lane's jaws close (dungeonCrusherLanes.js)
     this.loadSFX('divider_shatter', null);  // the Graveyard Divider breaks as REST gives way
     this.loadSFX('cage_break', null);    // a Captive's cage is broken apart
@@ -1708,6 +1710,17 @@ export class AudioSystem {
     this.loadSFX('whip_fire', `${base}assets/audio/sfx-whip-fire.wav`);
     this.loadSFX('whip_ice', `${base}assets/audio/sfx-whip-ice.wav`);
     this.loadSFX('whip_poison', `${base}assets/audio/sfx-whip-poison.wav`);
+    this.loadSFX('whip_lightning', [`${base}assets/audio/sfx-whip-lightning-1.wav`, `${base}assets/audio/sfx-whip-lightning-2.wav`]);
+    this.loadSFX('catch_fire', [`${base}assets/audio/sfx-catch-fire-1.wav`, `${base}assets/audio/sfx-catch-fire-2.wav`]);  // a room object catches fire (FireSystem)
+    this.loadSFX('enemy_escape', `${base}assets/audio/sfx-enemy-escape.wav`);  // an enemy leaves by an open exit (EnemyUpdateSystem)
+    // Enemy deaths (`sfx.death` in enemies.js). Numbered as they were made:
+    // one sound can serve several enemies. An enemy with two gets a name of its
+    // own, so its takes play in turn.
+    for (const n of [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24]) {
+      this.loadSFX(`death_${n}`, `${base}assets/audio/sfx-death-${n}.wav`);
+    }
+    this.loadSFX('death_tortoise', [`${base}assets/audio/sfx-death-2.wav`, `${base}assets/audio/sfx-death-25.wav`]);
+    this.loadSFX('death_phalanx', [`${base}assets/audio/sfx-death-12.wav`, `${base}assets/audio/sfx-death-21.wav`]);
     // Enemies: a melee windup or charge begins (windupSound.js).
     this.loadSFX('enemy_windup', [`${base}assets/audio/sfx-enemy-windup-1.wav`, `${base}assets/audio/sfx-enemy-windup-2.wav`]);
     // World.

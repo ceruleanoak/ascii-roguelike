@@ -7,9 +7,8 @@
 import { WEAPON_TYPES } from '../data/items.js';
 
 // The element's own sound, played with the magical lash. An Infused Whip
-// (dizzy) has no element, and the Topaz Whip's lightning isn't approved yet:
-// both are the lash alone.
-const WHIP_ELEMENT_SFX = { burn: 'whip_fire', freeze: 'whip_ice', poison: 'whip_poison' };
+// (dizzy) has no element: it is the lash alone.
+const WHIP_ELEMENT_SFX = { burn: 'whip_fire', freeze: 'whip_ice', poison: 'whip_poison', stun: 'whip_lightning' };
 const MAGICAL_WHIP_HITS = new Set(['burn', 'freeze', 'poison', 'stun', 'dizzy']);
 
 const SHOT_VOLUME = 0.55;

@@ -188,6 +188,7 @@ export function updateOceanLowTide(game, room, lowTide, dt) {
       lowTide.lastCell = cell;
       if (lowTide.still >= STILL_SECONDS) {
         lowTide.phase = 'ebbing';
+        game.audioSystem?.playSFX?.('wave_recede');
         lowTide.timer = 0;
       }
       break;

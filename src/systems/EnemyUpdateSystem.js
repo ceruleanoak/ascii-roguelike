@@ -140,6 +140,7 @@ export class EnemyUpdateSystem {
     // teleports mid-animation instead); a despawning enemy has no next room to
     // teleport into, so it just walks off unclamped and is removed on arrival.
     enemy.boundToGrid = false;
+    game.audioSystem?.playSFX?.('enemy_escape', 0.35);
 
     game.animationSystem.play(enemy, [
       { type: 'moveTo', x: target.x, y: target.y, duration: dist / speed, easing: 'linear' }

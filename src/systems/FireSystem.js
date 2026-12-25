@@ -41,6 +41,8 @@ import { revealRodChest } from './rodChest.js';
 const IGNITE_INTERVAL = 0.4;  // seconds per spread step
 const SPREAD_CHANCE = 0.5;    // per-neighbor ignition chance each spread step
 const SCAN_INTERVAL = 0.25;   // burning-entity contact scan cadence
+const CATCH_FIRE_GAP = 0.4;   // least time between two catching-fire sounds
+const CATCH_FIRE_VOLUME = 0.35;
 const PARTICLE_BUDGET = 200;  // shared particle cap (same as the old main.js code)
 
 // Player direct-contact ember stacking (moved from main.js unchanged):
@@ -57,6 +59,8 @@ export class FireSystem {
     this.scanTimer = 0;
     this._burning = new Set(); // objects seen onFire last frame (transition tracking)
     this._room = null;         // room the tracking set belongs to
+    this._caughtFire = false;  // something caught since the last sound check
+    this._catchFireCooldown = 0;
   }
 
   reset() {
@@ -64,6 +68,8 @@ export class FireSystem {
     this.scanTimer = 0;
     this._burning.clear();
     this._room = null;
+    this._caughtFire = false;
+    this._catchFireCooldown = 0;
   }
 
   // ── Ignition (single entry point) ────────────────────────────────────────
@@ -90,6 +96,7 @@ export class FireSystem {
     const ignited = obj.registerSpark(duration);
     if (ignited && !wasBurning) {
       this._burning.add(obj);
+      this._caughtFire = true;
       this.game.renderer?.markBackgroundDirty?.();
     }
     return ignited;
@@ -102,7 +109,8 @@ export class FireSystem {
 
     // Fire state is per-room and rooms regenerate — drop the tracking set on
     // transition so stale objects can't mark the new room's background dirty.
-    if (this._room !== game.currentRoom) {
+    const enteredRoom = this._room !== game.currentRoom;
+    if (enteredRoom) {
       this._burning.clear();
       this._room = game.currentRoom;
     }
@@ -114,6 +122,19 @@ export class FireSystem {
     this._emitEmbers(deltaTime, objects);
     this._applyPlayerContact(objects);
     this._scanBurningEntities(deltaTime, objects);
+    this._playCatchFire(deltaTime, enteredRoom);
+  }
+
+  // A fire front lights a ring of cells at a time and keeps going, so the sound
+  // is spaced out: one for however many caught since the last. What was already
+  // burning when the room was entered didn't just catch.
+  _playCatchFire(deltaTime, enteredRoom) {
+    this._catchFireCooldown -= deltaTime;
+    if (this._caughtFire && !enteredRoom && this._catchFireCooldown <= 0) {
+      this.game.audioSystem?.playSFX?.('catch_fire', CATCH_FIRE_VOLUME);
+      this._catchFireCooldown = CATCH_FIRE_GAP;
+    }
+    this._caughtFire = false;
   }
 
   // Detect fire state transitions regardless of entry point (lava contact in
@@ -152,6 +173,7 @@ export class FireSystem {
       }
       if (obj.onFire && !obj.destroyed && !this._burning.has(obj)) {
         this._burning.add(obj);
+        this._caughtFire = true;
         dirty = true;
       }
     }

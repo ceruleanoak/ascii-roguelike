@@ -240,6 +240,7 @@ export const ENEMIES = {
   'r': {
     char: 'r',
     name: 'Rat',
+    sfx: { death: 'death_5' },
     description: 'Surprisingly social. Loves coins. Loves food more.',
     spellDescription: 'MILD LOYALTY.',
     trueName: 'RATTUS',
@@ -279,6 +280,7 @@ export const ENEMIES = {
     // carries straight over. See Enemy.js's `displayChar` field.
     displayChar: 'r',
     name: 'Plague Rat',
+    sfx: { death: 'death_5' },
     description: 'A rat whose bite festers.',
     spellDescription: 'UNTRUSTWORTHY.',
     trueName: 'PESTIS',
@@ -340,6 +342,7 @@ export const ENEMIES = {
   '3': {
     char: '3',
     name: 'Monkey',
+    sfx: { death: 'death_4' },
     description: 'Greedy and nimble. ',
     spellDescription: 'COWARDLY.',
     trueName: 'DREI',
@@ -389,6 +392,7 @@ export const ENEMIES = {
   '^': {
     char: '^',
     name: 'Bat',
+    sfx: { death: 'death_6' },
     description: 'Latches to flesh and drains steadily.',
     spellDescription: 'DRAINS. HANGS ON.',
     trueName: 'BLODSUGA',
@@ -548,6 +552,7 @@ export const ENEMIES = {
   'T': {
     char: 'T',
     name: 'Troll',
+    sfx: { death: 'death_23' },
     description: 'Slow and steady. Each blow staggers. It does not tire.',
     spellDescription: 'TIRELESS AND SLOW.',
     trueName: 'THRYMR',
@@ -583,6 +588,7 @@ export const ENEMIES = {
   'b': {
     char: 'b',
     name: 'Boar',
+    sfx: { death: 'death_7' },
     description: 'Charges in a straight line. Stuns itself on walls.',
     spellDescription: 'CHARGES. STUNS ON WALL.',
     trueName: 'BERSERK',
@@ -772,7 +778,7 @@ export const ENEMIES = {
       weapons: [')', ')', ')', ')', ')', ')', ')', '†', '⊤', '↑']
     },
     affinities: ['humanoid'],
-    sfx: { aggro: 'goblin_aggro' },
+    sfx: { aggro: 'goblin_aggro', death: 'death_13' },
     tier: 'normal'
   },
 
@@ -875,6 +881,7 @@ export const ENEMIES = {
   'O': {
     char: 'O',
     name: 'Ogre',
+    sfx: { death: 'death_8' },
     description: 'A slow, heavy brute armed with whatever bludgeon it finds. Hits harder than it looks.',
     spellDescription: 'BIG. HITS HARD.',
     trueName: 'ORCUS',
@@ -940,6 +947,7 @@ export const ENEMIES = {
   'd': {
     char: 'd',
     name: 'Duelist',
+    sfx: { death: 'death_20' },
     description: 'Dances side to side within reach between attacks, then parries the attack and counters.',
     spellDescription: 'WATCH THE FLASH.',
     trueName: 'DIMICATOR',
@@ -1020,6 +1028,7 @@ export const ENEMIES = {
   'K': {
     char: 'K',
     name: 'Knight',
+    sfx: { death: 'death_21' },
     description: 'Armored and disciplined — carries a potion for when the fight turns against it.',
     spellDescription: 'ARMORED. HAS AN ITEM.',
     trueName: 'KNECHT',
@@ -1053,6 +1062,7 @@ export const ENEMIES = {
   'a': {
     char: 'a',
     name: 'Shaman',
+    sfx: { death: 'death_17' },
     description: 'Buffs nearby allies. It flees toward its kin, not away from you.',
     spellDescription: 'EMPOWERS ITS KIN.',
     trueName: 'AUGUR',
@@ -1114,6 +1124,7 @@ export const ENEMIES = {
   'm': {
     char: 'm',
     name: 'Mimic',
+    sfx: { death: 'death_11' },
     description: 'Disguised as a floor item. Re-disguises between attacks.',
     spellDescription: 'WATCH FOR MOVEMENT.',
     trueName: 'MIMUS',
@@ -1179,6 +1190,7 @@ export const ENEMIES = {
   'l': {
     char: 'l',
     name: 'Magma Slug',
+    sfx: { death: 'death_8' },
     description: 'Circles you in tightening rings of fire, and bursts into flying embers when it dies — finish it from a step back.',
     spellDescription: 'STEP INSIDE THE RING.',
     trueName: 'LIMAX',
@@ -1227,6 +1239,7 @@ export const ENEMIES = {
   '%': {
     char: '%',
     name: 'Bumper',
+    sfx: { death: 'death_18' },
     description: 'Harmless to touch, and that is the problem — it flings you hard. It will not set foot on lava, but it will happily throw you in.',
     spellDescription: 'IT DOES NOT BITE. IT SHOVES.',
     trueName: 'PULSUS',
@@ -1311,6 +1324,7 @@ export const ENEMIES = {
   'F': {
     char: 'F',
     name: 'Fire Elemental',
+    sfx: { death: 'death_9' },
     description: 'Flame with a will of its own. Keeps its distance and hurls fire at everything in reach.',
     spellDescription: 'FLAME WITH INTENT.',
     trueName: 'FLAMMA',
@@ -1346,6 +1360,7 @@ export const ENEMIES = {
     // See Enemy.js's `displayChar` field.
     displayChar: '^',
     name: 'Fire Bat',
+    sfx: { death: 'death_6' },
     description: 'Latches to flesh and sets it alight. Faster than its forest kin.',
     spellDescription: 'DRAINS. BURNS. QUICK.',
     trueName: 'FURAX',
@@ -1395,6 +1410,7 @@ export const ENEMIES = {
   't': {
     char: 't',
     name: 'Tortoise',
+    sfx: { death: 'death_tortoise' },
     description: 'Hides as a rock until you get close, then rolls its shell straight at you when struck. In lava, it breathes fire instead.',
     spellDescription: 'SHELL. FIRE. LAVA.',
     trueName: 'TESTUDO',
@@ -1455,6 +1471,7 @@ export const ENEMIES = {
   '0': {
     char: '0',
     name: 'Living Rock',
+    sfx: { death: 'death_8' },
     description: 'Indistinguishable from scenery — until it moves. Charges like a boulder; stuns on walls.',
     spellDescription: 'STONE THAT MOVES.',
     trueName: 'NULL',
@@ -1564,6 +1581,7 @@ export const ENEMIES = {
   'k': {
     char: 'k',
     name: 'Miner',
+    sfx: { death: 'death_20' },
     description: 'Swings a heavy pickaxe that sends you flying — usually into a hazard.',
     spellDescription: 'HIGH KNOCKBACK HIT.',
     trueName: 'KNACKEN',
@@ -1620,6 +1638,7 @@ export const ENEMIES = {
   '4': {
     char: '4',
     name: 'Phalanx',
+    sfx: { death: 'death_phalanx' },
     description: 'Spears behind shields, two to four abreast. Seen, they close ranks; only a back takes a blow.',
     spellDescription: 'FORMS A WALL. STRIKE FROM BEHIND.',
     trueName: 'VIER',
@@ -1696,6 +1715,7 @@ export const ENEMIES = {
   '6': {
     char: '6',
     name: 'Bomb',
+    sfx: { death: 'death_19' },
     description: 'Flees at the sight of you, swelling fatter every time it slips away. Corner it enough times and it stops running.',
     spellDescription: 'GROWS UNSEEN. EXPLODES CORNERED.',
     trueName: 'SECHS',
@@ -1759,6 +1779,7 @@ export const ENEMIES = {
   'c': {
     char: 'c',
     name: 'Breeze Wisp',
+    sfx: { death: 'death_9' },
     description: 'Its touch pushes, not wounds — in groups, they take turns knocking you between them.',
     spellDescription: 'PUSHES, NOT STABS.',
     trueName: 'CALIGO',
@@ -1909,6 +1930,7 @@ export const ENEMIES = {
   'U': {
     char: 'U',
     name: 'Frozen Construct',
+    sfx: { death: 'death_15' },
     description: 'An ice shell immune to poison and slow to stagger — shatters into shards when it finally breaks.',
     spellDescription: 'IMMUNE TO COLD.',
     trueName: 'UNDIQUE',
@@ -1953,6 +1975,7 @@ export const ENEMIES = {
   'u': {
     char: 'u',
     name: 'Glacier Crab',
+    sfx: { death: 'death_10' },
     description: 'Lays ice as it moves. Charges across its own frozen ground. Shatters into shards on death.',
     spellDescription: 'ICE TRAIL. ICE SHARDS.',
     trueName: 'UNCUS',
@@ -2011,6 +2034,7 @@ export const ENEMIES = {
   'w': {
     char: 'w',
     name: 'Frost Wolf',
+    sfx: { death: 'death_22' },
     description: 'A pack hunter. It waits for its mates before striking.',
     spellDescription: 'HUNTS WITH OTHERS.',
     trueName: 'WULFGAR',
@@ -2071,6 +2095,7 @@ export const ENEMIES = {
   'y': {
     char: 'y',
     name: 'Yeti',
+    sfx: { death: 'death_8' },
     description: 'Massive and relentless. It falls twice before staying down — each rise brings a frenzy.',
     spellDescription: 'FALLS TWICE. RAGES.',
     trueName: 'YMIR',
@@ -2127,6 +2152,7 @@ export const ENEMIES = {
   'C': {
     char: 'C',
     name: 'Cryomancer',
+    sfx: { death: 'death_17' },
     description: 'A caster of ice. Summons wraiths while it still lives.',
     spellDescription: 'CASTS AND SUMMONS.',
     trueName: 'CANDOR',
@@ -2268,6 +2294,7 @@ export const ENEMIES = {
   'e': {
     char: 'e',
     name: 'Spark',
+    sfx: { death: 'death_24' },
     description: 'A jittering ball of lightning. Teleports in zigzags — hard to read.',
     spellDescription: 'PURE VOLTAGE.',
     trueName: 'ELECTRON',
@@ -2434,6 +2461,7 @@ export const ENEMIES = {
   'j': {
     char: 'j',
     name: 'Volt Spider',
+    sfx: { death: 'death_11' },
     description: 'Hunts in packs. Its bite arcs between nearby targets.',
     spellDescription: 'BITE ARCS BETWEEN.',
     trueName: 'JORMUN',
@@ -2463,6 +2491,7 @@ export const ENEMIES = {
   'h': {
     char: 'h',
     name: 'Thunder Hawk',
+    sfx: { death: 'death_14' },
     description: 'A predator that dives like a bolt from above.',
     spellDescription: 'DIVES FROM ABOVE.',
     trueName: 'HAVOC',
@@ -2507,6 +2536,7 @@ export const ENEMIES = {
   'n': {
     char: 'n',
     name: 'Trap Goblin',
+    sfx: { death: 'death_13' },
     description: 'Runs at the sight of you. The floor behind it is the danger.',
     spellDescription: 'FLEES AND TRAPS.',
     trueName: 'NIDHOGG',
@@ -2590,6 +2620,7 @@ export const ENEMIES = {
   'q': {
     char: 'q',
     name: 'Alchemist',
+    sfx: { death: 'death_12' },
     description: 'Circles at range. The color it throws tells you what it\'s carrying.',
     spellDescription: 'KILL FOR THE POTION.',
     trueName: 'QUINTA',
@@ -2679,6 +2710,7 @@ export const ENEMIES = {
   'H': {
     char: 'H',
     name: 'Hex Witch',
+    sfx: { death: 'death_17' },
     description: 'Curses and retreats. She waits for confusion to do the work.',
     spellDescription: 'CHASE HER AFTER THE CURSE LANDS.',
     trueName: 'HAEGTES',
