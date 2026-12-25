@@ -1583,7 +1583,9 @@ class Game {
     // Preload room previews for exits
     this.preloadRoomPreviews();
 
+    const priorPlayer = this.player;
     this.player = new Player(startX, startY);
+    RestSystem.carryMaxHp(this.player, priorPlayer);
     this.player.godMode = this.cheatMenu.godMode;
     this.player.setCollisionMap(this.currentRoom.collisionMap);
 

@@ -48,10 +48,12 @@ export const RestSystem = {
   },
 
   /**
-   * A fairy fountain's maxHp blessing is a permanent-for-the-run upgrade,
-   * not a per-dive one — carry it onto the freshly rebuilt REST player, or
-   * every REST visit quietly refunds it back to base and "FEELING HEARTY?"
-   * (FountainSystem) does nothing lasting.
+   * A fairy's or fountain's maxHp blessing is a permanent-for-the-run
+   * upgrade, not a per-dive one — carry it onto every freshly rebuilt
+   * player, or the next room quietly refunds it back to base and "FEELING
+   * HEARTY?" (FountainSystem) does nothing lasting. Called from
+   * rebuildForRest and from enterExploreState, which rebuild the Player on
+   * each REST entry and each EXPLORE room.
    */
   carryMaxHp(newPlayer, priorPlayer) {
     const priorMaxHp = priorPlayer?.maxHp;
