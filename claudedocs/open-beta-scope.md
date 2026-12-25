@@ -29,7 +29,6 @@ Possible files in `~/Downloads`: `death.wav` and `death-2` to `death-29.wav` (29
 ## 3. Items and rewards that don't deliver
 
 - #162 Ruby Whip doesn't exist; its recipe gives a Primal Potion.
-- #610 Ocean pedestal can fail to appear, which blocks the Sunken Hold's reward.
 - #174 Three of four Alchemy starter potions have no distinct effect.
 - #329 Venom Pistol's lifesteal, #326 gun range and #201 six bows' arrow glyphs are ignored.
 - #65 Weak-tier rare drops can't happen. #218 the Sniper's drop pool is empty. #90 `*` formations drop nothing.

@@ -1,6 +1,15 @@
 import { GRID } from '../game/GameConfig.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
-import { isBeachCell } from './oceanShape.js';
+import { isBeachCell, walkableFromMainland } from './oceanShape.js';
+
+// The pedestal's first choice of cells: the dry side near mid-vertical, each
+// list walking outward from its preferred center.
+const PREFERRED_COLS = [14, 13, 15, 12, 16];
+const PREFERRED_ROWS = [10, 9, 11, 8, 12, 7, 13];
+
+// Beach, or something growing that the pedestal can push up through.
+const isBeachOrGrowth = o =>
+  isBeachCell(o) || o.char === '|' || o.char === ',' || o.data?.kind === 'brush';
 
 /**
  * PearlSystem — the O-room pearl-pedestal side path. SPACE at the pedestal
@@ -82,6 +91,47 @@ export class PearlSystem {
     return true;
   }
 
+  // Where the pedestal rises, as { col, row, x, y, cleared }: `cleared` is what
+  // stands in the cell and gives way to it. Bare or beach ground on the dry
+  // side comes first, then the same cells under grass or brush, then the
+  // nearest such cell anywhere the player can walk to from the west side —
+  // the Sunken Hold is reached through this pedestal, so an overgrown room
+  // must not cost the player the way in (#610).
+  _findPedestalCell(room) {
+    const CS = GRID.CELL_SIZE;
+    const cellAt = (col, row, givesWay) => {
+      if (room.collisionMap?.[row]?.[col]) return null;
+      const x = col * CS;
+      const y = row * CS;
+      const here = room.backgroundObjects.filter(o =>
+        !o.destroyed && Math.abs(o.position.x - x) < CS / 2 && Math.abs(o.position.y - y) < CS / 2
+      );
+      return here.every(givesWay) ? { col, row, x, y, cleared: here } : null;
+    };
+
+    // The beach is ground the pedestal rises through: Sand and the wrack
+    // line's Seaweed and Driftwood give way (oceanShape.js lays them across
+    // this search when the cove is the north one).
+    for (const givesWay of [isBeachCell, isBeachOrGrowth]) {
+      for (const col of PREFERRED_COLS) {
+        for (const row of PREFERRED_ROWS) {
+          const cell = cellAt(col, row, givesWay);
+          if (cell) return cell;
+        }
+      }
+    }
+
+    const fromPreferred = ([col, row]) => Math.hypot(col - PREFERRED_COLS[0], row - PREFERRED_ROWS[0]);
+    const mainland = [...walkableFromMainland(room)]
+      .map(key => key.split(',').map(Number))
+      .sort((a, b) => fromPreferred(a) - fromPreferred(b));
+    for (const [col, row] of mainland) {
+      const cell = cellAt(col, row, isBeachOrGrowth);
+      if (cell) return cell;
+    }
+    return null;
+  }
+
   // O-room pearl path: room cleared with the guide fairy still in play. Place
   // a pedestal in an open dry-side cell and tether the fairy to it so the
   // player has a tangible "press SPACE here" beacon. No pedestal if the fairy
@@ -97,30 +147,9 @@ export class PearlSystem {
     if (!game.hasIngredient('●')) return;
 
     const CS = GRID.CELL_SIZE;
-    // Search dry-side cells (cols 12-16) for an open, non-water spot near
-    // mid-vertical. Walk outward from a preferred center until we find one.
-    const preferredCols = [14, 13, 15, 12, 16];
-    const preferredRows = [10, 9, 11, 8, 12, 7, 13];
-    let placed = null;
-    for (const c of preferredCols) {
-      for (const r of preferredRows) {
-        if (room.collisionMap?.[r]?.[c]) continue;
-        const x = c * CS;
-        const y = r * CS;
-        const here = room.backgroundObjects.filter(o =>
-          !o.destroyed && Math.abs(o.position.x - x) < CS / 2 && Math.abs(o.position.y - y) < CS / 2
-        );
-        // The beach is ground the pedestal rises through: Sand and the wrack
-        // line's Seaweed and Driftwood give way (oceanShape.js lays them
-        // across this search when the cove is the north one).
-        if (!here.every(isBeachCell)) continue;
-        placed = { col: c, row: r, x, y, beach: here };
-        break;
-      }
-      if (placed) break;
-    }
+    const placed = this._findPedestalCell(room);
     if (!placed) return;
-    room.backgroundObjects = room.backgroundObjects.filter(o => !placed.beach.includes(o));
+    room.backgroundObjects = room.backgroundObjects.filter(o => !placed.cleared.includes(o));
 
     const pedestal = new BackgroundObject('∏', placed.x, placed.y);
     pedestal.color = '#cccccc';
