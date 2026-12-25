@@ -1,0 +1,284 @@
+{
+  "name": "candidates/enemies/mirror_imp-b",
+  "totalDuration": 0.19,
+  "bpm": 120,
+  "snapMode": "none",
+  "notes": [
+    {
+      "id": "n1",
+      "time": 0,
+      "duration": 0.19,
+      "frequency": 587.33,
+      "volume": 1,
+      "muted": false
+    }
+  ],
+  "echo": {
+    "enabled": false,
+    "delay": 0.12,
+    "scale": 0.55,
+    "count": 4
+  },
+  "layers": [
+    {
+      "instrument": {
+        "type": "noise",
+        "duty": 0.5,
+        "noiseType": "lfsr",
+        "noiseFilterFreq": 0,
+        "masterGain": 0.6,
+        "filterFreq": 0,
+        "filterQ": 0.7,
+        "crushBits": 0
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 1
+        },
+        {
+          "t": 0.07368,
+          "v": 1
+        },
+        {
+          "t": 0.07895,
+          "v": 0.4
+        },
+        {
+          "t": 0.15263,
+          "v": 0.4
+        },
+        {
+          "t": 0.15789,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": 0
+        },
+        {
+          "t": 1,
+          "semitones": 0
+        }
+      ],
+      "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    },
+    {
+      "instrument": {
+        "type": "square",
+        "duty": 0.5,
+        "noiseType": "lfsr",
+        "noiseFilterFreq": 0,
+        "masterGain": 0.5,
+        "filterFreq": 0,
+        "filterQ": 0.7,
+        "crushBits": 0
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 1
+        },
+        {
+          "t": 0.13158,
+          "v": 1
+        },
+        {
+          "t": 0.13684,
+          "v": 0.63
+        },
+        {
+          "t": 0.26842,
+          "v": 0.63
+        },
+        {
+          "t": 0.27368,
+          "v": 0.4
+        },
+        {
+          "t": 0.40526,
+          "v": 0.4
+        },
+        {
+          "t": 0.41053,
+          "v": 0.25
+        },
+        {
+          "t": 0.54211,
+          "v": 0.25
+        },
+        {
+          "t": 0.54737,
+          "v": 0.13
+        },
+        {
+          "t": 0.67895,
+          "v": 0.13
+        },
+        {
+          "t": 0.68421,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": 7
+        },
+        {
+          "t": 0.11053,
+          "semitones": 7
+        },
+        {
+          "t": 0.11579,
+          "semitones": 1
+        },
+        {
+          "t": 0.22632,
+          "semitones": 1
+        },
+        {
+          "t": 0.23158,
+          "semitones": 5
+        },
+        {
+          "t": 0.34211,
+          "semitones": 5
+        },
+        {
+          "t": 0.34737,
+          "semitones": -2
+        },
+        {
+          "t": 0.45789,
+          "semitones": -2
+        },
+        {
+          "t": 0.46316,
+          "semitones": -9
+        },
+        {
+          "t": 0.57368,
+          "semitones": -9
+        },
+        {
+          "t": 0.57895,
+          "semitones": -15
+        },
+        {
+          "t": 1,
+          "semitones": -15
+        }
+      ],
+      "octave": 1,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    },
+    {
+      "instrument": {
+        "type": "square",
+        "duty": 0.5,
+        "noiseType": "lfsr",
+        "noiseFilterFreq": 0,
+        "masterGain": 0.5,
+        "filterFreq": 0,
+        "filterQ": 0.7,
+        "crushBits": 0
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 0
+        },
+        {
+          "t": 0.52105,
+          "v": 0
+        },
+        {
+          "t": 0.52632,
+          "v": 0.7
+        },
+        {
+          "t": 0.60526,
+          "v": 0.7
+        },
+        {
+          "t": 0.61053,
+          "v": 0.441
+        },
+        {
+          "t": 0.68947,
+          "v": 0.441
+        },
+        {
+          "t": 0.69474,
+          "v": 0.28
+        },
+        {
+          "t": 0.77368,
+          "v": 0.28
+        },
+        {
+          "t": 0.77895,
+          "v": 0.175
+        },
+        {
+          "t": 0.85789,
+          "v": 0.175
+        },
+        {
+          "t": 0.86316,
+          "v": 0.091
+        },
+        {
+          "t": 0.94211,
+          "v": 0.091
+        },
+        {
+          "t": 0.94737,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": 7
+        },
+        {
+          "t": 0.52632,
+          "semitones": 7
+        },
+        {
+          "t": 0.94737,
+          "semitones": 0
+        },
+        {
+          "t": 1,
+          "semitones": 0
+        }
+      ],
+      "octave": -2,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    }
+  ]
+}

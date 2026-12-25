@@ -10,7 +10,7 @@ Every event in the game that has no sound of its own. The user picks and makes t
 
 What the first review taught: no little tunes or rising arpeggios (none of 12 survived); a single unchanging beep or bare noise is too generic; dark, tense and minor work; a sound that repeats or overlaps in play (fire, thunder, crushers) must stay short and quiet.
 
-## A. Has a placeholder (32 left of 43): only the file is missing
+## A. Has a placeholder (31 left of 43): only the file is missing
 
 **Hoardmaw (Green Dungeon Boss)**
 - [ ] `boss_roar` — it wakes
@@ -49,7 +49,7 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 - [ ] `cave_in` — red U room
 - [x] `rock_explode` — boulder bursts
 - [ ] `barricade_lift`
-- [ ] `tidal_wave_crash` — Ocean (in review, with new shore waves)
+- [x] `tidal_wave_crash` — Ocean
 - [ ] `zenith_gather` — Zenith room
 - [ ] `mist_take` — the Gray mist takes the player
 - [ ] `bone_rise` — skeletons get back up
@@ -90,7 +90,7 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 **Weapons** (`src/systems/weaponSounds.js`)
 - [x] ★ Gun shot — `gun_single`, `gun_spread`
 - [x] Gem whips — `whip_magic` under `whip_fire`, `whip_ice`, `whip_poison`
-- [ ] Topaz Whip's lightning: `whip_lightning` in review
+- [x] Topaz Whip's lightning — `whip_lightning`
 - [x] ★ Bow release. Only the draw has a sound — `bow_release`; a thrown Boomerang or Chakram stays silent
 - [ ] Spear, axe, pickaxe and other non-blade swings
 - [ ] Hammer impact and shockwave (`WeaponEffectsSystem`)
@@ -131,7 +131,8 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 - [ ] Charon takes the toll
 
 **Fire, water and weather**
-- [ ] ★ Something catches fire; a burning loop (`FireSystem`)
+- [x] ★ Something catches fire (`FireSystem`) — `catch_fire`
+- [ ] A burning loop
 - [ ] Fire put out, Torch doused by deep water (`TorchDousing`)
 - [ ] Splash into water, swimming
 - [ ] Lava contact
@@ -146,7 +147,8 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 - [ ] Rusalka surfaces; her kiss
 
 **Enemies** (only 7 of 63 have voices of their own: Slime, Giant Slime, Purple Slime, Purple Giant Slime, Frog, Mire Toad, Goblin)
-- [ ] Death sound for the other 56 (`sfx.death` in `enemies.js`), by family if not one each. 25 of the user's own are being assigned on the review page
+- [ ] Death sounds (`sfx.death` in `enemies.js`): 40 of 63 have one. The other 23 are in review, each explained in `tools/sfx-editor/enemy-deaths.mjs` (what the enemy does, what is uncertain about it, why each candidate sounds as it does)
+- [x] An enemy gets away — `enemy_escape`
 - [x] ★ Melee windup and charge — `enemy_windup`
 - [ ] Enemy bow and wand windups: the player's own, altered (the rule above)
 - [ ] Attack strike, for enemies without a weapon
@@ -220,8 +222,8 @@ Works today. Replace when a better one turns up.
 
 ## F. Made, but not heard in the game
 
-- [ ] SFX candidates (`tools/sfx-editor/templates/candidates/`). To judge them by ear: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`. Takes c to f are judged and the approved ones are in the game (2026-12-24). Not yet judged: waves, thunder, Topaz Whip lightning, catching fire, enemy escape, a cast without noise, a softer heavy windup
-- [ ] 25 enemy deaths and 4 waves made by the user (`death.wav`, `death-2` to `death-29`): on the same page, from `renders/incoming/`. Each death has a list of enemies to assign it to
+- [ ] SFX candidates (`tools/sfx-editor/templates/candidates/`). To judge them by ear: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`. Three rounds are judged and the approved ones are in the game (2026-12-24). Not yet judged: the enemy deaths, `thunder-i` and `-j`, `fish_cast-h`
+- [ ] Of the user's own deaths, `death-0` and `death-16` are approved but have no enemy, and `death-3` is not judged
 - [ ] Kept for another use: `heal-d` achievement and success · `hit-d` a different kind of hit · `pyramid_solve-d` liked, but not for the pyramid
 - [ ] Four enemy Motifs: rat, frog, bumper, skeleton. The files are in the game, but enemy music was switched off on 2026-11-16 (`MOTIFS_ENABLED` in `EnemyMotifSystem.js`). Nothing to make; only whether 1.0 wants them
 

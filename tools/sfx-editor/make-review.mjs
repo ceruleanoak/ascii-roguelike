@@ -7,15 +7,19 @@
 //
 // WAVs made elsewhere go in renders/incoming/ and are judged on the same page.
 // The ones named death-<n> get a list of enemies to assign them to.
+//
+// Enemies without a death sound come first, each explained by enemy-deaths.mjs.
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ENEMIES, ZONE_SPAWN_TABLES } from '../../src/data/enemies.js';
+import { ENEMY_DEATHS } from './enemy-deaths.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TEMPLATES = join(HERE, 'templates/candidates');
 const RENDERS = join(HERE, 'renders/candidates');
+const AUDIO = join(HERE, '../../public/assets/audio');
 const INCOMING = join(HERE, 'renders/incoming');
 
 // Where each sound would play, shown beside its name.
@@ -30,7 +34,7 @@ const PLAYS = {
   enemy_windup: "The player's melee charge, altered", enemy_escape: 'An enemy gets away',
   gun_single: 'A single-shot gun', whip_fire: 'Ruby Whip', whip_ice: 'Sapphire Whip', whip_lightning: 'Topaz Whip', whip_poison: 'Emerald Whip',
   exits_unlock: 'The room is cleared', catch_fire: 'Something catches fire', spell_cast: 'Any spell',
-  fish_cast: 'The line hits the water', fish_bite: 'A fish bites', shop_error: "Can't afford it",
+  fish_cast: 'The line is cast', fish_bite: 'A fish bites', shop_error: "Can't afford it",
   rock_explode: 'A boulder bursts', dialogue_open: 'Dialogue opens', dialogue_advance: 'Next line',
   menu_open: 'A menu opens (box stages at 0, 0.125, 0.25 s)', menu_close: 'A menu closes', menu_move: 'The cursor moves',
   menu_choose: 'A choice is made', dungeon_key_pickup: 'Simple Key taken',
@@ -39,19 +43,39 @@ const PLAYS = {
 };
 // The part of full volume a sound would play at in the game. Rendered files all
 // peak at the same level, so a quiet sound is quiet here, not in its template.
-const VOLUMES = { catch_fire: 0.35, enemy_escape: 0.35, shore_wave: 0.5, tidal_wave_crash: 0.9 };
+const VOLUMES = { catch_fire: 0.35, enemy_escape: 0.35, shore_wave: 0.3, tidal_wave_crash: 0.9 };
 // The noise files made in the same session as the deaths.
 const WAVE_SOURCES = new Set(['death-26', 'death-27', 'death-28', 'death-29']);
 const GROUPS = ['waves', 'broken', 'player', 'weapons', 'world', 'interface', 'dungeon'];
-const TITLES = { deaths: 'Enemy deaths: pick the enemies each one suits', waves: 'Waves: your four, then iterations on them', broken: 'Broken names (section B)', player: 'Player', weapons: 'Weapons', world: 'World', interface: 'Interface', dungeon: 'Dungeon and Vault' };
+const TITLES = { enemies: 'Enemies without a death sound', deaths: 'Enemy deaths: pick the enemies each one suits', waves: 'Waves: your four, then iterations on them', broken: 'Broken names (section B)', player: 'Player', weapons: 'Weapons', world: 'World', interface: 'Interface', dungeon: 'Dungeon and Vault' };
 
 const sounds = [];
-const add = (group, file) => {
-  const wav = readFileSync(file);
-  const name = basename(file, '.wav');
+const add = (group, file, extra = {}) => addWav(group, basename(file, '.wav'), readFileSync(file), extra);
+const addWav = (group, name, wav, extra) => {
   const event = name.replace(/-[a-z]\d*$/, '');
-  sounds.push({ group, name, event, plays: PLAYS[event] || '', volume: VOLUMES[event] ?? 1, id: name + ':' + createHash('sha1').update(wav).digest('hex').slice(0, 10), wav: wav.toString('base64') });
+  sounds.push({ group, name, event, plays: PLAYS[event] || '', volume: VOLUMES[event] ?? 1, id: name + ':' + createHash('sha1').update(wav).digest('hex').slice(0, 10), wav: wav.toString('base64'), ...extra });
 };
+// An approved sound lowered by playing it slower: only the header's rates change.
+const slowed = (wav, rate) => {
+  const out = Buffer.from(wav);
+  out.writeUInt32LE(Math.round(wav.readUInt32LE(24) * rate), 24);
+  out.writeUInt32LE(Math.round(wav.readUInt32LE(24) * rate) * wav.readUInt16LE(32), 28);
+  return out;
+};
+const about = [];
+for (const { family, enemies } of ENEMY_DEATHS) {
+  enemies.forEach(({ key, slug, does, doubt, takes }, i) => {
+    const { name, displayChar, color, hp, mass, speed } = ENEMIES[key];
+    about.push({ key, name, glyph: displayChar || key, color, stats: `${hp} HP · mass ${mass ?? 1} · speed ${speed}`, does, doubt, family: i ? '' : family });
+    for (const [letter, { from, rate, why }] of Object.entries(takes)) {
+      const take = `${slug}-${letter}`;
+      const extra = { enemy: key, plays: why };
+      if (from) addWav('enemies', take, slowed(readFileSync(join(AUDIO, `sfx-death-${from}.wav`)), rate), extra);
+      else if (existsSync(join(RENDERS, take + '.wav'))) add('enemies', join(RENDERS, take + '.wav'), extra);
+      else console.warn('not rendered: enemies/' + take);
+    }
+  });
+}
 if (existsSync(INCOMING)) {
   const files = readdirSync(INCOMING).filter(f => f.endsWith('.wav')).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
   const isWave = f => WAVE_SOURCES.has(basename(f, '.wav'));
@@ -96,6 +120,7 @@ button{cursor:pointer}button:hover{background:#2c2c2c}button:focus-visible,input
 .on[data-k=approve]{background:var(--ok);color:#000}.on[data-k=edit]{background:var(--edit);color:#000}.on[data-k=decline]{background:var(--no);color:#000}
 .row input{width:100%}#keys{color:var(--dim);font-size:12px;flex-basis:100%}#count{min-width:27ch}input[type=range]{padding:0}
 .pick{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.pick select{max-width:200px;padding:3px 6px}.chip{padding:2px 7px}
+.who{margin:26px 0 4px;padding:0 8px;max-width:86ch}.who h3{font-size:15px;margin:0 0 4px}.who h3 span{color:var(--dim);font-weight:normal;font-size:12px}.who p{margin:2px 0}.who p b{color:var(--dim);font-weight:normal}.who input{width:100%;margin-top:6px}.fam{color:var(--edit);margin:34px 8px 0}
 #left{color:var(--dim);font-size:12px;margin:4px 8px 10px}#left summary{cursor:pointer}
 @media(max-width:760px){.row{grid-template-columns:44px 1fr}.row>:nth-child(n+3){grid-column:1/-1}}
 </style></head><body>
@@ -106,7 +131,7 @@ button{cursor:pointer}button:hover{background:#2c2c2c}button:focus-visible,input
 <span id="keys">↑ ↓ move and play · Space play again · 1 approve · 2 keep for edits · 3 decline · N note (Enter to leave it) · E pick an enemy</span></header>
 <main id="list"></main>
 <script>
-const SOUNDS=${JSON.stringify(sounds)},TITLES=${JSON.stringify(TITLES)},ENEMIES=${JSON.stringify(enemies).replace(/</g, '\\u003c')};
+const SOUNDS=${JSON.stringify(sounds)},TITLES=${JSON.stringify(TITLES)},ENEMIES=${JSON.stringify(enemies).replace(/</g, '\\u003c')},ABOUT=${JSON.stringify(about).replace(/</g, '\\u003c')};
 const LABEL={approve:'Approve',edit:'Keep for edits',decline:'Decline'},KEY='sfx-review';
 let state={};try{state=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 let cur=0,audio=null;const $=id=>document.getElementById(id),rows=[];
@@ -130,10 +155,18 @@ box.append(sel);mine.forEach(key=>{const e=ENEMIES.find(e=>e.key===key);if(!e)re
 function repick(){SOUNDS.forEach((s,i)=>paintPick(i));const el=$('left');if(!el)return;const none=ENEMIES.filter(e=>!soundsOf(e.key).length&&!e.has);el.querySelector('summary').textContent=none.length+' enemies still without a death sound';el.querySelector('div').textContent=none.map(e=>e.glyph+' '+e.name).join(' · ')}
 function count(){const n={approve:0,edit:0,decline:0};let left=0;SOUNDS.forEach(s=>{const v=get(s).v;v?n[v]++:left++});$('count').textContent=left+' left · '+n.approve+' approved · '+n.edit+' edits · '+n.decline+' declined'}
 function filter(){const f=$('show').value;SOUNDS.forEach((s,i)=>{const v=get(s).v;rows[i].hidden=!(f==='all'||(f==='none'?!v:v===f));rows[i].style.display=rows[i].hidden?'none':''});
-document.querySelectorAll('h2').forEach(h=>h.hidden=!SOUNDS.some((s,i)=>s.group===h.dataset.g&&visible(i)))}
+document.querySelectorAll('h2').forEach(h=>h.hidden=!SOUNDS.some((s,i)=>s.group===h.dataset.g&&visible(i)));
+document.querySelectorAll('.who').forEach(w=>w.hidden=!SOUNDS.some((s,i)=>s.enemy===w.dataset.e&&visible(i)))}
+// What an enemy is, above its candidates, with a note of its own.
+function who(a){const w=document.createElement('section');w.className='who';w.dataset.e=a.key;const el=(t,x,p=w)=>{const e=document.createElement(t);e.textContent=x;p.append(e);return e};
+if(a.family)el('p',a.family).className='fam';const h=el('h3','');const g=el('b',a.glyph+' ',h);g.style.color=a.color;h.append(a.name+' ');el('span',a.stats,h);
+for(const [k,t] of [['Does: ',a.does],['Uncertain: ',a.doubt]]){const p=el('p','');el('b',k,p);p.append(t)}
+const n=el('input','');n.placeholder='Notes on the enemy itself';n.setAttribute('aria-label','Notes on '+a.name);const st=get({id:'enemy:'+a.key});n.value=st.note;n.oninput=()=>{st.note=n.value;keep()};n.onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape')n.blur();e.stopPropagation()};$('list').append(w)}
 function results(){const out=['# Sound review results'];for(const v of ['approve','edit','decline','']){const l=SOUNDS.filter(s=>get(s).v===v&&(v||get(s).note));if(!l.length)continue;out.push('','## '+(LABEL[v]||'Not judged, with a note'));l.forEach(s=>out.push('- '+s.name+((get(s).enemies||[]).length?' → '+get(s).enemies.map(k=>{const e=ENEMIES.find(e=>e.key===k);return e?e.name+' ['+k+']':k}).join(', '):'')+(get(s).note?': '+get(s).note:'')))}
+const said=ABOUT.filter(a=>get({id:'enemy:'+a.key}).note);if(said.length)out.push('','## Notes on enemies',...said.map(a=>'- '+a.name+' ['+a.key+']: '+get({id:'enemy:'+a.key}).note));
 const left=SOUNDS.filter(s=>!get(s).v).length;out.push('',left+' not judged');return out.join('\\n')+'\\n'}
 let g='';SOUNDS.forEach((s,i)=>{if(s.group!==g){g=s.group;const h=document.createElement('h2');h.textContent=TITLES[g];h.dataset.g=g;$('list').append(h);if(g==='deaths'){const d=document.createElement('details');d.id='left';d.append(document.createElement('summary'),document.createElement('div'));$('list').append(d)}}
+if(s.enemy&&s.enemy!==SOUNDS[i-1]?.enemy)who(ABOUT.find(a=>a.key===s.enemy));
 const r=document.createElement('div');r.className='row';r.innerHTML='<button aria-label="Play '+s.name+'">▶</button><div>'+s.name+'<small></small></div><div>'+Object.keys(LABEL).map(k=>'<button data-k="'+k+'">'+LABEL[k]+'</button>').join(' ')+'</div><input placeholder="Notes" aria-label="Notes for '+s.name+'">';
 r.querySelector('small').textContent=s.plays;if(s.group==='deaths'){const p=document.createElement('div');p.className='pick';r.children[1].append(p)}const inp=r.querySelector('input');inp.value=get(s).note;inp.oninput=()=>{get(s).note=inp.value;keep()};inp.onfocus=()=>{if(cur!==i)select(i)};
 inp.onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape')inp.blur();e.stopPropagation()};

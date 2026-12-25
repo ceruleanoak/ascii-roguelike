@@ -1,0 +1,120 @@
+{
+  "name": "candidates/world/fish_cast-h",
+  "totalDuration": 0.51,
+  "bpm": 120,
+  "snapMode": "none",
+  "notes": [
+    {
+      "id": "n1",
+      "time": 0,
+      "duration": 0.51,
+      "frequency": 587.33,
+      "volume": 1,
+      "muted": false
+    }
+  ],
+  "echo": {
+    "enabled": false,
+    "delay": 0.12,
+    "scale": 0.55,
+    "count": 4
+  },
+  "layers": [
+    {
+      "instrument": {
+        "type": "square",
+        "duty": 0.5,
+        "noiseType": "lfsr",
+        "noiseFilterFreq": 0,
+        "masterGain": 0.6,
+        "filterFreq": 0,
+        "filterQ": 0.7,
+        "crushBits": 0
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 0.7
+        },
+        {
+          "t": 0.11569,
+          "v": 0.7
+        },
+        {
+          "t": 0.11765,
+          "v": 1
+        },
+        {
+          "t": 0.38235,
+          "v": 1
+        },
+        {
+          "t": 0.38431,
+          "v": 0.63
+        },
+        {
+          "t": 0.53137,
+          "v": 0.63
+        },
+        {
+          "t": 0.53333,
+          "v": 0.4
+        },
+        {
+          "t": 0.68039,
+          "v": 0.4
+        },
+        {
+          "t": 0.68235,
+          "v": 0.25
+        },
+        {
+          "t": 0.82941,
+          "v": 0.25
+        },
+        {
+          "t": 0.83137,
+          "v": 0.13
+        },
+        {
+          "t": 0.97843,
+          "v": 0.13
+        },
+        {
+          "t": 0.98039,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": -7
+        },
+        {
+          "t": 0.11765,
+          "semitones": 14
+        },
+        {
+          "t": 0.23529,
+          "semitones": 10
+        },
+        {
+          "t": 0.98039,
+          "semitones": -10
+        },
+        {
+          "t": 1,
+          "semitones": -10
+        }
+      ],
+      "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    }
+  ]
+}
