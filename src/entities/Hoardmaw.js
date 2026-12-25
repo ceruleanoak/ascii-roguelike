@@ -226,6 +226,7 @@ export class Hoardmaw extends Enemy {
     // ── Signals polled by DungeonBossSystem ─────────────────────────────────
     this.pendingBossAttacks = [];  // projectiles (scale fan) for CombatSystem
     this.slamLandedAt = null;      // { x, y } — shockwave resolution site
+    this.tongueShot = false;       // the tongue left the mouth this frame
     this.onSwallowCount = 0;       // player swallowed beats (tongue reached home)
     // Declared here rather than sprung into existence mid-hit: lazy property
     // init on a live entity is a listed anti-pattern (CLAUDE.md).
@@ -566,6 +567,7 @@ export class Hoardmaw extends Enemy {
           const tx = this.target?.position.x ?? this.mouthX();
           const ty = this.target?.position.y ?? this.mouthY();
           this.tongue = new HoardmawTongue(this, this.mouthX(), this.mouthY(), tx, ty);
+          this.tongueShot = true;
           this.attackState = 'tongueLive';
         }
         break;

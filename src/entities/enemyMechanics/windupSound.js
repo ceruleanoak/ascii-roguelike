@@ -1,11 +1,11 @@
-// The sound of an enemy's windup beginning. It is the player's own melee
-// windup, altered: every enemy windup is the player's windup for the same kind
-// of attack. So an archer or a caster is silent here until the enemy versions
-// of the bow and wand windups exist.
+// The sound of an enemy's windup beginning: a sharp intake, breath drawn in
+// before the blow and cut off. It is anticipation, not power charging, so it
+// has nothing of the player's own melee charge in it. An archer or a caster
+// stays silent here.
 const NOT_MELEE = new Set(['ranged', 'magic', 'fire', 'item_ranged', 'none']);
 
 // Low: a pack winds up together.
-const WINDUP_VOLUME = 0.4;
+const WINDUP_VOLUME = 0.5;
 
 /** A Strike's windup (enemyStates/strike.js). */
 export function playStrikeWindupSound(enemy) {

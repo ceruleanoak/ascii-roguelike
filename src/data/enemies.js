@@ -11,13 +11,6 @@ export const MAGIC_SFX_NAMES = new Set([
   'Spark', 'Voltaic Golem', 'Mirror Imp'
 ]);
 
-// Fallback hit SFX when an enemy has no data.sfx.hit override.
-export function resolveHitSfx(data) {
-  if (MAGIC_SFX_NAMES.has(data?.name)) return 'magic_hit';
-  if (data?.affinities?.includes('beast')) return 'beast_hit';
-  return 'enemy_hit';
-}
-
 // Huntable game (rooms with letterTemplates.js huntableGame: true, HuntingSystem
 // stillness trigger). Not in the ENEMIES registry: they're injected by
 // HuntingSystem, never by normal room generation. See GameAnimalMechanic for

@@ -16,6 +16,7 @@ export class TongueAttackSystem {
 
   spawn(attackData) {
     this.tongueAttacks.push(attackData);
+    this.combatSystem.audioSystem?.playSFX?.('tongue');
   }
 
   reset() {

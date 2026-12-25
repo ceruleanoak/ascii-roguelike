@@ -88,7 +88,6 @@ export class ForgeSystem {
 
     if (slot.type === 'center') {
       game.menuSystem.claimCenter(cs);
-      if (!cs.hasCenterContent()) game.audioSystem?.playSFX?.('craft');
       return true;
     }
 

@@ -245,6 +245,11 @@ export class DungeonBossSystem {
       game.audioSystem?.playSFX?.('boss_slam');
     }
 
+    if (maw.tongueShot) {
+      maw.tongueShot = false;
+      game.audioSystem?.playSFX?.('tongue');
+    }
+
     // A scale chipped → spawn its `$` pickup at the impact point (minting
     // happens on collection — see _collectMint below).
     if (maw.scaleChippedAt) {

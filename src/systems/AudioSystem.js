@@ -1595,9 +1595,9 @@ export class AudioSystem {
     this.loadSFX('craft_cycle', `${base}assets/audio/sfx-craft-cycle.wav`);
     this.loadSFX('craft', `${base}assets/audio/sfx-craft.wav`);
     this.loadSFX('hit', `${base}assets/audio/sfx-hit.wav`);                // maze walls, traps and ghosts
-    this.loadSFX('water_zap', `${base}assets/audio/sfx-water-zap.wav`);    // current runs through water
+    this.loadSFX('water_zap', [`${base}assets/audio/sfx-water-zap-1.wav`, `${base}assets/audio/sfx-water-zap-2.wav`]);    // current runs through water
     this.loadSFX('pickup', [`${base}assets/audio/sfx-pickup-1.wav`, `${base}assets/audio/sfx-pickup-2.wav`]);             // crafting menu, Alchemy, camp, Fountain, Pearl, fairy
-    this.loadSFX('thunder', null);
+    this.loadSFX('thunder', [`${base}assets/audio/sfx-thunder-1.wav`, `${base}assets/audio/sfx-thunder-2.wav`]);  // a strike lands (LightningStrikeSystem)
     this.loadSFX('mag_reload', `${base}assets/audio/sfx-mag-reload.mp3`);
     this.loadSFX('energy_charge', `${base}assets/audio/sfx-energy-charge.wav`);
     this.loadSFX('enemy_hit', `${base}assets/audio/sfx-enemy-hit.wav`);
@@ -1657,11 +1657,11 @@ export class AudioSystem {
     this.loadSFX('melee_charge', [`${base}assets/audio/sfx-melee-charge-1.wav`, `${base}assets/audio/sfx-melee-charge-2.wav`]);
     this.loadSFX('sword_draw', null);    // § drawn from the islet stone
     this.loadSFX('cavern_reveal', null); // a bomb opens a Bombable Rock onto a Cavern door
-    this.loadSFX('cage_slam', null);     // a Captive's cage lands (Cage Drop)
+    this.loadSFX('cage_slam', [`${base}assets/audio/sfx-cage-slam-1.wav`, `${base}assets/audio/sfx-cage-slam-2.wav`]);     // a Captive's cage lands (Cage Drop)
     this.loadSFX('tidal_wave_crash', [`${base}assets/audio/sfx-tidal-wave-crash-1.wav`, `${base}assets/audio/sfx-tidal-wave-crash-2.wav`, `${base}assets/audio/sfx-tidal-wave-crash-3.wav`, `${base}assets/audio/sfx-tidal-wave-crash-4.wav`]);  // the red Ocean's Tidal Wave hits the west wall (oceanTide.js)
     this.loadSFX('crusher_slam', [`${base}assets/audio/sfx-crusher-slam-1.wav`, `${base}assets/audio/sfx-crusher-slam-2.wav`]);  // a Crusher Lane's jaws close (dungeonCrusherLanes.js)
     this.loadSFX('divider_shatter', null);  // the Graveyard Divider breaks as REST gives way
-    this.loadSFX('cage_break', null);    // a Captive's cage is broken apart
+    this.loadSFX('cage_break', [`${base}assets/audio/sfx-cage-break-1.wav`, `${base}assets/audio/sfx-cage-break-2.wav`]);    // a Captive's cage is broken apart
     // Hoardmaw (green dungeon boss) — placeholder names, no assets yet. Every
     // beat of the encounter is already wired to these, so authoring the audio
     // later is a drop-in with no code change: grep loadSFX(.*null.
@@ -1695,7 +1695,7 @@ export class AudioSystem {
     this.loadSFX('vault_switch', `${base}assets/audio/sfx-vault-switch.wav`);       // Cyan zone: buried switch activated
     this.loadSFX('compass_beep', null);       // Compass ping (item present on floor)
     this.loadSFX('pyramid_fill', [`${base}assets/audio/sfx-pyramid-fill-1.wav`, `${base}assets/audio/sfx-pyramid-fill-2.wav`, `${base}assets/audio/sfx-pyramid-fill-3.wav`]);       // Legend of Three slot filled
-    this.loadSFX('pyramid_solve', `${base}assets/audio/sfx-pyramid-solve.wav`);      // All 3 slots filled
+    this.loadSFX('pyramid_solve', [`${base}assets/audio/sfx-pyramid-solve-1.wav`, `${base}assets/audio/sfx-pyramid-solve-2.wav`]);      // All 3 slots filled
     // Shop. Purchase-confirm reuses 'coin_plink'.
     this.loadSFX('shop_error', `${base}assets/audio/sfx-shop-error.wav`);         // barter toggle rejected (can't afford/don't own)
     this.loadSFX('chi_buzz', null);           // proximity buzz — hidden χ in the X room
@@ -1713,19 +1713,26 @@ export class AudioSystem {
     this.loadSFX('whip_lightning', [`${base}assets/audio/sfx-whip-lightning-1.wav`, `${base}assets/audio/sfx-whip-lightning-2.wav`]);
     this.loadSFX('catch_fire', [`${base}assets/audio/sfx-catch-fire-1.wav`, `${base}assets/audio/sfx-catch-fire-2.wav`]);  // a room object catches fire (FireSystem)
     this.loadSFX('enemy_escape', `${base}assets/audio/sfx-enemy-escape.wav`);  // an enemy leaves by an open exit (EnemyUpdateSystem)
-    // Enemy deaths (`sfx.death` in enemies.js). Numbered as they were made:
-    // one sound can serve several enemies. An enemy with two gets a name of its
-    // own, so its takes play in turn.
+    // Enemy deaths (`sfx.death` in enemies.js), each with the hit cut from it
+    // (hitSound.js; tools/sfx-editor/pair-hits.mjs makes the files). Numbered as
+    // they were made: one sound can serve several enemies. An enemy with two
+    // deaths gets a name of its own, so its takes play in turn.
     for (const n of [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24]) {
       this.loadSFX(`death_${n}`, `${base}assets/audio/sfx-death-${n}.wav`);
+      this.loadSFX(`hit_${n}`, [`${base}assets/audio/sfx-hit-${n}-1.wav`, `${base}assets/audio/sfx-hit-${n}-2.wav`]);
     }
     this.loadSFX('death_tortoise', [`${base}assets/audio/sfx-death-2.wav`, `${base}assets/audio/sfx-death-25.wav`]);
     this.loadSFX('death_phalanx', [`${base}assets/audio/sfx-death-12.wav`, `${base}assets/audio/sfx-death-21.wav`]);
-    // Enemies: a melee windup or charge begins (windupSound.js).
-    this.loadSFX('enemy_windup', [`${base}assets/audio/sfx-enemy-windup-1.wav`, `${base}assets/audio/sfx-enemy-windup-2.wav`]);
+    this.loadSFX('hit_tortoise', [`${base}assets/audio/sfx-hit-2-1.wav`, `${base}assets/audio/sfx-hit-25-1.wav`, `${base}assets/audio/sfx-hit-2-2.wav`, `${base}assets/audio/sfx-hit-25-2.wav`]);
+    this.loadSFX('hit_phalanx', [`${base}assets/audio/sfx-hit-12-1.wav`, `${base}assets/audio/sfx-hit-21-1.wav`, `${base}assets/audio/sfx-hit-12-2.wav`, `${base}assets/audio/sfx-hit-21-2.wav`]);
+    // Enemies: a melee windup or charge begins (windupSound.js); a tongue shoots out.
+    this.loadSFX('enemy_windup', [`${base}assets/audio/sfx-enemy-windup-1.wav`, `${base}assets/audio/sfx-enemy-windup-2.wav`, `${base}assets/audio/sfx-enemy-windup-3.wav`]);
+    this.loadSFX('tongue', [`${base}assets/audio/sfx-tongue-1.wav`, `${base}assets/audio/sfx-tongue-2.wav`]);  // an enemy's, or the player's as a frog
     // World.
+    this.loadSFX('charon_toll', `${base}assets/audio/sfx-charon-toll.wav`);  // each ingredient Charon takes (CharonSystem)
+    this.loadSFX('character_join', `${base}assets/audio/sfx-character-join.wav`);  // a freed Captive joins (CaptiveSystem)
     this.loadSFX('bomb_blast', `${base}assets/audio/sfx-bomb-blast.wav`);
-    this.loadSFX('exits_unlock', `${base}assets/audio/sfx-exits-unlock.wav`);
+    this.loadSFX('exits_unlock', [`${base}assets/audio/sfx-exits-unlock-1.wav`, `${base}assets/audio/sfx-exits-unlock-2.wav`, `${base}assets/audio/sfx-exits-unlock-3.wav`]);
     this.loadSFX('fish_cast', `${base}assets/audio/sfx-fish-cast.wav`);
     this.loadSFX('fish_bite', `${base}assets/audio/sfx-fish-bite.wav`);
     this.loadSFX('spell_cast', [`${base}assets/audio/sfx-spell-cast-1.wav`, `${base}assets/audio/sfx-spell-cast-2.wav`]);
@@ -1736,10 +1743,10 @@ export class AudioSystem {
     // Dialogue box and menus.
     this.loadSFX('dialogue_open', `${base}assets/audio/sfx-dialogue-open.wav`);
     this.loadSFX('dialogue_advance', `${base}assets/audio/sfx-dialogue-advance.wav`);
-    this.loadSFX('menu_open', `${base}assets/audio/sfx-menu-open.wav`);
-    this.loadSFX('menu_move', `${base}assets/audio/sfx-menu-move.wav`);
+    this.loadSFX('menu_open', [`${base}assets/audio/sfx-menu-open-1.wav`, `${base}assets/audio/sfx-menu-open-2.wav`, `${base}assets/audio/sfx-menu-open-3.wav`, `${base}assets/audio/sfx-menu-open-4.wav`]);
+    this.loadSFX('menu_move', [`${base}assets/audio/sfx-menu-move-1.wav`, `${base}assets/audio/sfx-menu-move-2.wav`, `${base}assets/audio/sfx-menu-move-3.wav`, `${base}assets/audio/sfx-menu-move-4.wav`]);
     this.loadSFX('menu_choose', `${base}assets/audio/sfx-menu-choose.wav`);
-    this.loadSFX('menu_close', `${base}assets/audio/sfx-menu-close.wav`);
+    this.loadSFX('menu_close', [`${base}assets/audio/sfx-menu-close-1.wav`, `${base}assets/audio/sfx-menu-close-2.wav`, `${base}assets/audio/sfx-menu-close-3.wav`, `${base}assets/audio/sfx-menu-close-4.wav`]);
   }
 
   /**

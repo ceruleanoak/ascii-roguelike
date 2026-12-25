@@ -31,6 +31,7 @@ import { enemyInRadius, enemyNearestPoint, enemyVisualAnchor, enemyEffectSource 
 const FLASH_DURATION = 0.12;
 const DEFAULT_RADIUS = GRID.CELL_SIZE * 1.2;
 const DEFAULT_DAMAGE = 4;
+const THUNDER_VOLUME = 0.7; // a storm's strikes overlap
 
 export class LightningStrikeSystem {
   constructor(game) {
@@ -164,8 +165,7 @@ export class LightningStrikeSystem {
       game.particles.push(spark);
     }
 
-    // Audio — silently no-ops until a 'thunder' buffer is loaded
-    game.audioSystem?.playSFX?.('thunder');
+    game.audioSystem?.playSFX?.('thunder', THUNDER_VOLUME);
 
     s.onResolve?.(s);
   }

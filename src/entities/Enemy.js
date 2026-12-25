@@ -1,6 +1,7 @@
 import { GRID, COLORS, PHYSICS } from '../game/GameConfig.js';
 import { initArchetypeState } from './enemyMovement.js';
-import { ENEMIES, resolveHitSfx } from '../data/enemies.js';
+import { ENEMIES } from '../data/enemies.js';
+import { playHitSound } from './enemyMechanics/hitSound.js';
 import { isImmuneToEffect, blocksStatusEffect, getElementalModifierFor } from './elementalAffinity.js';
 import { Item } from './Item.js';
 import { attachTelegraph, meleeAimOffset } from '../game/Telegraph.js';
@@ -2045,15 +2046,8 @@ export class Enemy {
     }
 
     // Per-enemy hit SFX. Death SFX is handled by the enemy-removal loop in
-    // main.js so it isn't doubled up here. `sfx.hit` may be a string or an
-    // array of strings (random pick).
-    if (this.hp > 0) {
-      const hitSfx = this.data?.sfx?.hit ?? resolveHitSfx(this.data);
-      const name = Array.isArray(hitSfx)
-        ? hitSfx[Math.floor(Math.random() * hitSfx.length)]
-        : hitSfx;
-      this.game?.audioSystem?.playSFX(name);
-    }
+    // main.js so it isn't doubled up here.
+    if (this.hp > 0) playHitSound(this);
 
     // Giant Slime on-damage hooks: child split (one blob per HP lost — see
     // SplitOnDamageMechanic.onDamaged) and goo-spew damage accumulation (GooSpewMechanic).

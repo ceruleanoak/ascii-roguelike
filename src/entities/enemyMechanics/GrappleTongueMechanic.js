@@ -70,6 +70,7 @@ export const GrappleTongueMechanic = {
             currentLength: 0,
             maxLength: dist
           };
+          enemy.game?.audioSystem?.playSFX?.('tongue');
         }
       }
     } else if (enemy.grappleTongue.phase === 'extending') {

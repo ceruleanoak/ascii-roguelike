@@ -74,6 +74,9 @@ const SLIME_LINK_REACH = GRID.CELL_SIZE * 1.25;
 // point within this range (a little under one cell).
 const CHARGED_CONTACT_RANGE = GRID.CELL_SIZE * 0.8;
 
+// Low: a Charged Rock re-seeds its water again and again.
+const ZAP_VOLUME = 0.4;
+
 const PARTICLE_CHARS = ['·', '`', "'", '.'];
 const PARTICLE_COLORS = ['#ffff88', '#ffffff', '#cccc00'];
 
@@ -219,7 +222,7 @@ export class ElectricitySystem {
 
     this._electrifyNode(seed, tileDuration, current);
     this._emitSparks([seed], hutPlane);
-    this.game.audioSystem?.playSFX?.('water_zap'); // silently no-ops until a buffer is loaded
+    this.game.audioSystem?.playSFX?.('water_zap', ZAP_VOLUME);
 
     this.cascades.push({
       room: this.game.currentRoom, // cascade lifetime is bound to its room
@@ -432,7 +435,7 @@ export class ElectricitySystem {
       o._playAnimation?.('crack');
     }
     this._emitSparks([...broken], isInteriorActive(game));
-    game.audioSystem?.playSFX?.('water_zap');
+    game.audioSystem?.playSFX?.('water_zap', ZAP_VOLUME);
     game.renderer?.markBackgroundDirty?.();
   }
 

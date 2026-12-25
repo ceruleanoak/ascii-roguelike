@@ -11,6 +11,7 @@ const TOLL_DIVISOR = 3;
 // the rest of the toll is paid in ingredients.
 const COIN_LIMIT_DIVISOR = 3;
 const TAKE_INTERVAL = 0.15;  // seconds between taken ingredients
+const TOLL_VOLUME = 0.4;     // mild: one sounds for every ingredient
 const FLIGHT_TIME = 0.45;    // seconds for a taken glyph to reach him
 const FADE_TIME = 0.8;       // seconds for him to vanish once paid
 // Stick, Rock, Fur, Goo — beneath him. He takes them only once nothing else
@@ -192,6 +193,7 @@ export class CharonSystem {
   _takeOne(charon, char) {
     const game = this.game;
     if (!game.removeIngredient(char)) return;
+    game.audioSystem?.playSFX?.('charon_toll', TOLL_VOLUME);
     const C = GRID.CELL_SIZE;
     charon.flights.push({
       char,

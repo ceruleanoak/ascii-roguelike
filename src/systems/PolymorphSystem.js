@@ -210,6 +210,7 @@ export class PolymorphSystem {
       dirY /= len;
     }
 
+    game.audioSystem?.playSFX?.('tongue');
     game.playerTongueAttacks.push({
       direction:      { x: dirX, y: dirY },
       maxLength:      TONGUE_MAX_LENGTH,

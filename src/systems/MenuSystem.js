@@ -9,6 +9,9 @@ import { trapAlreadyEquipped } from './TrapSystem.js';
 
 // The pickup box's line under a Bottle's name (announceItem).
 const BOTTLE_PICKUP_HINT = 'Hold TAB to select bottles';
+// Below the other menu sounds: it is heard far more often than any of them.
+const MENU_OPEN_VOLUME = 0.35;
+
 export class MenuSystem {
   constructor(game) {
     this.game = game;
@@ -129,7 +132,7 @@ export class MenuSystem {
     const open = actions[slot.type];
     if (!open) return false;
 
-    this._playMenuSound('menu_open');
+    this._playMenuSound('menu_open', MENU_OPEN_VOLUME);
     game.slotPopup = { phase: 0, timer: 0.125, pixelX: pos.x, pixelY: pos.y, open };
     return true;
   }
@@ -870,8 +873,8 @@ export class MenuSystem {
     return this.game.menuItems.findIndex(entry => !this.isMenuEntryDisabled(entry));
   }
 
-  _playMenuSound(name) {
-    this.game.audioSystem?.playSFX?.(name, 0.5);
+  _playMenuSound(name, volume = 0.5) {
+    this.game.audioSystem?.playSFX?.(name, volume);
   }
 
   /**
@@ -881,7 +884,7 @@ export class MenuSystem {
    */
   markMenuOpen() {
     const game = this.game;
-    if (!game.menuOpen && !game.slotPopup) this._playMenuSound('menu_open');
+    if (!game.menuOpen && !game.slotPopup) this._playMenuSound('menu_open', MENU_OPEN_VOLUME);
     game.menuOpen = true;
   }
 
@@ -1197,6 +1200,7 @@ export class MenuSystem {
     const golemType = cs.claimCraftedGolem(game.golems.length);
     if (golemType) {
       game.companionSystem.spawnGolem(golemType);
+      game.audioSystem?.playSFX?.('craft');
       game.showPickupMessage(GOLEM_TYPES[golemType].name);
       game.renderer.markBackgroundDirty();
       game.updateUI();
@@ -1221,6 +1225,7 @@ export class MenuSystem {
     const ingredientChar = cs.claimCraftedIngredient();
     if (ingredientChar) {
       this._collectCraftedIngredient(ingredientChar);
+      game.audioSystem?.playSFX?.('craft');
       this.announceCrafted(ingredientChar);
       game.renderer.markBackgroundDirty();
       game.updateUI();
@@ -1232,6 +1237,7 @@ export class MenuSystem {
       game.player.position.y
     );
     if (item) {
+      game.audioSystem?.playSFX?.('craft');
       // Crafted output counts as touched for the Three Room's globe — the
       // run put it in the player's hands just as surely as a floor pickup.
       game.threeSlotGlobeSystem.recordTouched(item.char);

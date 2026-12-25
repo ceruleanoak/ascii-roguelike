@@ -187,6 +187,7 @@ export class CaptiveSystem {
           // Second interaction: recruit the character
           captive.freed = true;
           game.characterSystem.unlockCharacter(captive.characterType);
+          game.audioSystem.playSFX('character_join');
           const charData = CHARACTER_TYPES[captive.characterType];
           game.showPickupMessage(`${charData.name} obtained`);
           game.saveGameState();
