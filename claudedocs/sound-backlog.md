@@ -4,13 +4,13 @@ Every event in the game that has no sound of its own. The user picks and makes t
 
 **To fill a line:** put the file in `public/assets/audio/`, register it with `loadSFX('name', 'file')` in `AudioSystem.js`, and tick it here. Section A already has its call sites, so it needs only the file. Section B needs registering too. Section C needs a name and a call.
 
-**The palette (user, 2026-12-24):** square wave and noise only, the same restriction as the soundtrack. The aim is hardware nostalgia: the onboard sound of an early-80s computer, **not** the NES and not layered console voices. The candidates read that as three square voices at 50% width, one noise channel at three fixed rates, stepped volume, nothing below 110 Hz, and no filters, FM, wavetables, triangle, sine or samples.
+**The palette (user, 2026-12-24):** square wave and noise only, the same restriction as the soundtrack. The aim is hardware nostalgia: the onboard sound of an early-80s computer, **not** the NES and not layered console voices. The candidates read that as three square voices at 50% width, one noise channel at three fixed rates, stepped volume, nothing below 110 Hz, and no FM, wavetables, triangle, sine or samples. **A low-pass on noise is allowed** (the user asked for it on fire and on thunder's tail, 2026-12-24), but not so much that an impact goes dull.
 
 **Rule (user, 2026-12-24): an enemy's windup is the player's windup for the same kind of attack, altered.** Never a sound of its own. A new player windup brings its enemy version with it.
 
 What the first review taught: no little tunes or rising arpeggios (none of 12 survived); a single unchanging beep or bare noise is too generic; dark, tense and minor work; a sound that repeats or overlaps in play (fire, thunder, crushers) must stay short and quiet.
 
-## A. Has a placeholder (37 left of 43): only the file is missing
+## A. Has a placeholder (32 left of 43): only the file is missing
 
 **Hoardmaw (Green Dungeon Boss)**
 - [ ] `boss_roar` — it wakes
@@ -30,12 +30,12 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 **Dungeon and Vault**
 - [x] `dungeon_key_pickup` — Simple Key and Skull Key
 - [x] `dungeon_key_use` — Lock Block, and 5 other puzzle beats that borrow it (see D)
-- [ ] `pyramid_fill` — one Slot named
-- [ ] `pyramid_solve` — all three named
-- [ ] `crusher_slam` — Crusher Lane lands
+- [x] `pyramid_fill` — one Slot named
+- [x] `pyramid_solve` — all three named
+- [x] `crusher_slam` — Crusher Lane lands
 - [x] `vault_switch`
 - [ ] `vault_key_pickup` `vault_key_use`
-- [ ] `vault_wall_break` — also the hut shed
+- [x] `vault_wall_break` — also the hut shed
 
 **Puzzles, maze and wayfinding**
 - [ ] `puzzle_pulse` `puzzle_solve` — Compass Rose
@@ -49,13 +49,13 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 - [ ] `cave_in` — red U room
 - [x] `rock_explode` — boulder bursts
 - [ ] `barricade_lift`
-- [ ] `tidal_wave_crash` — Ocean
+- [ ] `tidal_wave_crash` — Ocean (in review, with new shore waves)
 - [ ] `zenith_gather` — Zenith room
 - [ ] `mist_take` — the Gray mist takes the player
 - [ ] `bone_rise` — skeletons get back up
 
 **Player, items and trade**
-- [ ] `melee_charge` — heavy melee windup
+- [x] `melee_charge` — heavy melee windup
 - [ ] `armor_splinter` — worn armor breaks
 - [ ] `divider_shatter` — a slot divider breaks on a Cursed Run
 - [ ] `jeweler_drink` — the Jeweler drinks
@@ -63,10 +63,10 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 
 **Registered but never played (3):** `puzzle_fizzle`, `plank_place`, `sword_draw`. Bridge planks and blade draws are real moments (section C); `puzzle_fizzle` has no obvious one left.
 
-## B. Played by the code, but no sound behind the name (2 left of 6)
+## B. Played by the code, but no sound behind the name (1 left of 6)
 
 - [x] `craft` — 13 calls: Fireplace, Press, Alchemy, Forge, Wizard (#619)
-- [ ] `pickup` — 9 calls: Alchemy, camp, Fountain, Pearl, crafting menu, Fairy (#619)
+- [x] `pickup` — 9 calls: Alchemy, camp, Fountain, Pearl, crafting menu, Fairy (#619)
 - [x] `hit` — 5 calls: maze walls and traps (#619)
 - [x] `water_zap` — 2 calls: current through water (#619)
 - [ ] `thunder` — 1 call: after lightning (#619)
@@ -77,9 +77,9 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 ★ marks the ones I'd do first: they happen constantly, or the silence hides something the player needs to know.
 
 **Player**
-- [ ] ★ Player takes damage (`PlayerDamageSystem`). Only death has a sound
+- [x] ★ Player takes damage (`PlayerDamageSystem`). Only death has a sound — `player_hurt`
 - [ ] Shielded or blocked hit, staff block (`CharacterSystem`)
-- [ ] ★ Status taken: burn, poison, freeze pip, Frozen, stun (`StatusEffectSystem`)
+- [x] ★ Status taken: burn, poison, freeze pip, Frozen, stun (`StatusEffectSystem`) — `status_taken`
 - [ ] Struggling free of a hold
 - [ ] Healing; max HP up
 - [ ] Low HP
@@ -87,9 +87,11 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 - [ ] Footsteps, or only on water, ice and tall grass
 - [ ] Character swap, and the next hero taking over after a death
 
-**Weapons** (`playWeaponAttackSFX` in `main.js` covers blades and whips only)
-- [ ] ★ Gun shot. Reloading has a sound, firing doesn't. Perhaps one each for pistol, shotgun, energy
-- [ ] ★ Bow release. Only the draw has a sound
+**Weapons** (`src/systems/weaponSounds.js`)
+- [x] ★ Gun shot — `gun_single`, `gun_spread`
+- [x] Gem whips — `whip_magic` under `whip_fire`, `whip_ice`, `whip_poison`
+- [ ] Topaz Whip's lightning: `whip_lightning` in review
+- [x] ★ Bow release. Only the draw has a sound — `bow_release`; a thrown Boomerang or Chakram stays silent
 - [ ] Spear, axe, pickaxe and other non-blade swings
 - [ ] Hammer impact and shockwave (`WeaponEffectsSystem`)
 - [ ] Bat launch, and launched enemies hitting each other (`BatSystem`)
@@ -101,10 +103,10 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 - [ ] Arrow or bullet hits a wall
 
 **Consumables and traps**
-- [ ] ★ Drink a potion (`ConsumableTriggerSystem`)
-- [ ] ★ Eat food
+- [x] ★ Drink a potion (`ConsumableTriggerSystem`) — `drink_heal`, `drink_buff`
+- [x] ★ Eat food — `eat`
 - [ ] Throw or toss (`TossSystem`)
-- [ ] ★ Bomb explodes. The Ripen fuse has a sound. A `bomb_explode` template already exists in the SFX editor (section F)
+- [x] ★ Bomb explodes — `bomb_blast`; a Death Blast plays it lower
 - [ ] Trap set down; trap springs, by kind: fire, freeze, bear (`TrapSystem` borrows `goo_hit`)
 - [ ] Tripline strung, tripped, electric contact (`WireSystem`)
 - [ ] Fill or empty a Bottle
@@ -112,7 +114,7 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 - [ ] New consumable slot unlocked
 
 **Rooms and exits**
-- [ ] ★ Exits unlock when a room is cleared (`ExitSystem`)
+- [x] ★ Exits unlock when a room is cleared (`ExitSystem`) — `exits_unlock`
 - [ ] ★ Exit-letter warp, B-O-S-S (new in 1.0; its indicator isn't designed yet)
 - [ ] Walking through an exit
 - [ ] Hut: door in and out. Lowering the raised hut has a sound
@@ -138,14 +140,16 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 - [ ] Gray mist closing over
 
 **Fishing** (`FishingSystem` is silent from start to finish)
-- [ ] Cast and splash
-- [ ] ★ Bite. The player has to react to it
+- [x] Cast and splash — `fish_cast`
+- [x] ★ Bite. The player has to react to it — `fish_bite`
 - [ ] Catch, and fish lost
 - [ ] Rusalka surfaces; her kiss
 
 **Enemies** (only 7 of 63 have voices of their own: Slime, Giant Slime, Purple Slime, Purple Giant Slime, Frog, Mire Toad, Goblin)
-- [ ] Death sound for the other 56 (`sfx.death` in `enemies.js`), by family if not one each
-- [ ] ★ Attack windup or strike. Only blade and whip holders, bow draws and some leaps make a sound
+- [ ] Death sound for the other 56 (`sfx.death` in `enemies.js`), by family if not one each. 25 of the user's own are being assigned on the review page
+- [x] ★ Melee windup and charge — `enemy_windup`
+- [ ] Enemy bow and wand windups: the player's own, altered (the rule above)
+- [ ] Attack strike, for enemies without a weapon
 - [ ] Charge attack, and hitting the wall (`ChargeMechanic`)
 - [ ] Thief takes something (`ThiefMechanic`)
 - [ ] Sniper beam aiming and firing (`SniperMechanic`)
@@ -170,7 +174,7 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 
 **Spells and magic**
 - [ ] Letter typed; spell recognised (`SpellSystem`)
-- [ ] ★ Spell cast, one general sound at least
+- [x] ★ Spell cast, one general sound at least — `spell_cast`
 - [ ] Hex cast and burst (`HexSystem`)
 - [ ] Wish spent (`WishSystem`)
 - [ ] Cursed Run begins; a dodge or attack misfires (`CursedRunSystem`)
@@ -178,14 +182,15 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 - [ ] Dragon Spirit
 
 **People and companions**
-- [ ] ★ Dialogue opens, advances, closes (`DialogueSystem`), perhaps a voice blip per speaker
+- [x] ★ Dialogue opens, advances — `dialogue_open`, `dialogue_advance`
+- [ ] Dialogue closes; perhaps a voice blip per speaker
 - [ ] Companion recruited; companion hurt or killed
 - [ ] Errand accepted and paid (`ErrandSystem`)
 - [ ] Witch: curse lands (`polymorph` covers the change), errand given, heart handed in (rework)
 - [ ] Leshy, Fairy King, Storyteller, each a possible signature
 
 **Menus**
-- [ ] ★ Menu open, move, choose, close (`MenuSystem`)
+- [x] ★ Menu open, move, choose, close (`MenuSystem`) — `menu_open` `menu_move` `menu_choose` `menu_close`
 - [ ] Switching weapon slot (`sword_draw` exists for this). The swap menu has a sound
 - [ ] Tab inventory, Bottles column
 - [ ] Title screen start, game over
@@ -215,13 +220,9 @@ Works today. Replace when a better one turns up.
 
 ## F. Made, but not heard in the game
 
-- [ ] SFX candidates (`tools/sfx-editor/templates/candidates/`). To judge them by ear: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`. Takes c and d were reviewed 2026-12-24: 18 approved, 18 kept for edits, 33 declined and deleted, 6 not judged. Takes e, f and g are the rework, not yet judged
-- [ ] Approved, waiting for a call in the game:
-  - `drink-c` healing · `drink-d` power-ups and buffs
-  - `gun_shot-c` the lash of a magical whip, with an impact per element layered on it · `gun_shot-d` guns that fire several bullets
-  - `bomb_blast-c` · `dialogue_open-d` · `dialogue_advance-d` · `menu_choose-d`
-- [ ] Kept for another use: `heal-d` achievement and success · `hit-d` a different kind of hit · `water_zap-c`, `pyramid_fill-c` and `pyramid_solve-d` no home yet
-- [ ] `bomb_explode` — an SFX editor template (`tools/sfx-editor/templates/`), never rendered into the game. Made for the ★ bomb line in section C
+- [ ] SFX candidates (`tools/sfx-editor/templates/candidates/`). To judge them by ear: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`. Takes c to f are judged and the approved ones are in the game (2026-12-24). Not yet judged: waves, thunder, Topaz Whip lightning, catching fire, enemy escape, a cast without noise, a softer heavy windup
+- [ ] 25 enemy deaths and 4 waves made by the user (`death.wav`, `death-2` to `death-29`): on the same page, from `renders/incoming/`. Each death has a list of enemies to assign it to
+- [ ] Kept for another use: `heal-d` achievement and success · `hit-d` a different kind of hit · `pyramid_solve-d` liked, but not for the pyramid
 - [ ] Four enemy Motifs: rat, frog, bumper, skeleton. The files are in the game, but enemy music was switched off on 2026-11-16 (`MOTIFS_ENABLED` in `EnemyMotifSystem.js`). Nothing to make; only whether 1.0 wants them
 
 ## G. Sounds the 1.0 design will need

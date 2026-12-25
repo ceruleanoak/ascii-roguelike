@@ -4,14 +4,19 @@
 //   node tools/sfx-editor/make-review.mjs
 // Verdicts are kept in the browser, keyed by the sound's content, so a sound
 // that changes comes back unjudged and an unchanged one keeps its verdict.
+//
+// WAVs made elsewhere go in renders/incoming/ and are judged on the same page.
+// The ones named death-<n> get a list of enemies to assign them to.
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ENEMIES, ZONE_SPAWN_TABLES } from '../../src/data/enemies.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TEMPLATES = join(HERE, 'templates/candidates');
 const RENDERS = join(HERE, 'renders/candidates');
+const INCOMING = join(HERE, 'renders/incoming');
 
 // Where each sound would play, shown beside its name.
 const PLAYS = {
@@ -21,7 +26,8 @@ const PLAYS = {
   status_taken: 'Burn, poison, freeze, stun lands', heal: 'HP restored', drink: 'Drinking a potion (c heals, d buffs)',
   eat: 'Eating food', melee_charge: 'Heavy melee windup', armor_break: "Hoardmaw's shell gives way",
   gun_shot: 'A gun fires', bow_release: 'An arrow is loosed', bomb_blast: 'A bomb explodes',
-  bomb_explode: 'A bomb explodes (your own template)', enemy_windup: "The player's melee charge, altered", enemy_escape: 'An enemy gets away',
+  shore_wave: 'Ocean: a wave comes in', tidal_wave_crash: 'Red Ocean: the Tidal Wave hits the west wall',
+  enemy_windup: "The player's melee charge, altered", enemy_escape: 'An enemy gets away',
   gun_single: 'A single-shot gun', whip_fire: 'Ruby Whip', whip_ice: 'Sapphire Whip', whip_lightning: 'Topaz Whip', whip_poison: 'Emerald Whip',
   exits_unlock: 'The room is cleared', catch_fire: 'Something catches fire', spell_cast: 'Any spell',
   fish_cast: 'The line hits the water', fish_bite: 'A fish bites', shop_error: "Can't afford it",
@@ -31,16 +37,27 @@ const PLAYS = {
   dungeon_key_use: 'Lock Block opens', pyramid_fill: 'One Slot named', pyramid_solve: 'All three named',
   crusher_slam: 'Crusher Lane lands', vault_switch: 'Vault switch', vault_wall_break: 'Vault wall breaks',
 };
-const GROUPS = ['broken', 'player', 'weapons', 'world', 'interface', 'dungeon'];
-const TITLES = { broken: 'Broken names (section B)', player: 'Player', weapons: 'Weapons', world: 'World', interface: 'Interface', dungeon: 'Dungeon and Vault' };
+// The part of full volume a sound would play at in the game. Rendered files all
+// peak at the same level, so a quiet sound is quiet here, not in its template.
+const VOLUMES = { catch_fire: 0.35, enemy_escape: 0.35, shore_wave: 0.5, tidal_wave_crash: 0.9 };
+// The noise files made in the same session as the deaths.
+const WAVE_SOURCES = new Set(['death-26', 'death-27', 'death-28', 'death-29']);
+const GROUPS = ['waves', 'broken', 'player', 'weapons', 'world', 'interface', 'dungeon'];
+const TITLES = { deaths: 'Enemy deaths: pick the enemies each one suits', waves: 'Waves: your four, then iterations on them', broken: 'Broken names (section B)', player: 'Player', weapons: 'Weapons', world: 'World', interface: 'Interface', dungeon: 'Dungeon and Vault' };
 
 const sounds = [];
 const add = (group, file) => {
   const wav = readFileSync(file);
   const name = basename(file, '.wav');
   const event = name.replace(/-[a-z]\d*$/, '');
-  sounds.push({ group, name, event, plays: PLAYS[event] || '', id: name + ':' + createHash('sha1').update(wav).digest('hex').slice(0, 10), wav: wav.toString('base64') });
+  sounds.push({ group, name, event, plays: PLAYS[event] || '', volume: VOLUMES[event] ?? 1, id: name + ':' + createHash('sha1').update(wav).digest('hex').slice(0, 10), wav: wav.toString('base64') });
 };
+if (existsSync(INCOMING)) {
+  const files = readdirSync(INCOMING).filter(f => f.endsWith('.wav')).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  const isWave = f => WAVE_SOURCES.has(basename(f, '.wav'));
+  for (const f of files) if (!isWave(f)) add('deaths', join(INCOMING, f));
+  for (const f of files) if (isWave(f)) add('waves', join(INCOMING, f));
+}
 for (const group of GROUPS) {
   const dir = join(TEMPLATES, group);
   if (!existsSync(dir)) continue;
@@ -48,8 +65,22 @@ for (const group of GROUPS) {
     const wav = join(RENDERS, f.replace(/json$/, 'wav'));
     if (existsSync(wav)) add(group, wav); else console.warn('not rendered: ' + group + '/' + f);
   }
-  if (group === 'weapons' && existsSync(join(RENDERS, 'bomb_explode.wav'))) add(group, join(RENDERS, 'bomb_explode.wav'));
 }
+
+// Enemies in the order the player meets them: by the first zone that spawns
+// each, then by depth. The rest (summoned, interior-only) come last.
+const enemies = [];
+const listed = new Set(['@']); // the Training Dummy doesn't die
+const list = (key, zone) => {
+  const data = ENEMIES[key];
+  if (!data || listed.has(key)) return;
+  listed.add(key);
+  enemies.push({ key, zone, name: data.name, glyph: data.displayChar || key, color: data.color, hp: data.hp, has: !!data.sfx?.death });
+};
+for (const [zone, bands] of Object.entries(ZONE_SPAWN_TABLES)) {
+  for (const depth of Object.keys(bands).map(Number).sort((a, b) => a - b)) bands[depth].forEach(key => list(key, zone));
+}
+Object.keys(ENEMIES).forEach(key => list(key, 'elsewhere'));
 
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sound review</title>
@@ -64,43 +95,55 @@ main{max-width:1060px;margin:0 auto;padding:0 16px 60px}h2{font-size:14px;color:
 button{cursor:pointer}button:hover{background:#2c2c2c}button:focus-visible,input:focus-visible{outline:2px solid #7af}
 .on[data-k=approve]{background:var(--ok);color:#000}.on[data-k=edit]{background:var(--edit);color:#000}.on[data-k=decline]{background:var(--no);color:#000}
 .row input{width:100%}#keys{color:var(--dim);font-size:12px;flex-basis:100%}#count{min-width:27ch}input[type=range]{padding:0}
+.pick{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.pick select{max-width:200px;padding:3px 6px}.chip{padding:2px 7px}
+#left{color:var(--dim);font-size:12px;margin:4px 8px 10px}#left summary{cursor:pointer}
 @media(max-width:760px){.row{grid-template-columns:44px 1fr}.row>:nth-child(n+3){grid-column:1/-1}}
 </style></head><body>
 <header><b>Sound review</b><span id="count" aria-live="polite"></span>
 <label>Show <select id="show"><option value="all">all</option><option value="none">not judged</option><option value="approve">approved</option><option value="edit">keep for edits</option><option value="decline">declined</option></select></label>
 <label>Volume <input id="vol" type="range" min="0" max="1" step=".05" value=".5"></label>
 <button id="copy">Copy results</button><button id="save">Save results file</button><span id="msg" aria-live="polite"></span>
-<span id="keys">↑ ↓ move and play · Space play again · 1 approve · 2 keep for edits · 3 decline · N note (Enter to leave it)</span></header>
+<span id="keys">↑ ↓ move and play · Space play again · 1 approve · 2 keep for edits · 3 decline · N note (Enter to leave it) · E pick an enemy</span></header>
 <main id="list"></main>
 <script>
-const SOUNDS=${JSON.stringify(sounds)},TITLES=${JSON.stringify(TITLES)};
+const SOUNDS=${JSON.stringify(sounds)},TITLES=${JSON.stringify(TITLES)},ENEMIES=${JSON.stringify(enemies).replace(/</g, '\\u003c')};
 const LABEL={approve:'Approve',edit:'Keep for edits',decline:'Decline'},KEY='sfx-review';
 let state={};try{state=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 let cur=0,audio=null;const $=id=>document.getElementById(id),rows=[];
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{$('msg').textContent='This browser is not keeping your choices: save the results file before closing.'}};
 const get=s=>state[s.id]||(state[s.id]={v:'',note:''});
-function play(i){if(audio)audio.pause();audio=new Audio('data:audio/wav;base64,'+SOUNDS[i].wav);audio.volume=+$('vol').value;audio.play().catch(()=>{})}
+function play(i){if(audio)audio.pause();audio=new Audio('data:audio/wav;base64,'+SOUNDS[i].wav);audio.volume=+$('vol').value*SOUNDS[i].volume;audio.play().catch(()=>{})}
 function select(i,sound){if(rows[cur])rows[cur].classList.remove('cur');cur=i;rows[i].classList.add('cur');rows[i].scrollIntoView({block:'center'});if(sound)play(i)}
 function visible(i){return !rows[i].hidden}
 function step(d){for(let i=cur+d;i>=0&&i<SOUNDS.length;i+=d)if(visible(i))return select(i,true)}
 function judge(i,v){const st=get(SOUNDS[i]);st.v=st.v===v?'':v;keep();paint(i);count()}
 function paint(i){const v=get(SOUNDS[i]).v;rows[i].dataset.v=v;rows[i].querySelectorAll('[data-k]').forEach(b=>{b.classList.toggle('on',b.dataset.k===v);b.setAttribute('aria-pressed',b.dataset.k===v)})}
+const deaths=()=>SOUNDS.filter(s=>s.group==='deaths');
+const soundsOf=key=>deaths().filter(s=>(get(s).enemies||[]).includes(key));
+// Assigned enemies are chips (press one to take it off); the list shows which sounds an enemy already has.
+function paintPick(i){const box=rows[i].querySelector('.pick');if(!box)return;const st=get(SOUNDS[i]),mine=st.enemies||[];box.textContent='';
+const sel=document.createElement('select');sel.setAttribute('aria-label','Enemy for '+SOUNDS[i].name);sel.append(new Option('+ enemy',''));
+for(const zone of [...new Set(ENEMIES.map(e=>e.zone))]){const og=document.createElement('optgroup');og.label=zone;ENEMIES.filter(e=>e.zone===zone).forEach(e=>{const has=soundsOf(e.key).map(s=>s.name.slice(6));const o=new Option(e.glyph+'  '+e.name+' · '+e.hp+' HP'+(has.length?' ← '+has.join(', '):e.has?' (has its own today)':''),e.key);o.disabled=mine.includes(e.key);og.append(o)});sel.append(og)}
+sel.onfocus=()=>{if(cur!==i)select(i)};
+sel.onchange=()=>{st.enemies=[...mine,sel.value];if(!st.v)st.v='approve';keep();paint(i);count();repick()};
+box.append(sel);mine.forEach(key=>{const e=ENEMIES.find(e=>e.key===key);if(!e)return;const b=document.createElement('button');b.className='chip';b.setAttribute('aria-label','Remove '+e.name);const g=document.createElement('b');g.textContent=e.glyph;g.style.color=e.color;b.append(g,' '+e.name+' ×');b.onclick=()=>{st.enemies=mine.filter(k=>k!==key);keep();repick()};box.append(b)})}
+function repick(){SOUNDS.forEach((s,i)=>paintPick(i));const el=$('left');if(!el)return;const none=ENEMIES.filter(e=>!soundsOf(e.key).length&&!e.has);el.querySelector('summary').textContent=none.length+' enemies still without a death sound';el.querySelector('div').textContent=none.map(e=>e.glyph+' '+e.name).join(' · ')}
 function count(){const n={approve:0,edit:0,decline:0};let left=0;SOUNDS.forEach(s=>{const v=get(s).v;v?n[v]++:left++});$('count').textContent=left+' left · '+n.approve+' approved · '+n.edit+' edits · '+n.decline+' declined'}
 function filter(){const f=$('show').value;SOUNDS.forEach((s,i)=>{const v=get(s).v;rows[i].hidden=!(f==='all'||(f==='none'?!v:v===f));rows[i].style.display=rows[i].hidden?'none':''});
 document.querySelectorAll('h2').forEach(h=>h.hidden=!SOUNDS.some((s,i)=>s.group===h.dataset.g&&visible(i)))}
-function results(){const out=['# Sound review results'];for(const v of ['approve','edit','decline','']){const l=SOUNDS.filter(s=>get(s).v===v&&(v||get(s).note));if(!l.length)continue;out.push('','## '+(LABEL[v]||'Not judged, with a note'));l.forEach(s=>out.push('- '+s.name+(get(s).note?': '+get(s).note:'')))}
+function results(){const out=['# Sound review results'];for(const v of ['approve','edit','decline','']){const l=SOUNDS.filter(s=>get(s).v===v&&(v||get(s).note));if(!l.length)continue;out.push('','## '+(LABEL[v]||'Not judged, with a note'));l.forEach(s=>out.push('- '+s.name+((get(s).enemies||[]).length?' → '+get(s).enemies.map(k=>{const e=ENEMIES.find(e=>e.key===k);return e?e.name+' ['+k+']':k}).join(', '):'')+(get(s).note?': '+get(s).note:'')))}
 const left=SOUNDS.filter(s=>!get(s).v).length;out.push('',left+' not judged');return out.join('\\n')+'\\n'}
-let g='';SOUNDS.forEach((s,i)=>{if(s.group!==g){g=s.group;const h=document.createElement('h2');h.textContent=TITLES[g];h.dataset.g=g;$('list').append(h)}
+let g='';SOUNDS.forEach((s,i)=>{if(s.group!==g){g=s.group;const h=document.createElement('h2');h.textContent=TITLES[g];h.dataset.g=g;$('list').append(h);if(g==='deaths'){const d=document.createElement('details');d.id='left';d.append(document.createElement('summary'),document.createElement('div'));$('list').append(d)}}
 const r=document.createElement('div');r.className='row';r.innerHTML='<button aria-label="Play '+s.name+'">▶</button><div>'+s.name+'<small></small></div><div>'+Object.keys(LABEL).map(k=>'<button data-k="'+k+'">'+LABEL[k]+'</button>').join(' ')+'</div><input placeholder="Notes" aria-label="Notes for '+s.name+'">';
-r.querySelector('small').textContent=s.plays;const inp=r.querySelector('input');inp.value=get(s).note;inp.oninput=()=>{get(s).note=inp.value;keep()};inp.onfocus=()=>{if(cur!==i)select(i)};
+r.querySelector('small').textContent=s.plays;if(s.group==='deaths'){const p=document.createElement('div');p.className='pick';r.children[1].append(p)}const inp=r.querySelector('input');inp.value=get(s).note;inp.oninput=()=>{get(s).note=inp.value;keep()};inp.onfocus=()=>{if(cur!==i)select(i)};
 inp.onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape')inp.blur();e.stopPropagation()};
 r.firstChild.onclick=e=>{select(i,true);e.currentTarget.blur()};r.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{select(i);judge(i,b.dataset.k);b.blur()});rows.push(r);$('list').append(r);paint(i)});
 $('show').onchange=e=>{filter();e.target.blur()};
 $('copy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(results())}catch{const t=document.createElement('textarea');t.value=results();document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}$('msg').textContent=ok?'Copied. Paste it to Claude.':'Copy failed: use the results file.'};
 $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([results()],{type:'text/markdown'}));a.download='sound-review-results.md';a.click();$('msg').textContent='Saved to your downloads.'};
 document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|SELECT|BUTTON)$/.test(e.target.tagName))return;const k=e.key;
-if(k==='ArrowDown')step(1);else if(k==='ArrowUp')step(-1);else if(k===' ')play(cur);else if('123'.includes(k))judge(cur,Object.keys(LABEL)[k-1]);else if(k==='n'||k==='N')rows[cur].querySelector('input').focus();else return;e.preventDefault()});
-count();
+if(k==='ArrowDown')step(1);else if(k==='ArrowUp')step(-1);else if(k===' ')play(cur);else if('123'.includes(k))judge(cur,Object.keys(LABEL)[k-1]);else if(k==='n'||k==='N')rows[cur].querySelector('input').focus();else if(k==='e'||k==='E')rows[cur].querySelector('.pick select')?.focus();else return;e.preventDefault()});
+count();repick();
 // A later round opens on what is still to judge.
 if(SOUNDS.some(s=>get(s).v)){$('show').value='none';filter()}
 const first=rows.findIndex(r=>!r.hidden);if(first>=0)select(first);
