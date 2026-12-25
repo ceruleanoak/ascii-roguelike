@@ -566,17 +566,18 @@ export class DungeonPuzzleSystem {
         0.8
       )));
     }
-    game.audioSystem?.playSFX?.('pyramid_fill');
-    this._checkPyramidComplete(floor);
+    // The last Slot sounds the solve alone, not the two on top of each other.
+    if (!this._checkPyramidComplete(floor)) game.audioSystem?.playSFX?.('pyramid_fill');
   }
 
   // Only zones with real legendOfThree.js content can solve the pyramid —
   // unauthored zones stay dormant/inert rather than instantly "solving".
+  // Returns true when this call solved it.
   _checkPyramidComplete(floor) {
     const { game } = this;
-    if (!floor.legendAuthored || floor.puzzleSolved) return;
+    if (!floor.legendAuthored || floor.puzzleSolved) return false;
     const allFilled = Object.values(floor.pyramidSlots).every(s => s.filled);
-    if (!allFilled) return;
+    if (!allFilled) return false;
 
     floor.puzzleSolved = true;
     // The offering's real payoff: it emits the 'offering' Reveal, opening
@@ -601,6 +602,7 @@ export class DungeonPuzzleSystem {
     game.ingredients.push(reward);
     game.physicsSystem.addEntity(reward);
     game.audioSystem?.playSFX?.('pyramid_solve');
+    return true;
   }
 
   // ─── Shared visual/geometry helpers ───────────────────────────────────────
