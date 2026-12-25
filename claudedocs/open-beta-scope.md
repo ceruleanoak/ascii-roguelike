@@ -29,7 +29,6 @@ Possible files in `~/Downloads`: `death.wav` and `death-2` to `death-29.wav` (29
 ## 3. Items and rewards that don't deliver
 
 - #162 Ruby Whip doesn't exist; its recipe gives a Primal Potion.
-- #171 Fishing never grants the Empty Bottle or Fairy.
 - #350 Max-HP gains vanish at the next room.
 - #610 Ocean pedestal can fail to appear, which blocks the Sunken Hold's reward.
 - #174 Three of four Alchemy starter potions have no distinct effect.

@@ -14,6 +14,8 @@ export class RewardObject {
     this.char = catchData.char;
     this.color = catchData.color;
     this.drops = catchData.drops; // array of ingredient chars
+    // ITEMS keys (or 'fairy') a blade also frees — FishingSystem.cutRewardObject.
+    this.specialDrops = catchData.specialDrops || [];
     // ITEMS key for catches that skip the "a blade opens the catch" rule
     // (every Fish) — grabbed directly via FishingSystem.trySpacePickup
     // instead of requiring a melee hit.
