@@ -31,6 +31,8 @@ import { inSamePlane } from '../../systems/PlaneSystem.js';
 // perchChance on their first update (covers cheat/ad-hoc spawns).
 //
 // Config (data.flockBehavior, all optional — defaults shown):
+//   spawnsAlone       = false                 (true: spawns one by one like other
+//                                              Enemies — the Thunder Hawk)
 //   perchChance       = 0.5
 //   perchObjects      = []                    (chars that count as perches)
 //   perchSearchRadius = GRID.CELL_SIZE * 6
@@ -42,6 +44,11 @@ import { inSamePlane } from '../../systems/PlaneSystem.js';
 //   sweepOvershoot    = GRID.CELL_SIZE * 8    (player-sweep distance past them)
 //   sweepJitter       = GRID.CELL_SIZE * 4    (player-sweep perpendicular scatter)
 //   sweepWeaveRatio   = 0.5                   (sine weave along the sweep; 0 = beeline)
+
+/** Does this Enemy arrive as one depth-scaled flock per room (roomFeatures.spawnBatFlock)? */
+export function spawnsAsFlock(data) {
+  return !!data?.flockBehavior && !data.flockBehavior.spawnsAlone;
+}
 
 export const FlockMechanic = {
   isEnabled(enemy) {

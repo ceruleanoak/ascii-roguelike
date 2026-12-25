@@ -2503,33 +2503,57 @@ export const ENEMIES = {
     spellDescription: 'DIVES FROM ABOVE.',
     trueName: 'HAVOC',
     hp: 6,
-    speed: 50,
+    speed: 70,
+    acceleration: 600,                // The Bat's snap: darts and turns at once
     damage: 2,
-    attackRange: GRID.CELL_SIZE * 5,  // 5 units (diving strike)
+    attackRange: GRID.CELL_SIZE * 5,  // 5 units (lightning bolt)
     aggroRange: GRID.CELL_SIZE * 12,  // 12 units (aerial view)
     attackCooldown: 1.8,
     attackWindup: 1,
-    attackType: 'ranged',  // Lightning dive
-    movementStyle: 'keeper',  // Keeps dive range; strafes laterally when at distance
+    attackType: 'ranged',
     decisionInterval: 0.3,
     color: '#ffee44',
     float: true,
     movementStyle: 'kiter',
     movementConfig: {
-      kiteDistance: GRID.CELL_SIZE * 6,
-      retreatThreshold: GRID.CELL_SIZE * 4,
+      kiteDistance: GRID.CELL_SIZE * 5,
+      retreatThreshold: GRID.CELL_SIZE * 2.5,
     },
-    chargeMechanic: {
+    flockBehavior: {             // Idle: the Bat's flight, roosting on trees or sweeping the room
+      spawnsAlone: true,                    // a hunter, not a colony
+      perchChance: 0.5,
+      perchObjects: ['Y', 'ŋ'],
+      perchSearchRadius: GRID.CELL_SIZE * 6,
+      rePerchChance: 0.02,
+      swirlRadius: GRID.CELL_SIZE * 2,
+      swirlTurnRate: 2.2,
+      swirlSpeed: 55,
+      sweepPlayerEvery: 3,
+      sweepOvershoot: GRID.CELL_SIZE * 8,
+      sweepJitter: GRID.CELL_SIZE * 4,
+      sweepWeaveRatio: 0.5
+    },
+    // The dive: a long swoop onto the spot the player stood on, dipping low
+    // on the way. The curved line it draws in the windup is the path it flies.
+    leapAttack: {
       enabled: true,
-      chargeSpeed: 180,          // Dive at 3.6× base — aerial predator
-      chargeWindup: 1.2,
-      chargeDuration: 0.4,
-      cooldown: 3.5,
-      wallStunDuration: 1.0,
-      chargeRange: GRID.CELL_SIZE * 8
+      counterLeap: false,
+      triggerRangeMin: GRID.CELL_SIZE * 2,
+      triggerRangeMax: GRID.CELL_SIZE * 10,
+      cooldown: 5.0,
+      windupTime: 1.4,           // 0.7 real seconds at full health
+      airTime: 1.2,
+      arcSag: GRID.CELL_SIZE * 1.25,
+      landRadius: GRID.CELL_SIZE * 1.2,
+      landDamage: 2,
+      landKnockback: 200,
+      shockwaveMaxRadius: GRID.CELL_SIZE * 1.5,
+      shockwaveSpeed: GRID.CELL_SIZE * 8,
+      shockwaveDamage: 0,
+      shockwaveKnockback: 0
     },
     knockbackMultiplier: 2.0,
-    isImpact: true,              // Diving strike bypasses staff block
+    isImpact: true,              // Its bolt bypasses staff block
     elementalAffinity: {
       weakness: { 'wet': 1.8 }
     },

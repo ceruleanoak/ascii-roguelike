@@ -1,6 +1,7 @@
 import { beginRusalkaCall } from './RusalkaCall.js';
 import { GRID } from '../game/GameConfig.js';
 import { Enemy } from '../entities/Enemy.js';
+import { spawnsAsFlock } from '../entities/enemyMechanics/FlockMechanic.js';
 import { getZoneRandomEnemy, ENEMIES } from '../data/enemies.js';
 import { applyZoneCombatModifiers } from '../data/zones.js';
 import { AlchemistNPC } from '../entities/AlchemistNPC.js';
@@ -163,7 +164,7 @@ export class RoundCombatSystem {
     for (let i = 0; i < count; i++) {
       if (room.enemies.length >= ROOM_ENEMY_CAP) break;
       const enemyChar = getZoneRandomEnemy(depth, room.zone, room.roundCombat?.excluded);
-      if (!enemyChar || ENEMIES[enemyChar]?.flockBehavior) continue; // bats spawn as flocks, not singles
+      if (!enemyChar || spawnsAsFlock(ENEMIES[enemyChar])) continue; // bats spawn as flocks, not singles
       const allowLiquid = ENEMIES[enemyChar]?.waterAffinity === true;
       const pos = gen.getRandomPosition(room.collisionMap, room.enemies, avoid, room.backgroundObjects, allowLiquid);
       if (!pos) continue;

@@ -689,6 +689,7 @@ export const MECHANICS = [
       { key: 'leapAttack.windupTime', label: 'Windup (dbl-sec)', type: 'number', step: 0.1, default: 0.8 },
       { key: 'leapAttack.airTime', label: 'Air time (dbl-sec)', type: 'number', step: 0.1, default: 0.6 },
       { key: 'leapAttack.arcLift', label: 'Arc lift (px)', type: 'number', default: 24 },
+      { key: 'leapAttack.arcSag', label: 'Path dip (px)', type: 'number', default: 0 },
       { key: 'leapAttack.landRadius', label: 'Land radius', type: 'px', default: GRID_CELL * 1 },
       { key: 'leapAttack.landDamage', label: 'Land damage', type: 'number', default: 3 },
       { key: 'leapAttack.landKnockback', label: 'Land knockback', type: 'number', default: 300 },
@@ -778,6 +779,7 @@ export const MECHANICS = [
     id: 'flockBehavior', title: 'Flock (bats)', gate: 'flockBehavior',
     bareGate: true,
     fields: [
+      { key: 'flockBehavior.spawnsAlone', label: 'Spawns alone', type: 'bool', default: false },
       { key: 'flockBehavior.perchChance', label: 'Perch chance', type: 'number', min: 0, max: 1, step: 0.05, default: 0.5 },
       { key: 'flockBehavior.perchObjects', label: 'Perch objects', type: 'tags', default: ['&', 'Y'] },
       { key: 'flockBehavior.perchSearchRadius', label: 'Perch search radius', type: 'px', default: GRID_CELL * 6 },

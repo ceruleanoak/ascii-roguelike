@@ -1,4 +1,5 @@
 import { GRID, PHYSICS } from '../../game/GameConfig.js';
+import { leapPathPoint } from '../../entities/enemyMechanics/LeapAttackMechanic.js';
 
 // The line an Enemy draws across the ground it is about to cross, during the
 // windup of a charge (ChargeMechanic), a leap (LeapAttackMechanic) or a
@@ -42,11 +43,26 @@ export function drawChargeTelegraph(renderer, enemy) {
 
 // Leap windup: a line to the cell the leap is aimed at (leapTargetX/Y, set
 // when the windup starts). The aim never moves after that, so the line is
-// exactly where the leap lands.
+// exactly where the leap lands. A leap that dips on the way (cfg.arcSag) draws
+// its curve as a run of short segments.
+const CURVE_SEGMENTS = 12;
+
 export function drawLeapTelegraph(renderer, enemy) {
   if (!enemy.data?.leapAttack?.enabled || !enemy.leapWindupActive) return;
   const duration = enemy.leapWindupDuration || 1;
   const t = 1 - enemy.leapWindupTimer / duration;
+  const cfg = enemy.data.leapAttack;
+  if (cfg.arcSag) {
+    const half = GRID.CELL_SIZE / 2;
+    const color = LINE_COLOR + windupAlpha(t);
+    let from = enemy.position;
+    for (let i = 1; i <= CURVE_SEGMENTS; i++) {
+      const to = leapPathPoint(cfg, enemy.position.x, enemy.position.y, enemy.leapTargetX, enemy.leapTargetY, i / CURVE_SEGMENTS);
+      renderer.drawLine(from.x + half, from.y + half, to.x + half, to.y + half, color);
+      from = to;
+    }
+    return;
+  }
   drawWindupLine(
     renderer, enemy,
     enemy.leapTargetX + GRID.CELL_SIZE / 2,

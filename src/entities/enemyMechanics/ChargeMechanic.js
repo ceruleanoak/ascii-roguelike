@@ -31,7 +31,7 @@ function cooldownFor(enemy, cfg) {
 // A living Tree is slowing terrain, not solid (petrified trees are solid and
 // stop the charge through PhysicsSystem like a wall), so a charger would plow
 // straight through one. Ramming its trunk stuns the charger the same as a
-// wall. Floating chargers (Thunder Hawk's dive) pass over the canopy.
+// wall. Floating chargers pass over the canopy.
 function rammedTree(enemy) {
   if (enemy.data.float) return false;
   const objs = enemy.backgroundObjects; // layer-guard-ok: the enemy's own plane list

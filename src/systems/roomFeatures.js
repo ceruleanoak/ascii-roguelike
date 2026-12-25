@@ -1593,7 +1593,7 @@ export function getIslandPosition(islandConfig, collisionMap, existingEnemies = 
  * around a single anchor, sharing one roost/flight mode roll. Perched flocks
  * start dormant ('rest') and settle onto trees/stumps via FlockMechanic;
  * airborne flocks swirl as a group that drifts across the player's path.
- * Any flockBehavior enemy (Bat '^', Fire Bat 'f') spawns this way.
+ * Any enemy that spawnsAsFlock (Bat '^', Fire Bat 'f') spawns this way.
  * Returns true when at least one bat spawned (caller skips further picks of that bat).
  */
 export function spawnBatFlock(gen, room, clusterAnchors, islandConfig, batChar = '^') {

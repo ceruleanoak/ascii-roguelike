@@ -29,6 +29,20 @@ import { commitAttack } from '../enemyDecision.js';
 // whatever the Enemy does on arrival is its threat.
 // `cfg.counterLeap: false` stops a struck Enemy answering with an immediate
 // leap, which would skip the hold.
+//
+// `cfg.arcSag` bends the leap's real path (Thunder Hawk's swoop): it dips that
+// many px below the straight line at the midpoint and still lands on target.
+// The body itself flies the curve, so what is drawn is what can be hit. Not
+// to be confused with `cfg.arcLift`, which only raises the drawn body.
+
+// Where along its path a leap is at progress t (0 → 1). Shared with the windup
+// line (LungeTelegraphDraw), so the line drawn is the path flown.
+export function leapPathPoint(cfg, startX, startY, targetX, targetY, t) {
+  return {
+    x: startX + (targetX - startX) * t,
+    y: startY + (targetY - startY) * t + Math.sin(t * Math.PI) * (cfg.arcSag ?? 0),
+  };
+}
 
 // How long a holding Enemy must stay in leap range before it may launch.
 function holdRequired(enemy, cfg) {
@@ -90,8 +104,9 @@ export const LeapAttackMechanic = {
       enemy.leapAirTimer -= deltaTime;
       const dur = enemy.leapAirDuration || cfg.airTime || 0.5;
       const t = Math.min(1, 1 - enemy.leapAirTimer / dur);
-      enemy.position.x = enemy.leapStartX + (enemy.leapTargetX - enemy.leapStartX) * t;
-      enemy.position.y = enemy.leapStartY + (enemy.leapTargetY - enemy.leapStartY) * t;
+      const at = leapPathPoint(cfg, enemy.leapStartX, enemy.leapStartY, enemy.leapTargetX, enemy.leapTargetY, t);
+      enemy.position.x = at.x;
+      enemy.position.y = at.y;
       enemy.leapArcLift = Math.sin(t * Math.PI) * (cfg.arcLift || GRID.CELL_SIZE * 1.5);
       enemy.velocity.vx = 0;
       enemy.velocity.vy = 0;

@@ -1,6 +1,7 @@
 import { GRID, ROOM_TYPES, BACKGROUND_OBJECTS, WALL_STRUCTURES, WATER_STRUCTURES } from '../game/GameConfig.js';
 import { ENEMIES, getRandomEnemy, getZoneRandomEnemy } from '../data/enemies.js';
 import { rollAsleep } from '../entities/enemySleep.js';
+import { spawnsAsFlock } from '../entities/enemyMechanics/FlockMechanic.js';
 import { ZONES, applyZoneCombatModifiers } from '../data/zones.js';
 import { LETTER_TEMPLATES } from '../data/letterTemplates.js';
 import { dressYards } from './yardDressing.js';
@@ -689,9 +690,9 @@ export class RoomGenerator {
     for (let i = 0; i < enemyCount; i++) {
       const enemyChar = getZoneRandomEnemy(this.currentDepth, room.zone, this.currentLetterTemplate?.excludedEnemies);
       if (!enemyChar) continue;
-      // Bats (any flockBehavior enemy) spawn as one depth-scaled flock per
+      // Bats (any spawnsAsFlock enemy) spawn as one depth-scaled flock per
       // room (roomFeatures.js), not singles
-      if (ENEMIES[enemyChar]?.flockBehavior) {
+      if (spawnsAsFlock(ENEMIES[enemyChar])) {
         if (!batFlocksSpawned.has(enemyChar) && spawnBatFlock(this, room, clusterAnchors, islandConfig, enemyChar)) {
           batFlocksSpawned.add(enemyChar);
         }
