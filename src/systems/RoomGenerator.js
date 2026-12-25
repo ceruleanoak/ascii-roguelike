@@ -90,6 +90,11 @@ export class RoomGenerator {
     // Reset vault info for new room (prevents vault bounds from affecting non-vault rooms)
     this.currentVaultInfo = null;
 
+    // A Boss room is a Boss room whatever letter led to it: ZoneSystem forces
+    // the type at boss depth, and the letter overrides below would otherwise
+    // turn it into the letter's own room.
+    if (type === ROOM_TYPES.BOSS && exitLetter) exitLetter = 'B';
+
     // Look up letter template if provided
     this.currentLetterTemplate = exitLetter && LETTER_TEMPLATES[exitLetter] ? LETTER_TEMPLATES[exitLetter] : null;
 

@@ -1520,7 +1520,6 @@ class Game {
       this.roomGenerator.setDepth(this.getCurrentZoneDepth());
       this.currentRoom = this.roomGenerator.generateRoom(roomType, { x: startX, y: startY }, currentZone, progressionColor, exitObj?.letter);
       this.roomGenerator.isZoneBossRoom = false; // always reset after generation
-      this.currentRoom.exitLetter = exitObj?.letter || null;
 
       // Sequence completion reward (B-O-S-S's depth_jump, ...) — deferred
       // until after this room's own type/depth resolution above, so it only

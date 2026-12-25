@@ -524,7 +524,7 @@ export class ZoneSystem {
     // Color MUST match the current zone's exitColor so recordExit keeps
     // the streak intact in checkZoneTransition. ExploreRenderer paints
     // the pulse from preBossGateActive, not from this stored color.
-    room.exits.north = { letter: 'B', color: ZONES[zone].exitColor };
+    room.exits.north = { letter: 'B', color: ZONES[zone].exitColor, gate: true };
     // The room already generated (and may have raised a Barricade
     // across this same lane) before this retrofit existed to consult
     // it — clear any plug now blocking the forced gate (bug #298).
@@ -556,7 +556,7 @@ export class ZoneSystem {
     game.preMinibossGateActive = true;
     game.currentRoom.exits.east = null;
     game.currentRoom.exits.west = null;
-    game.currentRoom.exits.north = { letter: 'B', color: ZONES[zone].exitColor };
+    game.currentRoom.exits.north = { letter: 'B', color: ZONES[zone].exitColor, gate: true };
     // Same retrofit-after-generation gap as the pre-boss gate: clear any
     // Barricade already standing across the forced lane (bug #298).
     game.barricadeSystem.liftForGate(game.currentRoom);

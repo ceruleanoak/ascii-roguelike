@@ -312,9 +312,11 @@ export function isPressingIntoExitGap(player, keys, direction) {
 
 // Mutates an exit's letter in place and tags the mutation so the renderer
 // (and any future system) can react. Source examples: 'sword', 'fairyDust'.
-// Returns true if the letter actually changed.
+// Returns true if the letter actually changed. A pre-boss or pre-miniboss gate
+// (exit.gate, ZoneSystem) keeps its 'B': the boss is behind it either way, so
+// any other letter would be a false sign.
 export function mutateExitLetter(exit, newLetter, { source = null } = {}) {
-  if (!exit || !newLetter) return false;
+  if (!exit || !newLetter || exit.gate) return false;
   if (exit.letter === newLetter) return false;
   exit.letter = newLetter;
   exit.mutated = true;

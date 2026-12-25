@@ -40,7 +40,7 @@ Possible files in `~/Downloads`: `death.wav` and `death-2` to `death-29.wav` (29
 
 ## 4. Bugs that can spoil a run
 
-- **Death and progress:** #596 unexplained instant death, #598 zone boss skipped, #593 sealed exits, #466 empty room after an interior death, #503 Red boss head stays hidden, #501 no red exit from the Red Ocean.
+- **Death and progress:** #596 unexplained instant death, #593 sealed exits, #466 empty room after an interior death, #503 Red boss head stays hidden, #501 no red exit from the Red Ocean.
 - **Combat rules:** #321 frozen/stunned/asleep interrupts never fire, #323 puddles last half as long as authored, #166/#597 burn, poison and slow do nothing to the player by some routes, #559 knockback speeds up an attack.
 - **Bosses:** #259 Giant Slime can be melee-spammed, #213/#214 Red boss movement and its unreadable first phase.
 - **Audio:** #156 tab audio dies after a long session, #266 music stuck after death.
