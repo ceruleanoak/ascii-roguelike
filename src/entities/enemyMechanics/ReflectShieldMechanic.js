@@ -3,6 +3,7 @@
 // active so the imp spawns guarded.
 
 import { tagLaunchPit } from '../../systems/pits.js';
+import { playParrySound } from './ParryMechanic.js';
 
 export const ReflectShieldMechanic = {
   isEnabled(enemy) {
@@ -63,6 +64,7 @@ export const ReflectShieldMechanic = {
       damage: reflectedDmg,
       owner: enemy
     }, enemy));
+    playParrySound(enemy.game, enemy.data.sfx?.parry);
     combatSystem.createDamageNumber('REFLECT', enemy.position.x, enemy.position.y, '#ccddff');
     return true;
   },

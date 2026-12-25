@@ -676,6 +676,7 @@ export class EnemyUpdateSystem {
         enemy.isDying = true;
         enemy.dyingTimer = enemy.data.deathExplosion.deathDelay;
         enemy.velocity = { vx: 0, vy: 0 };
+        this._playDeathSound(enemy); // the burst has its own (DeathExplosion.js)
         continue;
       }
       if (enemy.isDying && enemy.dyingTimer > 0) continue;
@@ -690,20 +691,7 @@ export class EnemyUpdateSystem {
           game.player.heal(1);
         }
 
-        // Per-enemy death SFX (data.sfx.death — string or array for random pick).
-        // Pure elementals and arcane casters share a magical death sound; everything
-        // else falls back to the generic destroy thud.
-        const deathSfx = enemy.data?.sfx?.death;
-        if (deathSfx) {
-          const name = Array.isArray(deathSfx)
-            ? deathSfx[Math.floor(Math.random() * deathSfx.length)]
-            : deathSfx;
-          game.audioSystem.playSFX(name);
-        } else if (MAGIC_SFX_NAMES.has(enemy.data?.name)) {
-          game.audioSystem.playSFX('magic_death');
-        } else {
-          game.audioSystem.playSFX('destroy');
-        }
+        if (!enemy.isDying) this._playDeathSound(enemy);
 
         // Handle spawn-on-death and parent spawner notification
         game.enemySpawnSystem.handleEnemyDeath(enemy);
@@ -754,6 +742,23 @@ export class EnemyUpdateSystem {
         game.physicsSystem.removeEntity(enemy);
         enemies.splice(i, 1);
       }
+    }
+  }
+
+  // Per-enemy death SFX (data.sfx.death — string or array for random pick).
+  // Pure elementals and arcane casters share a magical death sound; everything
+  // else falls back to the generic destroy thud.
+  _playDeathSound(enemy) {
+    const audio = this.game.audioSystem;
+    const deathSfx = enemy.data?.sfx?.death;
+    if (deathSfx) {
+      audio.playSFX(Array.isArray(deathSfx)
+        ? deathSfx[Math.floor(Math.random() * deathSfx.length)]
+        : deathSfx);
+    } else if (MAGIC_SFX_NAMES.has(enemy.data?.name)) {
+      audio.playSFX('magic_death');
+    } else {
+      audio.playSFX('destroy');
     }
   }
 }

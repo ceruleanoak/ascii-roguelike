@@ -613,7 +613,8 @@ export class AudioSystem {
     return buffer;
   }
 
-  playSFX(name, volume = 1.0) {
+  /** `delay` in seconds, for a sound that waits its turn after another. */
+  playSFX(name, volume = 1.0, delay = 0) {
     // Registered placeholder (asset not authored yet) — silent no-op.
     if (name in this.sfxBuffers && this.sfxBuffers[name] === null) return;
     if (!this.sfxBuffers[name] || !this.audioContext || !this.sfxGain) {
@@ -655,7 +656,7 @@ export class AudioSystem {
       }
 
       active.push(source);
-      source.start(0);
+      source.start(delay ? this.audioContext.currentTime + delay : 0);
 
       source.onended = () => {
         source.disconnect();
@@ -1606,7 +1607,9 @@ export class AudioSystem {
     this.loadSFX('goo_death_2', `${base}assets/audio/sfx-goo-death-2.mp3`);
     this.loadSFX('ghost_spawn', `${base}assets/audio/sfx-ghost-spawn.wav`);
     this.loadSFX('frog', `${base}assets/audio/sfx-frog.wav`);
-    this.loadSFX('parry', `${base}assets/audio/sfx-parry.wav`);   // any parry catching a blow (ParryMechanic.PARRY_SFX)
+    this.loadSFX('parry', `${base}assets/audio/sfx-parry.wav`);  // any parry catching a blow (ParryMechanic.playParrySound)
+    this.loadSFX('parry_frozen_duelist', `${base}assets/audio/sfx-parry-frozen-duelist.wav`);
+    this.loadSFX('parry_mirror_imp', `${base}assets/audio/sfx-parry-mirror-imp.wav`);  // its shield turning a shot back (ReflectShieldMechanic)
     this.loadSFX('hut_lower', `${base}assets/audio/sfx-hut-lower.wav`);
     this.loadSFX('polymorph', `${base}assets/audio/sfx-polymorph.wav`);
     this.loadSFX('wave_1', `${base}assets/audio/sfx-wave-01.wav`);
@@ -1657,11 +1660,11 @@ export class AudioSystem {
     this.loadSFX('melee_charge', [`${base}assets/audio/sfx-melee-charge-1.wav`, `${base}assets/audio/sfx-melee-charge-2.wav`]);
     this.loadSFX('sword_draw', null);    // § drawn from the islet stone
     this.loadSFX('cavern_reveal', null); // a bomb opens a Bombable Rock onto a Cavern door
-    this.loadSFX('cage_slam', [`${base}assets/audio/sfx-cage-slam-1.wav`, `${base}assets/audio/sfx-cage-slam-2.wav`]);     // a Captive's cage lands (Cage Drop)
+    this.loadSFX('cage_slam', `${base}assets/audio/sfx-cage-slam.wav`);  // a Captive's cage lands (Cage Drop)
     this.loadSFX('tidal_wave_crash', [`${base}assets/audio/sfx-tidal-wave-crash-1.wav`, `${base}assets/audio/sfx-tidal-wave-crash-2.wav`, `${base}assets/audio/sfx-tidal-wave-crash-3.wav`, `${base}assets/audio/sfx-tidal-wave-crash-4.wav`]);  // the red Ocean's Tidal Wave hits the west wall (oceanTide.js)
     this.loadSFX('crusher_slam', [`${base}assets/audio/sfx-crusher-slam-1.wav`, `${base}assets/audio/sfx-crusher-slam-2.wav`]);  // a Crusher Lane's jaws close (dungeonCrusherLanes.js)
     this.loadSFX('divider_shatter', null);  // the Graveyard Divider breaks as REST gives way
-    this.loadSFX('cage_break', [`${base}assets/audio/sfx-cage-break-1.wav`, `${base}assets/audio/sfx-cage-break-2.wav`]);    // a Captive's cage is broken apart
+    this.loadSFX('cage_break', `${base}assets/audio/sfx-cage-break.wav`);  // a Captive's cage is broken apart
     // Hoardmaw (green dungeon boss) — placeholder names, no assets yet. Every
     // beat of the encounter is already wired to these, so authoring the audio
     // later is a drop-in with no code change: grep loadSFX(.*null.
@@ -1713,22 +1716,37 @@ export class AudioSystem {
     this.loadSFX('whip_lightning', [`${base}assets/audio/sfx-whip-lightning-1.wav`, `${base}assets/audio/sfx-whip-lightning-2.wav`]);
     this.loadSFX('catch_fire', [`${base}assets/audio/sfx-catch-fire-1.wav`, `${base}assets/audio/sfx-catch-fire-2.wav`]);  // a room object catches fire (FireSystem)
     this.loadSFX('enemy_escape', `${base}assets/audio/sfx-enemy-escape.wav`);  // an enemy leaves by an open exit (EnemyUpdateSystem)
-    // Enemy deaths (`sfx.death` in enemies.js), each with the hit cut from it
-    // (hitSound.js; tools/sfx-editor/pair-hits.mjs makes the files). Numbered as
-    // they were made: one sound can serve several enemies. An enemy with two
-    // deaths gets a name of its own, so its takes play in turn.
-    for (const n of [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24]) {
+    // Enemy deaths (`sfx.death` in enemies.js) and hits (hitSound.js). The
+    // numbered ones can serve several enemies; the named ones belong to one.
+    // tools/sfx-editor/pair-hits.mjs cuts some of the hits out of their deaths.
+    for (const n of [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25]) {
       this.loadSFX(`death_${n}`, `${base}assets/audio/sfx-death-${n}.wav`);
-      this.loadSFX(`hit_${n}`, [`${base}assets/audio/sfx-hit-${n}-1.wav`, `${base}assets/audio/sfx-hit-${n}-2.wav`]);
     }
-    this.loadSFX('death_tortoise', [`${base}assets/audio/sfx-death-2.wav`, `${base}assets/audio/sfx-death-25.wav`]);
     this.loadSFX('death_phalanx', [`${base}assets/audio/sfx-death-12.wav`, `${base}assets/audio/sfx-death-21.wav`]);
-    this.loadSFX('hit_tortoise', [`${base}assets/audio/sfx-hit-2-1.wav`, `${base}assets/audio/sfx-hit-25-1.wav`, `${base}assets/audio/sfx-hit-2-2.wav`, `${base}assets/audio/sfx-hit-25-2.wav`]);
-    this.loadSFX('hit_phalanx', [`${base}assets/audio/sfx-hit-12-1.wav`, `${base}assets/audio/sfx-hit-21-1.wav`, `${base}assets/audio/sfx-hit-12-2.wav`, `${base}assets/audio/sfx-hit-21-2.wav`]);
+    for (const name of ['maze_rat', 'rockwarden', 'ice_golem', 'betrayed_traveler', 'fairy', 'skeleton', 'risen', 'gravejumper', 'necromancer', 'looter', 'voltaic_golem', 'storm_caller', 'mourner', 'barrow_tyrant', 'hag', 'mirror_imp', 'sniper', 'goblin_brute']) {
+      this.loadSFX(`death_${name}`, `${base}assets/audio/sfx-death-${name.replaceAll('_', '-')}.wav`);
+    }
+    for (const name of ['wizard', 'frozen_duelist', 'ice_wraith', 'steam_specter', 'sea_snake']) {
+      const file = `${base}assets/audio/sfx-death-${name.replaceAll('_', '-')}`;
+      this.loadSFX(`death_${name}`, [`${file}-1.wav`, `${file}-2.wav`]);
+    }
+    for (const name of [4, 5, 6, 8, 9, 10, 11, 14, 15, 17, 18, 19, 21, 22, 23, 25, 'humanoid', 'maze_rat', 'rockwarden', 'ice_golem', 'risen', 'gravejumper', 'voltaic_golem', 'mourner', 'barrow_tyrant', 'mirror_imp', 'sea_snake']) {
+      const file = `${base}assets/audio/sfx-hit-${String(name).replaceAll('_', '-')}`;
+      this.loadSFX(`hit_${name}`, [`${file}-1.wav`, `${file}-2.wav`]);
+    }
+    this.loadSFX('hit_24', `${base}assets/audio/sfx-hit-24-1.wav`);
+    for (const name of ['betrayed_traveler', 'fairy', 'skeleton', 'ice_wraith', 'steam_specter']) {
+      this.loadSFX(`hit_${name}`, `${base}assets/audio/sfx-hit-${name.replaceAll('_', '-')}.wav`);
+    }
+    // A corpse that shakes and then bursts: its death as the shake begins, then the burst.
+    this.loadSFX('death_rattle', `${base}assets/audio/sfx-death-rattle.wav`);  // Rockwarden and Ice Golem, whose own sound is the burst
+    this.loadSFX('death_burst', [`${base}assets/audio/sfx-death-burst-1.wav`, `${base}assets/audio/sfx-death-burst-2.wav`]);  // the ring of projectiles (DeathExplosion.js)
+    this.loadSFX('miniboss_fanfare', [`${base}assets/audio/sfx-miniboss-fanfare-1.wav`, `${base}assets/audio/sfx-miniboss-fanfare-2.wav`]);  // a miniboss room is cleared (ExitSystem)
     // Enemies: a melee windup or charge begins (windupSound.js); a tongue shoots out.
     this.loadSFX('enemy_windup', [`${base}assets/audio/sfx-enemy-windup-1.wav`, `${base}assets/audio/sfx-enemy-windup-2.wav`, `${base}assets/audio/sfx-enemy-windup-3.wav`]);
     this.loadSFX('tongue', [`${base}assets/audio/sfx-tongue-1.wav`, `${base}assets/audio/sfx-tongue-2.wav`]);  // an enemy's, or the player's as a frog
     // World.
+    this.loadSFX('rusalka_appear', `${base}assets/audio/sfx-rusalka-appear.wav`);  // (FishingSystem.spawnRusalkaAt)
     this.loadSFX('charon_toll', `${base}assets/audio/sfx-charon-toll.wav`);  // each ingredient Charon takes (CharonSystem)
     this.loadSFX('character_join', `${base}assets/audio/sfx-character-join.wav`);  // a freed Captive joins (CaptiveSystem)
     this.loadSFX('bomb_blast', `${base}assets/audio/sfx-bomb-blast.wav`);

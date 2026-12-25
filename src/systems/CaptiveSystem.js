@@ -27,7 +27,9 @@ export class CaptiveSystem {
     const game = this.game;
     for (const captive of game.captives) {
       captive.update(deltaTime);
-      if (captive.falling) {
+      if (captive.dropDelay > 0) {
+        if (captive.updateDropDelay(deltaTime)) this._aimCage(captive);
+      } else if (captive.falling) {
         if (captive.updateFall(deltaTime)) this._onCageLanded(captive);
       } else if (!captive.cageDestroyed) {
         captive.updatePacing(deltaTime, game.player);
@@ -103,6 +105,15 @@ export class CaptiveSystem {
       }
     }
     return occupied;
+  }
+
+  // The player has moved since the room was cleared, so the cage picks its
+  // landing cell again as it begins to fall.
+  _aimCage(captive) {
+    const cell = this._findLandingCell(this.game.currentRoom);
+    if (!cell) return;
+    captive.position.x = cell.col * C;
+    captive.position.y = cell.row * C;
   }
 
   _onCageLanded(captive) {

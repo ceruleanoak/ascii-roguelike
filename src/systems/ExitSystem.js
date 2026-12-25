@@ -7,6 +7,7 @@ import { isInteriorActive } from './PlaneSystem.js';
 import { hasLuckBlessing } from './luck.js';
 import { INGREDIENT_STACK_CAP } from './IngredientPile.js';
 import { livingCharacters } from './ZenithSystem.js';
+import { FANFARE_DELAY } from '../entities/Captive.js';
 
 // Letters whose weights get boosted when the player has the well-vested luck
 // blessing. V (Vault), ? (Mystery), C (Camp) — all desirable stops that make
@@ -1200,6 +1201,7 @@ export class ExitSystem {
           const currentZone = room.zone || 'green';
           game.zoneSystem.recordRoomClear(currentZone);
           game.zoneSystem.recordMinibossRoomClear(room);
+          if (room.isMiniboss) game.audioSystem?.playSFX?.('miniboss_fanfare', 0.8, FANFARE_DELAY);
 
           // Check if we should spawn a captive (miniboss just defeated in this zone)
           if (game.zoneSystem.shouldSpawnCaptive(currentZone, room)) {
@@ -1260,7 +1262,8 @@ export class ExitSystem {
         // recruited, so a player who opens the Cage can't walk off without it.
         const wasLocked = room.exitsLocked;
         room.exitsLocked = game.captives?.some(c => c.cageDestroyed && !c.freed) ?? false;
-        if (wasLocked && !room.exitsLocked) game.audioSystem?.playSFX?.('exits_unlock', 0.6);
+        // A miniboss room has its fanfare instead.
+        if (wasLocked && !room.exitsLocked && !room.isMiniboss) game.audioSystem?.playSFX?.('exits_unlock', 0.6);
         // Update collision map to open exits
         game.updateExitCollisions();
       } // end finalize (no pending wave)

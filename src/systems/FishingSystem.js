@@ -331,6 +331,7 @@ export class FishingSystem {
 
     this.rusalka = new Rusalka(x, y);
     this.rusalkaHasAppeared = true;
+    game.audioSystem?.playSFX?.('rusalka_appear');
     // Rusalka is updated by FishingSystem.update() and rendered by ExploreRenderer
     // (not added to neutralCharacters to avoid double-update)
   }

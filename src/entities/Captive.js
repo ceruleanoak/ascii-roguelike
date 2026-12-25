@@ -9,6 +9,11 @@ const CAGE_FALL_HEIGHT = GRID.CELL_SIZE * 5;
 const CAGE_FALL_START_SPEED = 120; // px/s
 const CAGE_FALL_GRAVITY = 800; // px/s²
 
+// The miniboss's death is heard, then the fanfare, then the cage: how long
+// after the room is cleared the last two begin, in seconds.
+export const FANFARE_DELAY = 0.5;
+const CAGE_DROP_DELAY = 1.1;
+
 // Pacing inside the cage: still for a beat after the slam, then one step at a
 // time, leaning toward the player.
 const PACE_LANDING_BEAT = 0.4; // seconds
@@ -32,6 +37,7 @@ export class Captive extends NeutralCharacter {
     // Cage Drop: `position` is the landing spot from the start; the cage draws
     // `fallOffset` px above it until it lands.
     this.falling = true;
+    this.dropDelay = CAGE_DROP_DELAY; // unseen until it runs out
     this.fallOffset = CAGE_FALL_HEIGHT;
     this.fallVelocity = CAGE_FALL_START_SPEED;
 
@@ -66,6 +72,12 @@ export class Captive extends NeutralCharacter {
   update(deltaTime) {
     // Update base pulse animation
     super.update(deltaTime);
+  }
+
+  // Counts down to the Cage Drop. Returns true on the frame it begins.
+  updateDropDelay(deltaTime) {
+    this.dropDelay = Math.max(0, this.dropDelay - deltaTime);
+    return this.dropDelay === 0;
   }
 
   // Advances the Cage Drop. Returns true on the frame the cage lands.
@@ -153,7 +165,7 @@ export class Captive extends NeutralCharacter {
   }
 
   render(ctx, gridToPixel) {
-    if (this.freed) return; // Don't render if recruited
+    if (this.freed || this.dropDelay > 0) return; // Recruited, or not dropped yet
 
     const centerPixelPos = gridToPixel(
       this.position.x / GRID.CELL_SIZE,

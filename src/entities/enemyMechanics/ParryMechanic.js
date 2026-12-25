@@ -54,8 +54,9 @@ const RIPOSTE_STUN_PIPS = 1;
 // Master's lesson.
 export const PARRY_SFX = 'parry';
 
-export function playParrySound(game) {
-  game?.audioSystem?.playSFX?.(PARRY_SFX);
+// `name` is an enemy's own parry (`sfx.parry` in enemies.js), if it has one.
+export function playParrySound(game, name = PARRY_SFX) {
+  game?.audioSystem?.playSFX?.(name);
 }
 
 export function initParry(holder) {
@@ -212,7 +213,7 @@ export const ParryMechanic = {
     }
     if (!parryCatches(enemy, cfg, facing, attackerPos)) return false;
     if (!cfg.held) expendParry(enemy, cfg);
-    playParrySound(enemy.game);
+    playParrySound(enemy.game, enemy.data.sfx?.parry);
     return true;
   }
 };

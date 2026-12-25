@@ -302,6 +302,7 @@ export const ENEMIES = {
 
   '7': {
     char: '7',
+    sfx: { death: 'death_maze_rat' },
     // The Rat family's 'r', tinted the Maze's water-blue (see Plague Rat).
     // Only ever released by a Rat Nest in a deep Maze (MazeTrapSystem) —
     // no zone spawn table lists it.
@@ -581,7 +582,7 @@ export const ENEMIES = {
   'b': {
     char: 'b',
     name: 'Boar',
-    sfx: { death: 'death_7' },
+    sfx: { hit: 'beast_hit', death: 'death_7' },
     description: 'Charges in a straight line. Stuns itself on walls.',
     spellDescription: 'CHARGES. STUNS ON WALL.',
     trueName: 'BERSERK',
@@ -771,7 +772,7 @@ export const ENEMIES = {
       weapons: [')', ')', ')', ')', ')', ')', ')', '†', '⊤', '↑']
     },
     affinities: ['humanoid'],
-    sfx: { aggro: 'goblin_aggro', death: 'death_13' },
+    sfx: { hit: 'hit_humanoid', aggro: 'goblin_aggro', death: 'death_13' },
     tier: 'normal'
   },
 
@@ -786,6 +787,7 @@ export const ENEMIES = {
   // (ErrandSystem.rollSlainDrops).
   'E': {
     char: 'E',
+    sfx: { death: 'death_betrayed_traveler' },
     name: 'Betrayed Traveler',
     description: 'Once a trade partner — now it only wants blood, and it is very hard to land a hit on.',
     spellDescription: 'THE DEAL IS OFF.',
@@ -813,6 +815,7 @@ export const ENEMIES = {
 
   'B': {
     char: 'B',
+    sfx: { hit: 'hit_humanoid', death: 'death_goblin_brute' },
     // Reads as his pack's letter, drawn big (size = tier, like the Giant
     // Slime's huge o) — see Enemy.js's `displayChar` field.
     displayChar: 'G',
@@ -908,6 +911,7 @@ export const ENEMIES = {
 
   'L': {
     char: 'L',
+    sfx: { hit: 'hit_humanoid', death: 'death_looter' },
     name: 'Looter',
     description: 'Takes what it finds. Fights with whatever that is.',
     spellDescription: 'LOOTS ON SIGHT.',
@@ -940,7 +944,7 @@ export const ENEMIES = {
   'd': {
     char: 'd',
     name: 'Duelist',
-    sfx: { death: 'death_20' },
+    sfx: { hit: 'hit_humanoid', death: 'death_20' },
     description: 'Dances side to side within reach between attacks, then parries the attack and counters.',
     spellDescription: 'WATCH THE FLASH.',
     trueName: 'DIMICATOR',
@@ -994,6 +998,7 @@ export const ENEMIES = {
 
   'W': {
     char: 'W',
+    sfx: { hit: 'hit_17', death: 'death_wizard' },
     name: 'Wizard',
     description: 'Casts from a distance. Patient and very precise.',
     spellDescription: 'PRECISE FROM AFAR.',
@@ -1277,6 +1282,7 @@ export const ENEMIES = {
 
   '*': {
     char: '*',
+    sfx: { death: 'death_fairy' },
     // A wild fairy released on a Cursed run (CursedRunSystem.releaseWildFairy)
     // in place of the healing NeutralCharacter Fairy — same glyph and pink.
     // No zone spawn table lists it.
@@ -1403,7 +1409,7 @@ export const ENEMIES = {
   't': {
     char: 't',
     name: 'Tortoise',
-    sfx: { death: 'death_tortoise' },
+    sfx: { death: 'death_25' },
     description: 'Hides as a rock until you get close, then rolls its shell straight at you when struck. In lava, it breathes fire instead.',
     spellDescription: 'SHELL. FIRE. LAVA.',
     trueName: 'TESTUDO',
@@ -1516,6 +1522,7 @@ export const ENEMIES = {
 
   'R': {
     char: 'R',
+    sfx: { hit: 'hit_rockwarden', death: 'death_rattle', burst: 'death_rockwarden' },
     name: 'Rockwarden',
     description: 'Sleeps as a boulder until you cross it. Charges like a landslide. On death, it erupts.',
     spellDescription: 'MAGIC SHATTERS IT.',
@@ -1574,7 +1581,7 @@ export const ENEMIES = {
   'k': {
     char: 'k',
     name: 'Miner',
-    sfx: { death: 'death_20' },
+    sfx: { hit: 'hit_humanoid', death: 'death_20' },
     description: 'Swings a heavy pickaxe that sends you flying — usually into a hazard.',
     spellDescription: 'HIGH KNOCKBACK HIT.',
     trueName: 'KNACKEN',
@@ -1631,7 +1638,7 @@ export const ENEMIES = {
   '4': {
     char: '4',
     name: 'Phalanx',
-    sfx: { death: 'death_phalanx' },
+    sfx: { hit: 'hit_humanoid', death: 'death_phalanx' },
     description: 'Spears behind shields, two to four abreast. Seen, they close ranks; only a back takes a blow.',
     spellDescription: 'FORMS A WALL. STRIKE FROM BEHIND.',
     trueName: 'VIER',
@@ -1807,6 +1814,7 @@ export const ENEMIES = {
 
   'X': {
     char: 'X',
+    sfx: { death: 'death_ice_wraith' },
     name: 'Ice Wraith',
     description: 'A pale ghost of cold. Latches on and chills from within.',
     spellDescription: 'CLINGS AND CHILLS.',
@@ -1850,6 +1858,7 @@ export const ENEMIES = {
 
   'I': {
     char: 'I',
+    sfx: { hit: 'hit_ice_golem', death: 'death_rattle', burst: 'death_ice_golem' },
     name: 'Ice Golem',
     description: 'A sleeping glacier, woken by footsteps close by and by the pickaxe. Its frozen shell reflects projectiles — but drops the shield to strike.',
     spellDescription: 'REFLECTS. THEN STRIKES.',
@@ -2191,6 +2200,7 @@ export const ENEMIES = {
 
   'D': {
     char: 'D',
+    sfx: { hit: 'hit_humanoid', death: 'death_frozen_duelist', parry: 'parry_frozen_duelist' },
     name: 'Frozen Duelist',
     description: 'An ice-wreathed fencer. Its parry is always raised — only the attack windup creates an opening.',
     spellDescription: 'WATCH THE FLASH.',
@@ -2237,6 +2247,7 @@ export const ENEMIES = {
 
   'x': {
     char: 'x',
+    sfx: { death: 'death_steam_specter' },
     name: 'Steam Specter',
     description: 'Dives close to burst steam, then retreats through the cloud.',
     spellDescription: 'CLOUD LINGERS. DODGE OUT.',
@@ -2333,6 +2344,7 @@ export const ENEMIES = {
 
   'V': {
     char: 'V',
+    sfx: { death: 'death_voltaic_golem' },
     name: 'Voltaic Golem',
     description: 'Towers over everything. Discharges in all directions.',
     spellDescription: 'WIDE DISCHARGE.',
@@ -2374,6 +2386,7 @@ export const ENEMIES = {
 
   'i': {
     char: 'i',
+    sfx: { death: 'death_mirror_imp', parry: 'parry_mirror_imp' },
     name: 'Mirror Imp',
     description: 'Shield down — it advances. Shield up — it retreats and reflects.',
     spellDescription: 'RUSH WHILE IT BACKS AWAY.',
@@ -2414,6 +2427,7 @@ export const ENEMIES = {
 
   'z': {
     char: 'z',
+    sfx: { hit: 'hit_17', death: 'death_storm_caller' },
     name: 'Storm Caller',
     description: 'Commands lightning from afar. Calls sparks to defend itself.',
     spellDescription: 'COMMANDS SPARKS.',
@@ -2529,7 +2543,7 @@ export const ENEMIES = {
   'n': {
     char: 'n',
     name: 'Trap Goblin',
-    sfx: { death: 'death_13' },
+    sfx: { hit: 'hit_humanoid', death: 'death_13' },
     description: 'Runs at the sight of you. The floor behind it is the danger.',
     spellDescription: 'FLEES AND TRAPS.',
     trueName: 'NIDHOGG',
@@ -2613,7 +2627,7 @@ export const ENEMIES = {
   'q': {
     char: 'q',
     name: 'Alchemist',
-    sfx: { death: 'death_12' },
+    sfx: { hit: 'hit_humanoid', death: 'death_12' },
     description: 'Circles at range. The color it throws tells you what it\'s carrying.',
     spellDescription: 'KILL FOR THE POTION.',
     trueName: 'QUINTA',
@@ -2662,6 +2676,7 @@ export const ENEMIES = {
   // differs — one entry, a polymorph curse instead of an elemental debuff.
   'Q': {
     char: 'Q',
+    sfx: { hit: 'hit_humanoid', death: 'death_hag' },
     name: 'Hag',
     description: 'Circles at range. Her potion doesn\'t burn or freeze — it curses.',
     spellDescription: 'DON\'T LET THE CURSE LAND.',
@@ -2747,6 +2762,7 @@ export const ENEMIES = {
 
   'S': {
     char: 'S',
+    sfx: { death: 'death_skeleton' },
     name: 'Skeleton',
     description: 'Bones raised from old violence, with nothing left in them for poison to take hold of.',
     spellDescription: 'WAS ALIVE ONCE.',
@@ -2769,6 +2785,7 @@ export const ENEMIES = {
 
   'N': {
     char: 'N',
+    sfx: { hit: 'hit_17', death: 'death_necromancer' },
     name: 'Necromancer',
     description: 'Raises the dead. Kill it before its army grows.',
     spellDescription: 'KILLS YOUR KILLS.',
@@ -2806,6 +2823,7 @@ export const ENEMIES = {
 
   'Z': {
     char: 'Z',
+    sfx: { death: 'death_risen' },
     name: 'Risen',
     description: 'It falls, and then it gets back up.',
     spellDescription: 'KILL IT TWICE.',
@@ -2836,6 +2854,7 @@ export const ENEMIES = {
 
   'A': {
     char: 'A',
+    sfx: { death: 'death_mourner' },
     name: 'Mourner',
     description: 'Where it grieves, the mist closes in.',
     spellDescription: 'THE MIST FOLLOWS IT.',
@@ -2859,6 +2878,7 @@ export const ENEMIES = {
 
   'J': {
     char: 'J',
+    sfx: { death: 'death_gravejumper' },
     name: 'Gravejumper',
     description: 'It does not walk. It pounces from plot to plot.',
     spellDescription: 'NEVER A STRAIGHT LINE.',
@@ -2887,6 +2907,7 @@ export const ENEMIES = {
 
   'Y': {
     char: 'Y',
+    sfx: { death: 'death_barrow_tyrant' },
     name: 'Barrow Tyrant',
     description: 'An old king of the mound — hurls bone from a distance, and nothing interrupts the throw.',
     spellDescription: 'IT DOES NOT FLINCH.',
@@ -2917,6 +2938,7 @@ export const ENEMIES = {
 
   's': {
     char: 's',
+    sfx: { death: 'death_sea_snake' },
     name: 'Sea Snake',
     description: 'Never leaves the water. Spits fire from it, and stabs with a trident if it carries one.',
     spellDescription: 'LOVES THE WATER.',
@@ -2981,6 +3003,7 @@ export const ENEMIES = {
 
   '1': {
     char: '1',
+    sfx: { hit: 'hit_humanoid', death: 'death_sniper' },
     name: 'Sniper',
     description: 'Watches from a distance and vanishes if you approach. Once it locks on, the shot is instant.',
     spellDescription: 'FIRES FROM AFAR.',

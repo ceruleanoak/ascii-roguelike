@@ -1,11 +1,13 @@
 import { MAGIC_SFX_NAMES } from '../../data/enemies.js';
 
 // The sound of an enemy taking damage and living. It pairs with the enemy's
-// death: `death_13` is announced by `hit_13`, a short cut of the same sound
-// (tools/sfx-editor/pair-hits.mjs). An enemy given a `death_…` sound in
-// enemies.js therefore needs its hits cut and registered, and nothing else.
+// death: `death_10` is announced by `hit_10`, which is a short cut of the same
+// sound (tools/sfx-editor/pair-hits.mjs) or was made to go with it. An enemy
+// given a `death_…` sound in enemies.js needs a registered `hit_…` too.
 //
-// `sfx.hit` overrides the pair. An enemy with neither falls back on its kind.
+// `sfx.hit` overrides the pair: most people share one grunt (`hit_humanoid`)
+// and the casters another (`hit_17`), as animals share `beast_hit`. An enemy
+// with neither falls back on its kind.
 const PAIRED_DEATH = /^death_/;
 
 // Under the death it announces, which plays at full volume.

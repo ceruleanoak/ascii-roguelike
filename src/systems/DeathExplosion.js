@@ -42,6 +42,7 @@ export function detonateDeathExplosion(game, enemy) {
     return;
   }
 
+  game.audioSystem?.playSFX?.(enemy.data.sfx?.burst ?? 'death_burst');
   const spread = (de.spreadAngle || 360) * Math.PI / 180;
   const baseAngle = Math.random() * Math.PI * 2;
   for (let p = 0; p < de.projectileCount; p++) {
@@ -91,6 +92,7 @@ function detonateDeathBlast(game, enemy, de, cx, cy) {
 
   const color = deathExplosionColor(de);
   for (const p of createExplosion(cx, cy, 24, color)) game.particles.push(tagInteriorPlane(game, p));
-  game.audioSystem?.playSFX?.('bomb_blast', 0.6);
+  const ownBurst = enemy.data.sfx?.burst;
+  game.audioSystem?.playSFX?.(ownBurst ?? 'bomb_blast', ownBurst ? 1 : 0.6);
   createExplosionAftermath(game, cx, cy, { shake: 6, shakeDuration: 0.3, smoke: 10, spread: de.radius * 0.5 });
 }
