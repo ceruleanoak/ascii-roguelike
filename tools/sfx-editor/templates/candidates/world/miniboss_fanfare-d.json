@@ -124,11 +124,11 @@
       "pitchEnvelope": [
         {
           "t": 0.0,
-          "semitones": 9
+          "semitones": -3
         },
         {
           "t": 0.18276,
-          "semitones": 9
+          "semitones": -3
         },
         {
           "t": 0.18391,
@@ -372,19 +372,19 @@
       "pitchEnvelope": [
         {
           "t": 0.0,
-          "semitones": -3
+          "semitones": 5
         },
         {
           "t": 0.18276,
-          "semitones": -3
+          "semitones": 5
         },
         {
           "t": 0.18391,
-          "semitones": -2
+          "semitones": 5
         },
         {
           "t": 1,
-          "semitones": -2
+          "semitones": 5
         }
       ],
       "octave": -1,

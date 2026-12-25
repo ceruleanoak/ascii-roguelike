@@ -14,7 +14,7 @@ Every event in the game that has no sound of its own. The user picks and makes t
 
 **Rule (user, 2026-12-24): an enemy that throws projectiles as it expires rattles, then bursts.** Its death plays as the shake begins, then `death_burst` or its own `sfx.burst` (`DeathExplosion.js`).
 
-**Rule (user, 2026-12-24): a miniboss's death is followed by a two-chord fanfare, then the cage drops.** The cadence is G over B into a C power chord, low and heavy; the lighter G-to-C versions were declined. The fanfare takes the place of `exits_unlock` in that room.
+**Rule (user, 2026-12-24): a miniboss's death is followed by a two-chord fanfare, then the cage drops.** The cadence is G over B into a C power chord, low and heavy: B is the lowest note and rises a half step to the tonic, so the bass steps up and never leaps; the lighter G-to-C versions were declined. The fanfare takes the place of `exits_unlock` in that room.
 
 **Rule (user, 2026-12-24): a sound the user passes over without a verdict is a no.** Cozy, passive things (fishing) stay low in energy.
 
