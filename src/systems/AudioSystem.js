@@ -1578,7 +1578,12 @@ export class AudioSystem {
     this.loadSFX('charge_bow', `${base}assets/audio/sfx-charge-bow.mp3`);
     this.loadSFX('wand_charge', `${base}assets/audio/sfx-wand-charge.wav`);
     this.loadSFX('player_death', `${base}assets/audio/sfx-player-death.mp3`);
-    this.loadSFX('craft_cycle', `${base}assets/audio/sfx-craft-cycle.mp3`);
+    this.loadSFX('craft_cycle', `${base}assets/audio/sfx-craft-cycle.wav`);
+    this.loadSFX('craft', `${base}assets/audio/sfx-craft.wav`);
+    this.loadSFX('hit', `${base}assets/audio/sfx-hit.wav`);                // maze walls, traps and ghosts
+    this.loadSFX('water_zap', `${base}assets/audio/sfx-water-zap.wav`);    // current runs through water
+    this.loadSFX('pickup', null);             // crafting menu, Alchemy, camp, Fountain, Pearl, fairy
+    this.loadSFX('thunder', null);
     this.loadSFX('mag_reload', `${base}assets/audio/sfx-mag-reload.mp3`);
     this.loadSFX('energy_charge', `${base}assets/audio/sfx-energy-charge.wav`);
     this.loadSFX('enemy_hit', `${base}assets/audio/sfx-enemy-hit.wav`);
@@ -1648,7 +1653,7 @@ export class AudioSystem {
     this.loadSFX('boss_slam', null);       // lid slam impact, ambush snap, swallow spit
     this.loadSFX('boss_breath', null);     // Gold Breath curse lands (phase-2 entry)
     this.loadSFX('boss_hit', null);        // bribe refused / pile struck home
-    this.loadSFX('armor_break', null);     // coin scale chipped loose, or re-absorbed
+    this.loadSFX('armor_break', `${base}assets/audio/sfx-armor-break.wav`);     // coin scale chipped loose, or re-absorbed
     this.loadSFX('armor_splinter', null);  // Bone armor Splinters on a melee hit
     this.loadSFX('scale_ricochet', null);  // a hit the armor turned away; grab broken
     // Storm Eye (yellow zone Boss) — placeholder names, no assets yet.
@@ -1659,9 +1664,9 @@ export class AudioSystem {
     this.loadSFX('storm_eye_hit', null);      // struck during the calm
     this.loadSFX('storm_eye_strip', null);    // Cyclone core tears the gear loose
     this.loadSFX('storm_eye_catch', null);    // Black Hole core catch + fling
-    // Dungeon 6-floor rework — placeholder names, no assets yet.
-    this.loadSFX('dungeon_key_pickup', null); // Skull destroyed, key obtained
-    this.loadSFX('dungeon_key_use', null);    // Key consumed at the Vault door
+    // Dungeon keys.
+    this.loadSFX('dungeon_key_pickup', `${base}assets/audio/sfx-dungeon-key-pickup.wav`); // Simple Key or Skull Key taken
+    this.loadSFX('dungeon_key_use', `${base}assets/audio/sfx-dungeon-key-use.wav`);    // Key consumed at the Vault door
     // Vault Key (green zone) — held, not equipped (same "held, not equipped"
     // pattern as the dungeon key above; see InteractionSystem.canUnlockVault).
     this.loadSFX('vault_key_pickup', null);   // Key-dropping object destroyed
@@ -1670,13 +1675,13 @@ export class AudioSystem {
     // see RoomGenerator's VAULT_UNLOCK_BY_ZONE).
     this.loadSFX('vault_wall_break', null);   // Red zone: boulder/bomb/roll breaks the wall
     this.loadSFX('cave_in', null);            // The red U room's roof comes down (CaveInSystem._collapse)
-    this.loadSFX('rock_explode', null);       // Rolling rock runs into another rock (BoulderSystem._burst)
-    this.loadSFX('vault_switch', null);       // Cyan zone: buried switch activated
+    this.loadSFX('rock_explode', `${base}assets/audio/sfx-rock-explode.wav`);       // Rolling rock runs into another rock (BoulderSystem._burst)
+    this.loadSFX('vault_switch', `${base}assets/audio/sfx-vault-switch.wav`);       // Cyan zone: buried switch activated
     this.loadSFX('compass_beep', null);       // Compass ping (item present on floor)
     this.loadSFX('pyramid_fill', null);       // Legend of Three slot filled
     this.loadSFX('pyramid_solve', null);      // All 3 slots filled
-    // Shop — placeholder name, no asset yet. Purchase-confirm reuses 'coin_plink'.
-    this.loadSFX('shop_error', null);         // barter toggle rejected (can't afford/don't own)
+    // Shop. Purchase-confirm reuses 'coin_plink'.
+    this.loadSFX('shop_error', `${base}assets/audio/sfx-shop-error.wav`);         // barter toggle rejected (can't afford/don't own)
     this.loadSFX('chi_buzz', null);           // proximity buzz — hidden χ in the X room
   }
 

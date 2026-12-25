@@ -1,4 +1,8 @@
 import { GAME_STATES } from '../game/GameConfig.js';
+import { SIMPLE_KEY_CHAR } from '../data/items.js';
+
+/** Keys taken inside a Dungeon; any other key sounds as the Vault Key. */
+const DUNGEON_KEY_CHARS = new Set([SIMPLE_KEY_CHAR, '⚿']);
 
 /**
  * The tryPickupItem result for a pickup that can't settle on its own: the
@@ -32,11 +36,11 @@ export function settlePickup(game, result) {
   // The Three Room's globe only offers back what this run actually held.
   game.threeSlotGlobeSystem.recordTouched(result.pickedUpChar);
 
-  // Key items (Vault Key / Skull Key) — held-confirmation sfx fires here,
+  // Key items (Simple Key / Skull Key / Vault Key) — held-confirmation sfx fires here,
   // at the moment it's actually picked up, not when the carrying object
   // is merely destroyed (InteractionSystem.handleObjectEffect).
   if (result.pickedUpType === 'KEY') {
-    game.audioSystem.playSFX(result.pickedUpChar === '⚿' ? 'dungeon_key_pickup' : 'vault_key_pickup');
+    game.audioSystem.playSFX(DUNGEON_KEY_CHARS.has(result.pickedUpChar) ? 'dungeon_key_pickup' : 'vault_key_pickup');
   }
 
   // Displaced item routes to REST chest instead of being dropped on the ground.
