@@ -1,16 +1,16 @@
 import { GRID, BACKGROUND_OBJECTS } from '../game/GameConfig.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
-import { activeInteriorFloor } from './PlaneSystem.js';
+import { activeInteriorFloor, objectOnPlane } from './PlaneSystem.js';
 
 /**
  * TinderSystem — the ad hoc campfire.
  *
  *   1. A blade swing that lands on a Stick lying on the ground splits it into
  *      Tinder (`⋀`): a flammable background object in the Stick's cell.
- *   2. Tinder that catches fire (a torch or fire weapon hit, a Fire Trap, or
- *      flames spreading through FireSystem) does not burn away — it becomes a
- *      campfire: the same always-lit `!` station as the C-room campfire, so
- *      FireplaceSystem cooks/smelts/stokes at it.
+ *   2. Tinder that catches fire (a torch or fire weapon hit, a Fire Trap, a
+ *      Firecracker, or flames spreading through FireSystem) does not burn
+ *      away — it becomes a campfire: the same always-lit `!` station as the
+ *      C-room campfire, so FireplaceSystem cooks/smelts/stokes at it.
  *
  * Tinder lives in the active room's background objects, so it is room-scoped
  * for free and needs no Reset Registry entry.
@@ -63,6 +63,22 @@ export class TinderSystem {
     if (objects.some(o => !o.destroyed && Math.round(o.position.x / C) === col && Math.round(o.position.y / C) === row)) return;
     objects.push(new BackgroundObject(TINDER_CHAR, col * C, row * C));
     game.renderer?.markBackgroundDirty?.();
+  }
+
+  /**
+   * A Firecracker's sparks (ConsumableWindupEffects) set every Tinder in reach
+   * alight. Only Tinder: the Firecracker goes off at the player's own feet, so
+   * catching the grass there would burn whoever threw it.
+   */
+  igniteWithin(x, y, radius) {
+    const game = this.game;
+    const half = GRID.CELL_SIZE / 2;
+    const plane = game.player?.plane ?? 0;
+    for (const obj of game._activeBackgroundObjects()) {
+      if (obj.char !== TINDER_CHAR || obj.destroyed || !objectOnPlane(obj, plane)) continue;
+      if (Math.hypot(obj.position.x + half - x, obj.position.y + half - y) > radius) continue;
+      game.fireSystem.igniteObject(obj);
+    }
   }
 
   /** Burning Tinder becomes a campfire instead of burning away. */

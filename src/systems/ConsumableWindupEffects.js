@@ -190,6 +190,7 @@ export class ConsumableWindupEffects {
             enemy.applyStatusEffect('burn', 3.0);
           }
         }
+        inv.game.tinderSystem.igniteWithin(px, py, burnRadius);
         createSparkBurst(inv.game, particles, px, py);
         createExplosionAftermath(inv.game, px, py, { shake: 0, smoke: 8, spread: burnRadius * 0.4 });
         break;
