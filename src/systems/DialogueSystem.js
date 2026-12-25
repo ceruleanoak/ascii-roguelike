@@ -114,6 +114,7 @@ export class DialogueSystem {
       if (!line || typeof npc.isInRange !== 'function') continue;
       if (!inSamePlane(npc, player) || !npc.isInRange(player)) continue;
       this.active = { npc, lines: [line], lineIndex: 0 };
+      this.game.audioSystem?.playSFX?.('dialogue_open', 0.5);
       return true;
     }
     return false;
@@ -137,6 +138,7 @@ export class DialogueSystem {
 
   _tell(npc, lines, lineIndex) {
     this.active = { npc, lines, lineIndex };
+    this.game.audioSystem?.playSFX?.(lineIndex === 0 ? 'dialogue_open' : 'dialogue_advance', 0.5);
     // Optional per-line hook (the Storyteller counts which lines of Story.md
     // have been heard).
     npc.onLineTold?.(lineIndex, this.game);

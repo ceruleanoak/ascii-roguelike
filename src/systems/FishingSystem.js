@@ -215,6 +215,7 @@ export class FishingSystem {
     // Bite timer starts AFTER bobber lands (-1 = not yet initialized)
     this.biteTimer = -1;
     this.state = STATES.BOBBING;
+    game.audioSystem?.playSFX?.('fish_cast', 0.6);
   }
 
   onSpacePress(game) {
@@ -368,6 +369,7 @@ export class FishingSystem {
             this.bobber.visible = false;
             this.windowTimer = BITE_WINDOW_DURATION;
             this.state = STATES.BITE_WINDOW;
+            game.audioSystem?.playSFX?.('fish_bite', 0.7);
           }
         }
         break;

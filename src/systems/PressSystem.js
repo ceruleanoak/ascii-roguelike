@@ -90,7 +90,7 @@ export class PressSystem {
       return;
     }
 
-    game.menuOpen = true;
+    game.menuSystem.markMenuOpen();
     game.currentMenuSlot = 'press';
     game.selectedMenuIndex = 0;
     game.menuItems = pressable;

@@ -55,7 +55,7 @@ export class WizardSystem {
 
   _openMenu() {
     const game = this.game;
-    game.menuOpen = true;
+    game.menuSystem.markMenuOpen();
     game.currentMenuSlot = 'wizard';
     game.selectedMenuIndex = 0;
     game.menuItems = [

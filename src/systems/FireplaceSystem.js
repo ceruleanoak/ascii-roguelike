@@ -194,7 +194,7 @@ export class FireplaceSystem {
       return;
     }
 
-    game.menuOpen = true;
+    game.menuSystem.markMenuOpen();
     game.currentMenuSlot = 'fireplace';
     game.selectedMenuIndex = 0;
     game.menuItems = items;
@@ -291,7 +291,7 @@ export class FireplaceSystem {
       items.push({ action: 'qty', label: `|×${n}`, value: n });
     }
 
-    game.menuOpen = true;
+    game.menuSystem.markMenuOpen();
     game.currentMenuSlot = 'fireplace-stoke-qty';
     game.selectedMenuIndex = 0;
     game.menuItems = items;
@@ -355,7 +355,7 @@ export class FireplaceSystem {
       items.push({ action: 'qty', label: `${bakeChar}×${n}`, value: n, bakeChar });
     }
 
-    game.menuOpen = true;
+    game.menuSystem.markMenuOpen();
     game.currentMenuSlot = 'fireplace-bake-qty';
     game.selectedMenuIndex = 0;
     game.menuItems = items;
@@ -398,7 +398,7 @@ export class FireplaceSystem {
       items.push({ action: 'qty', label: `2×${n}`, value: n });
     }
 
-    game.menuOpen = true;
+    game.menuSystem.markMenuOpen();
     game.currentMenuSlot = 'fireplace-ore-qty';
     game.selectedMenuIndex = 0;
     game.menuItems = items;

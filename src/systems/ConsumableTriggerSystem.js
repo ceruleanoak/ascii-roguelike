@@ -483,6 +483,11 @@ export class ConsumableTriggerSystem {
     }
   }
 
+  // Food, a healing drink and a buff each have one sound.
+  _playUse(name) {
+    this.game.audioSystem?.playSFX?.(name, 0.7);
+  }
+
   // Applies a self/AoE-around-player consumable's effect once its throw
   // animation lands. The eight offensive items with their own fixed AoE
   // landing spot (explode, curse, slow, poison, jolt,
@@ -517,6 +522,7 @@ export class ConsumableTriggerSystem {
         if (cd.overheal) overheal(player, amount, cd.overheal);
         else player.heal(amount);
         this.game.combatSystem.showHeal(amount, player.position.x, player.position.y, player);
+        this._playUse(cd.bottle ? 'drink_heal' : 'eat');
         // Food also quickens the step for a moment: any hero's way to win a
         // Hero Cache's race without the Ranger's slide.
         if (cd.eatSpeedSeconds) player.applySpeedBoost(cd.eatSpeedSeconds);
@@ -536,9 +542,11 @@ export class ConsumableTriggerSystem {
         break;
       case 'speed':
         player.applySpeedBoost(cd.duration || 8);
+        this._playUse('drink_buff');
         break;
       case 'block':
         player.applyBlockBoost(8, 5);
+        this._playUse('drink_buff');
         break;
       case 'cleanse':
         clearStatusEffect(player, 'burn');
@@ -560,11 +568,13 @@ export class ConsumableTriggerSystem {
       case 'stoneskin': {
         const p = params();
         player.applyStoneSkin(p?.duration ?? cd.duration ?? 10);
+        this._playUse('drink_buff');
         break;
       }
       case 'regen': {
         const p = params();
         player.applyRegen(cd.duration || 5, p?.regenAmount ?? cd.regenAmount ?? 1, cd.regenInterval || 1.0);
+        this._playUse('drink_buff');
         break;
       }
       case 'damageBuff': {
@@ -573,6 +583,7 @@ export class ConsumableTriggerSystem {
         // (player.damageBonusTimer in RESET_REGISTRY).
         const duration = cd.duration ?? (cd.permanentUntilRoomExit ? Infinity : 8);
         player.applyDamageBuff(duration, p?.damageBonus ?? cd.damageBonus ?? 2);
+        this._playUse('drink_buff');
         // Attribute words, not per-item ones: the raised stat's name with '+',
         // the way an Armor Flavor floats 'SPEED+'.
         const cs = this.game.combatSystem;

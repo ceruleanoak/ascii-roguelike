@@ -1258,7 +1258,9 @@ export class ExitSystem {
         // Unlock exits (letters are already generated). A standing Cage leaves
         // them open; breaking it shuts them until the freed character is
         // recruited, so a player who opens the Cage can't walk off without it.
+        const wasLocked = room.exitsLocked;
         room.exitsLocked = game.captives?.some(c => c.cageDestroyed && !c.freed) ?? false;
+        if (wasLocked && !room.exitsLocked) game.audioSystem?.playSFX?.('exits_unlock', 0.6);
         // Update collision map to open exits
         game.updateExitCollisions();
       } // end finalize (no pending wave)

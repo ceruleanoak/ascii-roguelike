@@ -377,7 +377,7 @@ export class AlchemySystem {
       && game.getIngredients().some(ch => ALL_STARTER_INGREDIENTS.has(ch));
     const canInfuse = this._bottleChoices(b => this._canInfuse(b)).length > 0;
 
-    game.menuOpen = true;
+    game.menuSystem.markMenuOpen();
     game.currentMenuSlot = 'alchemy';
     game.alchemyMenuTitle = 'CAULDRON';
     game.menuItems = [
@@ -403,7 +403,7 @@ export class AlchemySystem {
       return;
     }
 
-    game.menuOpen = true;
+    game.menuSystem.markMenuOpen();
     game.currentMenuSlot = 'alchemy';
     game.alchemyMenuTitle = title;
     game.selectedMenuIndex = 0;
@@ -428,7 +428,7 @@ export class AlchemySystem {
       return;
     }
 
-    game.menuOpen = true;
+    game.menuSystem.markMenuOpen();
     game.currentMenuSlot = 'alchemy';
     game.alchemyMenuTitle = title;
     game.selectedMenuIndex = 0;
@@ -668,7 +668,7 @@ export class AlchemySystem {
 
   _openCondenserMenu(potions) {
     const game = this.game;
-    game.menuOpen = true;
+    game.menuSystem.markMenuOpen();
     game.currentMenuSlot = 'condenser';
     game.alchemyMenuTitle = 'CONDENSER';
     game.selectedMenuIndex = 0;

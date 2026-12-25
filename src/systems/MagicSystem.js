@@ -450,6 +450,7 @@ export class MagicSystem {
 
     this.spendMana(player, wand.data.manaCost);
     this.game.audioSystem?.stopSFXByName('wand_charge');
+    this.game.audioSystem?.playSFX('spell_cast', 0.7);
     this.runSpellEffect(attack);
   }
 

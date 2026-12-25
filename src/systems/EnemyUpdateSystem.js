@@ -601,7 +601,7 @@ export class EnemyUpdateSystem {
     for (const p of createEmberBurst(ed.x, ed.y)) game.particles.push(tagInteriorPlane(game, p));
     for (const p of createExplosion(ed.x, ed.y, 24, '#ff6600')) game.particles.push(tagInteriorPlane(game, p));
     createExplosionAftermath(game, ed.x, ed.y, { shake: 10, shakeDuration: 0.5, smoke: 16, spread: GRID.CELL_SIZE * 2 });
-    game.audioSystem?.playSFX('destroy');
+    game.audioSystem?.playSFX('bomb_blast');
   }
 
   _handleEnemyItemPickup(enemies) {

@@ -42,6 +42,7 @@ export class MenuSystem {
     }
 
     if (attempts < maxColumns) {
+      if (newColumn !== game.selectedColumn) this._playMenuSound('menu_move');
       game.selectedColumn = newColumn;
       game.menuItems = game.menuColumns[game.selectedColumn];
       game.selectedMenuIndex = this.firstSelectableIndex();
@@ -57,7 +58,10 @@ export class MenuSystem {
     const game = this.game;
     let next = game.selectedMenuIndex + dir;
     while (next >= 0 && next < game.menuItems.length && this.isMenuEntryDisabled(game.menuItems[next])) next += dir;
-    if (next >= 0 && next < game.menuItems.length) game.selectedMenuIndex = next;
+    if (next >= 0 && next < game.menuItems.length && next !== game.selectedMenuIndex) {
+      game.selectedMenuIndex = next;
+      this._playMenuSound('menu_move');
+    }
     game.renderController.menuOverlay.render(game);
   }
 
@@ -125,6 +129,7 @@ export class MenuSystem {
     const open = actions[slot.type];
     if (!open) return false;
 
+    this._playMenuSound('menu_open');
     game.slotPopup = { phase: 0, timer: 0.125, pixelX: pos.x, pixelY: pos.y, open };
     return true;
   }
@@ -632,7 +637,7 @@ export class MenuSystem {
 
   openEquipmentMenu(slotType) {
     const game = this.game;
-    game.menuOpen = true;
+    this.markMenuOpen();
     game.currentMenuSlot = slotType;
     game.selectedMenuIndex = 0;
 
@@ -671,7 +676,7 @@ export class MenuSystem {
       });
     }
 
-    game.menuOpen = true;
+    this.markMenuOpen();
     game.currentMenuSlot = 'mana-conversion';
     game.manaConversionSlot = slotIdx;
     game.selectedMenuIndex = 0;
@@ -682,7 +687,7 @@ export class MenuSystem {
 
   openChestRetrievalMenu(slotIdx = null) {
     const game = this.game;
-    game.menuOpen = true;
+    this.markMenuOpen();
     game.currentMenuSlot = 'chest';
     game.chestTargetSlot = slotIdx;
     game.selectedMenuIndex = 0;
@@ -703,7 +708,7 @@ export class MenuSystem {
    */
   openCraftingMenu(slotType, cs = this.game.craftingSystem, { includeChest = true } = {}) {
     const game = this.game;
-    game.menuOpen = true;
+    this.markMenuOpen();
     game.currentMenuSlot = slotType;
     game.menuCraftingSystem = cs;
     game.selectedMenuIndex = 0;
@@ -865,6 +870,27 @@ export class MenuSystem {
     return this.game.menuItems.findIndex(entry => !this.isMenuEntryDisabled(entry));
   }
 
+  _playMenuSound(name) {
+    this.game.audioSystem?.playSFX?.(name, 0.5);
+  }
+
+  /**
+   * Every opener marks its menu open through here. The sound is skipped when
+   * a menu is already up (a refresh in place), and when the slot popup's
+   * animation, which sounded on the press, is what is opening it.
+   */
+  markMenuOpen() {
+    const game = this.game;
+    if (!game.menuOpen && !game.slotPopup) this._playMenuSound('menu_open');
+    game.menuOpen = true;
+  }
+
+  /** The player backs out of the open menu without choosing. */
+  dismissMenu() {
+    this._playMenuSound('menu_close');
+    this.closeMenu();
+  }
+
   closeMenu() {
     const game = this.game;
     // Handle alchemy cancellation (Shift key closes menu without selection)
@@ -897,6 +923,7 @@ export class MenuSystem {
     const selectedItem = game.menuItems[game.selectedMenuIndex];
     // Dimmed options are unselectable; -1 means the column has none to pick.
     if (!selectedItem || this.isMenuEntryDisabled(selectedItem)) return;
+    this._playMenuSound('menu_choose');
 
     // Handle mana conversion (ingredient → magic meter)
     if (game.currentMenuSlot === 'mana-conversion') {

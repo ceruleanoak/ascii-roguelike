@@ -91,5 +91,6 @@ function detonateDeathBlast(game, enemy, de, cx, cy) {
 
   const color = deathExplosionColor(de);
   for (const p of createExplosion(cx, cy, 24, color)) game.particles.push(tagInteriorPlane(game, p));
+  game.audioSystem?.playSFX?.('bomb_blast', 0.6);
   createExplosionAftermath(game, cx, cy, { shake: 6, shakeDuration: 0.3, smoke: 10, spread: de.radius * 0.5 });
 }
