@@ -1,24 +1,25 @@
 #!/usr/bin/env node
-// Cuts each enemy hit out of that enemy's death sound, so the two pair: the
-// same waveform at the same pitch, short enough to repeat. Run it again when a
-// death sound changes or a new one is approved:
+// Cuts an enemy hit out of that enemy's death sound, so the two pair: the same
+// waveform at the same pitch, short enough to repeat. Run it again when a death
+// sound changes or a new one is approved:
 //   node tools/sfx-editor/pair-hits.mjs
-// Reads public/assets/audio/sfx-death-<n>.wav and writes two takes beside it,
-// sfx-hit-<n>-1.wav and -2.wav. The second plays a semitone lower.
+// Reads public/assets/audio/sfx-death-<name>.wav and writes its takes beside
+// it, sfx-hit-<name>-1.wav and -2.wav. The second plays a semitone lower.
+// A hit that isn't listed was made on its own (templates/candidates/hits/).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const AUDIO = join(dirname(fileURLToPath(import.meta.url)), '../../public/assets/audio');
 
-// death number → [where the cut starts, how long it is], in seconds. The start
-// is where that death is most itself, which is not always its first instant.
+// death → [where the cut starts, how long it is, how many takes], in seconds.
+// The start is where that death is most itself, not always its first instant.
 export const HIT_CUTS = {
-  2: [0, 0.07], 4: [0.095, 0.07], 5: [0, 0.08], 6: [0.08, 0.1], 7: [0, 0.06],
-  8: [0.18, 0.11], 9: [0.14, 0.1], 10: [0, 0.11], 11: [0.12, 0.1], 12: [0, 0.11],
-  13: [0, 0.1], 14: [0, 0.1], 15: [0.1, 0.1], 17: [0.09, 0.09], 18: [0, 0.1],
-  19: [0, 0.08], 20: [0, 0.06], 21: [0.08, 0.1], 22: [0, 0.1], 23: [0.1, 0.11],
-  24: [0, 0.09], 25: [0, 0.045],
+  4: [0.095, 0.07, 2], 5: [0, 0.08, 2], 8: [0.18, 0.11, 2], 10: [0, 0.11, 2],
+  18: [0, 0.1, 2], 21: [0.08, 0.1, 2], 22: [0, 0.1, 2], 24: [0, 0.09, 1], 25: [0, 0.045, 2],
+  'maze-rat': [0, 0.08, 2], rockwarden: [0, 0.11, 2], 'ice-golem': [0, 0.11, 2],
+  risen: [0, 0.09, 2], gravejumper: [0, 0.09, 2], 'voltaic-golem': [0, 0.1, 2],
+  mourner: [0.2, 0.12, 2], 'barrow-tyrant': [0.3, 0.11, 2], 'mirror-imp': [0, 0.08, 2],
 };
 const STEPS = [1, 0.63, 0.4, 0.25, 0.13]; // the chip's volume steps, over the last half
 const PEAK = 0.95;
@@ -50,11 +51,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const death = readFileSync(join(AUDIO, `sfx-death-${n}.wav`));
     if (death.readUInt16LE(22) !== 1 || death.readUInt16LE(34) !== 16) throw new Error(`death ${n} is not 16-bit mono`);
     const { out, rate } = cut(death, window);
-    [1, SECOND_TAKE].forEach((speed, i) => {
+    [1, SECOND_TAKE].slice(0, window[2]).forEach((speed, i) => {
       out.writeUInt32LE(Math.round(rate * speed), 24);
       out.writeUInt32LE(Math.round(rate * speed) * 2, 28);
       writeFileSync(join(AUDIO, `sfx-hit-${n}-${i + 1}.wav`), out);
     });
   }
-  console.log(`${Object.keys(HIT_CUTS).length} deaths -> ${Object.keys(HIT_CUTS).length * 2} hits`);
+  console.log(`${Object.keys(HIT_CUTS).length} deaths cut into hits`);
 }

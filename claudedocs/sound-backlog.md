@@ -10,7 +10,13 @@ Every event in the game that has no sound of its own. The user picks and makes t
 
 **Rule (user, 2026-12-24): every approved version goes in the game.** Several approvals of one sound are its takes, played in turn, not a choice between them.
 
-**Rule (user, 2026-12-24): an enemy's hit pairs with its death.** `node tools/sfx-editor/pair-hits.mjs` cuts the hits out of each death; an enemy given a `death_…` sound plays the matching `hit_…` (`hitSound.js`).
+**Rule (user, 2026-12-24): an enemy's hit pairs with its death.** An enemy given a `death_…` sound plays the matching `hit_…` (`hitSound.js`), which is cut from the death by `node tools/sfx-editor/pair-hits.mjs` or made to go with it. People share one sharp grunt instead, `hit_humanoid`, the casters share `hit_17`, and the Boar takes `beast_hit`.
+
+**Rule (user, 2026-12-24): an enemy that throws projectiles as it expires rattles, then bursts.** Its death plays as the shake begins, then `death_burst` or its own `sfx.burst` (`DeathExplosion.js`).
+
+**Rule (user, 2026-12-24): a miniboss's death is followed by a two-chord fanfare, then the cage drops.** The fanfare takes the place of `exits_unlock` in that room.
+
+**Rule (user, 2026-12-24): a sound the user passes over without a verdict is a no.** Cozy, passive things (fishing) stay low in energy.
 
 **Electricity in water is noise**, a sizzle. Alternating square tones sound like a telephone.
 
@@ -150,13 +156,14 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 - [x] Cast and splash — `fish_cast`
 - [x] ★ Bite. The player has to react to it — `fish_bite`
 - [ ] Catch, and fish lost
-- [ ] Rusalka surfaces; her kiss
+- [x] Rusalka surfaces — `rusalka_appear`
+- [ ] Her kiss
 
 **Enemies** (only 7 of 63 have voices of their own: Slime, Giant Slime, Purple Slime, Purple Giant Slime, Frog, Mire Toad, Goblin)
-- [ ] Death sounds (`sfx.death` in `enemies.js`): 40 of 63 have one. The other 23 are in review, each explained in `tools/sfx-editor/enemy-deaths.mjs` (what the enemy does, what is uncertain about it, why each candidate sounds as it does)
+- [x] Death sounds (`sfx.death` in `enemies.js`): every enemy but the Training Dummy, which doesn't die. Five were remade from notes and wait for a verdict: Wizard, Frozen Duelist, Sea Snake, Ice Wraith, Steam Specter
 - [x] An enemy gets away — `enemy_escape`
 - [x] ★ Melee windup and charge — `enemy_windup`
-- [x] Enemies taking damage — `hit_…`, paired with their deaths. The enemies without a death sound keep the three general hits
+- [x] Enemies taking damage — `hit_…`, paired with their deaths, or shared by kind
 - [ ] Enemy bow and wand windups (silent)
 - [ ] Attack strike, for enemies without a weapon
 - [ ] Charge attack, and hitting the wall (`ChargeMechanic`)
@@ -167,7 +174,8 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 - [x] A tongue shoots out — `tongue`: Frog, Mire Toad, Mimic, Hoardmaw, the player as a frog
 - [ ] Sapling latch
 - [ ] Enemy drinks a potion, lays a trap
-- [ ] Reflect shield; armor breaks off
+- [x] Reflect shield — `parry_mirror_imp`; the Frozen Duelist parries with `parry_frozen_duelist`
+- [ ] Armor breaks off
 - [ ] Bat flock takes off
 - [ ] Enemy frozen; Frozen enemy breaks
 
@@ -194,6 +202,7 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 **People and companions**
 - [x] ★ Dialogue opens, advances — `dialogue_open`, `dialogue_advance`
 - [ ] Dialogue closes; perhaps a voice blip per speaker
+- [x] A miniboss is beaten — `miniboss_fanfare`
 - [x] A freed Captive joins — `character_join`
 - [ ] Companion recruited; companion hurt or killed
 - [ ] Errand accepted and paid (`ErrandSystem`)
@@ -232,8 +241,8 @@ Works today. Replace when a better one turns up.
 ## F. Made, but not heard in the game
 
 - [ ] SFX candidates (`tools/sfx-editor/templates/candidates/`). To judge them by ear: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`. Three rounds are judged and the approved ones are in the game (2026-12-24). Not yet judged: the enemy deaths and `fish_cast-h`; and, already in the game to be heard there, `thunder-i` `-j`, `menu_open-g` `-h`, `enemy_windup-g` `-h` `-i`, `tongue`, `water_zap-e` `-f`, `cage_slam`, `cage_break`, `charon_toll` and the enemy hits
-- [ ] Of the user's own deaths, `death-0` and `death-16` are approved but have no enemy, and `death-3` is not judged
-- [ ] Kept for another use: `heal-d` achievement and success (now a Captive joining) · `hit-d` a different kind of hit · `pyramid_solve-d` liked, but not for the pyramid
+- [ ] Of the user's own deaths, `death-0` and `death-16` are approved but have no enemy
+- [ ] Kept for another use: `hit-d` a different kind of hit · `pyramid_solve-d` liked, but not for the pyramid · `sea_snake-a`, `looter-b`, `voltaic_golem-b`, liked, but not for those enemies
 - [ ] Four enemy Motifs: rat, frog, bumper, skeleton. The files are in the game, but enemy music was switched off on 2026-11-16 (`MOTIFS_ENABLED` in `EnemyMotifSystem.js`). Nothing to make; only whether 1.0 wants them
 
 ## G. Sounds the 1.0 design will need

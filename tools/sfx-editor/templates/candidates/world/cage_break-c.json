@@ -1,5 +1,5 @@
 {
-  "name": "candidates/world/cage_break-a",
+  "name": "candidates/world/cage_break-c",
   "totalDuration": 0.5,
   "bpm": 120,
   "snapMode": "none",
@@ -376,6 +376,98 @@
         }
       ],
       "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    },
+    {
+      "instrument": {
+        "type": "square",
+        "duty": 0.5,
+        "noiseType": "lfsr",
+        "noiseFilterFreq": 0,
+        "masterGain": 0.35,
+        "filterFreq": 0,
+        "filterQ": 0.7,
+        "crushBits": 0
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 0.8
+        },
+        {
+          "t": 0.03133,
+          "v": 0.8
+        },
+        {
+          "t": 0.03333,
+          "v": 0.32
+        },
+        {
+          "t": 0.06467,
+          "v": 0.32
+        },
+        {
+          "t": 0.06667,
+          "v": 0.2
+        },
+        {
+          "t": 0.098,
+          "v": 0.2
+        },
+        {
+          "t": 0.1,
+          "v": 0
+        },
+        {
+          "t": 0.278,
+          "v": 0
+        },
+        {
+          "t": 0.28,
+          "v": 0.7
+        },
+        {
+          "t": 0.318,
+          "v": 0.7
+        },
+        {
+          "t": 0.32,
+          "v": 0.28
+        },
+        {
+          "t": 0.358,
+          "v": 0.28
+        },
+        {
+          "t": 0.36,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": -5
+        },
+        {
+          "t": 0.278,
+          "semitones": -5
+        },
+        {
+          "t": 0.28,
+          "semitones": 3
+        },
+        {
+          "t": 1,
+          "semitones": 3
+        }
+      ],
+      "octave": 1,
       "detune": 0,
       "mute": false,
       "solo": false

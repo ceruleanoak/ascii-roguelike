@@ -25,6 +25,11 @@ const INCOMING = join(HERE, 'renders/incoming');
 
 // Where each sound would play, shown beside its name.
 const PLAYS = {
+  death_burst: 'A dying enemy bursts into projectiles, after its death sound: Living Rock, Magma Slug, Frozen Construct, Glacier Crab',
+  death_rattle: 'Rockwarden and Ice Golem shake before they burst', miniboss_fanfare: 'A miniboss is dead: after its death, before the cage drops',
+  hit_humanoid: 'Goblins, Goblin Brute, Phalanx, Alchemist, Hag, Looter, Duelists, Miner, Sniper take damage',
+  hit_6: 'Bat, Fire Bat', hit_9: 'Fire Elemental, Breeze Wisp', hit_11: 'Volt Spider, Mimic', hit_14: 'Thunder Hawk', hit_15: 'Frozen Construct',
+  hit_17: 'Shaman, Hex Witch, Cryomancer, Wizard, Necromancer, Storm Caller', hit_19: 'Bomb', hit_23: 'Troll', hit_sea_snake: 'Sea Snake',
   craft: 'Fireplace, Press, Alchemy, Forge, Wizard', pickup: 'Alchemy, camp, Fountain, Pearl, Fairy',
   hit: 'Maze walls and traps', water_zap: 'Current through water', thunder: 'A lightning strike lands',
   craft_cycle: 'Cycling a crafting slot', player_hurt: 'The player takes damage',
@@ -46,21 +51,21 @@ const PLAYS = {
 };
 // The part of full volume a sound would play at in the game. Rendered files all
 // peak at the same level, so a quiet sound is quiet here, not in its template.
-const VOLUMES = { catch_fire: 0.35, enemy_escape: 0.35, shore_wave: 0.3, tidal_wave_crash: 0.9, thunder: 0.7, water_zap: 0.4, enemy_windup: 0.5, charon_toll: 0.4, menu_open: 0.35, menu_move: 0.5, menu_choose: 0.5, menu_close: 0.5 };
+const VOLUMES = { miniboss_fanfare: 0.8, catch_fire: 0.35, enemy_escape: 0.35, shore_wave: 0.3, tidal_wave_crash: 0.9, thunder: 0.7, water_zap: 0.4, enemy_windup: 0.5, charon_toll: 0.4, menu_open: 0.35, menu_move: 0.5, menu_choose: 0.5, menu_close: 0.5 };
 // The noise files made in the same session as the deaths.
 const WAVE_SOURCES = new Set(['death-26', 'death-27', 'death-28', 'death-29']);
-// The deaths made of two sounds (AudioSystem.loadGameplaySFX).
-const DEATH_FILES = { death_tortoise: ['death_2', 'death_25'], death_phalanx: ['death_12', 'death_21'] };
+// The death made of two sounds (AudioSystem.loadGameplaySFX).
+const DEATH_FILES = { death_phalanx: ['death_12', 'death_21'] };
 // The volume an enemy's hit plays at (hitSound.js), under its death's.
 const HIT_VOLUME = 0.6;
-const GROUPS = ['waves', 'broken', 'player', 'weapons', 'world', 'interface', 'dungeon'];
-const TITLES = { hits: 'Enemy hits, each cut from the death it goes with', enemies: 'Enemies without a death sound', deaths: 'Enemy deaths: pick the enemies each one suits', waves: 'Waves: your four, then iterations on them', broken: 'Broken names (section B)', player: 'Player', weapons: 'Weapons', world: 'World', interface: 'Interface', dungeon: 'Dungeon and Vault' };
+const GROUPS = ['enemies', 'hits', 'waves', 'broken', 'player', 'weapons', 'world', 'interface', 'dungeon'];
+const TITLES = { hits: 'Enemy hits', enemies: 'Enemy deaths, remade', deaths: 'Enemy deaths: pick the enemies each one suits', waves: 'Waves: your four, then iterations on them', broken: 'Broken names (section B)', player: 'Player', weapons: 'Weapons', world: 'World', interface: 'Interface', dungeon: 'Dungeon and Vault' };
 
 const sounds = [];
 const add = (group, file, extra = {}) => addWav(group, basename(file, '.wav'), readFileSync(file), extra);
 const addWav = (group, name, wav, extra) => {
   const event = name.replace(/-[a-z]\d*$/, '');
-  sounds.push({ group, name, event, plays: PLAYS[event] || '', volume: VOLUMES[event] ?? 1, id: name + ':' + createHash('sha1').update(wav).digest('hex').slice(0, 10), wav: wav.toString('base64'), ...extra });
+  sounds.push({ group, name, event, plays: PLAYS[event] || '', volume: VOLUMES[event] ?? (event.startsWith('hit_') ? HIT_VOLUME : 1), id: name + ':' + createHash('sha1').update(wav).digest('hex').slice(0, 10), wav: wav.toString('base64'), ...extra });
 };
 // An approved sound lowered by playing it slower: only the header's rates change.
 const slowed = (wav, rate) => {
@@ -84,19 +89,21 @@ for (const { family, enemies } of ENEMY_DEATHS) {
   });
 }
 if (existsSync(INCOMING)) {
-  const files = readdirSync(INCOMING).filter(f => f.endsWith('.wav')).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  const PASSED_OVER = ['death-3.wav']; // left unjudged twice, which means no
+  const files = readdirSync(INCOMING).filter(f => f.endsWith('.wav') && !PASSED_OVER.includes(f)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
   const isWave = f => WAVE_SOURCES.has(basename(f, '.wav'));
   for (const f of files) if (!isWave(f)) add('deaths', join(INCOMING, f));
   for (const f of files) if (isWave(f)) add('waves', join(INCOMING, f));
 }
-for (const n of Object.keys(HIT_CUTS)) {
-  const whose = Object.values(ENEMIES).filter(e => (DEATH_FILES[e.sfx?.death] ?? [e.sfx?.death]).includes(`death_${n}`)).map(e => e.name);
-  for (const take of [1, 2]) addWav('hits', `hit-${n}-${take}`, readFileSync(join(AUDIO, `sfx-hit-${n}-${take}.wav`)), { plays: whose.join(', '), volume: HIT_VOLUME });
+for (const [n, [, , takes]] of Object.entries(HIT_CUTS)) {
+  const whose = Object.values(ENEMIES).filter(e => [e.sfx?.death, e.sfx?.burst].flatMap(d => DEATH_FILES[d] ?? d).includes(`death_${n.replaceAll('-', '_')}`)).map(e => e.name);
+  for (let take = 1; take <= takes; take++) addWav('hits', `hit-${n}-${take}`, readFileSync(join(AUDIO, `sfx-hit-${n}-${take}.wav`)), { plays: whose.join(', '), volume: HIT_VOLUME });
 }
 for (const group of GROUPS) {
   const dir = join(TEMPLATES, group);
   if (!existsSync(dir)) continue;
   for (const f of readdirSync(dir).filter(f => f.endsWith('.json')).sort()) {
+    if (sounds.some(x => x.name === basename(f, '.json'))) continue; // listed under its enemy
     const wav = join(RENDERS, f.replace(/json$/, 'wav'));
     if (existsSync(wav)) add(group, wav); else console.warn('not rendered: ' + group + '/' + f);
   }

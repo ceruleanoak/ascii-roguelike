@@ -1,0 +1,204 @@
+{
+  "name": "candidates/weapons/enemy_windup-j",
+  "totalDuration": 0.21,
+  "bpm": 120,
+  "snapMode": "none",
+  "notes": [
+    {
+      "id": "n1",
+      "time": 0,
+      "duration": 0.21,
+      "frequency": 587.33,
+      "volume": 1,
+      "muted": false
+    }
+  ],
+  "echo": {
+    "enabled": false,
+    "delay": 0.12,
+    "scale": 0.55,
+    "count": 4
+  },
+  "layers": [
+    {
+      "instrument": {
+        "type": "square",
+        "duty": 0.5,
+        "noiseType": "lfsr",
+        "noiseFilterFreq": 0,
+        "masterGain": 0.6,
+        "filterFreq": 0,
+        "filterQ": 0.7,
+        "crushBits": 0
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 0.13
+        },
+        {
+          "t": 0.09048,
+          "v": 0.13
+        },
+        {
+          "t": 0.09524,
+          "v": 0.052
+        },
+        {
+          "t": 0.18571,
+          "v": 0.052
+        },
+        {
+          "t": 0.19048,
+          "v": 0.25
+        },
+        {
+          "t": 0.28095,
+          "v": 0.25
+        },
+        {
+          "t": 0.28571,
+          "v": 0.1
+        },
+        {
+          "t": 0.37619,
+          "v": 0.1
+        },
+        {
+          "t": 0.38095,
+          "v": 0.4
+        },
+        {
+          "t": 0.47143,
+          "v": 0.4
+        },
+        {
+          "t": 0.47619,
+          "v": 0.16
+        },
+        {
+          "t": 0.56667,
+          "v": 0.16
+        },
+        {
+          "t": 0.57143,
+          "v": 0.63
+        },
+        {
+          "t": 0.6619,
+          "v": 0.63
+        },
+        {
+          "t": 0.66667,
+          "v": 0.252
+        },
+        {
+          "t": 0.75714,
+          "v": 0.252
+        },
+        {
+          "t": 0.7619,
+          "v": 1
+        },
+        {
+          "t": 0.94762,
+          "v": 1
+        },
+        {
+          "t": 0.95238,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": -14.0
+        },
+        {
+          "t": 0.09048,
+          "semitones": -14.0
+        },
+        {
+          "t": 0.09524,
+          "semitones": -13.22
+        },
+        {
+          "t": 0.18571,
+          "semitones": -13.22
+        },
+        {
+          "t": 0.19048,
+          "semitones": -11.8
+        },
+        {
+          "t": 0.28095,
+          "semitones": -11.8
+        },
+        {
+          "t": 0.28571,
+          "semitones": -9.96
+        },
+        {
+          "t": 0.37619,
+          "semitones": -9.96
+        },
+        {
+          "t": 0.38095,
+          "semitones": -7.78
+        },
+        {
+          "t": 0.47143,
+          "semitones": -7.78
+        },
+        {
+          "t": 0.47619,
+          "semitones": -5.3
+        },
+        {
+          "t": 0.56667,
+          "semitones": -5.3
+        },
+        {
+          "t": 0.57143,
+          "semitones": -2.57
+        },
+        {
+          "t": 0.6619,
+          "semitones": -2.57
+        },
+        {
+          "t": 0.66667,
+          "semitones": 0.4
+        },
+        {
+          "t": 0.75714,
+          "semitones": 0.4
+        },
+        {
+          "t": 0.7619,
+          "semitones": 3.6
+        },
+        {
+          "t": 0.85238,
+          "semitones": 3.6
+        },
+        {
+          "t": 0.85714,
+          "semitones": 7.0
+        },
+        {
+          "t": 1,
+          "semitones": 7.0
+        }
+      ],
+      "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    }
+  ]
+}

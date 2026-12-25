@@ -1,0 +1,156 @@
+{
+  "name": "candidates/weapons/enemy_windup-k",
+  "totalDuration": 0.14,
+  "bpm": 120,
+  "snapMode": "none",
+  "notes": [
+    {
+      "id": "n1",
+      "time": 0,
+      "duration": 0.14,
+      "frequency": 587.33,
+      "volume": 1,
+      "muted": false
+    }
+  ],
+  "echo": {
+    "enabled": false,
+    "delay": 0.12,
+    "scale": 0.55,
+    "count": 4
+  },
+  "layers": [
+    {
+      "instrument": {
+        "type": "square",
+        "duty": 0.5,
+        "noiseType": "lfsr",
+        "noiseFilterFreq": 0,
+        "masterGain": 0.6,
+        "filterFreq": 0,
+        "filterQ": 0.7,
+        "crushBits": 0
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 0.2
+        },
+        {
+          "t": 0.1,
+          "v": 0.2
+        },
+        {
+          "t": 0.10714,
+          "v": 0.08
+        },
+        {
+          "t": 0.20714,
+          "v": 0.08
+        },
+        {
+          "t": 0.21429,
+          "v": 0.4
+        },
+        {
+          "t": 0.31429,
+          "v": 0.4
+        },
+        {
+          "t": 0.32143,
+          "v": 0.16
+        },
+        {
+          "t": 0.42143,
+          "v": 0.16
+        },
+        {
+          "t": 0.42857,
+          "v": 0.7
+        },
+        {
+          "t": 0.52857,
+          "v": 0.7
+        },
+        {
+          "t": 0.53571,
+          "v": 0.28
+        },
+        {
+          "t": 0.63571,
+          "v": 0.28
+        },
+        {
+          "t": 0.64286,
+          "v": 1
+        },
+        {
+          "t": 0.92143,
+          "v": 1
+        },
+        {
+          "t": 0.92857,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": -7.0
+        },
+        {
+          "t": 0.13571,
+          "semitones": -7.0
+        },
+        {
+          "t": 0.14286,
+          "semitones": -5.12
+        },
+        {
+          "t": 0.27857,
+          "semitones": -5.12
+        },
+        {
+          "t": 0.28571,
+          "semitones": -1.69
+        },
+        {
+          "t": 0.42143,
+          "semitones": -1.69
+        },
+        {
+          "t": 0.42857,
+          "semitones": 2.76
+        },
+        {
+          "t": 0.56429,
+          "semitones": 2.76
+        },
+        {
+          "t": 0.57143,
+          "semitones": 8.03
+        },
+        {
+          "t": 0.70714,
+          "semitones": 8.03
+        },
+        {
+          "t": 0.71429,
+          "semitones": 14.0
+        },
+        {
+          "t": 1,
+          "semitones": 14.0
+        }
+      ],
+      "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    }
+  ]
+}
