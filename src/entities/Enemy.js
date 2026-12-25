@@ -73,6 +73,7 @@ import { arrowCharForAngle } from './arrowGlyph.js';
 import { countsAsBoss } from './bossTest.js';
 import { tickDecision, commitAttack } from './enemyDecision.js';
 import { createMagicMissiles } from './magicMissiles.js';
+import { playEnemyShotSound } from '../systems/weaponSounds.js';
 
 // ─── Enemy AI Debug Logger ─────────────────────────────────────────────────
 // Toggle in browser console: window.ENEMY_AI_DEBUG = true
@@ -1532,6 +1533,7 @@ export class Enemy {
           const released = this.equippedWeapon.releaseBow({ ignoreFullCharge: true });
           if (released) {
             this.itemUseCooldown = this.itemUsage.useCooldown;
+            playEnemyShotSound(this);
             return this.convertToEnemyAttack(released);
           }
         }
@@ -1544,6 +1546,7 @@ export class Enemy {
         // Item.use returns null when a windup is starting; if we got an
         // actual attack here, the swing is firing this frame — leap with it.
         WeaponConversion.leapIntoSwing(this);
+        playEnemyShotSound(this);
         return this.convertToEnemyAttack(attack);
       }
       return null;

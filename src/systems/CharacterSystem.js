@@ -1,3 +1,4 @@
+import { playShotSound } from './weaponSounds.js';
 import { CharacterNPC } from '../entities/CharacterNPC.js';
 import { CHARACTER_TYPES } from '../data/characters.js';
 import { TRAINING_TECHNIQUES } from '../data/items.js';
@@ -698,7 +699,10 @@ export class CharacterSystem {
   fireAttack(attack) {
     const game = this.game;
     const succeeded = game.combatSystem.createAttack(this.applyGreenDamageModifier(attack), game._activeEnemies());
-    if (succeeded !== false) this.triggerGreenActionCooldown();
+    if (succeeded !== false) {
+      playShotSound(game.audioSystem, game.player?.heldItem);
+      this.triggerGreenActionCooldown();
+    }
     return succeeded;
   }
 

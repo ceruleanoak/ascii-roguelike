@@ -129,6 +129,8 @@ import { FireSystem } from './systems/FireSystem.js';
 import { FountainSystem } from './systems/FountainSystem.js';
 import { CampNPCSystem } from './systems/CampNPCSystem.js';
 import { DialogueSystem } from './systems/DialogueSystem.js';
+import { playWeaponSound } from './systems/weaponSounds.js';
+import { PlayerSoundSystem } from './systems/PlayerSoundSystem.js';
 import { FishermanDemoSystem } from './systems/FishermanDemoSystem.js';
 import { ScriptedEventSystem } from './systems/ScriptedEventSystem.js';
 import { ShoreFishermanSystem } from './systems/ShoreFishermanSystem.js';
@@ -341,6 +343,7 @@ class Game {
     this.worldEffectsSystem = new WorldEffectsSystem(this);
     this.enemyUpdateSystem = new EnemyUpdateSystem(this);
     this.dialogueSystem = new DialogueSystem(this);
+    this.playerSoundSystem = new PlayerSoundSystem(this);
     this.fishermanDemoSystem = new FishermanDemoSystem(this);
     this.scriptedEventSystem = new ScriptedEventSystem(this);
     this.shoreFishermanSystem = new ShoreFishermanSystem(this);
@@ -546,7 +549,7 @@ class Game {
         // W/S are reserved for up/down navigation and must not close the menu
         if (this.menuSystem.closeOnMovement && (key === 'a' || key === 'd')) {
           this.menuSystem.closeOnMovement = false;
-          this.closeMenu();
+          this.menuSystem.dismissMenu();
         } else if (intent === 'left' || intent === 'right') {
           this.menuSystem.moveColumn(intent === 'left' ? -1 : 1);
         } else if (intent === 'up' || intent === 'down') {
@@ -554,7 +557,7 @@ class Game {
         } else if (intent === 'confirm' && key === ' ') {
           this.selectMenuItem();
         } else if (intent === 'shift') {
-          this.closeMenu();
+          this.menuSystem.dismissMenu();
         }
         e.preventDefault();
         return;
@@ -1107,14 +1110,9 @@ class Game {
     });
   }
 
-  // Play attack SFX based on weapon type (blade or whip)
+  // The sound of an attack that came out of a windup (weaponSounds.js)
   playWeaponAttackSFX(weapon) {
-    if (!weapon) return;
-    if (weapon.data.isBlade) {
-      this.audioSystem.playSFX('attack_blade');
-    } else if (weapon.data.weaponSubtype === 'whip') {
-      this.audioSystem.playSFX('attack_whip');
-    }
+    playWeaponSound(this.audioSystem, weapon);
   }
 
   // Drive reload audio for the held weapon:
@@ -1930,6 +1928,7 @@ class Game {
   // Shared player mechanics for both REST and EXPLORE modes
   updatePlayerMechanics(deltaTime) {
     if (!this.player) return null;
+    this.playerSoundSystem.update();
 
     // Gray-zone Ascent bone slope lock + plateau shrink. Dispatched from the
     // state-shared path rather than EXPLORE's list because the lock it ticks is

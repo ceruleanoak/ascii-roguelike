@@ -16,6 +16,7 @@
 // built — Enemy.createMeleeAttack/createWindupAttackVisual — since those are
 // properties of the swing, not of standing still before it).
 import { applyStateMovement } from '../enemyMovement.js';
+import { playStrikeWindupSound } from '../enemyMechanics/windupSound.js';
 
 // `windupMovement` was the one place the codebase already let a State pick its
 // own verb — it just did it with a private three-value enum and a hardcoded 40%
@@ -45,6 +46,7 @@ export default {
     // Total for this windup, captured once at entry so Enemy.isInCritWindow()
     // can scale the guaranteed-crit back half to it as windupTimer counts down.
     enemy.windupDuration = enemy.windupTimer;
+    playStrikeWindupSound(enemy);
     if (enemy.target && !enemy.markedTargetPosition) {
       enemy.markedTargetPosition = { x: enemy.target.position.x, y: enemy.target.position.y };
     }

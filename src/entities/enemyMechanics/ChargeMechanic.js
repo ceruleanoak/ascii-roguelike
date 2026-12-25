@@ -10,6 +10,7 @@
 import { GRID } from '../../game/GameConfig.js';
 import { planeOf, objectOnPlane } from '../../systems/PlaneSystem.js';
 import { commitAttack } from '../enemyDecision.js';
+import { playChargeWindupSound } from './windupSound.js';
 
 // Near-death threshold shared with Enemy.getNearDeathBlinkColor (≤30% HP) so
 // an enemy's blink and its behavioral desperation start on the same hit —
@@ -238,6 +239,7 @@ export const ChargeMechanic = {
         enemy.chargeState = 'windup';
         enemy.chargeWindupTimer = cfg.chargeWindup;
         cancelMeleeStrike(enemy);
+        playChargeWindupSound(enemy);
       }
     }
   },
