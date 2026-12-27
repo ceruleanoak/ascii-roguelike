@@ -1026,10 +1026,14 @@ export class DungeonFloorGenerator {
     ];
     const pyramidSlots = {};
     for (const def of slotDefs) {
-      const requiredChar = legend ? legend[def.key] : null;
-      // An unauthored zone's Pyramid still shows its three frames, just empty —
-      // dormant masonry rather than a missing edifice.
-      const slotObj = this._makeSlotCell(def.col, def.row, requiredChar ?? ' ', SLOT_CHROME.PENDING);
+      const requiredChar = legend?.[def.key] ?? null;
+      // A Slot behind a Pyramid quest stays blank until the quest is solved
+      // (DungeonPuzzleSystem.revealPyramidSlot).
+      const quest = (requiredChar && legend.quests?.[def.key]) || null;
+      // An unauthored zone's Pyramid, or an unauthored register, still shows
+      // its frame, just empty — dormant masonry rather than a missing edifice.
+      const shown = requiredChar && !quest ? requiredChar : ' ';
+      const slotObj = this._makeSlotCell(def.col, def.row, shown, SLOT_CHROME.PENDING);
       backgroundObjects.push(
         this._makeSlotCell(def.col - 1, def.row, SLOT_CHROME.BRACKET_LEFT,  SLOT_CHROME.STONE),
         slotObj,
@@ -1037,7 +1041,8 @@ export class DungeonFloorGenerator {
       );
       pyramidSlots[def.key] = {
         row: def.row, col: def.col, obj: slotObj,
-        requiredChar, filled: !requiredChar,
+        // An unauthored register is never filled, so it holds the Vault shut.
+        requiredChar, filled: false, quest, revealed: !quest,
       };
     }
 
