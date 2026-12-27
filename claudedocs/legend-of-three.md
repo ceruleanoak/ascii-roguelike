@@ -10,6 +10,11 @@ nothing fits, a new item is proposed and marked **NEW** — not yet built.
 
 **Justice is always a weapon** (2026-10-28).
 
+**The three are always one weapon, one armor and one consumable** (2026-12-26). Today Green fits. Red's
+Phoenix Feather gives way to an armor (`dungeon-boss-red.md`). Cyan has two armors (Spectacles,
+Prayer Beads) and no consumable, Yellow's Conductor's Rod has to be its armor, and Gray needs a new
+look.
+
 **Display rule carries over unchanged:** nothing on screen ever spells out
 "Justice," "Truth," or "Help." The item and how it was earned *is* the
 statement — same discipline as every other non-instructive system in the game.
@@ -53,7 +58,7 @@ table yet. Treat this file as the design source, not an implementation.
 |---|---|---|---|
 | **Justice** | Hammer `⊥` | existing | The canonical boulder-deflect tool — the world's aggression turned back on itself. |
 | **Truth** | Fire Berry `❋` | existing | Passive light (Red-native, Ember Bush drop) — truth as light in the dark, the fire-flavored twin of Cyan's ice-flavored Justice pick. |
-| **Help** | Phoenix Feather `✦` | existing | One death save — aid arriving in the instant, matching Red's tempo exactly. |
+| **Help** | Phoenix Feather `✦` → an armor, **TBD** | to replace: Red already has a consumable | One death save — aid arriving in the instant, matching Red's tempo exactly. |
 
 ## Gray (terminus · Death)
 

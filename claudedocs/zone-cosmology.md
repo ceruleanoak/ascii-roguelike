@@ -233,7 +233,7 @@ answers.
 
 | Power | Antithesis | Pure item | How it becomes pure |
 |---|---|---|---|
-| Instinct | **JUDGMENT** | Holy Hammer (new) | Crafted from the Cinder Hammer; Red's Dungeon Boss holds the key (`dungeon-boss-red.md`). Double damage against the undead. |
+| Instinct | **JUDGMENT** | Holy Hammer (new) | Forged from the Cinder Hammer and the Chained's Sacred Alloy (`dungeon-boss-red.md`). Double damage against the undead. |
 | Experience | **TRUTH** | Spectacles `⊙` | Obtained by purifying the Maze. |
 | Convention | **PURPOSE** | "Redemption", the Uncurse Potion (new) | Redeeming the Cursed Run, the "longest quest". Replaces the Mana Potion, which is too common. |
 

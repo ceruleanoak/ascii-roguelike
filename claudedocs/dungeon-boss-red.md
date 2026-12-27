@@ -22,7 +22,7 @@ player is given a series of comparative choices between the two:
   requires a companion.
 - It opens the way to the Pyramid, then leads the player to the Chained.
 - It can't leave the Red Dungeon. If the player leaves, it is found at its pedestal again. Its line:
-  "Too bright!" *(Claude's reading: the harp says it when the player tries to take it out.)*
+  "Too bright!"
 - Quick. As a companion it floats easily from enemy to enemy, like the crow. Instead of a dive it
   attacks with a projectile: three parallel sine waves with bubbling notes.
 
@@ -42,7 +42,7 @@ player can free it. **To beat the boss, break the chains. Only the Cinder Hammer
 |---|---|---|
 | **Then** | The harp abandons the player. | The Attuned attacks the player, who must survive while the Chained recovers and waits. |
 | **Ends** | Nothing is left behind: an empty feeling of mistake. | The Chained decides, not the player, to help, and destroys the Attuned. |
-| **Reward** | None. | What the player needs for Red's pure item, the Holy Hammer (JUDGMENT), which is crafted from the Cinder Hammer. |
+| **Reward** | None. | **Sacred Alloy**, which the forge turns the Cinder Hammer into the Holy Hammer with (JUDGMENT, Red's pure item). |
 
 The user's message says "the true ending". It is recorded here as the *pure* ending, the name
 `zone-cosmology.md` gives the one that needs these items.
@@ -51,12 +51,14 @@ The player's real companions don't attack the Chained.
 
 ## The hammer's path — Ratified
 
-1. **Onyx Hammer `⬢`**: found only in the Red Dungeon's puzzle room (the Hammer Trial). The Red Zone
+1. **Onyx Hammer `⬢`**: from the Red Dungeon's puzzle room (the Hammer Trial), though not only there. If
+   the player hasn't acquired one yet, the Hammer Trial is the guaranteed puzzle room. The Red Zone
    should already have taught what it is for: it turns obsidian rocks into weapons.
-2. **Cinder Hammer `⫪`**: forged from the Onyx Hammer by an NPC in a forge room in the Dungeon. He
-   upgrades weapons for a cost, like the Fairy Fountain. The standard craft (Onyx Hammer + Ash) goes.
+2. **Cinder Hammer `⫪`**: **only** from the forge room in the Red Dungeon, where an NPC forges it from
+   the Onyx Hammer. He upgrades weapons for a cost, like the Fairy Fountain.
 3. **The chains**: broken with the Cinder Hammer.
-4. **Holy Hammer**: crafted from the Cinder Hammer.
+4. **Holy Hammer**: the Chained's Sacred Alloy, taken back to the forge with the Cinder Hammer. The
+   player has already needed the forge to get this far, so a new ingredient points back to it.
 
 ## The dark — Ratified
 
@@ -66,8 +68,13 @@ way passively.
 
 ## The Pyramid — Ratified
 
-Its choices decide the Vault: **if they are wrong, the Vault doesn't open.** The Phoenix Feather `✦`
-is held back for now.
+Its choices decide the Vault: **if they are wrong, the Vault doesn't open.** The player can try again.
+The answers are spoken (the item's name, typed at its Slot), not placed, and the glyph clearly
+indicates the right one.
+
+**A Pyramid's three items are always one weapon, one armor and one consumable.** The Fire Berry is
+Red's consumable, so the Phoenix Feather `✦`, also a consumable, can't join it: the third item is an
+armor.
 
 So a player who reaches the twins has already judged well. What still loses the fight is arriving
 without the Cinder Hammer, or being too slow with it.
@@ -79,7 +86,8 @@ side.
   calm one attacks.
 - **`❋`** Two ways on. The harp leads down the pleasant one, and the berry's light shows what it is
   leading you past.
-- **Third:** open, since the Phoenix Feather is held back.
+- **`𐤉`** (Ember Cloak, "RETURNS PAIN.") A creature that gives back exactly the harm done to it. The harp
+  strikes it and it strikes back. Left alone, it lets you pass.
 
 ## The tell — Proposed
 
@@ -98,12 +106,11 @@ hates.
 
 Checked in the code 2026-12-26.
 
-- **The Onyx Hammer has other sources today:** the recipe Hammer + Onyx (`recipes.js`), one Sealed
-  Alcove in four (`undergroundAlcove.js`), the Fairy Fountain (it hands back a random next-tier
-  hammer), and the Hammer Trial in every zone's Dungeon, not only Red's. Random weapon drops need
-  checking too.
-- **The Cinder Hammer:** besides its recipe, a fire-attuned Fairy Fountain can return one.
-- **The Hammer Trial is one of several Trials**, so a Red visit can roll without it.
+- **The Cinder Hammer has other sources today, and all of them go:** its recipe (Onyx Hammer + Ash,
+  `recipes.js`), a fire-attuned Fairy Fountain, and combining two matching tier 2 hammers at the
+  crafting station (`getNextTierPool`). It is in no random drop pool.
+- **The Hammer Trial is one of several puzzle rooms.** It needs to be picked whenever the player hasn't
+  acquired an Onyx Hammer this run.
 - **Basement 3 always exists in Red** (4,000 rolled layouts): the Branch about half the time, a corridor
   otherwise. In a triangle layout the Skull Key can skip it, so the harp's door has to be what stops
   the player.
@@ -115,17 +122,10 @@ Checked in the code 2026-12-26.
 
 ## Open
 
-1. What does the Chained give, if the Holy Hammer is crafted? *Proposed: the ingredient that turns the
-   Cinder Hammer into it.*
-2. Does every Red Dungeon hold the Hammer Trial? *Proposed: yes. Otherwise some visits can't be won.*
-3. Do the Onyx Hammer's other sources go? *Proposed: yes, all of them, as "only found in" says. The
-   Alcove's second Chest would always hold a Bomb, and the Troglodyte's black hammer hint would go or
-   point to the Dungeon.*
-4. After a wrong choice in the Pyramid, can the player try again? *Proposed: yes, by leaving the
-   Dungeon and coming back.*
-5. What is the third quest, and what fills the third Pyramid Slot, without the Phoenix Feather?
-6. What does the forge charge, and which weapons does he upgrade besides the Onyx Hammer?
-7. The harp finds the outside too bright. Does the player's own light bother it? *It could be an early
-   sign that something is wrong with it.*
-8. Do the player's own hits hurt the Chained? *Proposed: yes, so the mistake can be entirely theirs.*
-9. How long the Chained lasts against the harp, how many chains, and what decides when it steps in.
+1. Is the Ember Cloak `𐤉` the armor?
+2. What the forge charges, and which other weapons he upgrades.
+3. Names for the forge room and its NPC, and Sacred Alloy's glyph.
+4. Does the player's own light bother the harp? *It could be an early sign that something is wrong
+   with it.*
+5. Do the player's own hits hurt the Chained? *Proposed: yes, so the mistake can be entirely theirs.*
+6. How long the Chained lasts against the harp, how many chains, and what decides when it steps in.
