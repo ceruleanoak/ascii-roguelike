@@ -30,7 +30,7 @@ import { seedMetalPlatform, makeZoneLava, islandLavaFeatures } from './MetalPlat
 import { placeSealedAlcove, placeBombableRocks } from './undergroundAlcove.js';
 import { placeCaveMud } from './undergroundMud.js';
 import { placeChargedRock, placeCaveBottles, placeHubWater } from './undergroundCharge.js';
-import { placeClearingPickaxe, placeCaveLantern, placeTroglodyte } from './undergroundFinds.js';
+import { placeClearingPickaxe, placeCaveLantern, placeCaveEmberBushes, placeTroglodyte } from './undergroundFinds.js';
 import { generateUndergroundLayout, isUndergroundClearing, isUndergroundLanding, isCavePool, isSealedAlcove, isAlcoveFront, isBombableClosed, isTroglodyteNook, RAMP_GLYPH, RAMP_DIRECTION, OPPOSITE_SIDE } from './undergroundLayout.js';
 
 // Zone-boss arena → letter template key. Boss rooms are entered without a
@@ -1240,8 +1240,12 @@ export class RoomGenerator {
       rocksPlaced++;
     }
 
-    // ── Wet mud patches in cave passages (red zone only, undergroundMud.js) ──
-    if (room.zone === 'red') placeCaveMud(room, passageCells.slice(rocksPlaced));
+    // ── Red: Ember Bushes, and wet mud patches on the cells they leave ───────
+    if (room.zone === 'red') {
+      const free = passageCells.slice(rocksPlaced);
+      const bushCells = placeCaveEmberBushes(room, free.filter(cell => !isClosedOff(cell)));
+      placeCaveMud(room, free.filter(cell => !bushCells.includes(cell)));
+    }
 
     // ── Spawn enemies in cave with plane 1 + rest state ───────────────────────
     // Centralize spawns round the Hub so enemies cluster in the middle rather

@@ -55,7 +55,8 @@ The player's real companions don't attack the Chained.
    the player hasn't acquired one yet, the Hammer Trial is the guaranteed puzzle room. The Red Zone
    should already have taught what it is for: it turns obsidian rocks into weapons.
 2. **Cinder Hammer `⫪`**: **only** from the forge room in the Red Dungeon, where an NPC forges it from
-   the Onyx Hammer. He upgrades weapons for a cost, like the Fairy Fountain.
+   the Onyx Hammer. The NPC upgrades weapons for a cost, like the Fairy Fountain. The cost is paid in
+   **gems**: gems are the Red Zone's currency, as a rule.
 3. **The chains**: broken with the Cinder Hammer.
 4. **Holy Hammer**: the Chained's Sacred Alloy, taken back to the forge with the Cinder Hammer. The
    player has already needed the forge to get this far, so a new ingredient points back to it.
@@ -74,7 +75,8 @@ indicates the right one.
 
 **A Pyramid's three items are always one weapon, one armor and one consumable.** The Fire Berry is
 Red's consumable, so the Phoenix Feather `✦`, also a consumable, can't join it: the third item is an
-armor.
+armor. The Ember Cloak `𐤉` is a **placeholder** only: it is already a very powerful answer to the Red
+zone boss, so the user is disinclined to keep it.
 
 So a player who reaches the twins has already judged well. What still loses the fight is arriving
 without the Cinder Hammer, or being too slow with it.
@@ -86,7 +88,7 @@ side.
   calm one attacks.
 - **`❋`** Two ways on. The harp leads down the pleasant one, and the berry's light shows what it is
   leading you past.
-- **`𐤉`** (Ember Cloak, "RETURNS PAIN.") A creature that gives back exactly the harm done to it. The harp
+- **The armor** (placeholder `𐤉`) A creature that gives back exactly the harm done to it. The harp
   strikes it and it strikes back. Left alone, it lets you pass.
 
 ## The tell — Proposed
@@ -109,21 +111,22 @@ Checked in the code 2026-12-26.
 - **The Cinder Hammer has other sources today, and all of them go:** its recipe (Onyx Hammer + Ash,
   `recipes.js`), a fire-attuned Fairy Fountain, and combining two matching tier 2 hammers at the
   crafting station (`getNextTierPool`). It is in no random drop pool.
-- **The Hammer Trial is one of several puzzle rooms.** It needs to be picked whenever the player hasn't
-  acquired an Onyx Hammer this run.
+- **Built 2026-12-26: the guaranteed Hammer Trial** (`guaranteedTrial` in Red's Dungeon Recipe). Red's
+  puzzle room is the Hammer Trial until an Onyx Hammer has come to hand this run.
 - **Basement 3 always exists in Red** (4,000 rolled layouts): the Branch about half the time, a corridor
   otherwise. In a triangle layout the Skull Key can skip it, so the harp's door has to be what stops
   the player.
 - **The Branch** opens on `clear` today. It needs a new kind that the harp opens.
 - **The dark** already exists for Interiors (`caveFogRadius`, used by the Aquifer), and a lit Fire
   Berry already widens it.
-- **Fire Berries** come only from the Caldera's Ember Bushes today. The Red U room has none.
+- **Built 2026-12-26: Fire Berries in the Red U room.** 2-3 Ember Bushes grow in its cave, and one always
+  gives a berry.
 - **New:** the forge room and its NPC. Both need names for the glossary.
 
 ## Open
 
-1. Is the Ember Cloak `𐤉` the armor?
-2. What the forge charges, and which other weapons he upgrades.
+1. Which armor replaces the Ember Cloak placeholder.
+2. How many gems the forge asks for, and which other weapons it upgrades.
 3. Names for the forge room and its NPC, and Sacred Alloy's glyph.
 4. Does the player's own light bother the harp? *It could be an early sign that something is wrong
    with it.*

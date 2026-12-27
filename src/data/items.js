@@ -2316,7 +2316,7 @@ export const ITEMS = {
     oneShot: true,
     color: '#7ec8e3'
   },
-  // Dropped by cutting a Red Zone caldera Ember Bush. Unicode/CONSUMABLE
+  // Dropped by cutting a Red Zone Ember Bush. Unicode/CONSUMABLE
   // (not the letter/digit ingredient tier) because it needs full consumable
   // behavior: passive torch-light while equipped+unspent (fireBerryLight,
   // see InventorySystem.applyEquipmentEffectsToPlayer) plus a manual-only

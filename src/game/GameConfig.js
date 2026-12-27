@@ -1072,7 +1072,7 @@ export const BACKGROUND_OBJECTS = {
       default: { animation: 'bounce', message: null }
     }
   },
-  // Ember Bush — Red Zone caldera-only harvestable. Glowing brown bush that
+  // Ember Bush — Red Zone harvestable (Caldera, and the U room's cave). Glowing brown bush that
   // drops Fire Berry (Unicode/CONSUMABLE, see items.js) instead of a letter
   // ingredient, since Fire Berry needs the Item pickup pipeline.
   'e': {

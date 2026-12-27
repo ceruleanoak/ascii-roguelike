@@ -1,11 +1,12 @@
 import { GRID } from '../game/GameConfig.js';
+import { BackgroundObject } from '../entities/BackgroundObject.js';
 import { Item } from '../entities/Item.js';
 import { Troglodyte } from '../entities/Troglodyte.js';
 
 /**
  * What a U room leaves to be found besides its rocks and Chests: the pickaxe
- * in an Exit Clearing, the Lantern down in the caves, and the Troglodyte in
- * his nook. Moved out of RoomGenerator.generateUndergroundRoom.
+ * in an Exit Clearing, the Lantern down in the caves, red's Ember Bushes, and
+ * the Troglodyte in his nook. Moved out of RoomGenerator.generateUndergroundRoom.
  */
 
 // Chance a U room leaves a Lantern (♁) on a cave passage, underground only.
@@ -46,6 +47,24 @@ export function placeCaveLantern(room, cells) {
   const lantern = new Item('♁', cell.col * GRID.CELL_SIZE, cell.row * GRID.CELL_SIZE);
   lantern.plane = 1;
   room.items.push(lantern);
+}
+
+/**
+ * Red: 2-3 Ember Bushes on plane 1, on the first of `cells` (the caller lists
+ * cells off the Galleries' core first). As in a Caldera, one of them always
+ * gives its Fire Berry, so the cave's own dark is where the player learns that
+ * a carried berry lights the way. Returns the cells taken.
+ */
+export function placeCaveEmberBushes(room, cells) {
+  const taken = cells.slice(0, 2 + Math.floor(Math.random() * 2));
+  const bushes = taken.map(({ col, row }) => {
+    const bush = new BackgroundObject('e', col * GRID.CELL_SIZE, row * GRID.CELL_SIZE);
+    bush.data = { ...bush.data, renderOnlyOnPlane: 1 };
+    room.backgroundObjects.push(bush);
+    return bush;
+  });
+  if (bushes.length > 0) pick(bushes).guaranteedDrop = true;
+  return taken;
 }
 
 /**
