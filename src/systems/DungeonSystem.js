@@ -142,7 +142,7 @@ export class DungeonSystem {
     if (errors.length) console.warn(`[DungeonSystem] rolled an unsound Dungeon Graph: ${errors.join('; ')}`);
 
     for (const node of Object.values(graph.nodes)) {
-      if (node.kind === 'puzzleRoom') node.template = pickRandomPuzzleTemplateName();
+      if (node.kind === 'puzzleRoom') node.template = this._pickTrialTemplate(recipe);
     }
 
     const keyFloors = skullKeyNodes(graph);
@@ -152,6 +152,19 @@ export class DungeonSystem {
     const pool = spurEnds.length && Math.random() < (recipe.spurs?.keyBias ?? 0) ? spurEnds : keyFloors;
     state.graph = graph;
     state.keySkullNode = pool[Math.floor(Math.random() * pool.length)] ?? null;
+  }
+
+  /**
+   * The Puzzle Room template for this visit's Trial. A recipe's
+   * `guaranteedTrial` names one the player always meets until its item has
+   * come to hand this run (Red: the Hammer Trial, for the Onyx Hammer the
+   * rest of that Dungeon is built on). `announcedItemChars` is the record, so
+   * a hammer since stored, dropped or spent still counts as acquired.
+   */
+  _pickTrialTemplate(recipe) {
+    const guaranteed = recipe.guaranteedTrial;
+    if (guaranteed && !this.game.announcedItemChars.has(guaranteed.untilAcquired)) return guaranteed.template;
+    return pickRandomPuzzleTemplateName();
   }
 
   // ─── Floor Generation (delegated) ─────────────────────────────────────────

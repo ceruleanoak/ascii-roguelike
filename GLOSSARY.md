@@ -4067,7 +4067,9 @@ identity, not standard programming terms.
   keyed and the long way round open, so the loop is the key's bypass); `branchPuzzle` (`panels`,
   the floor-panel companion puzzle; `triggers`; or `clear` — the Reveal on the Branch's Pyramid
   door, the Branch drawing a template tagged for its zone and the `branch` Floor Kind);
-  `sideRooms` (`trial: 'corridor'`, `trapRoom`: the Floor Kinds it may hang off); `diagonals`
+  `sideRooms` (`trial: 'corridor'`, `trapRoom`: the Floor Kinds it may hang off);
+  `guaranteedTrial` (`{ template, untilAcquired }` — the Trial's Puzzle Room is always this
+  template until that item has come to hand this run; Red: the Hammer Trial, until `⬢`); `diagonals`
   (`{ chance, reveals }` — the per-visit chance of one Hidden Descent, and the Reveals that may
   open it); `keyGate` (`{ pushChance }` — the per-visit chance that the Skull Key's door gets a
   Push Rock alternative: a hidden `push` edge from the same floor to the same floor, on another

@@ -104,6 +104,12 @@ export function validateRecipe(recipe) {
     const { pushChance } = recipe.keyGate ?? {};
     if (!(pushChance >= 0 && pushChance <= 1)) errors.push('keyGate.pushChance must be between 0 and 1');
   }
+  if (recipe.guaranteedTrial !== undefined) {
+    const { template, untilAcquired } = recipe.guaranteedTrial ?? {};
+    if (typeof template !== 'string' || !template || typeof untilAcquired !== 'string' || !untilAcquired) {
+      errors.push('guaranteedTrial must name a template and the item char that ends the guarantee');
+    }
+  }
   if (recipe.trapRoomRewards !== undefined) {
     const rewards = recipe.trapRoomRewards;
     if (!Array.isArray(rewards) || !rewards.length || rewards.some(c => typeof c !== 'string' || !c)) {

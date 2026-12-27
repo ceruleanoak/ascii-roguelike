@@ -4,6 +4,7 @@
   "shapes": { "chain": 3, "triangle": 1 },
   "branchPuzzle": "clear",
   "sideRooms": { "trial": "corridor", "trapRoom": ["corridor"] },
+  "guaranteedTrial": { "template": "hammer_trial", "untilAcquired": "⬢" },
   "diagonals": { "chance": 0.5, "reveals": ["clear"] },
   "keyGate": { "pushChance": 0.5 },
   "hidingPlace": "pushRock",

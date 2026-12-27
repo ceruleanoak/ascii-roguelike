@@ -16,7 +16,7 @@
 // Run directly: `node tools/check-data.js` — also wired into `npm run build`
 // alongside check:arch.
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -383,6 +383,15 @@ for (const file of readdirSync(recipeDir).filter(f => f.endsWith('.json'))) {
   const recipe = JSON.parse(readFileSync(join(recipeDir, file), 'utf8'));
   for (const char of recipe.trapRoomRewards ?? []) {
     if (ITEMS[char]?.type !== ITEM_TYPES.WEAPON) fail(`dungeon recipe ${file}: trapRoomRewards '${char}' is not a weapon in ITEMS`);
+  }
+  // guaranteedTrial: a stale template name would silently fall back to the
+  // Whip Trial, and a stale char would never end the guarantee.
+  const trial = recipe.guaranteedTrial;
+  if (trial) {
+    if (!existsSync(join(root, 'src/data/dungeon/puzzleTemplates', `${trial.template}.json`))) {
+      fail(`dungeon recipe ${file}: guaranteedTrial template '${trial.template}' does not exist`);
+    }
+    if (!ITEMS[trial.untilAcquired]) fail(`dungeon recipe ${file}: guaranteedTrial untilAcquired '${trial.untilAcquired}' is not in ITEMS`);
   }
 }
 
