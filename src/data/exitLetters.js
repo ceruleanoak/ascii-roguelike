@@ -236,7 +236,7 @@ export const EXIT_LETTERS = {
   'Z': {
     name: 'Zenith',
     roomType: 'ZENITH',
-    weight: 0.012,
+    weight: 0.03,
     zoneBoosts: {
       green: 1.0,
       yellow: 0,
@@ -317,37 +317,5 @@ export const SECRET_PATTERNS = {
         zoneOverrides: { green: 0 } // green lands AT bossDepth (no anticipation)
       }
     }
-  },
-
-  // Four separate 3-letter paths land on the same door — T/E/A are all
-  // mid-to-high weight letters (see exit-letter weights in ExitSystem), so
-  // this one is meant to be found by accident, unlike the rarer/gated
-  // patterns above.
-  //
-  // Disabled (user, 2026-11-18): the Tea Party isn't finished. A `disabled`
-  // pattern never matches and never offers its next letter.
-  'T-E-A': {
-    name: 'Tea Party',
-    neutralScript: 'teaParty',
-    disabled: true,
-    message: 'A table is set for no one in particular.'
-  },
-  'E-A-T': {
-    name: 'Tea Party',
-    neutralScript: 'teaParty',
-    disabled: true,
-    message: 'A table is set for no one in particular.'
-  },
-  'A-T-E': {
-    name: 'Tea Party',
-    neutralScript: 'teaParty',
-    disabled: true,
-    message: 'A table is set for no one in particular.'
-  },
-  'H-A-T': {
-    name: 'Tea Party',
-    neutralScript: 'teaParty',
-    disabled: true,
-    message: 'A table is set for no one in particular.'
   }
 };
