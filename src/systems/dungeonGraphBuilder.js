@@ -17,7 +17,8 @@
 //           on the Branch; 'offering' is the Pyramid's Legend of Three;
 //           'clear' fires once the floor's enemies and Spawn Vents are gone;
 //           'triggers' once the floor's triggers are all active; 'push' once
-//           the gate rock covering the descent is shoved off it
+//           the gate rock covering the descent is shoved off it; 'attuned' while
+//           the Attuned is with the player, on Red's Branch
 //   hidden  a Hidden Descent: not drawn at all until its Reveal fires
 //
 // Layout (buildDungeonGraph): Entrance → the corridor layer → Branch →
@@ -48,7 +49,7 @@ import { FLOOR_KINDS } from './dungeonFloorKinds.js';
 
 const DIRS = ['N', 'W', 'E'];
 const DIAGONALS = ['NW', 'NE'];
-const REVEALS = ['open', 'key', 'panels', 'offering', 'clear', 'triggers', 'push'];
+const REVEALS = ['open', 'key', 'panels', 'offering', 'clear', 'triggers', 'push', 'attuned'];
 // What may open a Hidden Descent: a floor event, never a held item — a door
 // the player can't see must not ask for a key.
 const HIDDEN_REVEALS = ['clear', 'triggers', 'push'];
@@ -58,8 +59,9 @@ const DIAGONAL_REVEALS = ['clear', 'triggers'];
 // The Branch's sub-solve, which is also the Reveal on its Pyramid door:
 // 'panels' is Green's companion panel puzzle; 'triggers' and 'clear' are the
 // floor's own triggers or enemies and Spawn Vents, on a zone template built
-// for it (DungeonFloorGenerator._generateTemplatedBranch).
-const BRANCH_PUZZLES = ['panels', 'triggers', 'clear'];
+// for it (DungeonFloorGenerator._generateTemplatedBranch); 'attuned' is Red's
+// harp, brought from its pedestal.
+const BRANCH_PUZZLES = ['panels', 'triggers', 'clear', 'attuned'];
 const SHAPES = ['chain', 'triangle'];
 const TRAP_ROOM_HOSTS = ['branch', 'corridor'];
 // Never the Branch: the Forge Room must be reachable before the Skull Key.
@@ -91,6 +93,9 @@ export function validateRecipe(recipe) {
   if (min < 2 && !(shapes.chain > 0)) errors.push('a recipe that can roll 1 corridor needs a chain weight (a triangle takes 2)');
   if (!BRANCH_PUZZLES.includes(recipe.branchPuzzle)) {
     errors.push(`branchPuzzle must be one of ${BRANCH_PUZZLES.join(', ')}`);
+  }
+  if (recipe.branchPuzzle === 'attuned' && recipe.attunedPedestal === undefined) {
+    errors.push("branchPuzzle 'attuned' needs an attunedPedestal, or nothing could open the way to the Pyramid");
   }
   if (recipe.sideRooms?.trial !== 'corridor') errors.push("sideRooms.trial must be 'corridor'");
   const trapHosts = recipe.sideRooms?.trapRoom;

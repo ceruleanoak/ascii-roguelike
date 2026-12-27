@@ -119,11 +119,13 @@ Checked in the code 2026-12-26.
 - **Built 2026-12-26: the Attuned's pedestal.** The harp `⍦` waits near the middle of Basement 3 (the
   corridor or the Branch, never a side floor) and joins whoever comes within two cells. It floats at the
   shoulder from floor to floor and takes no slot. Leaving the Dungeon gets "Too bright!" and puts it back
-  on the pedestal; so do death and REST. Not built: its attack, and opening the way to the Pyramid.
+  on the pedestal; so do death and REST. Not built: its attack.
 - **Basement 3 always exists in Red** (4,000 rolled layouts): the Branch about half the time, a corridor
-  otherwise. In a triangle layout the Skull Key can skip it, so the harp's door has to be what stops
-  the player.
-- **The Branch** opens on `clear` today. It needs a new kind that the harp opens.
+  otherwise. In a triangle layout the Skull Key can skip it, so the harp's door is what stops the
+  player.
+- **Built 2026-12-26: the harp opens the way to the Pyramid** (`branchPuzzle: attuned`). The Branch's
+  door is open only while the harp is with the player. Beating the Branch's enemies no longer opens
+  it, and they can be left alive. The door shuts again when the harp goes back to its pedestal.
 - **Built 2026-12-26: the dark** (`dark` in Red's Dungeon Recipe). Every floor on Basement 3 or deeper
   is dark, side rooms included; the Pyramid and the Vault are lit. The player sees 5 cells, as in the
   Underground, and half as far again with a Fire Berry, a Torch or a Lantern (which throws a cone). The

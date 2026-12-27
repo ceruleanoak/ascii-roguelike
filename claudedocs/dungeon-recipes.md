@@ -12,7 +12,7 @@ Each zone's recipe is built from the same vocabulary (GLOSSARY: Dungeon Recipe, 
 
 ## Zone Branch puzzles, pressure and Trap Room rewards (2026-12-11)
 
-- **`branchPuzzle`**: what opens the Branch's door to the Pyramid. `panels` (Green) is the floor-panel companion puzzle. `triggers` (Yellow: the `circuit` timed switches; Cyan: the `still_pond` Push Rocks) opens it once every trigger on the floor is active. `clear` (Red: `forge_vents`; Gray: `ossuary`) opens it once the floor holds no enemies and no standing Spawn Vent. A templated Branch draws from the templates tagged `kinds: ["branch"]` and its zone.
+- **`branchPuzzle`**: what opens the Branch's door to the Pyramid. `panels` (Green) is the floor-panel companion puzzle. `triggers` (Yellow: the `circuit` timed switches; Cyan: the `still_pond` Push Rocks) opens it once every trigger on the floor is active. `clear` (Gray: `ossuary`) opens it once the floor holds no enemies and no standing Spawn Vent. `attuned` (Red, on `forge_vents`) opens it only while the Attuned is with the player. A templated Branch draws from the templates tagged `kinds: ["branch"]` and its zone.
 - **Floor templates** may name `zones` and `kinds`. Untagged templates fit every zone and the entrance, corridor and Trap Room. Zone templates: Red `lava_rivers`, Yellow `storm_drain`, Cyan `frozen_lanes`, Gray `chasm_walk`, Green `key_cache`.
 - **`pressure`**: per Basement below B-1, `enemiesPerBasement` extra enemies (floored). Green/Yellow 0.5, Red 1, Cyan 0, Gray 1. Values are first guesses, to playtest. Enemy depth is not the recipe's: every floor takes its Delve Depth, 3 per Basement, whatever the zone depth outside (user, 2026-12-20).
 - **`spurs`** (Spur, GLOSSARY): dead-end wings off the Entrance or a corridor. Green 0-1 × 1 floor, key bias 0.5; Yellow 1 × 1, 0.5; Red 0-1 × 1, 0.3 (stays linear); Cyan 1-2 × 1-2, 0.7 (the Scholar's dungeon rewards looking everywhere); Gray 1 × 2, 1 (the key always waits at the end of a long dead end). A Spur end without the Skull Key holds a Simple Key.
@@ -35,7 +35,7 @@ Each zone's recipe is built from the same vocabulary (GLOSSARY: Dungeon Recipe, 
 |------|-----------|------------------|---------------------|----------------|----------------------|-----------|
 | Green (shipped) | 1-3 | 1 : 1 | Branch or corridor | 0.5 | clear, triggers | 0.33 |
 | Yellow (draft) | 2-3 | 1 : 3 | corridor or Branch | 0.6 | triggers | 0.2 |
-| Red (draft) | 1-2 | 3 : 1 | corridor | 0.5 | clear | 0.5 |
+| Red (draft) | 1-2 | 3 : 1 | corridor | 0.5 | attuned | 0.5 |
 | Cyan (draft) | 2-3 | 2 : 1 | Branch | 0.75 | triggers | 0.33 |
 | Gray (draft) | 3 | chain only | corridor or Branch | 0 | — | 0 |
 

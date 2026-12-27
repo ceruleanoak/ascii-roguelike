@@ -66,6 +66,8 @@ export class DungeonPuzzleSystem {
 
   update(floor, dt) {
     if (!floor) return;
+    // Before the beep, so the Compass doesn't flag a door the harp is opening.
+    this._updateAttunedDoor(floor);
     this.updateCompassBeep(floor);
     if (this._floorCleared(floor)) {
       this._updateShutters(floor);
@@ -124,10 +126,26 @@ export class DungeonPuzzleSystem {
     return opened;
   }
 
+  // Red's way to the Pyramid stands open only while the Attuned is with the
+  // player. It shuts again when the harp is back on its pedestal (the player
+  // left the Dungeon or died), so nobody reaches the Pyramid without it.
+  _updateAttunedDoor(floor) {
+    if (this.game.attunedSystem.isWithPlayer()) {
+      const opened = this.revealEdges(floor, 'attuned');
+      if (opened.length) this.game.audioSystem?.playSFX?.('dungeon_key_use');
+      return;
+    }
+    for (const d of floor.descents) {
+      if (d.reveal !== 'attuned' || d.locked) continue;
+      d.locked = true;
+      paintDescentVisual(d.obj, { active: d.active, locked: true, hidden: d.hidden });
+    }
+  }
+
   // Compass (⌖) — dungeon-only beep, once per arrival, narrowed (2026-08-25) to exactly the
   // two dungeon secrets it's meant to flag: the skull key (wherever
   // interiorState.keySkullNode rolled it — a floor before the key's door) and the Branch's
-  // sub-solve (the companion panels, or a zone's triggers or clear). Generic floor loot (Pyramid slots, Puzzle Room
+  // sub-solve (the companion panels, a zone's triggers or clear, or Red's harp). Generic floor loot (Pyramid slots, Puzzle Room
   // triggers, plain chests) no longer beeps. The full Explore-mode mechanic
   // (secret-reveal beep + directional arrow) lives in CompassSystem.js.
   updateCompassBeep(floor) {
@@ -142,7 +160,7 @@ export class DungeonPuzzleSystem {
       && !state.keyUsed
       && !hasKeyItem(game.inventorySystem, '⚿', game);
     // The Branch's sub-solve is pending while its Pyramid door is still shut,
-    // whichever puzzle the zone's recipe gave it (panels, triggers, clear).
+    // whichever puzzle the zone's recipe gave it (panels, triggers, clear, attuned).
     const branchPending = floor.kind === 'branch'
       && floor.descents.some(d => d.destination?.node === 'pyramid' && d.locked);
 

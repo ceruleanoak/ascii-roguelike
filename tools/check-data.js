@@ -356,8 +356,8 @@ for (const [file, data] of Object.entries(floorTemplates)) {
 
 // ── Every zone's Branch can stand its puzzle ───────────────────────────────
 // A templated Branch draws from templates tagged kinds:["branch"] for its
-// zone: 'triggers' needs one whose triggers are solvable, 'clear' one that
-// stands Spawn Vents, 'panels' one pair of floor panels. Without one the
+// zone: 'triggers' needs one whose triggers are solvable, 'clear' and
+// 'attuned' one that stands Spawn Vents, 'panels' one pair of floor panels. Without one the
 // Branch goes bare.
 const branchCandidates = zone => Object.values(floorTemplates)
   .filter(t => (t.kinds ?? []).includes('branch') && (!t.zones || t.zones.includes(zone)));
@@ -368,7 +368,7 @@ for (const file of readdirSync(join(root, 'src/data/dungeon/recipes')).filter(f 
   // 'panels' needs exactly two triggers, both floor panels (the panel pair
   // DungeonFloorGenerator._generateTemplatedBranch hands to the companion tick).
   const fits = recipe.branchPuzzle === 'triggers' ? pool.filter(t => (t.triggers ?? []).length)
-    : recipe.branchPuzzle === 'clear' ? pool.filter(t => (t.spawners ?? []).length)
+    : ['clear', 'attuned'].includes(recipe.branchPuzzle) ? pool.filter(t => (t.spawners ?? []).length)
     : pool.filter(t => (t.triggers ?? []).length === 2 && t.triggers.every(tr => tr.kind === 'panel'));
   if (!fits.length) {
     fail(`dungeon recipe ${file}: branchPuzzle '${recipe.branchPuzzle}' but no Branch template for ${zone} stands it`);

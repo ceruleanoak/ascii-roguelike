@@ -11,8 +11,9 @@
 //   branchPuzzle  the Reveal on the Branch → Pyramid edge (the zone's
 //                 sub-solve): 'panels' (Green's floor-panel NPC puzzle),
 //                 'triggers' (every trigger on a Branch template made
-//                 active) or 'clear' (a Branch template's Spawn Vents
-//                 broken and its enemies beaten)
+//                 active), 'clear' (a Branch template's Spawn Vents
+//                 broken and its enemies beaten) or 'attuned' (Red: the
+//                 harp is with the player; needs an attunedPedestal)
 //   sideRooms     { trial: host kind, trapRoom: [host kinds],
 //                 forgeRoom: [host kinds] } — which floor kind each side
 //                 room hangs off, rolled per visit. forgeRoom is optional

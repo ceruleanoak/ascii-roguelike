@@ -1903,7 +1903,8 @@ identity, not standard programming terms.
 - **Definition:** The harp (`⍦`) of Red's Dungeon. It waits on a pedestal on Basement 3, joins the
   player who comes near (it can't be refused), and floats at their shoulder from floor to floor. It
   can't leave the Dungeon: climbing out gets "Too bright!", and it is found on its pedestal again. On
-  the pedestal it can be seen across the dark floor. By
+  the pedestal it can be seen across the dark floor. The Branch's door to the Pyramid opens only
+  while it is with the player. By
   design it is a false companion, the twin of the Chained and the true boss; that part isn't built.
 - **In code:** `AttunedSystem` (`src/systems/AttunedSystem.js`), drawn by `drawAttuned`
   (`src/rendering/effects/AttunedDraw.js`). `interiorState.attuned` holds its floor and whether it has
@@ -4088,7 +4089,7 @@ identity, not standard programming terms.
   corridors in a row, the last one's Branch door taking the Skull Key — and `triangle` — the
   last two corridors both lead into the Branch and to each other, the first one's Branch door
   keyed and the long way round open, so the loop is the key's bypass); `branchPuzzle` (`panels`,
-  the floor-panel companion puzzle; `triggers`; or `clear` — the Reveal on the Branch's Pyramid
+  the floor-panel companion puzzle; `triggers`; `clear`; or `attuned`, Red's harp — the Reveal on the Branch's Pyramid
   door, the Branch drawing a template tagged for its zone and the `branch` Floor Kind);
   `sideRooms` (`trial: 'corridor'`, `trapRoom`: the Floor Kinds it may hang off);
   `guaranteedTrial` (`{ template, untilHeld }` — the Trial's Puzzle Room is always this
@@ -4373,7 +4374,8 @@ identity, not standard programming terms.
   Legend of Three, once all three Slots are named (the Reveal keeps its old id); `clear` fires once the floor holds no counted enemy and no standing Spawn
   Vent (the same moment its Shutters open); `triggers` fires once every trigger on a numbered
   floor is active at once (the same moment its Trigger Blocks open); `push` fires once the
-  floor's gate rock is shoved off its footprint. A floor *emits* a Reveal when its puzzle is solved, and every locked descent
+  floor's gate rock is shoved off its footprint; `attuned` (Red's Branch) holds only while the
+  Attuned is with the player, so that door shuts again once the harp is back on its pedestal. A floor *emits* a Reveal when its puzzle is solved, and every locked descent
   on that floor naming it opens. The puzzle never names which door it opens.
 - **In code:** `edge.reveal` on the Dungeon Graph, copied to `descent.reveal`;
   `DungeonPuzzleSystem.revealEdges(floor, reveal)` opens the matching descents.

@@ -138,6 +138,8 @@ export class DungeonFloorGenerator {
   // that serve it and the zone (a template's `kinds` and `zones`).
   // `wantsVents`: the floor's way on opens on 'clear', so it draws from the
   // templates that stand Spawn Vents (a Branch whose sub-solve is 'clear').
+  // Red's Branch ('attuned') asks for them too: its fight stays, though the
+  // harp is what opens the door.
   // `wantsPanels`: only a template whose triggers are one pair of floor panels
   // will do (Green's companion-panel Branch), with no fallback to any other.
   _buildScaffold({ useTemplate = true, extraReservedCells = [], depth = 1, zone = 'gray', kind = 'corridor', diagonals = [], wantsTriggers = false, wantsVents = false, wantsPanels = false, gateRockDir = null, unbreakableRocks = false } = {}) {
@@ -916,7 +918,7 @@ export class DungeonFloorGenerator {
     const puzzle = ctx.node.puzzle;
     const { cols, rows, collisionMap, backgroundObjects, templateItems, pickOpenCell, spawnCells, spawnVents, fixtures } = this._buildScaffold({
       depth, zone, kind: 'branch', diagonals: ctx.diagonals,
-      wantsTriggers: puzzle === 'triggers', wantsVents: puzzle === 'clear', wantsPanels: puzzle === 'panels',
+      wantsTriggers: puzzle === 'triggers', wantsVents: puzzle === 'clear' || puzzle === 'attuned', wantsPanels: puzzle === 'panels',
     });
     let panels = {};
     if (puzzle === 'panels') {

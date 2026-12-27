@@ -2,7 +2,7 @@
   "boss": "green",
   "corridors": [1, 2],
   "shapes": { "chain": 3, "triangle": 1 },
-  "branchPuzzle": "clear",
+  "branchPuzzle": "attuned",
   "sideRooms": { "trial": "corridor", "trapRoom": ["corridor"], "forgeRoom": ["entrance", "corridor"] },
   "guaranteedTrial": { "template": "hammer_trial", "untilHeld": ["⬢", "⫪"] },
   "attunedPedestal": { "basement": 3 },
