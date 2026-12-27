@@ -19,6 +19,8 @@
 //                 (Red only): the Smith's floor, always behind an open door
 //   attunedPedestal  { basement } — optional (Red only): the Basement whose
 //                 corridor or Branch holds the Attuned's pedestal
+//   dark          { basement } — optional (Red only): every floor on this
+//                 Basement or deeper is dark, except the Pyramid and the Vault
 //   diagonals     { chance, reveals } — the per-visit chance of one Hidden
 //                 Descent, and the Reveals that may open it
 //   keyGate       { pushChance } — the per-visit chance of a gate rock

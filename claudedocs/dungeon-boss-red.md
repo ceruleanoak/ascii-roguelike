@@ -124,8 +124,10 @@ Checked in the code 2026-12-26.
   otherwise. In a triangle layout the Skull Key can skip it, so the harp's door has to be what stops
   the player.
 - **The Branch** opens on `clear` today. It needs a new kind that the harp opens.
-- **The dark** already exists for Interiors (`caveFogRadius`, used by the Aquifer), and a lit Fire
-  Berry already widens it.
+- **Built 2026-12-26: the dark** (`dark` in Red's Dungeon Recipe). Every floor on Basement 3 or deeper
+  is dark, side rooms included; the Pyramid and the Vault are lit. The player sees 5 cells, as in the
+  Underground, and half as far again with a Fire Berry, a Torch or a Lantern (which throws a cone). The
+  harp shows through the dark while it is on its pedestal, so it stays prominent.
 - **Built 2026-12-26: Fire Berries in the Red U room.** 2-3 Ember Bushes grow in its cave, and one always
   gives a berry.
 

@@ -1902,7 +1902,8 @@ identity, not standard programming terms.
 ### The Attuned
 - **Definition:** The harp (`⍦`) of Red's Dungeon. It waits on a pedestal on Basement 3, joins the
   player who comes near (it can't be refused), and floats at their shoulder from floor to floor. It
-  can't leave the Dungeon: climbing out gets "Too bright!", and it is found on its pedestal again. By
+  can't leave the Dungeon: climbing out gets "Too bright!", and it is found on its pedestal again. On
+  the pedestal it can be seen across the dark floor. By
   design it is a false companion, the twin of the Chained and the true boss; that part isn't built.
 - **In code:** `AttunedSystem` (`src/systems/AttunedSystem.js`), drawn by `drawAttuned`
   (`src/rendering/effects/AttunedDraw.js`). `interiorState.attuned` holds its floor and whether it has
@@ -4092,7 +4093,9 @@ identity, not standard programming terms.
   `sideRooms` (`trial: 'corridor'`, `trapRoom`: the Floor Kinds it may hang off);
   `guaranteedTrial` (`{ template, untilHeld }` — the Trial's Puzzle Room is always this
   template while no living hero holds one of those items; Red: the Hammer Trial, for `⬢` or `⫪`.
-  Lost with a dead hero, it is offered again, even in a Dungeon already rolled); `excludedTrials`
+  Lost with a dead hero, it is offered again, even in a Dungeon already rolled); `dark`
+  (`{ basement }` — every floor on that Basement or deeper gets a `caveFogRadius`, except the
+  Pyramid and the Vault; Red: 3); `excludedTrials`
   (Puzzle Room templates the zone's Trial never draws; Red: the Torch Trial); `diagonals`
   (`{ chance, reveals }` — the per-visit chance of one Hidden Descent, and the Reveals that may
   open it); `keyGate` (`{ pushChance }` — the per-visit chance that the Skull Key's door gets a

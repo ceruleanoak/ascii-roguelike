@@ -7,6 +7,7 @@ import {
   TORCH_PULSE_SPEED, TORCH_LIT_COLOR, TORCH_UNLIT_COLOR,
 } from '../../systems/MazeSystem.js';
 import { drawCoinArc, drawDonationArc } from '../effects/ArcTossEffects.js';
+import { drawAttunedOverDark } from '../effects/AttunedDraw.js';
 import { drawErrandConfirmPanel } from './ErrandConfirmOverlay.js';
 import { drawTamedRats, drawGolems } from './CompanionRenderers.js';
 import { SLOT_CHROME } from '../../data/slotChrome.js';
@@ -445,6 +446,7 @@ export class HutInteriorOverlay {
 
     // ── 20. Blind / cave vision fog (after everything, inside the PiP clip) ──
     drawInteriorVisionFogOverlay(this.renderer, game);
+    drawAttunedOverDark(this.renderer, game);
 
     // ── Restore interior offset ────────────────────────────────────────────────
     ctx.restore(); // removes translate + restores outer state

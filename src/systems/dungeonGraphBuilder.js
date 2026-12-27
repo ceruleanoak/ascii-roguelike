@@ -106,6 +106,10 @@ export function validateRecipe(recipe) {
     const { basement } = recipe.attunedPedestal ?? {};
     if (!(Number.isInteger(basement) && basement >= 2)) errors.push('attunedPedestal.basement must be a whole number, 2 or more');
   }
+  if (recipe.dark !== undefined) {
+    const { basement } = recipe.dark ?? {};
+    if (!(Number.isInteger(basement) && basement >= 1)) errors.push('dark.basement must be a whole number, 1 or more');
+  }
   if (recipe.diagonals !== undefined) {
     const { chance, reveals } = recipe.diagonals ?? {};
     if (!(chance >= 0 && chance <= 1)) errors.push('diagonals.chance must be between 0 and 1');

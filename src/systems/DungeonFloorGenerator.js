@@ -102,6 +102,11 @@ const UNBREAKABLE_ROCK_PROOFS = 12;
 const BRANCH_PANEL_A_COL = 7;
 const BRANCH_PANEL_B_COL = 17;
 
+// Dark floors (the recipe's `dark`): how far the player sees, in cells — the
+// Underground's own cave radius — and the Floor Kinds that are never dark.
+const DARK_FLOOR_RADIUS = 5;
+const LIT_FLOOR_KINDS = new Set(['pyramid', 'vault']);
+
 export class DungeonFloorGenerator {
   constructor(game) {
     this.game = game;
@@ -739,6 +744,10 @@ export class DungeonFloorGenerator {
         this._withSolidObjects(floor.collisionMap, floor.backgroundObjects),
         floor.gridRows, floor.gridCols, STAIRS_UP_ROW, STAIRS_COL));
     }
+    // The dark: vision closes to the Underground's cave radius, widened by a
+    // carried light (drawInteriorVisionFogOverlay).
+    const darkFrom = getDungeonRecipe(ctx.zone)?.dark?.basement ?? Infinity;
+    if (node.basement >= darkFrom && !LIT_FLOOR_KINDS.has(node.kind)) floor.caveFogRadius = DARK_FLOOR_RADIUS;
     // basement: the B-N number carved in the floor's north wall (GLOSSARY Basement).
     return Object.assign(floor, { kind: node.kind, nodeId, basement: node.basement ?? null });
   }
