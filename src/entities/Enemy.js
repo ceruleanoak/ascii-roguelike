@@ -48,6 +48,7 @@ import { WeaponConversion } from './enemyMechanics/weaponConversion.js';
 import { QuiverRechargeMechanic } from './enemyMechanics/QuiverRechargeMechanic.js';
 import { WaterBoundMechanic } from './enemyMechanics/WaterBoundMechanic.js';
 import { LavaShyMechanic } from './enemyMechanics/LavaShyMechanic.js';
+import { LeashMechanic } from './enemyMechanics/LeashMechanic.js';
 import { MazePathingMechanic } from './enemyMechanics/MazePathingMechanic.js';
 import { BumpMechanic } from './enemyMechanics/BumpMechanic.js';
 import { CloseQuartersMechanic } from './enemyMechanics/CloseQuartersMechanic.js';
@@ -123,6 +124,10 @@ export class Enemy {
     this.velocity = { vx: 0, vy: 0 };
     this.targetVelocity = { vx: 0, vy: 0 };
     this.acceleration = { ax: 0, ay: 0 };
+    // Chained to a point (LeashMechanic); one of Red's chained creatures
+    // carries its role and post as `chainedCreature` (ChainedPairSystem).
+    this.leash = null;
+    this.chainedCreature = null;
 
     // Stats (scale with depth - every 3 rooms, 5% increase)
     const depthMultiplier = 1 + (Math.floor(depth / 3) * 0.05);
@@ -751,6 +756,7 @@ export class Enemy {
       }
       this._blendVelocity(deltaTime);
     }
+    LeashMechanic.update(this); // a chained creature stays within its chain
 
     // Update facing direction from movement velocity (used by vision cone)
     const _faceSpeed = Math.sqrt(this.velocity.vx ** 2 + this.velocity.vy ** 2);
