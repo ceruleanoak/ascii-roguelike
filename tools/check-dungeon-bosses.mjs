@@ -32,6 +32,14 @@
 //                               harp is gone, Sacred Alloy drops, the way up
 //                               opens, and the Vault entered again is empty.
 //
+// And what the alloy is for (SmithSystem, red doc slice 5):
+//   the Smith forges            the Cinder Hammer and Sacred Alloy into the
+//   the Holy Hammer             Holy Hammer, taking both; without the alloy
+//                               he takes nothing; an Onyx Hammer alone is
+//                               still offered the Cinder Hammer.
+//   it smites the undead        a swing at a Skeleton says SMITE and does
+//                               double damage; at a Frog, neither.
+//
 // Each seed rolls its own Dungeon, with the RNG seeded for the whole run, so
 // a failure replays with --seed N.
 //
@@ -56,8 +64,10 @@ const STAND_BACK = { x: 12 * C, y: 7.5 * C };  // well clear of it, the harp in 
 const BESIDE_IT  = { x: 6.9 * C, y: 16.5 * C }; // just off the face's left edge
 const HARP_KILL_SECONDS = [45, 75];             // about a minute (proposed value)
 
-const { Game, modules } = await loadGame(['/src/entities/Item.js']);
+const { Game, modules } = await loadGame(['/src/entities/Item.js', '/src/entities/Enemy.js', '/src/systems/affinityDamageBonus.js']);
 const { Item } = modules['/src/entities/Item.js'];
+const { Enemy } = modules['/src/entities/Enemy.js'];
+const { applyAffinityDamageBonus } = modules['/src/systems/affinityDamageBonus.js'];
 
 /** Fresh Game, its RNG seeded until unseed(), standing in `zone`'s Vault with two crows along. */
 function inVault(zone, seed, { mawDiedThisRun = false } = {}) {
@@ -314,6 +324,82 @@ for (const seed of SEEDS) {
     g.dungeonBossSystem.reset();
     g.dungeonBossSystem.onFloorActivated(floor);
     expect(!sys.chained && !floor.stairsUpLocked, `${at}: the Vault entered again holds nothing`);
+  } finally { unseed(); }
+}
+
+/** Fresh Game, RNG seeded until unseed(), standing by the Smith in Red's Forge Room. */
+function atTheForge(seed) {
+  const game = construct(Game, seed);
+  seedAll(seed);
+  game.enterRestState();
+  game.enterExploreState('north');
+  game.stateMachine.currentState = 'EXPLORE';
+  game.currentRoom.zone = 'red';
+  if (!game.currentRoom.dungeon) game.roomGenerator.generateDungeonRoom(game.currentRoom);
+  game.dungeonSystem.rollVisit();
+  const nodes = game.dungeonSystem.interiorState.graph.nodes;
+  game.dungeonSystem.debugWarpTo(Object.keys(nodes).find(id => nodes[id].kind === 'forgeRoom'));
+  const smith = game.interiorManager.activeNpcs().find(n => n.persuadeOwner === 'smithSystem');
+  smith.spokenOnce = true;
+  game.player.position.x = smith.position.x;
+  game.player.position.y = smith.position.y + C;
+  return game;
+}
+
+/** SPACE at the Smith, then confirm once his input lockout has passed. */
+function forgeAtSmith(g) {
+  const opened = g.smithSystem.trySpacePress();
+  if (opened) { g.smithSystem.inputReadyAt = 0; g.smithSystem._forge(); }
+  if (g.pauseSystem.activeModal === g.smithSystem) g.pauseSystem.closeModal();
+  return opened;
+}
+
+/** One Holy Hammer swing at a fresh enemy pinned in front of the player: damage, and the words it raised. */
+function holySwingAt(g, enemyChar) {
+  const p = g.player;
+  p.facing = { x: 1, y: 0 };
+  const e = new Enemy(enemyChar, p.position.x + 20, p.position.y);
+  e.hp = e.maxHp = 999;
+  const pin = { x: e.position.x, y: e.position.y };
+  g.activeFloor.enemies.push(e);
+  g.combatSystem.createAttack(new Item('⫧', 0, 0).createMeleeAttack(p), g.activeFloor.enemies);
+  const words = new Set();
+  for (let t = 0; t < 1.2; t += DT) {
+    e.position.x = pin.x; e.position.y = pin.y;
+    g.update(DT);
+    for (const n of g.combatSystem.damageNumbers) if (typeof n.value === 'string') words.add(n.value);
+  }
+  g.activeFloor.enemies.splice(g.activeFloor.enemies.indexOf(e), 1);
+  g.combatSystem.damageNumbers.length = 0;
+  return { took: 999 - e.hp, words, enemy: e };
+}
+
+for (const seed of SEEDS) {
+  const at = `seed ${seed} red forge`;
+  const g = atTheForge(seed);
+  try {
+    const inv = g.inventorySystem;
+    const p = g.player;
+    p.quickSlots[0] = new Item('⫪', 0, 0);
+    expect(g.smithSystem.forge()?.product === '⫧', `${at}: a Cinder Hammer isn't offered the Holy Hammer`);
+    forgeAtSmith(g);
+    expect(inv.countItemChar('⫪', p) === 1 && inv.countItemChar('⫧', p) === 0,
+      `${at}: without Sacred Alloy, the Smith took the hammer or forged`);
+    g.addIngredient('A');
+    expect(forgeAtSmith(g), `${at}: SPACE at the Smith didn't open the forge`);
+    expect(inv.countItemChar('⫧', p) === 1 && inv.countItemChar('⫪', p) === 0 && inv.countIngredient('A') === 0,
+      `${at}: the Smith didn't turn the Cinder Hammer and the alloy into the Holy Hammer`);
+
+    const bones = holySwingAt(g, 'S');
+    const frog = holySwingAt(g, 'g');
+    expect(bones.took > 0 && bones.words.has('SMITE'), `${at}: a Holy Hammer hit on a Skeleton didn't SMITE (${bones.took})`);
+    expect(frog.took > 0 && !frog.words.has('SMITE'), `${at}: a Holy Hammer hit on a Frog said SMITE (${frog.took})`);
+    const holy = new Item('⫧', 0, 0).createMeleeAttack(p);
+    expect(applyAffinityDamageBonus(3, holy, bones.enemy) === 6 && applyAffinityDamageBonus(3, holy, frog.enemy) === 3,
+      `${at}: the Holy Hammer doesn't do double, and only to the undead`);
+
+    p.quickSlots[0] = new Item('⬢', 0, 0);
+    expect(g.smithSystem.forge()?.product === '⫪', `${at}: an Onyx Hammer isn't offered the Cinder Hammer`);
   } finally { unseed(); }
 }
 

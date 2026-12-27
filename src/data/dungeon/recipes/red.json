@@ -4,7 +4,7 @@
   "shapes": { "chain": 3, "triangle": 1 },
   "branchPuzzle": "attuned",
   "sideRooms": { "trial": "corridor", "trapRoom": ["corridor"], "forgeRoom": ["entrance", "corridor"] },
-  "guaranteedTrial": { "template": "hammer_trial", "untilHeld": ["⬢", "⫪"] },
+  "guaranteedTrial": { "template": "hammer_trial", "untilHeld": ["⬢", "⫪", "⫧"] },
   "attunedPedestal": { "basement": 3 },
   "dark": { "basement": 3 },
   "excludedTrials": ["torch_trial"],

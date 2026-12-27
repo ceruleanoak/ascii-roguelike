@@ -1590,6 +1590,21 @@ export const ITEMS = {
     forgedOnly: true,
     color: '#555555'
   },
+  // Holy Hammer: JUDGMENT, Red's pure item (zone-cosmology.md, "The pure
+  // three"). The Smith forges it from the Cinder Hammer and Sacred Alloy
+  // (SmithSystem; dungeon-boss-red.md). The Cinder Hammer's weight without
+  // its fire, and double damage against the undead (affinityDamageBonus.js).
+  '⫧': {
+    rarity: 'epic',
+    char: '⫧', tier: 3, name: 'Holy Hammer',
+    type: ITEM_TYPES.WEAPON, weaponType: WEAPON_TYPES.MELEE, weaponSubtype: 'hammer',
+    damage: 3, windup: 0.35, recovery: 0.8, range: 20,
+    attackPattern: 'hammerRing', locksMovement: true, critChance: 0.35, weaponLevel: 3,
+    rollsRock: true,
+    slaysAffinity: 'undead',
+    forgedOnly: true,
+    color: '#f2e6b8'
+  },
   // Slag Maul (Maul + Slag): the impact leaves a lava patch.
   '⟂': {
     rarity: 'rare',

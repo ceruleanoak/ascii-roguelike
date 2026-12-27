@@ -204,6 +204,16 @@ written yet. *Proposed* items need the user's yes; **Open** items need the user'
    attacks at the same pace as before, which may be too hard or too easy for a player with 10 HP.
 5. **The Holy Hammer.** The Smith forges it from the Cinder Hammer and Sacred Alloy, the way they forge
    the Cinder Hammer from an Onyx Hammer. Double damage against the undead (`zone-cosmology.md`).
+   **Built 2026-12-27** (`SMITH_FORGES` in `SmithSystem.js`; `slaysAffinity: 'undead'` on `⫧`, read by
+   `affinityDamageBonus.js`). A player carrying the Cinder Hammer is offered the Holy Hammer before
+   anything else; carrying only the Onyx Hammer, the Cinder Hammer as before. The Smith takes the
+   hammer and the alloy, never a gem. A hit on an undead enemy does double damage and floats a word
+   of its own. `⫧` is one cell wide in game (checked in the pickup box, G3). *Proposed, not
+   ratified:* the word `SMITE`; the stats, the Cinder Hammer's without the fire (damage 3, crit 0.35,
+   epic, tier 3); PERSUADE waives no part of it, since the alloy is what the hammer is made of;
+   Red's guaranteed Hammer Trial counts the Holy Hammer as a hammer already held. *Not changed:* the
+   Smith's line still names only the Onyx Hammer (it is the user's text), and the THREE room's
+   Instinct slot still takes only `⬢`/`⫪`, not `⫧`.
 6. **The gate.** A headless check over many seeds (`tools/lib/headless-game.mjs`): both endings, the
    Cinder Hammer rule, swings that follow the harp, companions leaving the Chained alone, and Green's
    Vault unchanged.
@@ -223,7 +233,7 @@ written yet. *Proposed* items need the user's yes; **Open** items need the user'
 3. The Chained destroys the Attuned by **holding the harp overhead with both arms until it breaks
    apart.**
 4. The Holy Hammer's glyph is Claude's pick: `⫧` (a hammer with a bar above it, like a halo). Its
-   width is still to be checked in game (set-dressing-rulebook.md G3).
+   width is checked in game: one cell (set-dressing-rulebook.md G3).
 
 ## What has to change in the game
 

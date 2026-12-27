@@ -1939,17 +1939,30 @@ identity, not standard programming terms.
 
 ### Sacred Alloy
 - **Definition:** The ingredient the Chained drops in Red's pure ending, once it has broken the
-  Attuned apart. The Smith is to forge it with the Cinder Hammer into the Holy Hammer (not built).
+  Attuned apart. The Smith forges it with the Cinder Hammer into the Holy Hammer.
 - **In code:** `A` in `INGREDIENTS` (`src/data/ingredients.js`); dropped by
   `TheChainedSystem._harpBroken`.
 - **Not:** the Mourner, the gray enemy that shares the `A` glyph; Metal (`M`).
 
+### Holy Hammer
+- **Definition:** JUDGMENT's pure item, one of the pure three (`zone-cosmology.md`). The Smith
+  forges it from the Cinder Hammer and the Chained's Sacred Alloy, and it comes from nowhere else.
+  A hit on an undead enemy does double damage, and `SMITE` floats over it (Proposed).
+- **In code:** `⫧` in `ITEMS` (`src/data/items.js`), `forgedOnly`, `slaysAffinity: 'undead'`; the
+  bonus is `applyAffinityDamageBonus` (`src/systems/affinityDamageBonus.js`), called from
+  `CombatSystem`'s melee hit. `HOLY_HAMMER` in `SmithSystem`.
+- **Not:** the Cinder Hammer (`⫪`, fire) or the Onyx Hammer (`⬢`), the True 3's Instinct items it
+  is made from.
+
 ### Smith
 - **Definition:** The NPC (`S`) who works the Forge Room in Red's Dungeon. For an Onyx Hammer and one
   gem of any kind they forge the Cinder Hammer, which comes from nowhere else. They take the
-  cheapest gem carried. PERSUADE waives the gem, never the hammer.
+  cheapest gem carried. PERSUADE waives the gem, never the hammer. For the Cinder Hammer and
+  Sacred Alloy they forge the Holy Hammer; a player carrying the Cinder Hammer is offered that
+  first. PERSUADE waives none of it.
 - **In code:** `Smith` (`src/entities/Smith.js`, a `NeutralCharacter`). The trade is in `SmithSystem`
-  (`src/systems/SmithSystem.js`); the overlay is `SmithOverlay`. `forgedOnly: true` on `⫪` in
+  (`src/systems/SmithSystem.js`), one entry per forge in `SMITH_FORGES`; the overlay is
+  `SmithOverlay`. `forgedOnly: true` on `⫪` in
   `ITEMS` keeps it out of weapon tiers, transmutation and Canon recipes.
 - **Not:** the Jeweler or Shopkeeper (they sell wares); the Dragon Forge, which has no one at it;
   the Weapons Master.

@@ -916,6 +916,8 @@ export class Item {
       if (this.data.fellsToDust) props.fellsToDust = this.data.fellsToDust;
       // TheChainedSystem.onStapleHit flag (Cinder Hammer)
       if (this.data.breaksChains) props.breaksChains = true;
+      // affinityDamageBonus flag (Holy Hammer): double damage against an affinity
+      if (this.data.slaysAffinity) props.slaysAffinity = this.data.slaysAffinity;
       // A data-set lungeSpeed carries the wielder along the swing's facing
       // (Pearl Dagger, onto its keen-aimed target). CombatSystem applies any
       // attack.lunge to the owner; the hammer ring builds its own, so it's

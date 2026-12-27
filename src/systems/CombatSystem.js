@@ -23,6 +23,7 @@ import { createSplitProjectiles } from './SplitProjectiles.js';
 import { tagCharmedProjectile, resolveCharmedMelee, resolveCharmedProjectile, resolveEnemySap } from './charmHits.js';
 import { applyExtraOnHitEffects, applyOnHitStatusEffect } from './ExtraOnHitEffects.js';
 import { applyMeleeStatusDamageBonus, getMeleeStatusBonusIndicator } from './MeleeStatusBonuses.js';
+import { applyAffinityDamageBonus, getAffinityBonusIndicator } from './affinityDamageBonus.js';
 import { applyKeenAim } from './KeenAim.js';
 import { rollCrit } from './CritRoll.js';
 import { projectileSailsOver, tagLaunchPit } from './pits.js';
@@ -1077,6 +1078,8 @@ export class CombatSystem {
 
             // Blunt-vs-frozen and blade-vs-snared damage bonuses (MeleeStatusBonuses.js)
             totalDamage = applyMeleeStatusDamageBonus(totalDamage, attack, { isFrozen, isSnared });
+            // A weapon that slays the enemy's affinity: the Holy Hammer and the undead
+            totalDamage = applyAffinityDamageBonus(totalDamage, attack, enemy);
 
             // Apply elemental modifier to final damage
             totalDamage = Math.ceil(totalDamage * elementalMod);
@@ -1168,6 +1171,8 @@ export class CombatSystem {
               if (statusBonusIndicator) {
                 this.createDamageNumber(statusBonusIndicator.text, at.x, at.y - 12, statusBonusIndicator.color);
               }
+              const slayIndicator = getAffinityBonusIndicator(attack, enemy);
+              if (slayIndicator) this.createDamageNumber(slayIndicator.text, at.x, at.y - 20, slayIndicator.color);
 
               // Show distance crit indicator (spear full-extension bonus)
               if (attack.distanceCrit) {
