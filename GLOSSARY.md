@@ -1906,7 +1906,7 @@ identity, not standard programming terms.
   harp and its music show through a dark floor. The Branch's door to the Pyramid opens only while it
   is with the player. Near enemies it leaves the shoulder, floats from one to the next, and plays three
   parallel sine waves of notes at each: they pass through enemies, stop at walls, and hurt each enemy
-  once. It never plays to a hidden enemy, and nothing can hurt it. By design it is a false companion, the twin of the Chained and the true boss; that part isn't built.
+  once. It never plays to a hidden enemy, and nothing can hurt it. It is a false companion, the twin of the Chained and the true boss: every chain broken, it turns its music on the player, until the Chained breaks it apart. Either ending of the Chained's fight leaves it gone for the run, its pedestal empty.
 - **In code:** `AttunedSystem` (`src/systems/AttunedSystem.js`), drawn by `drawAttuned`
   (`src/rendering/effects/AttunedDraw.js`); its attack is `src/systems/attunedMusic.js`. `interiorState.attuned` holds its floor and whether it has
   joined; `attunedPedestal.basement` in the Dungeon Recipe chooses the Basement. Design:
@@ -1919,19 +1919,30 @@ identity, not standard programming terms.
   weighted steps and swings wildly at it, never at the player; on the player's shoulder that looks
   the same, and a swing hurts a player standing in its way. Its eyes watch the harp. The harp's
   music and the player's hits both hurt it; it has one phase. Its chains keep the Vault's top rows,
-  by the way in, out of reach. The player's companions leave it alone. It looks like the boss; the
-  Attuned is the true one. Each chain is driven into a staple in the wall, and only the Cinder Hammer
-  breaks one, struck at its staple; any other weapon glances off with `!`. A broken chain's arm hangs
-  still. Built so far: bound, swinging, its chains, and dying, which opens the way up. Both endings
-  aren't built (`claudedocs/dungeon-boss-red.md`).
-- **In code:** `TheChained` (`src/entities/TheChained.js`), its encounter `TheChainedSystem`
-  (held by `DungeonBossSystem` as `theChained`), drawn by `TheChainedRenderer`; look in
-  `RED_CHAINED_SPEC` (`src/data/dungeonBosses/red.js`). `companionsLeaveAlone` keeps companions
-  off it (`isCompanionTarget`). The staples are `TheChainedSystem.staples` (wall fixtures, struck
-  through `onStapleHit`); the Cinder Hammer's `breaksChains` flag is what breaks a chain. Run flag `game.chainedDefeatedThisRun` (Reset Registry, `run` scope).
-  Gate: `tools/check-dungeon-bosses.mjs`.
+  by the way in, out of reach. The player's companions leave it alone. Each chain is driven into a
+  staple, and only the Cinder Hammer breaks one, struck at its staple; any other weapon glances off
+  with `!`. A broken chain's arm hangs still. It looks like the boss; the Attuned is the true one.
+  Its fight ends one of two ways, once per run. Killed (by the harp, the player or both), the Attuned
+  disappears and the Vault holds nothing. Every chain broken, the pure ending: it sinks and waits,
+  untouchable, while the Attuned plays at the player for 20 seconds; then it rises, holds the harp
+  overhead in both arms until it breaks apart, and drops Sacred Alloy. Design:
+  `claudedocs/dungeon-boss-red.md`.
+- **In code:** `TheChained` (`src/entities/TheChained.js`; its pure ending is `ending`), its encounter
+  `TheChainedSystem` (held by `DungeonBossSystem` as `theChained`), drawn by `TheChainedRenderer`;
+  look in `RED_CHAINED_SPEC` (`src/data/dungeonBosses/red.js`). `companionsLeaveAlone` keeps
+  companions off it (`isCompanionTarget`). The staples are `TheChainedSystem.staples` (wall
+  fixtures, struck through `onStapleHit`); the Cinder Hammer's `breaksChains` flag is what breaks a
+  chain. Run flag `game.chainedEndingThisRun`, `'killed'` or `'pure'` (Reset Registry, `run`
+  scope). Gate: `tools/check-dungeon-bosses.mjs`.
 - **Not:** the Hoardmaw (Green's); the two chained creatures of the set-aside Pyramid side quest
   (branch `red-chained-pair-quest`).
+
+### Sacred Alloy
+- **Definition:** The ingredient the Chained drops in Red's pure ending, once it has broken the
+  Attuned apart. The Smith is to forge it with the Cinder Hammer into the Holy Hammer (not built).
+- **In code:** `A` in `INGREDIENTS` (`src/data/ingredients.js`); dropped by
+  `TheChainedSystem._harpBroken`.
+- **Not:** the Mourner, the gray enemy that shares the `A` glyph; Metal (`M`).
 
 ### Smith
 - **Definition:** The NPC (`S`) who works the Forge Room in Red's Dungeon. For an Onyx Hammer and one
@@ -2256,7 +2267,7 @@ identity, not standard programming terms.
   not a depth-gated surface Boss. The green one is a three-phase fight whose windows key
   to its zone's Legend-of-Three triad, capped by a temptation finale won by refusing, carrying
   one Game Changer. Red's, the Chained, is one phase, which projects the bad ending (user,
-  2026-12-27); its endings aren't built yet. New zones author data + art, not new systems. The green Dungeon Boss is
+  2026-12-27), and ends killed or in the pure ending. New zones author data + art, not new systems. The green Dungeon Boss is
   the Hoardmaw.
 - **In code:** `DungeonBossSystem` (orchestrator) + per-zone spec in
   `src/data/dungeonBosses/*.js`; composite body entity + dedicated renderer, like the zone

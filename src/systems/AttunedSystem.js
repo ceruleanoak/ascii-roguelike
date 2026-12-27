@@ -2,7 +2,7 @@ import { GRID } from '../game/GameConfig.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
 import FOOTPRINT_CONTRACT from '../data/dungeon/footprintContract.json';
 import { floorAnchorCells } from '../data/dungeon/footprints.js';
-import { advancePhrase, canPlayTo, playPhrase } from './attunedMusic.js';
+import { advancePhrase, canPlayTo, canPlayToPlayer, playPhrase, playPhraseAtPlayer } from './attunedMusic.js';
 import { enemyDistance } from './enemyHitTest.js';
 
 const C = GRID.CELL_SIZE;
@@ -71,13 +71,27 @@ function cutsOff(reachable, cell) {
  * Which floor holds the pedestal and whether the harp has joined live on the
  * D-room's interiorState.attuned (they last as long as that Dungeon does);
  * the pedestal's cell lives on the floor. Drawn by AttunedDraw.js.
+ *
+ * Its end comes from the Chained (TheChainedSystem). Every chain broken, it
+ * turns its music on the player (`turnOnPlayer`), then the Chained takes it
+ * overhead (`holdAt`) until it breaks apart. Either ending of the Chained's
+ * fight leaves it gone for the run (`isGone`): killed, the harp disappears;
+ * the pure ending, it is destroyed. Its pedestal stays, empty.
  */
 export class AttunedSystem {
   constructor(game) {
     this.game = game;
     // The one harp. Also the speaker its line is told by (DialogueSystem).
-    this.harp = { char: '⍦', color: '#ffe08a', position: { x: 0, y: 0 } };
+    // `name` is what a death to it is put down to (DeathLedgerSystem).
+    this.harp = { char: '⍦', color: '#ffe08a', position: { x: 0, y: 0 }, name: 'The Attuned' };
+    this.turned = false; // playing at the player (every chain broken)
+    this.heldAt = null;  // { x, y } middle: the Chained holds it overhead
     this._stopPlaying();
+  }
+
+  /** True once the Chained's fight has ended this run, either way. */
+  isGone() {
+    return !!this.game.chainedEndingThisRun;
   }
 
   get state() {
@@ -86,7 +100,7 @@ export class AttunedSystem {
 
   /** True while the harp floats with the player. */
   isWithPlayer() {
-    return !!this.game.player?.inDungeon && !!this.state?.joined;
+    return !!this.game.player?.inDungeon && !!this.state?.joined && !this.isGone();
   }
 
   /** True while it says its line outside the Dungeon, before it is gone. */
@@ -96,6 +110,7 @@ export class AttunedSystem {
 
   /** True when the harp is somewhere the player can see it. */
   isVisible() {
+    if (this.isGone()) return false;
     if (this.isSpeaking() || this.isWithPlayer()) return true;
     return !!this.game.player?.inDungeon && !!this.game.activeFloor?.attunedPedestal;
   }
@@ -160,7 +175,15 @@ export class AttunedSystem {
   // rest-parity: absent because the harp can't leave Red's Dungeon
   update(dt) {
     const { player, activeFloor } = this.game;
-    if (!player || !this.state) return;
+    if (!player || !this.state || this.isGone()) return;
+    if (this.heldAt) {
+      this._moveTo({ x: this.heldAt.x - C / 2, y: this.heldAt.y - C / 2 });
+      return;
+    }
+    if (this.turned) {
+      this._playToPlayer(dt);
+      return;
+    }
     if (!this.state.joined) {
       const cell = activeFloor?.attunedPedestal;
       if (!cell) return;
@@ -190,12 +213,48 @@ export class AttunedSystem {
     this.audience = this._nextAudience(enemies);
   }
 
+  /** Every chain is broken: from now on it plays at the player. */
+  turnOnPlayer() {
+    this._stopPlaying();
+    this.turned = true;
+  }
+
+  /** The Chained has it overhead: it goes where it is held, and plays no more. */
+  holdAt(point) {
+    this._stopPlaying();
+    this.turned = false;
+    this.heldAt = { x: point.x, y: point.y };
+  }
+
+  /** Back to itself: not turned, not held (the fight was left or lost). */
+  release() {
+    this.turned = false;
+    this.heldAt = null;
+  }
+
+  /** Turned: it circles the player and plays at them, as it played to enemies. */
+  _playToPlayer(dt) {
+    const { player, activeFloor } = this.game;
+    this.phrases = this.phrases.filter(phrase =>
+      advancePhrase(phrase, dt, this.game, activeFloor.collisionMap, []));
+    this.hoverAngle += HOVER_TURN_SPEED * dt;
+    this._floatToward({
+      x: player.position.x + Math.cos(this.hoverAngle) * HOVER_RADIUS,
+      y: player.position.y + Math.sin(this.hoverAngle) * HOVER_RADIUS,
+    }, FLOAT_SPEED, dt);
+    this.phraseRest -= dt;
+    if (this.phraseRest > 0 || !canPlayToPlayer(activeFloor.collisionMap, this.harp.position, player)) return;
+    this.phrases.push(playPhraseAtPlayer(this.harp.position, player));
+    this.game.audioSystem?.playSFX?.('attuned_phrase');
+    this.phraseRest = PHRASE_REST;
+  }
+
   /**
    * The player climbed out: the harp says why it won't follow, and is back on
    * its pedestal. It is seen outside only while that line is on screen.
    */
   leaveBehind() {
-    if (!this.state?.joined) return;
+    if (!this.state?.joined || this.isGone()) return;
     this.returnToPedestal();
     this._moveTo(this._shoulder());
     this.game.dialogueSystem.open(this.harp, ['Too bright!']);
@@ -204,6 +263,7 @@ export class AttunedSystem {
   /** Back to the pedestal without a word (death, REST, a warp). */
   returnToPedestal() {
     if (this.state) this.state.joined = false;
+    this.release();
     this._stopPlaying();
   }
 

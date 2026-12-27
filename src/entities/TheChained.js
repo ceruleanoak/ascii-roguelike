@@ -55,6 +55,21 @@ export const SWING_DAMAGE    = 2;
 
 const HIT_FLASH_TIME = 0.12;
 
+// ── The pure ending (every chain broken) ────────────────────────────────────
+// It sinks and waits while the Attuned plays at the player, then rises, takes
+// the harp overhead in both arms and holds it until it breaks apart (user,
+// 2026-12-27). Proposed values: the Turned window is 20 seconds.
+export const TURNED_TIME = 20;
+const SINK_TIME   = 1.2;
+const SINK_DEPTH  = 1.0;  // cells the whole body settles
+const RISE_TIME   = 1.0;
+const SEIZE_TIME  = 0.7;  // the arms go up and take the harp
+export const HOLD_TIME = 2.4; // held overhead, until it breaks
+const HOLD_ABOVE  = 1.8;  // cells above the face's top edge
+const HOLD_GRIP   = { from: 1.0, to: 0.45 }; // cells each fist is from the harp, closing
+const HOLD_SHAKE  = 0.1;  // cells the fists tremble as they crush
+const ARMS_RAISED = { x: 1.2, y: -2.5 }; // from each shoulder, reaching up
+
 const CHAINED_DATA = {
   char: '₪', // internal placeholder only: TheChainedRenderer draws the body
   name: 'The Chained',
@@ -118,6 +133,9 @@ export class TheChained extends Enemy {
 
     // Where it is bound: the strain box is measured from here.
     this.boundAt = { x, y };
+    // Cells the whole body has settled (the pure ending's sink). Read by
+    // offsetPx, so it is set before anything below asks where a fist is.
+    this.sink = 0;
     // The point it swings at: the harp, or the player when no harp came
     // (TheChainedSystem). World px.
     this.quarry = { x, y: y - GRID.CELL_SIZE * 6 };
@@ -146,6 +164,13 @@ export class TheChained extends Enemy {
     this.nextArm = 0;
     this.swungAt = null;          // signal: { x, y } a sweep began this tick
 
+    // ── Ending ──────────────────────────────────────────────────────────────
+    // null while it fights; then sinking | waiting | rising | seizing |
+    // holding | done once every chain is broken.
+    this.ending = null;
+    this.endingTimer = 0;
+    this.endingBeat = null;       // signal: 'turned' | 'seize' | 'broke', one tick
+
     this.hitFlash = 0;
     this.hasTakenDamage = false;  // gates the HP bar (Turtle precedent)
     this.defeated = false;
@@ -156,7 +181,17 @@ export class TheChained extends Enemy {
   /** World px of a point `dx, dy` cells from the face's middle. */
   offsetPx(dx, dy) {
     const C = GRID.CELL_SIZE;
-    return { x: this.position.x + dx * C, y: this.position.y + dy * C };
+    return { x: this.position.x + dx * C, y: this.position.y + (dy + this.sink) * C };
+  }
+
+  /** Where it holds the Attuned: overhead, above the middle of the face. */
+  holdPoint() {
+    return this.offsetPx(0, -(FACE_ROWS / 2 + HOLD_ABOVE));
+  }
+
+  /** True from the moment the last chain breaks: it no longer fights. */
+  isEnding() {
+    return this.ending !== null;
   }
 
   /** Middle of face cell (row, col), indexed from the face's top-left. */
@@ -219,9 +254,10 @@ export class TheChained extends Enemy {
    */
   getHitbox() {
     const C = GRID.CELL_SIZE;
+    const top = this.offsetPx(0, -FACE_ROWS / 2);
     return {
       x: this.position.x - (FACE_COLS * C) / 2,
-      y: this.position.y - (FACE_ROWS * C) / 2,
+      y: top.y,
       width: FACE_COLS * C,
       height: FACE_ROWS * C,
     };
@@ -252,8 +288,14 @@ export class TheChained extends Enemy {
     this.hitFlash = Math.max(0, this.hitFlash - dt);
     this.stepLanded = false;
     this.swungAt = null;
+    this.endingBeat = null;
     if (this.defeated) return { dotDamage: dotDamageEvents };
 
+    if (!this.ending && this.unchained()) this._beginEnding();
+    if (this.ending) {
+      this._tickEnding(dt);
+      return { dotDamage: dotDamageEvents };
+    }
     this._tickStep(dt);
     this._tickArms(dt);
     return { dotDamage: dotDamageEvents };
@@ -342,6 +384,100 @@ export class TheChained extends Enemy {
     }
   }
 
+  // ── The pure ending ───────────────────────────────────────────────────────
+
+  _beginEnding() {
+    this.ending = 'sinking';
+    this.endingTimer = 0;
+    this.step = null;
+    for (const arm of this.arms) this._move(arm, 'limp', this.limpFist(arm));
+  }
+
+  _tickEnding(dt) {
+    this.endingTimer += dt;
+    const t = this.endingTimer;
+    const C = GRID.CELL_SIZE;
+    for (const arm of this.arms) arm.t += dt;
+    switch (this.ending) {
+      case 'sinking':
+        this.sink = SINK_DEPTH * easeInOut(Math.min(1, t / SINK_TIME));
+        this._hangArms();
+        if (t >= SINK_TIME) this._endingTo('waiting', 'turned');
+        break;
+      case 'waiting':
+        this._hangArms();
+        if (t >= TURNED_TIME) {
+          this._endingTo('rising');
+          for (const arm of this.arms) this._move(arm, 'raise', this._raisedFist(arm));
+        }
+        break;
+      case 'rising': {
+        const k = easeInOut(Math.min(1, t / RISE_TIME));
+        this.sink = SINK_DEPTH * (1 - k);
+        for (const arm of this.arms) {
+          arm.to = this._raisedFist(arm);
+          arm.fist = lerp(arm.from, arm.to, k);
+        }
+        if (t >= RISE_TIME) {
+          this._endingTo('seizing', 'seize');
+          for (const arm of this.arms) this._move(arm, 'grip', this._gripFist(arm, HOLD_GRIP.from));
+        }
+        break;
+      }
+      case 'seizing': {
+        const k = easeInOut(Math.min(1, t / SEIZE_TIME));
+        for (const arm of this.arms) arm.fist = lerp(arm.from, this._gripFist(arm, HOLD_GRIP.from), k);
+        if (t >= SEIZE_TIME) this._endingTo('holding');
+        break;
+      }
+      case 'holding': {
+        // Closing on it, harder and harder, until it breaks apart.
+        const k = Math.min(1, t / HOLD_TIME);
+        const grip = HOLD_GRIP.from + (HOLD_GRIP.to - HOLD_GRIP.from) * k;
+        for (const arm of this.arms) {
+          const f = this._gripFist(arm, grip);
+          const shake = Math.sin(t * 47 + arm.side) * HOLD_SHAKE * C * k;
+          arm.fist = { x: f.x + shake, y: f.y - shake * 0.5 };
+        }
+        if (t >= HOLD_TIME) {
+          this._endingTo('done', 'broke');
+          for (const arm of this.arms) this._move(arm, 'limp', this.limpFist(arm));
+        }
+        break;
+      }
+      case 'done':
+        this._hangArms();
+        break;
+    }
+  }
+
+  _endingTo(state, beat = null) {
+    this.ending = state;
+    this.endingTimer = 0;
+    if (beat) this.endingBeat = beat;
+  }
+
+  /** Both arms dropping to, then hanging at, their limp pose. */
+  _hangArms() {
+    for (const arm of this.arms) {
+      arm.to = this.limpFist(arm);
+      arm.fist = lerp(arm.from, arm.to, easeInOut(Math.min(1, arm.t / RECOVER_TIME)));
+    }
+  }
+
+  _raisedFist(arm) {
+    const s = this.shoulder(arm);
+    const C = GRID.CELL_SIZE;
+    return { x: s.x + arm.side * ARMS_RAISED.x * C, y: s.y + ARMS_RAISED.y * C };
+  }
+
+  /** Each fist at the harp's side, `gap` cells off it. */
+  _gripFist(arm, gap) {
+    const h = this.holdPoint();
+    const C = GRID.CELL_SIZE;
+    return { x: h.x + arm.side * gap * C, y: h.y + C * 0.9 };
+  }
+
   _toQuarry(arm) {
     const s = this.shoulder(arm);
     return Math.hypot(this.quarry.x - s.x, this.quarry.y - s.y);
@@ -387,7 +523,8 @@ export class TheChained extends Enemy {
   // the face counts, located or not: the harp's music carries no hit point,
   // and the player's sword and the harp hurt it alike. One phase, no armor.
   takeDamage(amount, attackId = null, opts = {}) {
-    if (this.defeated) return false;
+    // Unchained, it sinks and waits, and nothing touches it (Proposed).
+    if (this.defeated || this.ending) return false;
     if (this.invulnerabilityTimer > 0) {
       const sameBurst = attackId !== null && attackId === this.lastHitAttackId;
       if (!sameBurst) return false;

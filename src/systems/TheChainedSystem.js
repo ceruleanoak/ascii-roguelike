@@ -25,6 +25,12 @@ const STAPLE_COLOR = RED_CHAINED_SPEC.colors.staple;
 const GLANCE_COLOR = '#aaaaaa';
 const LINK_DEBRIS = 5;
 
+// The pure ending's reward, an ingredient (src/data/ingredients.js), and how
+// the harp comes apart when it breaks.
+const SACRED_ALLOY = 'A';
+const HARP_DEBRIS = 10;
+const ALLOY_DROP_BELOW = 3; // cells below the face's middle it drops
+
 /**
  * TheChainedSystem: Red's Vault encounter (claudedocs/dungeon-boss-red.md).
  * DungeonBossSystem holds it and hands it the Vaults whose Dungeon Recipe
@@ -35,29 +41,33 @@ const LINK_DEBRIS = 5;
  * hit it like any enemy; this system only reads what it raised that tick and
  * resolves it against the world. It never calls chained.update() (#216).
  *
- * Built so far: bound, swinging at the harp, hurt by the harp and the
- * player, and dying (slice 2); its chains, which only the Cinder Hammer
- * breaks, struck at the staple in the wall (slice 3). Both endings (slice 4)
- * are still to come: dying today only opens the way up, and breaking both
- * chains leaves it with both arms hanging still.
+ * Its chains break only to the Cinder Hammer, struck at the staple in the
+ * wall. The fight ends one of two ways, once per run
+ * (`game.chainedEndingThisRun`):
+ *   'killed'  it died to the harp, the player or both. The Attuned
+ *             disappears, and the Vault holds nothing.
+ *   'pure'    every chain broken. It sinks and waits while the Attuned plays
+ *             at the player, then rises, holds the harp overhead in both arms
+ *             until it breaks apart, and drops Sacred Alloy.
+ * Either way the way up opens. Leaving before the end puts it back, chained.
  */
 export class TheChainedSystem {
   constructor(game) {
     this.game = game;
-    this.chained = null;    // the live encounter entity, or null
+    this.chained = null;    // the encounter entity, or null
     this.vaultFloor = null; // the floor whose roster holds it
     this.staples = [];      // { obj, arm }: the wall fixtures its chains are driven into
   }
 
-  /** True while the Chained is bound and alive. */
+  /** True while the fight is unresolved: bound, or unchained and not yet done. */
   isLive() {
-    return !!this.chained && !this.chained.defeated;
+    return !!this.chained && !this.chained.defeated && this.chained.ending !== 'done';
   }
 
   /** A Red Vault went live. Returns false when there is nothing to fight. */
   spawn(floor) {
-    if (this.game.chainedDefeatedThisRun) return false;
-    if (this.chained && !this.chained.defeated) return true; // already live (cached floor)
+    if (this.game.chainedEndingThisRun) return false; // once per run, either ending
+    if (this.isLive()) return true; // already live (cached floor)
 
     const stapleObjs = [1, floor.gridCols - 2].map(col => this._placeStaple(floor, col));
     const middle = obj => ({ x: obj.position.x + C / 2, y: obj.position.y + C / 2 });
@@ -78,6 +88,10 @@ export class TheChainedSystem {
     const chained = this.chained;
     const game = this.game;
     if (!chained || !game.activeFloor?.isVault || !game.player) return;
+    if (chained.defeated) { this._defeat(); return; }
+    // The harp breaks on the tick the fight stops being live: read it first.
+    if (chained.endingBeat === 'broke') { this._harpBroken(chained); return; }
+    if (!this.isLive()) return;
 
     chained.target = game.player;
     chained.quarry = this.quarry();
@@ -85,8 +99,7 @@ export class TheChainedSystem {
     if (chained.stepLanded) game.audioSystem?.playSFX?.('chained_step');
     if (chained.swungAt) game.audioSystem?.playSFX?.('chained_swing');
     this._resolveSwings(chained);
-
-    if (chained.defeated) this._defeat();
+    this._tickEnding(chained);
   }
 
   /**
@@ -135,13 +148,8 @@ export class TheChainedSystem {
     }
     this.chained.breakChain(staple.arm);
     game.audioSystem?.playSFX?.('chain_break');
-    const at = { x: obj.position.x + C / 2, y: obj.position.y + C / 2 };
-    for (const piece of createDebris(at.x, at.y, LINK_DEBRIS, RED_CHAINED_SPEC.colors.chain)) {
-      piece.hutPlane = true;
-      piece.setCollisionMap(this.chained.collisionMap);
-      game.debris.push(piece);
-      game.physicsSystem.addEntity(piece);
-    }
+    this._scatter({ x: obj.position.x + C / 2, y: obj.position.y + C / 2 }, LINK_DEBRIS,
+      RED_CHAINED_SPEC.colors.chain);
     return true;
   }
 
@@ -161,14 +169,50 @@ export class TheChainedSystem {
   }
 
   /**
-   * It died to the harp, the player or both. For now the way up opens and the
-   * body comes apart; what follows (the Attuned disappears, the Vault holds
-   * nothing) is slice 4.
+   * The pure ending's beats, as the Chained raises them. Turned, the harp
+   * plays at the player; seized, it goes where the Chained holds it. Its
+   * breaking apart is read in update(), ahead of the live check.
+   */
+  _tickEnding(chained) {
+    const attuned = this.game.attunedSystem;
+    if (chained.endingBeat === 'turned') attuned.turnOnPlayer();
+    if (chained.ending === 'seizing' || chained.ending === 'holding') attuned.holdAt(chained.holdPoint());
+  }
+
+  /**
+   * It held the harp overhead until it broke apart. The Attuned is gone for
+   * the run, Sacred Alloy drops before the Chained, and the way up opens. The
+   * Chained stays, still: no longer an enemy, so off the roster and out of
+   * physics, but drawn where it stands until the Vault is left.
+   */
+  _harpBroken(chained) {
+    const game = this.game;
+    game.chainedEndingThisRun = 'pure';
+    game.attunedSystem.release();
+    this._scatter(chained.holdPoint(), HARP_DEBRIS, game.attunedSystem.harp.color);
+    game.audioSystem?.playSFX?.('attuned_break');
+    game.lootSystem.spawnIngredientDrop(SACRED_ALLOY, chained.position.x,
+      chained.position.y + ALLOY_DROP_BELOW * C, null, chained);
+
+    const floor = game.activeFloor;
+    if (floor) game.dungeonBossSystem._openVaultStairs(floor);
+    game.physicsSystem.removeEntity(chained);
+    const roster = this.vaultFloor?.enemies;
+    const i = roster ? roster.indexOf(chained) : -1;
+    if (i !== -1) roster.splice(i, 1);
+    game.dungeonSystem?.syncDungeonMusic?.();
+  }
+
+  /**
+   * It died to the harp, the player or both. The body comes apart, the way up
+   * opens, and the Attuned disappears with no word and no trace: nothing is
+   * left behind (ratified).
    */
   _defeat() {
     const game = this.game;
     const chained = this.chained;
-    game.chainedDefeatedThisRun = true;
+    game.chainedEndingThisRun = 'killed';
+    game.attunedSystem.release();
     const floor = game.activeFloor;
     if (floor) game.dungeonBossSystem._openVaultStairs(floor);
 
@@ -178,24 +222,28 @@ export class TheChainedSystem {
     this._leaveFloorRoster(chained);
     this.chained = null;
 
-    const origins = [
-      { x: chained.position.x, y: chained.position.y },
-      ...chained.arms.map(arm => arm.fist),
-    ];
-    for (const o of origins) {
-      for (const piece of createDebris(o.x, o.y, 8, DEBRIS_COLOR)) {
-        piece.hutPlane = true;
-        piece.setCollisionMap(chained.collisionMap);
-        game.debris.push(piece);
-        game.physicsSystem.addEntity(piece);
-      }
+    for (const o of [chained.position, ...chained.arms.map(arm => arm.fist)]) {
+      this._scatter(o, 8, DEBRIS_COLOR);
     }
     game.audioSystem?.playSFX?.('boss_defeat');
     game.dungeonSystem?.syncDungeonMusic?.();
   }
 
-  /** Remove the live Chained from everything that drives it, without an ending. */
+  /** Debris thrown from `at` across the Vault floor. */
+  _scatter(at, count, color) {
+    const game = this.game;
+    const collisionMap = this.vaultFloor?.collisionMap ?? game.activeFloor?.collisionMap;
+    for (const piece of createDebris(at.x, at.y, count, color)) {
+      piece.hutPlane = true;
+      piece.setCollisionMap(collisionMap);
+      game.debris.push(piece);
+      game.physicsSystem.addEntity(piece);
+    }
+  }
+
+  /** Remove the Chained from everything that drives or draws it, without an ending. */
   teardown() {
+    this.game.attunedSystem?.release();
     this._pullStaples();
     const chained = this.chained;
     if (!chained) { this.vaultFloor = null; return; }

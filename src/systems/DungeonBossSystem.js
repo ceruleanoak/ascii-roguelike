@@ -68,7 +68,7 @@ export class DungeonBossSystem {
     // hijacks BossRenderer's composite gate away from the next surface boss.
     this._teardownEncounter();
     game.hoardmawDefeatedThisRun = false; // once-per-run encounter gate
-    game.chainedDefeatedThisRun = false;  // Red's: the Chained died this run
+    game.chainedEndingThisRun = null;     // Red's: 'killed' | 'pure', once per run (TheChainedSystem)
     game.goldBreathCurseActive = false;   // phase-2 curse: quick slots flip to coin-flip
     game.unlockedRareSayings = [];        // WiseFellow lines earned by winning, not buying
   }

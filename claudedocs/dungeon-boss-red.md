@@ -188,7 +188,17 @@ written yet. *Proposed* items need the user's yes; **Open** items need the user'
 4. **The endings.** Killed (by the harp, the player or both): the harp leaves the player, and the
    Vault holds nothing. Every chain broken: the Chained sinks and waits, the Attuned turns its music
    on the player, and after the player has survived it the Chained rises and destroys the Attuned,
-   then drops Sacred Alloy. Once per run, like the Hoardmaw.
+   then drops Sacred Alloy. Once per run, like the Hoardmaw. **Built 2026-12-27**
+   (`game.chainedEndingThisRun`, `'killed'` or `'pure'`). Killed, the harp vanishes with no word and
+   no trace. The pure ending: it sinks a cell (1.2s) and waits 20s while the harp circles the player
+   and plays the same phrases at them, one every 3 seconds (a player standing still lost 7 HP), then
+   rises, takes the harp in both fists overhead and closes on it for 2.4s until it breaks apart, and
+   Sacred Alloy `A` drops before it. Either way the way up opens, and the harp is gone for the run,
+   its pedestal left empty, and no "Too bright!" on the way out. *Proposed, not ratified:* while it
+   sinks and waits nothing hurts it, so the harp's music and the player's blows can't turn the pure
+   ending into the killed one; after breaking the harp it stands still, no longer an enemy, until
+   the Vault is left; a Vault entered again after the pure ending holds nothing; the Turned harp
+   attacks at the same pace as before, which may be too hard or too easy for a player with 10 HP.
 5. **The Holy Hammer.** The Smith forges it from the Cinder Hammer and Sacred Alloy, the way they forge
    the Cinder Hammer from an Onyx Hammer. Double damage against the undead (`zone-cosmology.md`).
 6. **The gate.** A headless check over many seeds (`tools/lib/headless-game.mjs`): both endings, the

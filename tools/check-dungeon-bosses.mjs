@@ -24,6 +24,13 @@
 //                               glances off with `!`; a broken chain's arm
 //                               hangs still and never swings again, the other
 //                               keeps swinging; met again, it is chained anew.
+//   killed, the harp is gone    not with the player, not drawn, for the run.
+//   every chain broken          the pure ending: it sinks and nothing hurts it,
+//                               the harp plays at the player (and a hit is
+//                               put down to the Attuned), then the Chained
+//                               holds the harp overhead until it breaks; the
+//                               harp is gone, Sacred Alloy drops, the way up
+//                               opens, and the Vault entered again is empty.
 //
 // Each seed rolls its own Dungeon, with the RNG seeded for the whole run, so
 // a failure replays with --seed N.
@@ -32,6 +39,7 @@
 
 import { loadGame, construct, seedAll, unseed } from './lib/headless-game.mjs';
 import { GRID } from '../src/game/GameConfig.js';
+import { TURNED_TIME } from '../src/entities/TheChained.js';
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(name);
@@ -164,7 +172,10 @@ for (const seed of SEEDS) {
     const floor = r.g.activeFloor;
     expect(!floor.stairsUpLocked, `${at}: dead, the way up opens`);
     expect(!floor.enemies.length, `${at}: dead, the roster is empty`);
-    expect(r.g.chainedDefeatedThisRun, `${at}: dead, it stays dead this run`);
+    expect(r.g.chainedEndingThisRun === 'killed', `${at}: dead, the ending is 'killed' (${r.g.chainedEndingThisRun})`);
+    const harp = r.g.attunedSystem;
+    expect(harp.isGone() && !harp.isWithPlayer() && !harp.isVisible(),
+      `${at}: killed, the Attuned has disappeared`);
     r.g.dungeonBossSystem.onFloorActivated(floor);
     expect(!r.g.dungeonBossSystem.theChained.chained && !floor.stairsUpLocked,
       `${at}: the Vault entered again holds nothing, its way up open`);
@@ -251,6 +262,58 @@ for (const seed of SEEDS) {
       `${at}: met again, it is chained anew`);
     const staples = g.activeFloor.backgroundObjects.filter(o => o.char === left.obj.char && o.data?.name === 'Staple');
     expect(staples.length === 2, `${at}: met again, ${staples.length} staples in the wall (want 2)`);
+  } finally { unseed(); }
+}
+
+// The pure ending, played out: both chains broken with the Cinder Hammer, the
+// player standing back by the way in.
+for (const seed of SEEDS) {
+  const at = `seed ${seed} red pure ending`;
+  const g = inVault('red', seed);
+  try {
+    g.dungeonSystem.interiorState.attuned.joined = true;
+    g.attunedSystem.onFloorActivated(g.activeFloor);
+    g.player.maxHp = 1e6;
+    g.player.hp = 1e6;
+    const sys = g.dungeonBossSystem.theChained;
+    const chained = sys.chained;
+    for (const staple of sys.staples) swingAtStaple(g, staple, '⫪', 0.5);
+    expect(chained.unchained() && chained.isEnding(), `${at}: both chains broken, its ending began`);
+    const hpAtEnd = chained.hp;
+    expect(chained.takeDamage(5, 'check', { kind: 'melee' }) === false, `${at}: unchained, a hit hurt it`);
+
+    const harp = g.attunedSystem;
+    let lostTurned = 0, creditedHarp = false, heldOff = 0, heldTicks = 0;
+    let t = 0;
+    const limit = TURNED_TIME + 10;
+    for (; t < limit && !g.chainedEndingThisRun; t += DT) {
+      standAt(g, STAND_BACK);
+      const before = g.player.hp;
+      g.update(DT);
+      if (g.player.hp < before && chained.ending === 'waiting') {
+        lostTurned += before - g.player.hp;
+        creditedHarp ||= g.player._lastDamageCause === harp.harp;
+      }
+      if ((chained.ending === 'holding') && !g.chainedEndingThisRun) {
+        heldTicks++;
+        const mid = { x: harp.harp.position.x + C / 2, y: harp.harp.position.y + C / 2 };
+        const h = chained.holdPoint();
+        if (Math.hypot(mid.x - h.x, mid.y - h.y) > 2) heldOff++;
+      }
+    }
+    const floor = g.activeFloor;
+    expect(chained.hp === hpAtEnd, `${at}: unchained, it lost HP (${hpAtEnd} → ${chained.hp})`);
+    expect(lostTurned > 0, `${at}: turned, the harp never hurt the player`);
+    expect(creditedHarp, `${at}: a turned harp's hit wasn't put down to the Attuned`);
+    expect(heldTicks > 0 && heldOff === 0, `${at}: the harp wasn't held overhead (${heldOff}/${heldTicks} ticks off)`);
+    expect(g.chainedEndingThisRun === 'pure', `${at}: within ${limit}s the ending is 'pure' (${g.chainedEndingThisRun})`);
+    expect(harp.isGone() && !harp.isVisible() && !harp.isWithPlayer(), `${at}: the Attuned is destroyed`);
+    expect(g.ingredients.some(i => i.char === 'A'), `${at}: Sacred Alloy dropped`);
+    expect(!floor.stairsUpLocked, `${at}: the way up opens`);
+    expect(!floor.enemies.length && !g.dungeonBossSystem.isEncounterLive(), `${at}: the fight is over`);
+    g.dungeonBossSystem.reset();
+    g.dungeonBossSystem.onFloorActivated(floor);
+    expect(!sys.chained && !floor.stairsUpLocked, `${at}: the Vault entered again holds nothing`);
   } finally { unseed(); }
 }
 

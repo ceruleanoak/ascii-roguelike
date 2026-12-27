@@ -176,7 +176,7 @@ export class TheChainedRenderer {
 
   /** Shown once it has been hurt. It only ever falls: one phase. */
   _drawHealthBar(chained) {
-    if (!chained.hasTakenDamage) return;
+    if (!chained.hasTakenDamage || chained.ending === 'done') return;
     const ctx = this.renderer.fgCtx;
     const BAR_W = C * 6;
     const BAR_H = 4;

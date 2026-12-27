@@ -1651,6 +1651,7 @@ export class AudioSystem {
     this.loadSFX('chained_step', null);  // the Chained's weighted step lands
     this.loadSFX('chained_swing', null); // the Chained's arm comes round
     this.loadSFX('chain_break', null);   // the Cinder Hammer breaks one of the Chained's chains
+    this.loadSFX('attuned_break', null); // the Chained breaks the Attuned apart overhead
     // P-room puzzles + key items — placeholder names, no assets yet.
     this.loadSFX('puzzle_pulse', null);  // correct listening-stone strike
     this.loadSFX('puzzle_fizzle', null); // wrong stone — sequence reset
