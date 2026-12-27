@@ -119,7 +119,12 @@ Checked in the code 2026-12-26.
 - **Built 2026-12-26: the Attuned's pedestal.** The harp `⍦` waits near the middle of Basement 3 (the
   corridor or the Branch, never a side floor) and joins whoever comes within two cells. It floats at the
   shoulder from floor to floor and takes no slot. Leaving the Dungeon gets "Too bright!" and puts it back
-  on the pedestal; so do death and REST. Not built: its attack.
+  on the pedestal; so do death and REST.
+- **Built 2026-12-27: the harp's attack.** With enemies within 8 cells of the player it floats from one
+  to the next and plays every 3 seconds: three parallel sine waves of `♪` and `°`. One phrase does 1
+  damage to each enemy it touches, passes through them and stops at walls. A crow's dive also does 1,
+  but misses 45% of the time and comes about every 4 seconds. The harp gives no hidden enemy away and
+  can't be hurt. Its sound (`attuned_phrase`) is a placeholder: silent.
 - **Basement 3 always exists in Red** (4,000 rolled layouts): the Branch about half the time, a corridor
   otherwise. In a triangle layout the Skull Key can skip it, so the harp's door is what stops the
   player.
@@ -129,7 +134,7 @@ Checked in the code 2026-12-26.
 - **Built 2026-12-26: the dark** (`dark` in Red's Dungeon Recipe). Every floor on Basement 3 or deeper
   is dark, side rooms included; the Pyramid and the Vault are lit. The player sees 5 cells, as in the
   Underground, and half as far again with a Fire Berry, a Torch or a Lantern (which throws a cone). The
-  harp shows through the dark while it is on its pedestal, so it stays prominent.
+  harp shows through the dark, so its pedestal stays prominent and its music can be seen (2026-12-27).
 - **Built 2026-12-26: Fire Berries in the Red U room.** 2-3 Ember Bushes grow in its cave, and one always
   gives a berry.
 

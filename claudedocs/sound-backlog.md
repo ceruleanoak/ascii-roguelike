@@ -259,3 +259,4 @@ Only the Diamond's is built. Listed so they are chosen with the rest, not before
 - [ ] Maze purified
 - [ ] Hoardmaw offers coins; escapes with them
 - [ ] South of REST opens
+- [ ] The Attuned plays a phrase (`attuned_phrase`, wired and silent)

@@ -2,6 +2,8 @@ import { GRID } from '../game/GameConfig.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
 import FOOTPRINT_CONTRACT from '../data/dungeon/footprintContract.json';
 import { floorAnchorCells } from '../data/dungeon/footprints.js';
+import { advancePhrase, canPlayTo, playPhrase } from './attunedMusic.js';
+import { enemyDistance } from './enemyHitTest.js';
 
 const C = GRID.CELL_SIZE;
 
@@ -13,6 +15,18 @@ const SHOULDER_OFFSET = { x: C * 0.75, y: -C * 0.7 };
 const PEDESTAL_OFFSET = { x: 0, y: -C * 0.95 };
 // Share of the remaining distance closed per second (exponential ease).
 const FOLLOW_EASE = 9;
+// The most it moves in a second: easily, between enemies; quicker than the
+// player can run when it comes back to the shoulder.
+const FLOAT_SPEED = 170;
+const RETURN_SPEED = 320;
+
+// It plays to enemies this near the player, circling each at HOVER_RADIUS.
+const GUARD_RANGE = C * 8;
+const HOVER_RADIUS = C * 2.2;
+const HOVER_TURN_SPEED = 2.4; // radians a second
+// Seconds between phrases (attunedMusic.js), and before the first of a fight.
+const PHRASE_REST = 3;
+const FIRST_PHRASE_REST = 0.8;
 
 // How many cells nearer the middle outweigh one crowded cell beside the pedestal.
 const CROWDING_COST = 2;
@@ -51,6 +65,9 @@ function cutsOff(reachable, cell) {
  * a slot or the inventory. It can't leave the Dungeon, so any way out puts it
  * back on its pedestal.
  *
+ * While enemies are near the player it floats from one to the next and plays
+ * to each (attunedMusic.js).
+ *
  * Which floor holds the pedestal and whether the harp has joined live on the
  * D-room's interiorState.attuned (they last as long as that Dungeon does);
  * the pedestal's cell lives on the floor. Drawn by AttunedDraw.js.
@@ -60,6 +77,7 @@ export class AttunedSystem {
     this.game = game;
     // The one harp. Also the speaker its line is told by (DialogueSystem).
     this.harp = { char: '⍦', color: '#ffe08a', position: { x: 0, y: 0 } };
+    this._stopPlaying();
   }
 
   get state() {
@@ -134,6 +152,7 @@ export class AttunedSystem {
 
   /** A floor went live: the harp arrives with the player, or is on its pedestal. */
   onFloorActivated(floor) {
+    this._stopPlaying();
     if (this.isWithPlayer()) this._moveTo(this._shoulder());
     else if (floor.attunedPedestal) this._moveTo(this._overPedestal(floor));
   }
@@ -149,11 +168,29 @@ export class AttunedSystem {
       if (away > JOIN_RANGE) return;
       this.state.joined = true;
     }
-    const target = this._shoulder();
-    const share = 1 - Math.exp(-FOLLOW_EASE * dt);
-    const { position } = this.harp;
-    position.x += (target.x - position.x) * share;
-    position.y += (target.y - position.y) * share;
+    const enemies = this._enemiesNearPlayer();
+    this.phrases = this.phrases.filter(phrase =>
+      advancePhrase(phrase, dt, this.game, activeFloor.collisionMap, this._enemies()));
+    if (!enemies.includes(this.audience)) this.audience = this._nextAudience(enemies);
+    if (!this.audience) {
+      this.phraseRest = FIRST_PHRASE_REST;
+      this._floatToward(this._shoulder(), RETURN_SPEED, dt);
+      return;
+    }
+
+    this.hoverAngle += HOVER_TURN_SPEED * dt;
+    this._floatToward({
+      x: this.audience.position.x + Math.cos(this.hoverAngle) * HOVER_RADIUS,
+      y: this.audience.position.y + Math.sin(this.hoverAngle) * HOVER_RADIUS,
+    }, FLOAT_SPEED, dt);
+
+    this.phraseRest -= dt;
+    // Behind a wall it keeps circling until it has a clear line.
+    if (this.phraseRest > 0 || !canPlayTo(activeFloor.collisionMap, this.harp.position, this.audience)) return;
+    this.phrases.push(playPhrase(this.harp.position, this.audience));
+    this.game.audioSystem?.playSFX?.('attuned_phrase');
+    this.phraseRest = PHRASE_REST;
+    this.audience = this._nextAudience(enemies);
   }
 
   /**
@@ -170,6 +207,48 @@ export class AttunedSystem {
   /** Back to the pedestal without a word (death, REST, a warp). */
   returnToPedestal() {
     if (this.state) this.state.joined = false;
+    this._stopPlaying();
+  }
+
+  /** The music in flight, the enemy it plays to, and its rest: all back to nothing. */
+  _stopPlaying() {
+    this.phrases = [];
+    this.audience = null;
+    this.hoverAngle = 0;
+    this.phraseRest = FIRST_PHRASE_REST;
+  }
+
+  /** Living hostile enemies on this floor. */
+  _enemies() {
+    return this.game._activeEnemies().filter(e => e.hp > 0 && !e.isDying && !e.tamed && !e.commanded);
+  }
+
+  /** The ones it plays to. A hidden enemy isn't given away. */
+  _enemiesNearPlayer() {
+    const { game } = this;
+    const { x, y } = game.player.position;
+    return this._enemies().filter(e => (e.plane ?? 0) === (game.player.plane ?? 0)
+      && !game._isHiddenEnemy(e) && enemyDistance(e, x, y) <= GUARD_RANGE);
+  }
+
+  /** The nearest enemy to the harp other than the one it just played to, or that one if it is alone. */
+  _nextAudience(enemies) {
+    const { x, y } = this.harp.position;
+    const others = enemies.filter(e => e !== this.audience);
+    const choices = others.length ? others : enemies;
+    return choices.reduce((best, e) =>
+      (!best || enemyDistance(e, x, y) < enemyDistance(best, x, y) ? e : best), null);
+  }
+
+  _floatToward(target, maxSpeed, dt) {
+    const { position } = this.harp;
+    const dx = target.x - position.x;
+    const dy = target.y - position.y;
+    const away = Math.hypot(dx, dy);
+    if (away === 0) return;
+    const step = Math.min(away * (1 - Math.exp(-FOLLOW_EASE * dt)), maxSpeed * dt);
+    position.x += (dx / away) * step;
+    position.y += (dy / away) * step;
   }
 
   _shoulder() {

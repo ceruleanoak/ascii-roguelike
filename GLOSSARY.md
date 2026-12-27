@@ -1902,12 +1902,13 @@ identity, not standard programming terms.
 ### The Attuned
 - **Definition:** The harp (`⍦`) of Red's Dungeon. It waits on a pedestal on Basement 3, joins the
   player who comes near (it can't be refused), and floats at their shoulder from floor to floor. It
-  can't leave the Dungeon: climbing out gets "Too bright!", and it is found on its pedestal again. On
-  the pedestal it can be seen across the dark floor. The Branch's door to the Pyramid opens only
-  while it is with the player. By
-  design it is a false companion, the twin of the Chained and the true boss; that part isn't built.
+  can't leave the Dungeon: climbing out gets "Too bright!", and it is found on its pedestal again. The
+  harp and its music show through a dark floor. The Branch's door to the Pyramid opens only while it
+  is with the player. Near enemies it leaves the shoulder, floats from one to the next, and plays three
+  parallel sine waves of notes at each: they pass through enemies, stop at walls, and hurt each enemy
+  once. It never plays to a hidden enemy, and nothing can hurt it. By design it is a false companion, the twin of the Chained and the true boss; that part isn't built.
 - **In code:** `AttunedSystem` (`src/systems/AttunedSystem.js`), drawn by `drawAttuned`
-  (`src/rendering/effects/AttunedDraw.js`). `interiorState.attuned` holds its floor and whether it has
+  (`src/rendering/effects/AttunedDraw.js`); its attack is `src/systems/attunedMusic.js`. `interiorState.attuned` holds its floor and whether it has
   joined; `attunedPedestal.basement` in the Dungeon Recipe chooses the Basement. Design:
   `claudedocs/dungeon-boss-red.md`.
 - **Not:** an item (it is never in a slot or the inventory); a companion in `CompanionSystem`.
