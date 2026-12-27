@@ -196,6 +196,7 @@ cdnfonts woff); check `measureText` returns 8 or 16 before trusting a screenshot
 | `⸗` | 8 | seaweed (wrack line) | Ocean (`src/systems/oceanShape.js`) |
 | `⸺` | 8 | driftwood (wrack line) | Ocean |
 | `✳` | 16 | Sea Urchin (waterline, yellow only) | Ocean (`src/systems/OceanSystem.js`) |
+| `╌ ╎` | 8 | Drag Marks (near-black, beside a rock that moves) | Red's Dungeon (`src/systems/dragMarks.js`) |
 | `⎘` | 16 | the Note from Thomas | Drowned Warren, a Dry Pocket (`src/systems/DrownedWarrenSystem.js`) |
 
 ---

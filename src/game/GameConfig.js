@@ -1908,7 +1908,8 @@ export const BACKGROUND_OBJECT_VARIANTS = {
   // Push Rock — a 'push' trigger (src/systems/PushRock.js) that slides one
   // cell when leaned on. Deliberately identical to Cavern Rock on screen, for
   // the same reason the Bombable Rock is: the rocks around it never move, and
-  // which one does is the question. Only placed by a gate that wants it.
+  // which one does is the question. In Red's Dungeon the floor beside it
+  // answers, faintly (drag_mark_h/v). Only placed by a gate that wants it.
   'push_rock': {
     char: '0',
     name: 'Push Rock',
@@ -1922,6 +1923,38 @@ export const BACKGROUND_OBJECT_VARIANTS = {
     collisionShape: 'ellipse',
     interactions: {
       default: { animation: 'bounce', message: null }
+    }
+  },
+  // Drag Marks — dark scratches beside a Push Rock in Red's Dungeon
+  // (src/systems/dragMarks.js), along the axis it slides: h beside it, v above
+  // or below. The colour sits just over the dungeon panel's black (#111108) and
+  // well under the wall tiles, so they are found by looking, not at a glance.
+  'drag_mark_h': {
+    char: '╌',
+    name: 'Drag Marks',
+    color: '#33291f',
+    bulletInteraction: 'pass-through',
+    flammability: 'none',
+    conductivity: 'none',
+    indestructible: true,
+    hp: null,
+    solid: false,
+    interactions: {
+      default: { animation: 'none', message: null }
+    }
+  },
+  'drag_mark_v': {
+    char: '╎',
+    name: 'Drag Marks',
+    color: '#33291f',
+    bulletInteraction: 'pass-through',
+    flammability: 'none',
+    conductivity: 'none',
+    indestructible: true,
+    hp: null,
+    solid: false,
+    interactions: {
+      default: { animation: 'none', message: null }
     }
   },
   // Bombable Wall — a Puzzle Room cell (template glyph 'B') that only a bomb

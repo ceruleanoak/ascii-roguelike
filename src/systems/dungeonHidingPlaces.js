@@ -12,7 +12,8 @@ import { generateEnemyDrops, isIngredient } from '../data/items.js';
  *   bones      Green — the tutorial: a bone pile among the bones; strike it.
  *   crystal    Yellow — a Crystal among the crystals; break it.
  *   pushRock   Red — under a rock that gives to a lean, among stubborn ones;
- *              the item lies on the cell it left.
+ *              the item lies on the cell it left. Drag Marks (dragMarks.js)
+ *              beside it give it away to a close look.
  *   stillness  Cyan — nothing is there until the player stands still near
  *              it; then it resolves (zone-cosmology: what the hurried miss).
  *   tomb       Gray — in a Tomb; open it, and risk what else is in there.
@@ -26,7 +27,8 @@ import { generateEnemyDrops, isIngredient } from '../data/items.js';
 
 // The chance an Entrance or corridor floor also hides one ordinary drop the
 // zone's way, where the way needs a tick (a pushRock or stillness floor), so
-// the secret turns up before the key ever needs it.
+// the secret turns up before the key ever needs it. A pushRock zone's Entrance
+// always hides one (DungeonFloorGenerator._hideKeys).
 export const HIDDEN_LOOT_CHANCE = 0.5;
 
 // Stillness: how long the player must stand still, and how near (cells).

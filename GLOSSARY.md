@@ -4088,7 +4088,8 @@ identity, not standard programming terms.
   left, as the Ocean room's Flippers do), Cyan nowhere until the player stands still near the
   spot, Gray in one of a floor's several Tombs. The Skull Key, a Spur end's Simple Key and, in Red
   and Cyan, sometimes a floor's ordinary drop are all hidden this way, so the secret is learned
-  before the key needs it.
+  before the key needs it. Red's Entrance always hides a drop, and its rocks that move have
+  Drag Marks beside them.
 - **In code:** the recipe's `hidingPlace` (`bones` | `crystal` | `pushRock` | `stillness` |
   `tomb`, `HIDING_PLACES` in `dungeonGraphBuilder.js`). `DungeonFloorGenerator._hideKeys` places
   each hidden item through `hideItem` (`src/systems/dungeonHidingPlaces.js`). Containers carry
@@ -4096,6 +4097,15 @@ identity, not standard programming terms.
   `pushRock` and `stillness` come back as entries on the floor's `hidingPlaces`, which
   `DungeonPuzzleSystem.update` advances through `updateHidingPlaces`.
 - **Not:** a Reveal (what opens a descent); a template's `K` Simple Key (always in plain sight).
+
+### Drag Marks
+- **Definition:** Dark scratches on the floor beside a Push Rock in Red's Dungeon, along the axis
+  it slides: every rock there that moves has them, no Cavern Rock does. They are meant to be
+  found by looking closely, never at a glance, and they stay when the rock has moved.
+- **In code:** the `drag_mark_h` / `drag_mark_v` Background Object variants (`GameConfig.js`),
+  laid by `placeDragMarks` (`src/systems/dragMarks.js`) from `DungeonFloorGenerator.generateNode`
+  on every floor of a zone whose `hidingPlace` is `pushRock`. Not solid and not interactive.
+- **Not:** a Push Rock's tell anywhere else (Ocean, V Room and Barricade rocks have none).
 
 ### Spur
 - **Definition:** A dead-end wing of a Dungeon Graph: one or two corridor floors hanging off the

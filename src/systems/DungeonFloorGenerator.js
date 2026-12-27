@@ -5,6 +5,7 @@ import { placeTemplateFixtures } from './dungeonFixtures.js';
 import { createPushRock } from './PushRock.js';
 import { rollAsleep } from '../entities/enemySleep.js';
 import { hideItem, rollHiddenLoot, HIDDEN_LOOT_CHANCE } from './dungeonHidingPlaces.js';
+import { placeDragMarks } from './dragMarks.js';
 import { placeHeroCache } from './dungeonHeroCaches.js';
 import { placeCrusherLane, placeCrusherDoorways } from './dungeonCrusherLanes.js';
 import { tooClose } from '../data/dungeon/fixtureSchema.js';
@@ -653,7 +654,8 @@ export class DungeonFloorGenerator {
   // DungeonSystem.rollVisit chose, while it hasn't been taken or spent this
   // run; a Spur end's Simple Key when the Skull Key lies elsewhere; and, where
   // the way needs a tick (a lean, a still moment), sometimes one ordinary drop,
-  // so the secret turns up before the key needs it. Green's bone pile renders
+  // so the secret turns up before the key needs it. A Push Rock zone's
+  // Entrance always hides one: the lean is learned on the first floor. Green's bone pile renders
   // like any Bones decor ('8', not a bespoke glyph — 'Ω' is the hut Cauldron,
   // resolved-bugs.md): the same "which one is it?" find as the K room's vault
   // key. Returns the floor's Hiding Place entries.
@@ -665,7 +667,8 @@ export class DungeonFloorGenerator {
     const skullDue = state.keySkullNode === ctx.nodeId && !hasKeyItem(game.inventorySystem, '⚿') && !state.keyUsed;
     if (skullDue) hides.push('⚿');
     else if (ctx.node.spurEnd) hides.push(SIMPLE_KEY_CHAR);
-    if ((place === 'pushRock' || place === 'stillness') && Math.random() < HIDDEN_LOOT_CHANCE) {
+    const teachesLean = place === 'pushRock' && ctx.node.kind === 'entrance';
+    if (teachesLean || ((place === 'pushRock' || place === 'stillness') && Math.random() < HIDDEN_LOOT_CHANCE)) {
       const loot = rollHiddenLoot();
       if (loot) hides.push(loot);
     }
@@ -681,7 +684,7 @@ export class DungeonFloorGenerator {
         const rockCell = rock => ({ r: Math.round(rock.position.y / GRID.CELL_SIZE), c: Math.round(rock.position.x / GRID.CELL_SIZE) });
         where.rock = cavernRocks.find(rock => backgroundObjects.includes(rock) && clearAround(rockCell(rock).r, rockCell(rock).c)) ?? null;
         if (!where.rock) {
-          for (let tries = 0; tries < 12 && !where.cell; tries++) {
+          for (let tries = 0; tries < 100 && !where.cell; tries++) {
             const cell = pickOpenCell(6, rows - 5, 3, cols - 4);
             if (cell && clearAround(cell.row, cell.col)) where.cell = cell;
           }
@@ -727,6 +730,8 @@ export class DungeonFloorGenerator {
     if (ctx.wantsTriggers && !floor.triggers?.length) {
       for (const d of floor.descents) if (d.reveal === 'triggers') d.reveal = 'clear';
     }
+    // Where rocks hide things, the ones that move are marked (GLOSSARY Drag Marks).
+    if (getDungeonRecipe(ctx.zone)?.hidingPlace === 'pushRock') placeDragMarks(floor);
     // basement: the B-N number carved in the floor's north wall (GLOSSARY Basement).
     return Object.assign(floor, { kind: node.kind, nodeId, basement: node.basement ?? null });
   }
