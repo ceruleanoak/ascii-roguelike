@@ -1648,6 +1648,8 @@ export class AudioSystem {
     this.loadSFX('jeweler_drink', null); // the parched Jeweler drinks the water given
     this.loadSFX('zenith_gather', null); // the Zenith Gathering's five motes set off for the center
     this.loadSFX('bone_rise', null);   // Risen reassembling from its bone pile
+    this.loadSFX('chained_step', null);  // the Chained's weighted step lands
+    this.loadSFX('chained_swing', null); // the Chained's arm comes round
     // P-room puzzles + key items — placeholder names, no assets yet.
     this.loadSFX('puzzle_pulse', null);  // correct listening-stone strike
     this.loadSFX('puzzle_fizzle', null); // wrong stone — sequence reset

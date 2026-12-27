@@ -6,6 +6,7 @@ import { GREEN_HOARDMAW_SPEC } from '../data/dungeonBosses/green.js';
 import { createSparkBurst } from './WorldEffectsSystem.js';
 import { createDebris } from '../entities/Debris.js';
 import { paintStairsUpVisual } from '../data/dungeonFloorTemplates.js';
+import { TheChainedSystem } from './TheChainedSystem.js';
 
 // Spawn anchor: the maw fills the vault's north half — body center sits at
 // (12, 6) in floor cells, player fights in rows 10+.
@@ -42,6 +43,8 @@ export class DungeonBossSystem {
     this._elevationCooldown = 0;   // gilded-companion contribution cadence
     this._coinFlights = [];        // cursed-slot discharges mid-arc
     this.compassTruthActive = false; // Truth-register read: Vulnerable Window live
+    // Red's Vault: the Chained's encounter, its own file (TheChainedSystem).
+    this.theChained = new TheChainedSystem(game);
   }
 
   /**
@@ -65,6 +68,7 @@ export class DungeonBossSystem {
     // hijacks BossRenderer's composite gate away from the next surface boss.
     this._teardownEncounter();
     game.hoardmawDefeatedThisRun = false; // once-per-run encounter gate
+    game.chainedDefeatedThisRun = false;  // Red's: the Chained died this run
     game.goldBreathCurseActive = false;   // phase-2 curse: quick slots flip to coin-flip
     game.unlockedRareSayings = [];        // WiseFellow lines earned by winning, not buying
   }
@@ -76,7 +80,8 @@ export class DungeonBossSystem {
    * the snap would give the ambush away.
    */
   isEncounterLive() {
-    return !!this.hoardmaw && !this.hoardmaw.dormant && !this.hoardmaw.defeated;
+    return (!!this.hoardmaw && !this.hoardmaw.dormant && !this.hoardmaw.defeated)
+      || this.theChained.isLive();
   }
 
   // ── Lifecycle ──────────────────────────────────────────────────────────────
@@ -84,12 +89,16 @@ export class DungeonBossSystem {
   /**
    * Called by DungeonSystem._activateFloor for every floor swap. The Vault's
    * Dungeon Recipe names its boss (`floor.boss`): Green's is the Hoardmaw;
-   * Red's, the Chained, isn't built yet (claudedocs/dungeon-boss-red.md).
+   * Red's is the Chained (TheChainedSystem, claudedocs/dungeon-boss-red.md).
    * A Vault with no encounter to fight leaves its way up open, or nothing
    * would ever unlock it (bug #628).
    */
   onFloorActivated(floor) {
     if (!floor?.isVault) return;
+    if (floor.boss === 'red') {
+      if (!this.theChained.spawn(floor)) this._openVaultStairs(floor);
+      return;
+    }
     if (floor.boss !== 'green' || this.game.hoardmawDefeatedThisRun) { // once per run (ratified)
       this._openVaultStairs(floor);
       return;
@@ -173,6 +182,7 @@ export class DungeonBossSystem {
    * interior has already been detached.
    */
   _teardownEncounter() {
+    this.theChained.teardown();
     const maw = this.hoardmaw;
     const game = this.game;
     if (!maw) { this.vaultFloor = null; return; }
@@ -207,6 +217,7 @@ export class DungeonBossSystem {
   // ── Per-tick ────────────────────────────────────────────────────────────────
 
   update(dt) {
+    this.theChained.update();
     const maw = this.hoardmaw;
     if (!maw || !this.game.activeFloor?.isVault) return;
     const game = this.game;

@@ -179,10 +179,7 @@ export class AttunedSystem {
     }
 
     this.hoverAngle += HOVER_TURN_SPEED * dt;
-    this._floatToward({
-      x: this.audience.position.x + Math.cos(this.hoverAngle) * HOVER_RADIUS,
-      y: this.audience.position.y + Math.sin(this.hoverAngle) * HOVER_RADIUS,
-    }, FLOAT_SPEED, dt);
+    this._floatToward(this._hoverPoint(this.audience), FLOAT_SPEED, dt);
 
     this.phraseRest -= dt;
     // Behind a wall it keeps circling until it has a clear line.
@@ -216,6 +213,23 @@ export class AttunedSystem {
     this.audience = null;
     this.hoverAngle = 0;
     this.phraseRest = FIRST_PHRASE_REST;
+  }
+
+  /**
+   * Where the harp circles while it plays to `enemy`. A one-cell enemy is
+   * circled from its position; a body bigger than a cell (the Chained) from
+   * outside its hitbox, or the harp would circle inside it.
+   */
+  _hoverPoint(enemy) {
+    const cos = Math.cos(this.hoverAngle), sin = Math.sin(this.hoverAngle);
+    const box = enemy.getHitbox();
+    if (box.width <= C && box.height <= C) {
+      return { x: enemy.position.x + cos * HOVER_RADIUS, y: enemy.position.y + sin * HOVER_RADIUS };
+    }
+    return {
+      x: box.x + box.width / 2 - C / 2 + cos * (box.width / 2 + HOVER_RADIUS),
+      y: box.y + box.height / 2 - C / 2 + sin * (box.height / 2 + HOVER_RADIUS),
+    };
   }
 
   /** Living hostile enemies on this floor. */

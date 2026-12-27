@@ -167,7 +167,14 @@ written yet. *Proposed* items need the user's yes; **Open** items need the user'
    slow, weighted steps, and the arms swing wildly within their reach. Every swing is aimed at the
    harp, never the player (The tell): on the shoulder that looks the same, and when the harp flies
    off to play, the swings follow it. The harp's music and the player's hits both hurt it, and the
-   HP bar falls steadily: one phase, no change of shape.
+   HP bar falls steadily: one phase, no change of shape. **Built 2026-12-27** (branch
+   `red-the-chained-plan`): `TheChained`, `TheChainedSystem`, `TheChainedRenderer`. 20 HP; the harp
+   alone kills it in 62 seconds (the same on all 40 seeds checked). The chains reach across the face, so there is no safe
+   spot beside it, but the Vault's top five rows, by the way in, are out of every swing: a player who
+   stands back watches it die. A player beside it with the harp loses a few HP in 30 seconds. The
+   eyes watch the harp. The harp now circles a body bigger than a cell from outside its hitbox.
+   Dying only opens the way up until slice 4. *Proposed, not ratified:* with no harp along (a DUNGEON
+   WARP straight to the Vault) it swings at the player.
 3. **The chains.** Only the Cinder Hammer `⫪` breaks a chain, struck where it meets the wall. Any
    other weapon glances off with `!`. Each broken chain lets one arm hang still.
 4. **The endings.** Killed (by the harp, the player or both): the harp leaves the player, and the

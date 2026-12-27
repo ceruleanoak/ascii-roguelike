@@ -201,7 +201,7 @@ export const RESET_REGISTRY = [
     path: 'dungeonBossSystem.resetRunState',
     scope: 'run',
     call: (game) => game.dungeonBossSystem.resetRunState(),
-    covers: ['hoardmawDefeatedThisRun', 'goldBreathCurseActive', 'unlockedRareSayings'],
+    covers: ['hoardmawDefeatedThisRun', 'chainedDefeatedThisRun', 'goldBreathCurseActive', 'unlockedRareSayings'],
     why: 'Reset all zone depths on death (Hoardmaw run-state travels with the zone reset).',
   },
   {

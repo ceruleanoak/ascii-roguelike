@@ -5,6 +5,7 @@ import { WEAPON_TYPES } from '../data/items.js';
 import { steerToward } from '../systems/npcSteering.js';
 import { enemyDistance, enemyNearestPoint } from '../systems/enemyHitTest.js';
 import { launchFireBolt, advanceFireBolts } from './golemFireBolt.js';
+import { isCompanionTarget } from '../systems/companionTargets.js';
 
 /**
  * GolemCompanion — summoned at the REST Combine Station (ingredient + Mana,
@@ -347,7 +348,7 @@ export class GolemCompanion {
     let bestDistSq = AGGRO_RANGE * AGGRO_RANGE;
     for (const e of enemies) {
       if (!e || e === this) continue;
-      if (e.tamed) continue;
+      if (!isCompanionTarget(e)) continue;
       if (e.hp <= 0 || e.isDying) continue;
       if ((e.plane ?? 0) !== this.plane) continue;
       const d = enemyDistance(e, this.position.x, this.position.y) ** 2;

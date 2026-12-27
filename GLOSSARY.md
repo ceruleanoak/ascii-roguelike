@@ -1913,6 +1913,23 @@ identity, not standard programming terms.
   `claudedocs/dungeon-boss-red.md`.
 - **Not:** an item (it is never in a slot or the inventory); a companion in `CompanionSystem`.
 
+### The Chained
+- **Definition:** Red's Dungeon Boss, fought in Red's Vault. A grotesque face and two massive arms,
+  each chained to a staple in the Vault's side wall. It strains toward the Attuned with slow,
+  weighted steps and swings wildly at it, never at the player; on the player's shoulder that looks
+  the same, and a swing hurts a player standing in its way. Its eyes watch the harp. The harp's
+  music and the player's hits both hurt it; it has one phase. Its chains keep the Vault's top rows,
+  by the way in, out of reach. The player's companions leave it alone. It looks like the boss; the
+  Attuned is the true one. Built so far: bound, swinging and dying, which opens the way up. Breaking
+  the chains and both endings aren't built (`claudedocs/dungeon-boss-red.md`).
+- **In code:** `TheChained` (`src/entities/TheChained.js`), its encounter `TheChainedSystem`
+  (held by `DungeonBossSystem` as `theChained`), drawn by `TheChainedRenderer`; look in
+  `RED_CHAINED_SPEC` (`src/data/dungeonBosses/red.js`). `companionsLeaveAlone` keeps companions
+  off it (`isCompanionTarget`). Run flag `game.chainedDefeatedThisRun` (Reset Registry, `run` scope).
+  Gate: `tools/check-dungeon-bosses.mjs`.
+- **Not:** the Hoardmaw (Green's); the two chained creatures of the set-aside Pyramid side quest
+  (branch `red-chained-pair-quest`).
+
 ### Smith
 - **Definition:** The NPC (`S`) who works the Forge Room in Red's Dungeon. For an Onyx Hammer and one
   gem of any kind they forge the Cinder Hammer, which comes from nowhere else. They take the
@@ -2236,7 +2253,7 @@ identity, not standard programming terms.
   not a depth-gated surface Boss. The green one is a three-phase fight whose windows key
   to its zone's Legend-of-Three triad, capped by a temptation finale won by refusing, carrying
   one Game Changer. Red's, the Chained, is one phase, which projects the bad ending (user,
-  2026-12-27); it is not built. New zones author data + art, not new systems. The green Dungeon Boss is
+  2026-12-27); its endings aren't built yet. New zones author data + art, not new systems. The green Dungeon Boss is
   the Hoardmaw.
 - **In code:** `DungeonBossSystem` (orchestrator) + per-zone spec in
   `src/data/dungeonBosses/*.js`; composite body entity + dedicated renderer, like the zone
