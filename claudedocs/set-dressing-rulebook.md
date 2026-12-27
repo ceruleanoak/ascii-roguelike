@@ -198,6 +198,10 @@ cdnfonts woff); check `measureText` returns 8 or 16 before trusting a screenshot
 | `✳` | 16 | Sea Urchin (waterline, yellow only) | Ocean (`src/systems/OceanSystem.js`) |
 | `╌ ╎` | 8 | Drag Marks (near-black, beside a rock that moves) | Red's Dungeon (`src/systems/dragMarks.js`) |
 | `⎘` | 16 | the Note from Thomas | Drowned Warren, a Dry Pocket (`src/systems/DrownedWarrenSystem.js`) |
+| `⧓` | 8 | bellows | Forge Room (`FORGE_PROPS`, `src/data/dungeon/forgeRoom.js`) |
+| `⧗` | 8 | anvil | Forge Room (`FORGE_PROPS`, `src/data/dungeon/forgeRoom.js`) |
+| `⊔` | 8 | quenching trough | Forge Room (`FORGE_PROPS`, `src/data/dungeon/forgeRoom.js`) |
+| `▰` | 8 | metal bars | Forge Room (`FORGE_PROPS`, `src/data/dungeon/forgeRoom.js`) |
 
 ---
 
@@ -394,6 +398,7 @@ templates have no `decor[]`, and `_addDecor` (`src/systems/DungeonFloorGenerator
 | Zone templates (2026-12-11): lava_rivers (red), circuit (yellow Branch), still_pond (cyan Branch), storm_drain (yellow), key_cache (green), forge_vents (red Branch) | 85-92% | Fail |
 | Zone template (2026-12-12): crusher_hall (green, gray; the thick wall's gap is at the east end only) | 95% | Fail |
 | Puzzles: boomerang, torch, whip | 100% | Fail |
+| Forge Room (red, 2026-12-26; authored). S6: a working forge at a glance; whose are the blades by the stairs? Also reuses `∷ ⁕ ∴ ǂ ⏚ Ʊ` | 93% | Pass: 0 of 29 props has a mirror twin |
 | Puzzle: bomb | 95% | Fail |
 | Puzzle: hammer | 63% | Part |
 

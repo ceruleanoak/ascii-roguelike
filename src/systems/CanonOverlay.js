@@ -201,7 +201,7 @@ function disableWeapons(glyphs) {
     else delete WEAPON_TIERS[family];
   }
 
-  const enabled = Object.values(ITEMS).filter(d => d.type === ITEM_TYPES.WEAPON && !disabled.has(d.char));
+  const enabled = Object.values(ITEMS).filter(d => d.type === ITEM_TYPES.WEAPON && !d.forgedOnly && !disabled.has(d.char));
   for (const glyph of glyphs) {
     const data = ITEMS[glyph];
     const sameFamily = enabled.filter(d => familyOf(d) === familyOf(data));

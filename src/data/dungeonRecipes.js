@@ -13,8 +13,10 @@
 //                 'triggers' (every trigger on a Branch template made
 //                 active) or 'clear' (a Branch template's Spawn Vents
 //                 broken and its enemies beaten)
-//   sideRooms     { trial: host kind, trapRoom: [host kinds] } — which floor
-//                 kind each side room hangs off, rolled per visit
+//   sideRooms     { trial: host kind, trapRoom: [host kinds],
+//                 forgeRoom: [host kinds] } — which floor kind each side
+//                 room hangs off, rolled per visit. forgeRoom is optional
+//                 (Red only): the Smith's floor, always behind an open door
 //   diagonals     { chance, reveals } — the per-visit chance of one Hidden
 //                 Descent, and the Reveals that may open it
 //   keyGate       { pushChance } — the per-visit chance of a gate rock

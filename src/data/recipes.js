@@ -255,7 +255,6 @@ export const RECIPES = [
   { left: '⋔', right: 'p', result: '⑂', name: 'Pearl Slingshot' },   // Keen Slingshot + Pearl Shard
   { left: '↿', right: 'p', result: '⥣', name: 'Pearl Dagger' },      // Keen Dagger + Pearl Shard
   { left: '✺', right: 'ł', result: '⁂', name: 'Spore Mace' },        // Exploding Mace + Pollen
-  { left: '⬢', right: 'a', result: '⫪', name: 'Cinder Hammer' },     // Onyx Hammer + Ash
   { left: 'Ⲯ', right: 'r', result: '⸾', name: 'Rootstaff' },         // Thick Staff + Root
   { left: '⟘', right: '4', result: '⟂', name: 'Slag Maul' },         // Maul + Slag
 

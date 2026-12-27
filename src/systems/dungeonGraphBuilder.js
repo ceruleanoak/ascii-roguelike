@@ -27,7 +27,9 @@
 // also leads to B — A's Branch door takes the key, B's is open, so the long
 // way round the loop is the bypass and the key is a shortcut). The
 // Trial hangs off a corridor's North; the Trap Room off any free door of a
-// floor kind the recipe names. On a `diagonals.chance` roll, one corridor
+// floor kind the recipe names. A recipe with a `forgeRoom` (Red) hangs that
+// off a free door too, always open, so it can be reached without the Skull
+// Key. On a `diagonals.chance` roll, one corridor
 // also gets a Hidden Descent in a North corner: a shortcut that skips ahead
 // (to the Branch, a later corridor, or a side room it doesn't already lead
 // to), appearing when its Reveal fires. On a `keyGate.pushChance` roll, the
@@ -60,6 +62,8 @@ const DIAGONAL_REVEALS = ['clear', 'triggers'];
 const BRANCH_PUZZLES = ['panels', 'triggers', 'clear'];
 const SHAPES = ['chain', 'triangle'];
 const TRAP_ROOM_HOSTS = ['branch', 'corridor'];
+// Never the Branch: the Forge Room must be reachable before the Skull Key.
+const FORGE_ROOM_HOSTS = ['entrance', 'corridor'];
 
 // A descent's id names its footprint — what DungeonSystem._ascend matches to
 // land the player back on the exact door they took down.
@@ -92,6 +96,11 @@ export function validateRecipe(recipe) {
   const trapHosts = recipe.sideRooms?.trapRoom;
   if (!Array.isArray(trapHosts) || !trapHosts.length || trapHosts.some(h => !TRAP_ROOM_HOSTS.includes(h))) {
     errors.push(`sideRooms.trapRoom must list host kinds from ${TRAP_ROOM_HOSTS.join(', ')}`);
+  }
+  const forgeHosts = recipe.sideRooms?.forgeRoom;
+  if (forgeHosts !== undefined
+    && (!Array.isArray(forgeHosts) || !forgeHosts.length || forgeHosts.some(h => !FORGE_ROOM_HOSTS.includes(h)))) {
+    errors.push(`sideRooms.forgeRoom must list host kinds from ${FORGE_ROOM_HOSTS.join(', ')}`);
   }
   if (recipe.diagonals !== undefined) {
     const { chance, reveals } = recipe.diagonals ?? {};
@@ -246,6 +255,14 @@ export function buildDungeonGraph(recipe, rng = Math.random) {
     if (free.length) edges.push({ from: keyEdge.from, dir: pick(free), to: keyEdge.to, reveal: 'push', hidden: true });
   }
 
+  // The Forge Room, rolled only by a recipe that has one, for the same reason.
+  if (recipe.sideRooms.forgeRoom) {
+    const hosts = Object.keys(nodes).filter(id =>
+      recipe.sideRooms.forgeRoom.includes(nodes[id].kind) && freeDirs(id).length > 0);
+    addNode('forgeRoom', 'forgeRoom');
+    link(pick(hosts), 'forgeRoom', 'open');
+  }
+
   // Spurs (GLOSSARY): rolled after everything else, and only by a recipe that
   // has them, so a recipe without spurs draws the same graphs from the same
   // seed. Each hangs off a floor before the Skull Key's door (the Entrance or
@@ -367,6 +384,10 @@ export function validateGraph(graph) {
   for (const id of ids) if (!reachable.has(id)) errors.push(`${id}: unreachable from the Entrance`);
   if (graph.edges.some(e => e.reveal === 'key') && skullKeyNodes(graph).length === 0) {
     errors.push('no floor before the Skull Key door can hold the key');
+  }
+  const byOpenDoors = reachableNodes(graph, ['open']);
+  for (const id of ofKind('forgeRoom')) {
+    if (!byOpenDoors.has(id)) errors.push(`${id}: must be reachable through open doors alone`);
   }
   // A Spur is a dead end: its doors lead only deeper into the same Spur.
   for (const e of graph.edges) {

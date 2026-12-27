@@ -31,6 +31,8 @@ import {
 } from '../data/dungeonPuzzleTemplates.js';
 import { pickUnspawnedItem, markItemSpawned } from './spawnedItems.js';
 import { hasKeyItem } from './keyItems.js';
+import { FORGE_MAP, FORGE_PROPS, FORGE_SMITH_CHAR } from '../data/dungeon/forgeRoom.js';
+import { Smith } from '../entities/Smith.js';
 import FOOTPRINT_CONTRACT from '../data/dungeon/footprintContract.json';
 import { footprintCellFor, DIAGONAL_DIRS } from '../data/dungeon/footprints.js';
 import { FLOOR_KINDS } from './dungeonFloorKinds.js';
@@ -937,6 +939,43 @@ export class DungeonFloorGenerator {
   _panelTemplateFits(ctx) {
     const used = this.game.dungeonSystem.interiorState.templatesUsed;
     return !!pickRandomTemplateName(used, ctx.diagonals, { zone: ctx.zone, kind: 'branch', panels: true });
+  }
+
+  generateForgeRoom(ctx) {
+    const { cols, rows, collisionMap, backgroundObjects } = this._buildScaffold({ useTemplate: false });
+    const npcs = [];
+    FORGE_MAP.forEach((line, row) => [...line].forEach((cell, col) => {
+      const x = col * GRID.CELL_SIZE;
+      const y = row * GRID.CELL_SIZE;
+      if (cell === '#') {
+        collisionMap[row][col] = true;
+      } else if (cell === FORGE_SMITH_CHAR) {
+        npcs.push(new Smith(x, y));
+      } else if (FORGE_PROPS[cell]) {
+        const { name, char, color, solid } = FORGE_PROPS[cell];
+        const variantOverrides = { name, color, solid };
+        if (solid) variantOverrides.bulletInteraction = 'block';
+        const prop = new BackgroundObject(char, x, y, { typeId: 'yard_prop', variantOverrides });
+        prop.color = color;
+        prop.animationColor = color; // what actually renders (getRenderPosition)
+        backgroundObjects.push(prop);
+      }
+    }));
+
+    const up = this._makeGraphStairsUp(ctx, false);
+    backgroundObjects.push(up.obj);
+
+    return {
+      type: 'DUNGEON_FLOOR',
+      gridCols: cols, gridRows: rows,
+      collisionMap, backgroundObjects,
+      enemies: [], items: [], ingredients: [], npcs, doors: [], tombGhosts: [], spawnVents: [],
+      viewport: this._makeViewport(cols, rows),
+      exitRow: null, exitCol: null,
+      stairsUpRow: up.row, stairsUpCol: up.col, stairsUpObj: up.obj, stairsUpLocked: false,
+      ascendTo: this._ascendToFor(ctx),
+      descents: [],
+    };
   }
 
   _generatePyramid(ctx) {

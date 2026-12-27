@@ -4,7 +4,7 @@ Red's Pyramid/boss pair. Read `boss-design.md` for the governing principle, `zon
 Red's word (**Reaction** / *React*) and "The pure three", and `dungeon-boss-green.md` for the template.
 
 **Ratified** = the user's decision (2026-12-26). **Proposed** = Claude's suggestion, not decided.
-Nothing here is built.
+What is built is marked **Built** under "What has to change in the game".
 
 ## The idea — Ratified
 
@@ -108,9 +108,11 @@ hates.
 
 Checked in the code 2026-12-26.
 
-- **The Cinder Hammer has other sources today, and all of them go:** its recipe (Onyx Hammer + Ash,
-  `recipes.js`), a fire-attuned Fairy Fountain, and combining two matching tier 2 hammers at the
-  crafting station (`getNextTierPool`). It is in no random drop pool.
+- **Built 2026-12-26: the Forge Room and the Smith.** Every Red Dungeon has one Forge Room, off the
+  Entrance or a corridor, reachable without a key. The Smith forges the Cinder Hammer from an Onyx
+  Hammer and one gem of any kind.
+- **Built 2026-12-26: the Cinder Hammer has no other source.** Its recipe (Onyx Hammer + Ash), the
+  fire-attuned Fairy Fountain and combining two tier 2 hammers no longer give it.
 - **Built 2026-12-26: the guaranteed Hammer Trial** (`guaranteedTrial` in Red's Dungeon Recipe). Red's
   puzzle room is the Hammer Trial while no living hero holds an Onyx or Cinder Hammer. A hammer lost with
   a dead hero is offered again. The Torch Trial is never Red's.
@@ -122,13 +124,12 @@ Checked in the code 2026-12-26.
   Berry already widens it.
 - **Built 2026-12-26: Fire Berries in the Red U room.** 2-3 Ember Bushes grow in its cave, and one always
   gives a berry.
-- **New:** the forge room and its NPC. Both need names for the glossary.
 
 ## Open
 
 1. Which armor replaces the Ember Cloak placeholder.
-2. How many gems the forge asks for, and which other weapons it upgrades.
-3. Names for the forge room and its NPC, and Sacred Alloy's glyph.
+2. Which other weapons the Smith upgrades, and for how many gems.
+3. Sacred Alloy's glyph.
 4. Does the player's own light bother the harp? *It could be an early sign that something is wrong
    with it.*
 5. Do the player's own hits hurt the Chained? *Proposed: yes, so the mistake can be entirely theirs.*

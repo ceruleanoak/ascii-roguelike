@@ -1541,7 +1541,8 @@ identity, not standard programming terms.
 - **In code:** `ForgeSystem` (`src/systems/ForgeSystem.js`) with its own
   `CraftingSystem(game, { forge: true })`; `room.dragonForge = { col, row }`; drawn by
   `rendering/effects/DragonForgeDraw.js`.
-- **Not:** the REST Combine Station; the Fireplace or other hut stations; a forge anywhere else.
+- **Not:** the REST Combine Station; the Fireplace or other hut stations; the Forge Room, where the
+  Smith does the work and no recipe is crafted.
 
 ### Tinder
 - **Definition:** A Stick lying on the ground that a blade swing has split into a small pile
@@ -1897,6 +1898,16 @@ identity, not standard programming terms.
   branch of `HutSystem.generateHutInterior` (`behindCounter: true`).
 - **Not:** the Shopkeeper (fixed necklace wares that never sell out, paid partly in gems); not a
   Gravejumper, which is the enemy that shares the `J` glyph.
+
+### Smith
+- **Definition:** The NPC (`S`) who works the Forge Room in Red's Dungeon. For an Onyx Hammer and one
+  gem of any kind they forge the Cinder Hammer, which comes from nowhere else. They take the
+  cheapest gem carried. PERSUADE waives the gem, never the hammer.
+- **In code:** `Smith` (`src/entities/Smith.js`, a `NeutralCharacter`). The trade is in `SmithSystem`
+  (`src/systems/SmithSystem.js`); the overlay is `SmithOverlay`. `forgedOnly: true` on `⫪` in
+  `ITEMS` keeps it out of weapon tiers, transmutation and Canon recipes.
+- **Not:** the Jeweler or Shopkeeper (they sell wares); the Dragon Forge, which has no one at it;
+  the Weapons Master.
 
 ### J Room
 - **Definition:** The yellow-only exit letter `J`: an enemy-free clearing where the parched
@@ -4256,11 +4267,20 @@ identity, not standard programming terms.
 
 ### Floor Kind
 - **Definition:** A reusable type of Dungeon floor: Entrance, Corridor, Branch, Pyramid, Vault,
-  Trap Room or Puzzle Room. The kinds are one vocabulary shared by every zone. A kind builds
+  Trap Room, Puzzle Room or Forge Room. The kinds are one vocabulary shared by every zone. A kind builds
   its floor's content; the Dungeon Graph decides where its descents lead.
 - **In code:** `FLOOR_KINDS` in `src/systems/dungeonFloorKinds.js` (each kind's
   `DungeonFloorGenerator` method, and `holdsSkullKey`); `floor.kind` on every generated floor.
 - **Not:** a floor template (a wall layout a kind may stamp); a Zone.
+
+### Forge Room
+- **Definition:** The side floor of Red's Dungeon where the Smith works. Every Red Dungeon has exactly
+  one, off the Entrance or a corridor, and it can always be reached without a key. It has no
+  enemies.
+- **In code:** `forgeRoom` in `FLOOR_KINDS`; hosts listed by `forgeRoom` in
+  `src/data/dungeon/recipes/red.json`; linked by `src/systems/dungeonGraphBuilder.js`; built by
+  `DungeonFloorGenerator.generateForgeRoom` from `FORGE_MAP` (`src/data/dungeon/forgeRoom.js`).
+- **Not:** the Dragon Forge (the Goo Dragon's station, for Forge Recipes); the Trial or Trap Room.
 
 ### Basement
 - **Definition:** How far below the surface a Dungeon floor sits, shown as `B-N` carved into the

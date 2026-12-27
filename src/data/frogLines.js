@@ -17,6 +17,7 @@ import { GrumblingGoblin } from '../entities/GrumblingGoblin.js';
 import { Jeweler } from '../entities/Jeweler.js';
 import { PuzzleSpirit } from '../entities/PuzzleSpirit.js';
 import { Shopkeeper } from '../entities/Shopkeeper.js';
+import { Smith } from '../entities/Smith.js';
 import { Storyteller } from '../entities/Storyteller.js';
 import { WeaponsMaster } from '../entities/WeaponsMaster.js';
 import { WiseFellow } from '../entities/WiseFellow.js';
@@ -37,6 +38,7 @@ export const FROG_LINES = new Map([
   [Charon,          'I ferry souls, not frogs. The lake will take you as you are.'],
   [ErrandCharacter, 'Can\'t send a frog on errands. Go soak in the lake until somebody kisses you.'],
   [WiseFellow,      'Every frog in every story is waiting on a kiss. Look for still water.'],
+  [Smith,           'I don\'t shoe frogs. Go and cool off in the lake. A kiss down there will fix you.'],
   [Shopkeeper,      'No frogs in the shop. Take it up with the lake.'],
   [Jeweler,         'A frog with no fingers for a ring. The lake has a kiss that fixes that.'],
   [WizardNPC,       'Hedge-witch work. It comes undone where the water is deepest.'],

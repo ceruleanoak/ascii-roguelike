@@ -68,11 +68,11 @@ export class TransmutationSystem {
           outcome = `lesser enemy (${randomEnemy})`;
         } else if (roll < 60) {
           // 20% - Item drop (random weapon/armor/consumable)
-          const allItems = Object.keys(ITEMS).filter(char =>
+          const allItems = Object.keys(ITEMS).filter(char => !ITEMS[char].forgedOnly && (
             ITEMS[char].type === ITEM_TYPES.WEAPON ||
             ITEMS[char].type === ITEM_TYPES.ARMOR ||
             ITEMS[char].type === ITEM_TYPES.CONSUMABLE
-          );
+          ));
           if (allItems.length > 0) {
             const randomItem = allItems[Math.floor(Math.random() * allItems.length)];
             polyRoom.items.push(new Item(randomItem, pos.x, pos.y));

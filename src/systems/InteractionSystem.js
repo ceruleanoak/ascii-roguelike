@@ -230,6 +230,23 @@ export class InteractionSystem {
     }
   }
 
+  /**
+   * SPACE dispatch for the vault: unlocks it when the player stands at it with
+   * the zone's key, or (cyan) throws the buried switch once it's uncovered.
+   * Returns true when the press was consumed.
+   */
+  tryVaultSpacePress() {
+    if (this.canUnlockVault()) {
+      this.unlockVault();
+      return true;
+    }
+    if (this.canActivateVaultSwitch()) {
+      this.activateVaultSwitch();
+      return true;
+    }
+    return false;
+  }
+
   // Green/gray: true when the player stands south of the vault's bottom
   // wall, roughly centered, with the zone's key held.
   canUnlockVault() {

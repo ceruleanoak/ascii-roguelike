@@ -200,7 +200,7 @@ and cuts the other poison blades.
 | ⚒ Bone Crusher | 3 | ⊤+b | **3→6** | shockwave | R3 | **Retune** — re-root to `⊥+b` (inside the family), dmg → 3–4 (**Open** on the exact number). |
 | ⟙ Glacier Hammer | 3 | ᛜ+i | **4→5** | shatters frozen enemies | R1 R3 | **Fold** into Ice Hammer (Ice Hammer gains `shattersFrozen`). |
 | ⁂ Spore Mace | 3 | ✺+ł | 4→4 | sleep dust burst | — | **Keep**. |
-| ⫪ Cinder Hammer | 3 | ⬢+a | **3→4** | burn on hit; a felled tree/bush throws Bone Dust's blind | R3 | **Retune** dmg → 3. |
+| ⫪ Cinder Hammer | 3 | the Smith: ⬢ + a gem | **3→4** | burn on hit; a felled tree/bush throws Bone Dust's blind | R3 | **Retune** dmg → 3. |
 | ⟂ Slag Maul | 3 | ⟘+4 | **4→5** | places lava | R3, R1? | **Retune** dmg → 4 (= parent). **Open**: does lava count as the fire flavor (§9)? |
 
 ### spear (4)

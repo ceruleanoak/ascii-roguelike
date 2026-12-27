@@ -1,13 +1,6 @@
-import { ARMOR_TRAINING, GEM_CHARS } from '../data/items.js';
-import { INGREDIENTS } from '../data/ingredients.js';
+import { ARMOR_TRAINING, GEM_CHARS, GEMS_CHEAPEST_FIRST } from '../data/items.js';
 
 const DIAMOND = '⧫';
-
-// Gems in the order he takes them when "a gem" or "three gems" is the price:
-// the least valuable first, so a Diamond goes last.
-const GEMS_CHEAPEST_FIRST = [...GEM_CHARS].sort(
-  (a, b) => (INGREDIENTS[a]?.value ?? 0) - (INGREDIENTS[b]?.value ?? 0)
-);
 
 // What each training does, in his plain, in-world voice (one line per kind):
 // literal, but no levels or percentages — those are the pickup notice's.

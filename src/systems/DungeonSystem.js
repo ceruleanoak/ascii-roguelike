@@ -26,7 +26,7 @@ import { anyHeroHolds } from './itemCostDispatch.js';
  * Each visit rolls a Dungeon Graph (GLOSSARY.md) from the zone's Dungeon
  * Recipe — rollVisit(), on first entry. The graph names every floor as a
  * node (a Floor Kind: entrance, corridor, branch, pyramid, vault, trapRoom,
- * puzzleRoom) and every descent as an edge (footprint dir + Reveal).
+ * puzzleRoom, forgeRoom) and every descent as an edge (footprint dir + Reveal).
  * Every graph runs Entrance → 1-3 corridors (a chain, or a triangle whose
  * open side bypasses the Skull Key door) → Branch → Pyramid → Vault, with
  * the Trial (a Puzzle Room) off a corridor and the Trap Room off whichever
@@ -53,6 +53,7 @@ const WARP_LOOK = {
   vault:      { color: '#ffcc00' },
   trapRoom:   { char: '!', color: '#ff8844', forceRegenerate: true },
   puzzleRoom: { char: '?', color: '#cc66ff', forceRegenerate: true },
+  forgeRoom:  { color: '#ff9944' },
   default:    { color: '#aaaaaa' },
 };
 
@@ -716,6 +717,7 @@ export class DungeonSystem {
 
       // Update background objects
       for (const obj of floor.backgroundObjects) obj.update(dt);
+      for (const npc of floor.npcs) npc.update(dt, game);
 
       // Tomb Ghosts — bespoke, non-Enemy chasers spawned by opening a Tomb
       // (see DungeonGhostSystem). Independent of floor.enemies: homing +

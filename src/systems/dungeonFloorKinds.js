@@ -16,5 +16,6 @@ export const FLOOR_KINDS = {
   pyramid:    { generate: (gen, ctx) => gen._generatePyramid(ctx),  holdsSkullKey: false },
   vault:      { generate: (gen, ctx) => gen._generateVault(ctx),    holdsSkullKey: false },
   trapRoom:   { generate: (gen, ctx) => gen.generateTrapRoom(ctx),  holdsSkullKey: false },
+  forgeRoom:  { generate: (gen, ctx) => gen.generateForgeRoom(ctx), holdsSkullKey: false },
   puzzleRoom: { generate: (gen, ctx) => gen.generatePuzzleRoom(ctx), holdsSkullKey: false },
 };

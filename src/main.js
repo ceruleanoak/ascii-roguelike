@@ -139,6 +139,7 @@ import { CharonSystem } from './systems/CharonSystem.js';
 import { StorytellerSystem } from './systems/StorytellerSystem.js';
 import { ShopSystem } from './systems/ShopSystem.js';
 import { JewelerSystem } from './systems/JewelerSystem.js';
+import { SmithSystem } from './systems/SmithSystem.js';
 import { WizardSystem } from './systems/WizardSystem.js';
 import { PearlSystem } from './systems/PearlSystem.js';
 import { CompanionSystem } from './systems/CompanionSystem.js';
@@ -352,6 +353,7 @@ class Game {
     this.storytellerSystem = new StorytellerSystem(this);
     this.shopSystem = new ShopSystem(this);
     this.jewelerSystem = new JewelerSystem(this);
+    this.smithSystem = new SmithSystem(this);
     this.wizardSystem = new WizardSystem(this);
     this.pearlSystem = new PearlSystem(this);
     this.pauseSystem = new PauseSystem(this);
@@ -3051,6 +3053,8 @@ class Game {
 
       // Jeweler: water hand-off, then necklace wares (J room / Settlement counter)
       if (this.jewelerSystem.trySpacePress()) return;
+      // Smith: forges the Cinder Hammer (Red's Forge Room)
+      if (this.smithSystem.trySpacePress()) return;
 
       // Hut Shopkeeper barter (no dialogue box — see Shopkeeper.getDialogueLines)
       if (this.shopSystem.trySpacePress()) return;
@@ -3061,17 +3065,8 @@ class Game {
       // Speaking NPCs open the dialogue box (after trade flows, which keep priority)
       if (this.dialogueSystem.tryOpenNearby()) return;
 
-      // Try to unlock vault if player is in position with key
-      if (this.interactionSystem.canUnlockVault()) {
-        this.interactionSystem.unlockVault();
-        return;
-      }
-
-      // Cyan zone: throw the buried vault switch once it's been uncovered
-      if (this.interactionSystem.canActivateVaultSwitch()) {
-        this.interactionSystem.activateVaultSwitch();
-        return;
-      }
+      // Unlock the vault with the key, or throw cyan's buried vault switch
+      if (this.interactionSystem.tryVaultSpacePress()) return;
 
       // Detonate any placed remote bombs (takes priority over new throw)
       const hasRemoteBombs = this.placedTraps.some(e => e.item.data.remoteTrigger);

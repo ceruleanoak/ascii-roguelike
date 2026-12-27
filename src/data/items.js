@@ -1569,7 +1569,7 @@ export const ITEMS = {
     dustBurst: { status: 'sleep', duration: 3.0, color: '#ffe566' },
     color: '#ddcc44'
   },
-  // Cinder Hammer (Onyx Hammer + Ash): a burning hammer. Its hits are fire
+  // Cinder Hammer (an Onyx Hammer and a gem, at the Smith's): a burning hammer. Its hits are fire
   // (grass, Tinder and torches catch), it lights a fireplace like the Torch,
   // and a tree or bush it hits falls to dust with Bone Dust's blind.
   '⫪': {
@@ -1582,6 +1582,9 @@ export const ITEMS = {
     onHit: 'burn',
     lightsFireplaces: true,
     fellsToDust: 'ᐧ',
+    // Only the Smith makes it (SmithSystem): never a tier-up, a transmuted drop
+    // or a stand-in for a Disabled Weapon.
+    forgedOnly: true,
     color: '#555555'
   },
   // Slag Maul (Maul + Slag): the impact leaves a lava patch.
@@ -3471,14 +3474,14 @@ export const ITEMS = {
 // table: { family: [ [tier-1 chars], [tier-2 chars], ... ] }, where family is
 // the weapon's subtype (or weaponType for GUN/BOW/WAND). Grouping by subtype
 // keeps two staffs from producing a sword result. A weapon with no `tier`
-// (gem wands, pickaxe, fishing pole, …) is absent here, so it
+// (gem wands, pickaxe, fishing pole, …), or one that is `forgedOnly`, is absent here, so it
 // has no upgrade path and the fountain hands it back. Tier gaps collapse, so
 // the "next tier" is always the next populated rung.
 function buildWeaponTiers() {
   const families = {};
   for (const weapon of Object.values(ITEMS)) {
     if (weapon.type !== ITEM_TYPES.WEAPON) continue;
-    if (typeof weapon.tier !== 'number') continue;
+    if (typeof weapon.tier !== 'number' || weapon.forgedOnly) continue;
     const family = weapon.weaponSubtype || weapon.weaponType;
     if (!family) continue;
     const byTier = (families[family] ||= {});
@@ -3582,8 +3585,14 @@ export function isItem(char) {
 export const TREASURE_CHARS = new Set(['◇', '⬥', '⬦', '⧫', '⬧', '◈', '⬨', '●', '⚜']);
 
 // The seven gems: the treasures less the Pearl and the Artifact. What the
-// Weapons Master takes as "a gem" (Buckler, Armor Training).
+// Weapons Master (Buckler, Armor Training) and the Smith (SmithSystem) take as "a gem".
 export const GEM_CHARS = ['◇', '⬥', '⬦', '⧫', '⬧', '◈', '⬨'];
+
+// Gems in the order an NPC takes them when "a gem" is the price: the least
+// valuable first, so a Diamond goes last.
+export const GEMS_CHEAPEST_FIRST = [...GEM_CHARS].sort(
+  (a, b) => (INGREDIENTS[a]?.value ?? 0) - (INGREDIENTS[b]?.value ?? 0)
+);
 
 /**
  * What each treasure does when offered to a fairy fountain (FountainSystem).
