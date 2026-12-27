@@ -49,6 +49,11 @@ The user's message says "the true ending". It is recorded here as the *pure* end
 
 The player's real companions don't attack the Chained.
 
+**The player is tricked into it — Ratified (user, 2026-12-27).** The player's own hits hurt the
+Chained: "the player is tricked by attuned into attacking it." **One phase** — Ratified (user,
+2026-12-27): "It should be one phase to project a bad ending." Nothing in the fight changes shape to
+suggest a turn coming; everything about it reads as heading for the bad ending.
+
 ## The hammer's path — Ratified
 
 1. **Onyx Hammer `⬢`**: from the Red Dungeon's puzzle room (the Hammer Trial), though not only there. If
@@ -129,8 +134,66 @@ hates.
 
 - **Temptation (red: power):** the harp's free damage. Refusing it means breaking the chains.
 - **Game Changer:** the false companion, an ally the Dungeon gives you and then turns on you.
-- **Three phases:** Bound (the harp plays, the chains can be broken) → Turned (survive the Attuned) →
-  Decided (the Chained acts).
+- **One phase, not three** (user, 2026-12-27): the fight is Bound only, and it projects the bad ending.
+  Turned (survive the Attuned) and Decided (the Chained acts) come only after the last chain breaks.
+  This departs from the Green template's three phases and temptation finale (GLOSSARY.md, Dungeon
+  Boss; ADR backlog row 2026-08-24).
+
+## Build plan: the Chained — Proposed
+
+The fight's shape is ratified above. The details here are Claude's plan (2026-12-27), and no code is
+written yet. *Proposed* items need the user's yes; **Open** items need the user's answer.
+
+**Checked in the code 2026-12-27.**
+- Every Vault spawns the Hoardmaw. The Vault's graph node carries `boss` from the Dungeon Recipe
+  (`dungeonGraphBuilder.js`), and every recipe, `red.json` included, says `"boss": "green"`, but
+  `DungeonBossSystem.onFloorActivated` never reads it.
+- Red's Vault can't be reached in play: it opens only when the Pyramid is solved, and Red's Pyramid is
+  dormant (#618). Until its three quests exist, the Chained is reached by the CheatMenu's DUNGEON WARP.
+- Arriving in any Vault gilds the pets (`DungeonSystem._activateFloor`), Green's Game Changer.
+- The Attuned already plays to any hostile enemy near the player (`AttunedSystem`), so the harp
+  damaging the Chained needs no new music, only the Chained on the roster.
+
+**Slices, in order — Proposed.** One commit each, the build green after every one.
+1. **The Vault answers to its recipe.** `DungeonBossSystem` reads the Vault node's `boss`: `green` is
+   today's Hoardmaw, untouched; `red` is the Chained. `red.json` says `"boss": "red"`. Red's Vault
+   doesn't gild pets: the false companion is Red's Game Changer, and gilding is Green's. A new
+   headless check proves Green's Vault still gets the Hoardmaw and the gilding.
+2. **The Chained, bound.** A composite body in the Hoardmaw's shape (`src/entities/TheChained.js`,
+   spec in `src/data/dungeonBosses/red.js`, drawn through `BossRenderer`): the grotesque face, after
+   `LakeBoss`, and two massive arms, each chained to the arena wall. It strains at the chains with
+   slow, weighted steps, and the arms swing wildly within their reach. Every swing is aimed at the
+   harp, never the player (The tell): on the shoulder that looks the same, and when the harp flies
+   off to play, the swings follow it. The harp's music and the player's hits both hurt it, and the
+   HP bar falls steadily: one phase, no change of shape.
+3. **The chains.** Only the Cinder Hammer `⫪` breaks a chain, struck where it meets the wall. Any
+   other weapon glances off with `!`. Each broken chain lets one arm hang still.
+4. **The endings.** Killed (by the harp, the player or both): the harp leaves the player, and the
+   Vault holds nothing. Every chain broken: the Chained sinks and waits, the Attuned turns its music
+   on the player, and after the player has survived it the Chained rises and destroys the Attuned,
+   then drops Sacred Alloy. Once per run, like the Hoardmaw.
+5. **The Holy Hammer.** The Smith forges it from the Cinder Hammer and Sacred Alloy, the way they forge
+   the Cinder Hammer from an Onyx Hammer. Double damage against the undead (`zone-cosmology.md`).
+6. **The gate.** A headless check over many seeds (`tools/lib/headless-game.mjs`): both endings, the
+   Cinder Hammer rule, swings that follow the harp, companions leaving the Chained alone, and Green's
+   Vault unchanged.
+
+**Proposed values**, to tune once it can be played:
+- **Two chains**, one per arm.
+- **The harp alone kills it in about 60 seconds**, so a player who stands back sees it die, and a
+  player who joins in is the one who finishes it.
+- **The Turned window lasts 20 seconds** before the Chained rises.
+- **Sacred Alloy is an ingredient, so a letter (CLAUDE.md, Character Encoding Rule):** `A`, for Alloy.
+  No ingredient or item uses it; the Mourner, a gray enemy, does, as many ingredient letters share an
+  enemy's. The user's answer to Open 3 was "Glyph is fine", read as Claude's pick being acceptable.
+
+**Open** — the user's to answer before the slice that needs it:
+1. *(slice 2)* What the Chained does to the player who stands between it and the harp: is a swing
+   aimed at the harp still dangerous to the player in its way?
+2. *(slice 4)* When the Chained dies, does the harp leave for the rest of the run, or wait on its
+   pedestal again as it does when the player climbs out?
+3. *(slice 4)* How the Chained destroys the Attuned.
+4. *(slice 5)* The Holy Hammer's glyph. It is crafted, so a Unicode symbol, never a letter.
 
 ## What has to change in the game
 
@@ -170,8 +233,10 @@ Checked in the code 2026-12-26.
 
 1. Which armor replaces the Ember Cloak placeholder.
 2. Which other weapons the Smith upgrades, and for how many gems.
-3. Sacred Alloy's glyph.
+3. ~~Sacred Alloy's glyph.~~ The user: "Glyph is fine" (2026-12-27); proposed `A` in the build plan.
 4. Does the player's own light bother the harp? *It could be an early sign that something is wrong
    with it.*
-5. Do the player's own hits hurt the Chained? *Proposed: yes, so the mistake can be entirely theirs.*
-6. How long the Chained lasts against the harp, how many chains, and what decides when it steps in.
+5. ~~Do the player's own hits hurt the Chained?~~ Yes: the Attuned tricks the player into attacking it
+   (user, 2026-12-27).
+6. One phase (user, 2026-12-27). Still open: how long the Chained lasts against the harp, how many
+   chains, and what decides when it steps in. Values are proposed in the build plan.

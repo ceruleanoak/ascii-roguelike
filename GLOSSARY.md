@@ -2233,9 +2233,10 @@ identity, not standard programming terms.
 
 ### Dungeon Boss
 - **Definition:** A Layer-2 boss encounter fought inside a Dungeon interior — the delve-capper,
-  not a depth-gated surface Boss. Every Dungeon Boss is a three-phase fight whose windows key
+  not a depth-gated surface Boss. The green one is a three-phase fight whose windows key
   to its zone's Legend-of-Three triad, capped by a temptation finale won by refusing, carrying
-  one Game Changer. New zones author data + art, not new systems. The green Dungeon Boss is
+  one Game Changer. Red's, the Chained, is one phase, which projects the bad ending (user,
+  2026-12-27); it is not built. New zones author data + art, not new systems. The green Dungeon Boss is
   the Hoardmaw.
 - **In code:** `DungeonBossSystem` (orchestrator) + per-zone spec in
   `src/data/dungeonBosses/*.js`; composite body entity + dedicated renderer, like the zone
