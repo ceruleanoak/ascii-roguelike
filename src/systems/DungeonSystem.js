@@ -9,6 +9,7 @@ import FOOTPRINT_CONTRACT from '../data/dungeon/footprintContract.json';
 import { landingCellFor } from '../data/dungeon/footprints.js';
 import { SpawnVentSystem } from './SpawnVentSystem.js';
 import { StairTransition } from './StairTransition.js';
+import { anyHeroHolds } from './itemCostDispatch.js';
 
 /**
  * DungeonSystem — dungeon interior lifecycle (6-floor rework, plan Phase 0).
@@ -156,15 +157,38 @@ export class DungeonSystem {
 
   /**
    * The Puzzle Room template for this visit's Trial. A recipe's
-   * `guaranteedTrial` names one the player always meets until its item has
-   * come to hand this run (Red: the Hammer Trial, for the Onyx Hammer the
-   * rest of that Dungeon is built on). `announcedItemChars` is the record, so
-   * a hammer since stored, dropped or spent still counts as acquired.
+   * `guaranteedTrial` names one the player always meets while no living hero
+   * holds one of its `untilHeld` items (Red: the Hammer Trial, for the Onyx
+   * Hammer the rest of that Dungeon is built on, or the Cinder Hammer forged
+   * from it). A hammer lost with a dead hero is a hammer the player lacks.
+   * Otherwise it is drawn from the pool, less the recipe's `excludedTrials`.
    */
   _pickTrialTemplate(recipe) {
     const guaranteed = recipe.guaranteedTrial;
-    if (guaranteed && !this.game.announcedItemChars.has(guaranteed.untilAcquired)) return guaranteed.template;
-    return pickRandomPuzzleTemplateName();
+    if (guaranteed && !anyHeroHolds(this.game, guaranteed.untilHeld)) return guaranteed.template;
+    return pickRandomPuzzleTemplateName(new Set(recipe.excludedTrials ?? []));
+  }
+
+  /**
+   * Coming back to a Dungeon already rolled (the next hero resumes the room
+   * the last one died in): if the guaranteed Trial's item has been lost since,
+   * the Trial becomes that Puzzle Room again, fresh, with the item on its
+   * pedestal. Skipped while the item still lies on one of this Dungeon's
+   * floors, where it can be picked up. Only called from the exterior door, so
+   * no floor being replaced is the active one.
+   */
+  _reofferGuaranteedTrial() {
+    const state = this.interiorState;
+    const guaranteed = getDungeonRecipe(this.game.currentRoom?.zone || 'green').guaranteedTrial;
+    if (!state?.graph || !guaranteed || anyHeroHolds(this.game, guaranteed.untilHeld)) return;
+    const liesHere = Object.values(state.floors).some(floor =>
+      floor?.items?.some(item => guaranteed.untilHeld.includes(item.char)));
+    if (liesHere) return;
+    for (const [nodeId, node] of Object.entries(state.graph.nodes)) {
+      if (node.kind !== 'puzzleRoom') continue;
+      node.template = guaranteed.template;
+      delete state.floors[nodeId];
+    }
   }
 
   // ─── Floor Generation (delegated) ─────────────────────────────────────────
@@ -286,6 +310,7 @@ export class DungeonSystem {
     };
 
     this.rollVisit();
+    this._reofferGuaranteedTrial();
     const entrance = this.ensureFloorGenerated('entrance');
     beginDelve(game);
 

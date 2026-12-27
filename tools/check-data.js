@@ -391,7 +391,15 @@ for (const file of readdirSync(recipeDir).filter(f => f.endsWith('.json'))) {
     if (!existsSync(join(root, 'src/data/dungeon/puzzleTemplates', `${trial.template}.json`))) {
       fail(`dungeon recipe ${file}: guaranteedTrial template '${trial.template}' does not exist`);
     }
-    if (!ITEMS[trial.untilAcquired]) fail(`dungeon recipe ${file}: guaranteedTrial untilAcquired '${trial.untilAcquired}' is not in ITEMS`);
+    for (const char of trial.untilHeld ?? []) {
+      if (!ITEMS[char]) fail(`dungeon recipe ${file}: guaranteedTrial untilHeld '${char}' is not in ITEMS`);
+    }
+  }
+  // excludedTrials: a stale name would quietly let the Trial back in.
+  for (const name of recipe.excludedTrials ?? []) {
+    if (!existsSync(join(root, 'src/data/dungeon/puzzleTemplates', `${name}.json`))) {
+      fail(`dungeon recipe ${file}: excludedTrials template '${name}' does not exist`);
+    }
   }
 }
 

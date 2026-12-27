@@ -105,9 +105,15 @@ export function validateRecipe(recipe) {
     if (!(pushChance >= 0 && pushChance <= 1)) errors.push('keyGate.pushChance must be between 0 and 1');
   }
   if (recipe.guaranteedTrial !== undefined) {
-    const { template, untilAcquired } = recipe.guaranteedTrial ?? {};
-    if (typeof template !== 'string' || !template || typeof untilAcquired !== 'string' || !untilAcquired) {
-      errors.push('guaranteedTrial must name a template and the item char that ends the guarantee');
+    const { template, untilHeld } = recipe.guaranteedTrial ?? {};
+    if (typeof template !== 'string' || !template || !Array.isArray(untilHeld) || !untilHeld.length || untilHeld.some(c => typeof c !== 'string' || !c)) {
+      errors.push('guaranteedTrial must name a template and list the item chars that end the guarantee while held');
+    }
+  }
+  if (recipe.excludedTrials !== undefined) {
+    const excluded = recipe.excludedTrials;
+    if (!Array.isArray(excluded) || excluded.some(t => typeof t !== 'string' || !t)) {
+      errors.push('excludedTrials must be a list of Puzzle Room template names');
     }
   }
   if (recipe.trapRoomRewards !== undefined) {

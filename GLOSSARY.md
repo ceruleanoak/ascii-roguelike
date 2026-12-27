@@ -4068,8 +4068,10 @@ identity, not standard programming terms.
   the floor-panel companion puzzle; `triggers`; or `clear` — the Reveal on the Branch's Pyramid
   door, the Branch drawing a template tagged for its zone and the `branch` Floor Kind);
   `sideRooms` (`trial: 'corridor'`, `trapRoom`: the Floor Kinds it may hang off);
-  `guaranteedTrial` (`{ template, untilAcquired }` — the Trial's Puzzle Room is always this
-  template until that item has come to hand this run; Red: the Hammer Trial, until `⬢`); `diagonals`
+  `guaranteedTrial` (`{ template, untilHeld }` — the Trial's Puzzle Room is always this
+  template while no living hero holds one of those items; Red: the Hammer Trial, for `⬢` or `⫪`.
+  Lost with a dead hero, it is offered again, even in a Dungeon already rolled); `excludedTrials`
+  (Puzzle Room templates the zone's Trial never draws; Red: the Torch Trial); `diagonals`
   (`{ chance, reveals }` — the per-visit chance of one Hidden Descent, and the Reveals that may
   open it); `keyGate` (`{ pushChance }` — the per-visit chance that the Skull Key's door gets a
   Push Rock alternative: a hidden `push` edge from the same floor to the same floor, on another

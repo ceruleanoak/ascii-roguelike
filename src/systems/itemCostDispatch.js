@@ -40,6 +40,23 @@ function ownedCraftedItems(inv, player) {
 }
 
 /**
+ * True when a living hero holds any of `chars`: carried or stored by the
+ * active one, waiting to be banked in the chest, or in the quick slots of a
+ * hero resting at camp. A dead or lost hero's entry can still list what they
+ * carried, so theirs doesn't count.
+ */
+export function anyHeroHolds(game, chars) {
+  const inv = game.inventorySystem;
+  const held = [...ownedCraftedItems(inv, game.player), ...inv.pendingChestDeposits];
+  for (const [type, loadout] of Object.entries(inv.characterInventories)) {
+    if (type === game.activeCharacterType) continue; // live slots counted above
+    if (game.deadCharacters.includes(type) || game.lostCharacters.includes(type)) continue;
+    held.push(...loadout.quickSlots);
+  }
+  return held.some(item => item && chars.includes(item.char));
+}
+
+/**
  * Spends one `char`, ingredient or crafted item, wherever it currently
  * lives. Crafted items prefer storage (chest/armorInventory/
  * consumableInventory) over carried gear, so paying a cost doesn't strip

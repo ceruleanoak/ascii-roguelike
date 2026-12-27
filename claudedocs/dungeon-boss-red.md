@@ -112,7 +112,8 @@ Checked in the code 2026-12-26.
   `recipes.js`), a fire-attuned Fairy Fountain, and combining two matching tier 2 hammers at the
   crafting station (`getNextTierPool`). It is in no random drop pool.
 - **Built 2026-12-26: the guaranteed Hammer Trial** (`guaranteedTrial` in Red's Dungeon Recipe). Red's
-  puzzle room is the Hammer Trial until an Onyx Hammer has come to hand this run.
+  puzzle room is the Hammer Trial while no living hero holds an Onyx or Cinder Hammer. A hammer lost with
+  a dead hero is offered again. The Torch Trial is never Red's.
 - **Basement 3 always exists in Red** (4,000 rolled layouts): the Branch about half the time, a corridor
   otherwise. In a triangle layout the Skull Key can skip it, so the harp's door has to be what stops
   the player.
