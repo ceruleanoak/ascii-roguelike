@@ -202,6 +202,8 @@ cdnfonts woff); check `measureText` returns 8 or 16 before trusting a screenshot
 | `⧗` | 8 | anvil | Forge Room (`FORGE_PROPS`, `src/data/dungeon/forgeRoom.js`) |
 | `⊔` | 8 | quenching trough | Forge Room (`FORGE_PROPS`, `src/data/dungeon/forgeRoom.js`) |
 | `▰` | 8 | metal bars | Forge Room (`FORGE_PROPS`, `src/data/dungeon/forgeRoom.js`) |
+| `⍦` | 8 | the Attuned, a harp | Red's Dungeon, Basement 3 (`src/systems/AttunedSystem.js`) |
+| `∏` | 8 | the Attuned's pedestal | Red's Dungeon, Basement 3 (`src/systems/AttunedSystem.js`) |
 
 ---
 

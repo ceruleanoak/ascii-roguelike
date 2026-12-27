@@ -5,6 +5,7 @@
   "branchPuzzle": "clear",
   "sideRooms": { "trial": "corridor", "trapRoom": ["corridor"], "forgeRoom": ["entrance", "corridor"] },
   "guaranteedTrial": { "template": "hammer_trial", "untilHeld": ["⬢", "⫪"] },
+  "attunedPedestal": { "basement": 3 },
   "excludedTrials": ["torch_trial"],
   "diagonals": { "chance": 0.5, "reveals": ["clear"] },
   "keyGate": { "pushChance": 0.5 },

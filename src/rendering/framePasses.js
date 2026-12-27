@@ -47,6 +47,7 @@ import { drawShoreFishermanCoin } from './effects/ArcTossEffects.js';
 import { drawStatusPips } from './effects/StatusPipEffects.js';
 import { drawParryIndicator } from './ui/ParryIndicator.js';
 import { drawFairyKingOrbit } from './effects/FairyKingOrbit.js';
+import { drawAttuned } from './effects/AttunedDraw.js';
 import { drawArmedGlyph, drawHeldGlyph } from './effects/ArmedGlyphDraw.js';
 import { drawPlayerFacingIndicator } from './ui/PlayerFacingIndicator.js';
 import { drawKnownSpellHints } from './ui/ContextHints.js';
@@ -115,6 +116,7 @@ const NO_PUNCH = 'an unarmed SPACE at REST makes the idle echo, not a Punch (Pun
 const NO_PUNCH_NEUTRAL = 'SPACE in a NEUTRAL room interacts and never attacks, armed or not';
 const ISLAND_ONLY = 'the Metal Platform crosses only the lava lake of an Island Room (surface)';
 const ZENITH_ONLY = 'the Zenith Platforms stand only in the Z Room (surface)';
+const ATTUNED_DUNGEON_ONLY = "the Attuned can't leave Red's Dungeon: outside it is seen only beside the door, on the surface";
 const OCEAN_ONLY = 'the Tidal Wave breaks only across a surface Ocean Room';
 
 // NEUTRAL included: it runs the EXPLORE world tick (Limited Explore).
@@ -230,6 +232,8 @@ export const FRAME_PASSES = {
     { id: 'parryIndicator', on: everywhere, draw: (rc, game, owner) => { if (!playerHeld(game, owner)) drawParryIndicator(rc.renderer, game.player, game.player.parryMechanic); } },
     // Fairy King in a Bottle ready: a fairy circles the player.
     { id: 'fairyKingOrbit', on: everywhere, draw: (rc, game, owner) => { if (!playerHeld(game, owner)) drawFairyKingOrbit(rc.renderer, game); } },
+    // The Attuned: Red's harp, on its pedestal or at the player's shoulder (AttunedSystem).
+    { id: 'attuned', on: { surface: true, floor: true, maze: ATTUNED_DUNGEON_ONLY, rest: ATTUNED_DUNGEON_ONLY, neutral: ATTUNED_DUNGEON_ONLY }, draw: (rc, game, owner) => { if (!playerHeld(game, owner)) drawAttuned(rc.renderer, game); } },
     // The Armed Consumable's glyph over the player (slot or Bottle) — ArmedGlyphDraw.
     { id: 'armedGlyph', on: everywhere, controlCue: true, draw: (rc, game, owner) => { if (!playerHeld(game, owner)) drawArmedGlyph(rc.renderer, game); } },
     // A newly held weapon's glyph, for a moment — HeldGlyphSystem.

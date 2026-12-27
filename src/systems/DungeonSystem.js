@@ -4,7 +4,7 @@ import { freezeSurfaceRoom, thawSurfaceRoom, isInteriorActive } from './PlaneSys
 import { NORTH_ROW, STAIRS_COL } from '../data/dungeonFloorTemplates.js';
 import { pickRandomPuzzleTemplateName, PUZZLE_ROOM_TEMPLATES } from '../data/dungeonPuzzleTemplates.js';
 import { getDungeonRecipe } from '../data/dungeonRecipes.js';
-import { buildDungeonGraph, validateGraph, edgeInto, skullKeyNodes, DESCENT_ID_FOR } from './dungeonGraphBuilder.js';
+import { buildDungeonGraph, validateGraph, edgeInto, skullKeyNodes, attunedNode, DESCENT_ID_FOR } from './dungeonGraphBuilder.js';
 import FOOTPRINT_CONTRACT from '../data/dungeon/footprintContract.json';
 import { landingCellFor } from '../data/dungeon/footprints.js';
 import { SpawnVentSystem } from './SpawnVentSystem.js';
@@ -154,6 +154,9 @@ export class DungeonSystem {
     const pool = spurEnds.length && Math.random() < (recipe.spurs?.keyBias ?? 0) ? spurEnds : keyFloors;
     state.graph = graph;
     state.keySkullNode = pool[Math.floor(Math.random() * pool.length)] ?? null;
+    if (recipe.attunedPedestal) {
+      state.attuned = { nodeId: attunedNode(graph, recipe.attunedPedestal.basement), joined: false };
+    }
   }
 
   /**
@@ -312,6 +315,8 @@ export class DungeonSystem {
 
     this.rollVisit();
     this._reofferGuaranteedTrial();
+    // A hero who died in here left the harp joined on this room's state.
+    game.attunedSystem.returnToPedestal();
     const entrance = this.ensureFloorGenerated('entrance');
     beginDelve(game);
 
@@ -421,6 +426,7 @@ export class DungeonSystem {
     game.companionSystem?.snapPetsIntoFloor?.(floor);
     // The commanded warband comes down too (bug #479).
     game.commandSystem.snapIntoFloor(floor);
+    game.attunedSystem.onFloorActivated(floor);
 
     // Vault arrival gilds the pets that survived the descent — the dungeon
     // boss layer's Game Changer (claudedocs/dungeon-boss-green.md). The
@@ -576,6 +582,7 @@ export class DungeonSystem {
     // Pet companions: surface coordinates, surface maps, gilded cleared.
     game.companionSystem?.restorePetsFromFloor?.();
     game.commandSystem.restoreFromFloor();
+    game.attunedSystem.leaveBehind();
 
     // Dungeon boss layer: tear down any live encounter (no payout on retreat).
     game.dungeonBossSystem?.reset?.();
@@ -725,6 +732,7 @@ export class DungeonSystem {
       // there, not in the enemy loop above.
       game.dungeonGhostSystem.update(floor, dt);
       game.dungeonGhostSystem.tickSap(game.player, dt);
+      game.attunedSystem.update(dt);
 
       // Clamp player within dungeon interior bounds.
       // High-velocity knockback can cause checkAxisCollision to overshoot the

@@ -102,6 +102,10 @@ export function validateRecipe(recipe) {
     && (!Array.isArray(forgeHosts) || !forgeHosts.length || forgeHosts.some(h => !FORGE_ROOM_HOSTS.includes(h)))) {
     errors.push(`sideRooms.forgeRoom must list host kinds from ${FORGE_ROOM_HOSTS.join(', ')}`);
   }
+  if (recipe.attunedPedestal !== undefined) {
+    const { basement } = recipe.attunedPedestal ?? {};
+    if (!(Number.isInteger(basement) && basement >= 2)) errors.push('attunedPedestal.basement must be a whole number, 2 or more');
+  }
   if (recipe.diagonals !== undefined) {
     const { chance, reveals } = recipe.diagonals ?? {};
     if (!(chance >= 0 && chance <= 1)) errors.push('diagonals.chance must be between 0 and 1');
@@ -343,6 +347,18 @@ export function reachableNodes(graph, reveals = null) {
 /** The floors the visit's Skull Key may drop on: before its door, and able to hold it. */
 export function skullKeyNodes(graph) {
   return [...reachableNodes(graph, ['open'])].filter(id => FLOOR_KINDS[graph.nodes[id].kind].holdsSkullKey);
+}
+
+/**
+ * The floor that holds the Attuned's pedestal: the corridor or Branch on
+ * `basement`. Never a Spur, which a player may never walk, nor a side room.
+ * Null when the graph has none there (check:graphs fails such a recipe).
+ */
+export function attunedNode(graph, basement) {
+  return Object.keys(graph.nodes).find(id => {
+    const node = graph.nodes[id];
+    return node.basement === basement && !node.spur && (node.kind === 'corridor' || node.kind === 'branch');
+  }) ?? null;
 }
 
 /** Structural errors in a built graph (empty array when it is sound). */

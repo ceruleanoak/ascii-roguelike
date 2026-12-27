@@ -734,6 +734,11 @@ export class DungeonFloorGenerator {
     }
     // Where rocks hide things, the ones that move are marked (GLOSSARY Drag Marks).
     if (getDungeonRecipe(ctx.zone)?.hidingPlace === 'pushRock') placeDragMarks(floor);
+    if (nodeId === this.game.dungeonSystem.interiorState.attuned?.nodeId) {
+      this.game.attunedSystem.placePedestal(floor, this._reachableCells(
+        this._withSolidObjects(floor.collisionMap, floor.backgroundObjects),
+        floor.gridRows, floor.gridCols, STAIRS_UP_ROW, STAIRS_COL));
+    }
     // basement: the B-N number carved in the floor's north wall (GLOSSARY Basement).
     return Object.assign(floor, { kind: node.kind, nodeId, basement: node.basement ?? null });
   }

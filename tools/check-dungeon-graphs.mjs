@@ -12,7 +12,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildDungeonGraph, validateGraph, validateRecipe } from '../src/systems/dungeonGraphBuilder.js';
+import { attunedNode, buildDungeonGraph, validateGraph, validateRecipe } from '../src/systems/dungeonGraphBuilder.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const recipeDir = join(root, 'src/data/dungeon/recipes');
@@ -56,6 +56,9 @@ for (const file of readdirSync(recipeDir).filter(f => f.endsWith('.json')).sort(
   for (let seed = 1; seed <= COUNT; seed++) {
     const graph = buildDungeonGraph(recipe, seededRng(seed));
     const errors = validateGraph(graph);
+    if (recipe.attunedPedestal && !attunedNode(graph, recipe.attunedPedestal.basement)) {
+      errors.push(`no corridor or Branch on Basement ${recipe.attunedPedestal.basement} for the Attuned's pedestal`);
+    }
     layers[layerName(graph)] = (layers[layerName(graph)] ?? 0) + 1;
     if (errors.length) {
       bad++;

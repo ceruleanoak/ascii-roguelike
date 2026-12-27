@@ -116,6 +116,10 @@ Checked in the code 2026-12-26.
 - **Built 2026-12-26: the guaranteed Hammer Trial** (`guaranteedTrial` in Red's Dungeon Recipe). Red's
   puzzle room is the Hammer Trial while no living hero holds an Onyx or Cinder Hammer. A hammer lost with
   a dead hero is offered again. The Torch Trial is never Red's.
+- **Built 2026-12-26: the Attuned's pedestal.** The harp `⍦` waits near the middle of Basement 3 (the
+  corridor or the Branch, never a side floor) and joins whoever comes within two cells. It floats at the
+  shoulder from floor to floor and takes no slot. Leaving the Dungeon gets "Too bright!" and puts it back
+  on the pedestal; so do death and REST. Not built: its attack, and opening the way to the Pyramid.
 - **Basement 3 always exists in Red** (4,000 rolled layouts): the Branch about half the time, a corridor
   otherwise. In a triangle layout the Skull Key can skip it, so the harp's door has to be what stops
   the player.

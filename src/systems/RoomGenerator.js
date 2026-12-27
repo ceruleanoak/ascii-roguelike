@@ -3440,6 +3440,7 @@ export class RoomGenerator {
         keySkullNode: null,     // node whose floor holds the Skull Key's bone pile
         keyUsed: false,         // Skull Key spent on its door
         templatesUsed: new Set(), // floor layouts already used in this Dungeon (no repeats)
+        attuned: null,          // { nodeId, joined }: the harp's pedestal floor, and whether it is with the player (AttunedSystem)
       },
     };
 

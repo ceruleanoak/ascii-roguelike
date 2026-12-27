@@ -108,6 +108,7 @@ export class InteriorManager {
     // takes its loot, traps and enemies back first, so the floor is intact
     // when the Dungeon is entered again.
     if (g.dungeonSystem?.ownsFloor(g.activeFloor)) g.dungeonSystem.stashActiveFloor();
+    g.attunedSystem?.returnToPedestal();
     g.activeFloor = null;
     g.mazeInterior = null;
     g.dungeonCurrentFloor = null;

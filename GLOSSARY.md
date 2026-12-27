@@ -1899,6 +1899,17 @@ identity, not standard programming terms.
 - **Not:** the Shopkeeper (fixed necklace wares that never sell out, paid partly in gems); not a
   Gravejumper, which is the enemy that shares the `J` glyph.
 
+### The Attuned
+- **Definition:** The harp (`⍦`) of Red's Dungeon. It waits on a pedestal on Basement 3, joins the
+  player who comes near (it can't be refused), and floats at their shoulder from floor to floor. It
+  can't leave the Dungeon: climbing out gets "Too bright!", and it is found on its pedestal again. By
+  design it is a false companion, the twin of the Chained and the true boss; that part isn't built.
+- **In code:** `AttunedSystem` (`src/systems/AttunedSystem.js`), drawn by `drawAttuned`
+  (`src/rendering/effects/AttunedDraw.js`). `interiorState.attuned` holds its floor and whether it has
+  joined; `attunedPedestal.basement` in the Dungeon Recipe chooses the Basement. Design:
+  `claudedocs/dungeon-boss-red.md`.
+- **Not:** an item (it is never in a slot or the inventory); a companion in `CompanionSystem`.
+
 ### Smith
 - **Definition:** The NPC (`S`) who works the Forge Room in Red's Dungeon. For an Onyx Hammer and one
   gem of any kind they forge the Cinder Hammer, which comes from nowhere else. They take the

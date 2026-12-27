@@ -17,6 +17,8 @@
 //                 forgeRoom: [host kinds] } — which floor kind each side
 //                 room hangs off, rolled per visit. forgeRoom is optional
 //                 (Red only): the Smith's floor, always behind an open door
+//   attunedPedestal  { basement } — optional (Red only): the Basement whose
+//                 corridor or Branch holds the Attuned's pedestal
 //   diagonals     { chance, reveals } — the per-visit chance of one Hidden
 //                 Descent, and the Reveals that may open it
 //   keyGate       { pushChance } — the per-visit chance of a gate rock
