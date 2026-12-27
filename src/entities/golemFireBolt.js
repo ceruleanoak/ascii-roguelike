@@ -1,6 +1,7 @@
 import { GRID } from '../game/GameConfig.js';
 import { enemyDistance, enemyVisualAnchor } from '../systems/enemyHitTest.js';
 import { applyOnHitStatusEffect } from '../systems/ExtraOnHitEffects.js';
+import { isCompanionTarget } from '../systems/companionTargets.js';
 
 /**
  * Fire Bolt — the Fire Elemental golem's ranged attack (GOLEM_TYPES.fire.ranged).
@@ -75,7 +76,7 @@ function hitsWall(collisionMap, bolt) {
 // Same hostile filter as GolemCompanion._findNearestEnemy.
 function firstEnemyTouched(enemies, bolt) {
   for (const e of enemies || []) {
-    if (!e || e.tamed || e.hp <= 0 || e.isDying) continue;
+    if (!isCompanionTarget(e) || e.hp <= 0 || e.isDying) continue;
     if ((e.plane ?? 0) !== bolt.plane) continue;
     if (enemyDistance(e, bolt.x, bolt.y) <= HIT_RADIUS) return e;
   }

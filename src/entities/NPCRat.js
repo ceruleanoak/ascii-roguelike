@@ -2,6 +2,7 @@ import { GRID } from '../game/GameConfig.js';
 import { steerToward } from '../systems/npcSteering.js';
 import { enemyDistance, enemyNearestPoint } from '../systems/enemyHitTest.js';
 import { objectOnPlane } from '../systems/PlaneSystem.js';
+import { isCompanionTarget } from '../systems/companionTargets.js';
 
 /**
  * NPCRat — bread-tamed companion. Separate class from Enemy so it carries no
@@ -328,7 +329,7 @@ export class NPCRat {
     let bestDistSq = AGGRO_RANGE * AGGRO_RANGE;
     for (const e of enemies) {
       if (!e || e === this) continue;
-      if (e.tamed) continue;
+      if (!isCompanionTarget(e)) continue;
       if (e.hp <= 0 || e.isDying) continue;
       if ((e.plane ?? 0) !== this.plane) continue;
       const c = this._centre();

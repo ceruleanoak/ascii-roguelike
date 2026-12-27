@@ -5,6 +5,7 @@ import { inSamePlane, tagInteriorPlane } from './PlaneSystem.js';
 import { MAX_PIPS, hasStatusImmunity } from './StatusEffects.js';
 import { enemyDistance, enemyVisualAnchor } from './enemyHitTest.js';
 import { countsAsBoss } from '../entities/bossTest.js';
+import { isCompanionTarget } from './companionTargets.js';
 
 /** The Hex Witch enemy whose curse the Witch companion casts, aimed at enemies instead. */
 const HEX_WITCH = ENEMIES['H'];
@@ -146,7 +147,7 @@ export class HexSystem {
     let nearest = null;
     let nearestDist = range;
     for (const enemy of game._activeEnemies() ?? []) {
-      if (enemy.isDying || enemy.hp <= 0 || !accepts(enemy)) continue;
+      if (!isCompanionTarget(enemy) || enemy.isDying || enemy.hp <= 0 || !accepts(enemy)) continue;
       if (commanded.includes(enemy) || enemy.isCharmed?.()) continue;
       if (!inSamePlane(enemy, caster)) continue;
       const dist = enemyDistance(enemy, caster.position.x, caster.position.y);

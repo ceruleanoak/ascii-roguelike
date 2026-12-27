@@ -6,6 +6,7 @@ import { CampNPC, CAMP_NPC_STATE } from '../entities/CampNPC.js';
 import { Item } from '../entities/Item.js';
 import { isInteriorActive, activeInteriorFloor } from './PlaneSystem.js';
 import { inBumpFlight } from '../entities/enemyMechanics/BumpMechanic.js';
+import { isCompanionTarget } from './companionTargets.js';
 
 /**
  * CampNPCSystem
@@ -224,7 +225,7 @@ export class CampNPCSystem {
     let target = null;
     let targetDist = Infinity;
     for (const e of enemies) {
-      if (!e || e.hp <= 0) continue;
+      if (!isCompanionTarget(e) || e.hp <= 0) continue;
       if ((e.plane ?? 0) !== npc.plane) continue;
       const ex = e.position.x - npc.position.x;
       const ey = e.position.y - npc.position.y;
