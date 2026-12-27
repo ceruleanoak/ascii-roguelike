@@ -859,6 +859,9 @@ export class CombatSystem {
               continue;
             }
 
+            // A hammer breaking a chained creature's chain at its post.
+            if (this.game.chainedPairSystem.onPostHit(attack, obj)) continue;
+
             // A whip latching onto a Tree or Stump; the Cinder Hammer felling a
             // tree or bush to dust (WeaponEffectsSystem.onObjectHit).
             if (this.game.weaponEffectsSystem?.onObjectHit(attack, obj)) continue;

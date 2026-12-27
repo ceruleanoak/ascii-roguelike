@@ -427,6 +427,7 @@ export class DungeonSystem {
     // The commanded warband comes down too (bug #479).
     game.commandSystem.snapIntoFloor(floor);
     game.attunedSystem.onFloorActivated(floor);
+    game.chainedPairSystem.onFloorActivated(floor);
 
     // Vault arrival gilds the pets that survived the descent — the dungeon
     // boss layer's Game Changer (claudedocs/dungeon-boss-green.md). The
@@ -733,6 +734,7 @@ export class DungeonSystem {
       game.dungeonGhostSystem.update(floor, dt);
       game.dungeonGhostSystem.tickSap(game.player, dt);
       game.attunedSystem.update(dt);
+      game.chainedPairSystem.update(dt);
 
       // Clamp player within dungeon interior bounds.
       // High-velocity knockback can cause checkAxisCollision to overshoot the

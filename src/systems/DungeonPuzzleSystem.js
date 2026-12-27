@@ -573,6 +573,7 @@ export class DungeonPuzzleSystem {
     if (!slot?.requiredChar || slot.revealed) return;
     slot.revealed = true;
     slot.obj.char = slot.requiredChar;
+    slot.obj.animationChar = slot.requiredChar; // what actually renders
     this.game.renderer.backgroundDirty = true;
   }
 

@@ -4,6 +4,7 @@ import FOOTPRINT_CONTRACT from '../data/dungeon/footprintContract.json';
 import { floorAnchorCells } from '../data/dungeon/footprints.js';
 import { advancePhrase, canPlayTo, playPhrase } from './attunedMusic.js';
 import { enemyDistance } from './enemyHitTest.js';
+import { isCompanionTarget } from './companionTargets.js';
 
 const C = GRID.CELL_SIZE;
 
@@ -218,9 +219,15 @@ export class AttunedSystem {
     this.phraseRest = FIRST_PHRASE_REST;
   }
 
-  /** Living hostile enemies on this floor. */
+  /**
+   * Living hostile enemies on this floor: whatever a companion may fight
+   * (companionTargets.js), and the raging chained creature while it is
+   * chained, the tell of Red's Pyramid (ChainedPairSystem).
+   */
   _enemies() {
-    return this.game._activeEnemies().filter(e => e.hp > 0 && !e.isDying && !e.tamed && !e.commanded);
+    const pair = this.game.chainedPairSystem;
+    return this.game._activeEnemies().filter(e => e.hp > 0 && !e.isDying && !e.commanded
+      && (isCompanionTarget(e) || pair.isHarpAudience(e)));
   }
 
   /** The ones it plays to. A hidden enemy isn't given away. */

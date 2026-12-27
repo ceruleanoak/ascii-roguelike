@@ -1702,6 +1702,7 @@ export class AudioSystem {
     // Shop. Purchase-confirm reuses 'coin_plink'.
     this.loadSFX('shop_error', `${base}assets/audio/sfx-shop-error.wav`);         // barter toggle rejected (can't afford/don't own)
     this.loadSFX('attuned_phrase', null);     // the Attuned plays a phrase to an enemy (AttunedSystem)
+    this.loadSFX('chain_break', null);        // a hammer breaks a chained creature's chain (ChainedPairSystem)
     this.loadSFX('chi_buzz', null);           // proximity buzz — hidden χ in the X room
     // The player: hurt, and a harmful status landing (PlayerSoundSystem).
     this.loadSFX('player_hurt', [`${base}assets/audio/sfx-player-hurt-1.wav`, `${base}assets/audio/sfx-player-hurt-2.wav`]);

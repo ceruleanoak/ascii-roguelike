@@ -1046,6 +1046,11 @@ export class DungeonFloorGenerator {
       };
     }
 
+    // A Slot behind the chained creatures has their posts on either side of
+    // it (ChainedPairSystem); the creatures arrive with the player.
+    const chainedKey = slotDefs.find(def => pyramidSlots[def.key].quest === 'chainedPair')?.key;
+    const chainedPair = chainedKey ? this.game.chainedPairSystem.placePosts(backgroundObjects, chainedKey) : null;
+
     // The Engraved Stone, beside the way in. SPACE reads it in a DialogueBox
     // (DungeonPuzzleSystem.handleSpacePress); `engravedStone` is its speaker.
     const stoneObj = this._makeSlotCell(STAIRS_COL - 3, STAIRS_UP_ROW - 1, ENGRAVED_STONE.char, ENGRAVED_STONE.color);
@@ -1067,6 +1072,7 @@ export class DungeonFloorGenerator {
       ascendTo: this._ascendToFor(ctx),
       descents, // the offering unlocks the descent into the Vault
       pyramidSlots,
+      chainedPair,
       engravedStone,
       // The zone's antithesis word, written on the floor in the cipher once
       // every Slot is named (DungeonPuzzleSystem._checkPyramidComplete);
