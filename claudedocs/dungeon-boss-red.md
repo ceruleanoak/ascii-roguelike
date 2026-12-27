@@ -176,7 +176,15 @@ written yet. *Proposed* items need the user's yes; **Open** items need the user'
    Dying only opens the way up until slice 4. *Proposed, not ratified:* with no harp along (a DUNGEON
    WARP straight to the Vault) it swings at the player.
 3. **The chains.** Only the Cinder Hammer `⫪` breaks a chain, struck where it meets the wall. Any
-   other weapon glances off with `!`. Each broken chain lets one arm hang still.
+   other weapon glances off with `!`. Each broken chain lets one arm hang still. **Built
+   2026-12-27:** each chain is driven into a staple `O`, a fixture in the side wall a row above the
+   face's middle, which the player walks up to and strikes. The Cinder Hammer carries
+   `breaksChains`. A staple is within the near arm's swing, so going to it is a risk. Chains are drawn
+   link by link after the Goo Dragon's necks (user, 2026-12-27): a fixed count of links that stretch,
+   a sway pinned at both ends, a tremble when pulled taut, and broken stubs hanging from the staple
+   and the cuff. A projectile stops at a staple without the `!`, like hitting a wall. Breaking both
+   chains leaves both arms hanging still and the fight going on; what follows is slice 4. Leaving the
+   Vault and coming back finds it chained anew.
 4. **The endings.** Killed (by the harp, the player or both): the harp leaves the player, and the
    Vault holds nothing. Every chain broken: the Chained sinks and waits, the Attuned turns its music
    on the player, and after the player has survived it the Chained rises and destroys the Attuned,

@@ -1920,12 +1920,15 @@ identity, not standard programming terms.
   the same, and a swing hurts a player standing in its way. Its eyes watch the harp. The harp's
   music and the player's hits both hurt it; it has one phase. Its chains keep the Vault's top rows,
   by the way in, out of reach. The player's companions leave it alone. It looks like the boss; the
-  Attuned is the true one. Built so far: bound, swinging and dying, which opens the way up. Breaking
-  the chains and both endings aren't built (`claudedocs/dungeon-boss-red.md`).
+  Attuned is the true one. Each chain is driven into a staple in the wall, and only the Cinder Hammer
+  breaks one, struck at its staple; any other weapon glances off with `!`. A broken chain's arm hangs
+  still. Built so far: bound, swinging, its chains, and dying, which opens the way up. Both endings
+  aren't built (`claudedocs/dungeon-boss-red.md`).
 - **In code:** `TheChained` (`src/entities/TheChained.js`), its encounter `TheChainedSystem`
   (held by `DungeonBossSystem` as `theChained`), drawn by `TheChainedRenderer`; look in
   `RED_CHAINED_SPEC` (`src/data/dungeonBosses/red.js`). `companionsLeaveAlone` keeps companions
-  off it (`isCompanionTarget`). Run flag `game.chainedDefeatedThisRun` (Reset Registry, `run` scope).
+  off it (`isCompanionTarget`). The staples are `TheChainedSystem.staples` (wall fixtures, struck
+  through `onStapleHit`); the Cinder Hammer's `breaksChains` flag is what breaks a chain. Run flag `game.chainedDefeatedThisRun` (Reset Registry, `run` scope).
   Gate: `tools/check-dungeon-bosses.mjs`.
 - **Not:** the Hoardmaw (Green's); the two chained creatures of the set-aside Pyramid side quest
   (branch `red-chained-pair-quest`).

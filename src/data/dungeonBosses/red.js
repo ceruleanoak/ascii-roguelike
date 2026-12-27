@@ -31,6 +31,13 @@ export const RED_CHAINED_SPEC = {
   // Each fist, around its middle: a massive two-row block.
   fist: ['nMn', '(#)'],
 
+  // The chains, link by link: a round link, then one seen edge-on, which
+  // takes the glyph of the way the chain runs there. The staple each is
+  // driven into is a fixture in the wall (TheChainedSystem).
+  chainLink: 'o',
+  chainEdge: { flat: '-', steep: '|', down: '\\', up: '/' },
+  staple: 'O',
+
   colors: {
     face:  '#c25a3c',
     teeth: '#e8dcc0',

@@ -21,6 +21,8 @@ export const FACE_ROWS = 5;
 const SHOULDER = { x: 5, y: -1 };
 // Where a fist hangs when it isn't swinging, from its shoulder.
 const FIST_REST = { x: 1.5, y: 2.5 };
+// Where it hangs once its chain is broken: straight down, still.
+const FIST_LIMP = { x: 0.6, y: 3.4 };
 // How far a fist can get from its shoulder.
 export const ARM_REACH = 6.5;
 // How far a fist can get from the staple its chain is driven into: just far
@@ -133,7 +135,8 @@ export class TheChained extends Enemy {
       side,
       staple: side < 0 ? staples.left : staples.right,
       fist: null,                 // world px, set below
-      state: 'rest',              // rest | windup | sweep | recover
+      state: 'rest',              // rest | windup | sweep | recover | limp
+      broken: false,              // its chain is broken: it hangs still
       t: 0,                       // seconds into the state
       from: null, to: null, bow: null, // the current move's path
       landed: false,              // this sweep already hurt the player
@@ -169,19 +172,42 @@ export class TheChained extends Enemy {
     return { x: s.x + arm.side * FIST_REST.x * C, y: s.y + FIST_REST.y * C };
   }
 
+  limpFist(arm) {
+    const s = this.shoulder(arm);
+    const C = GRID.CELL_SIZE;
+    return { x: s.x + arm.side * FIST_LIMP.x * C, y: s.y + FIST_LIMP.y * C };
+  }
+
+  /**
+   * The Cinder Hammer broke this arm's chain at its staple: the arm drops and
+   * hangs still from now on, mid-swing or not. What breaking both chains
+   * leads to is slice 4 (claudedocs/dungeon-boss-red.md).
+   */
+  breakChain(arm) {
+    if (arm.broken) return;
+    arm.broken = true;
+    this._move(arm, 'limp', this.limpFist(arm));
+  }
+
+  /** True once every chain is broken. */
+  unchained() {
+    return this.arms.every(arm => arm.broken);
+  }
+
   /** Where a fist can actually get: within its arm's reach and its chain's. */
   reachable(arm, p) {
     const C = GRID.CELL_SIZE;
     let q = p;
     for (let i = 0; i < 3; i++) {
       q = withinOf(q, this.shoulder(arm), ARM_REACH * C);
-      q = withinOf(q, arm.staple, CHAIN_LENGTH * C);
+      if (!arm.broken) q = withinOf(q, arm.staple, CHAIN_LENGTH * C);
     }
     return q;
   }
 
   /** True while the chain runs straight from staple to wrist. */
   chainTaut(arm) {
+    if (arm.broken) return false;
     const d = Math.hypot(arm.fist.x - arm.staple.x, arm.fist.y - arm.staple.y);
     return d >= CHAIN_LENGTH * GRID.CELL_SIZE * 0.97;
   }
@@ -275,7 +301,7 @@ export class TheChained extends Enemy {
       // The arm nearer the quarry swings, unless it is still busy; then the
       // other one does. Wild, but never with both at once.
       const near = this.arms.slice().sort((a, b) => this._toQuarry(a) - this._toQuarry(b));
-      const arm = near.find(a => a.state === 'rest');
+      const arm = near.find(a => a.state === 'rest' && !a.broken);
       if (arm) {
         this._move(arm, 'windup', this._windupPoint(arm));
         this.swingTimer = SWING_INTERVAL;
@@ -302,6 +328,11 @@ export class TheChained extends Enemy {
           if (arm.t >= SWEEP_TIME) this._move(arm, 'recover', this.restFist(arm));
           break;
         }
+        case 'limp':
+          // Dropping, then hanging still under the shoulder as the body steps.
+          arm.to = this.limpFist(arm);
+          arm.fist = lerp(arm.from, arm.to, easeInOut(Math.min(1, arm.t / RECOVER_TIME)));
+          break;
         case 'recover':
           arm.to = this.restFist(arm);
           arm.fist = lerp(arm.from, arm.to, easeInOut(Math.min(1, arm.t / RECOVER_TIME)));

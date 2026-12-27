@@ -1582,6 +1582,9 @@ export const ITEMS = {
     onHit: 'burn',
     lightsFireplaces: true,
     fellsToDust: 'ᐧ',
+    // The one weapon that breaks the Chained's chains, struck at the staple in
+    // the wall (TheChainedSystem.onStapleHit; dungeon-boss-red.md).
+    breaksChains: true,
     // Only the Smith makes it (SmithSystem): never a tier-up, a transmuted drop
     // or a stand-in for a Disabled Weapon.
     forgedOnly: true,

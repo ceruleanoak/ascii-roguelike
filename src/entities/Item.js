@@ -914,6 +914,8 @@ export class Item {
       if (this.data.rootDuration) props.rootDuration = this.data.rootDuration;
       // WeaponEffectsSystem.onObjectHit flag (Cinder Hammer)
       if (this.data.fellsToDust) props.fellsToDust = this.data.fellsToDust;
+      // TheChainedSystem.onStapleHit flag (Cinder Hammer)
+      if (this.data.breaksChains) props.breaksChains = true;
       // A data-set lungeSpeed carries the wielder along the swing's facing
       // (Pearl Dagger, onto its keen-aimed target). CombatSystem applies any
       // attack.lunge to the owner; the hammer ring builds its own, so it's

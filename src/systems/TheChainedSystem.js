@@ -1,6 +1,8 @@
 import { GRID } from '../game/GameConfig.js';
 import { TheChained, FIST_HIT_RADIUS, SWING_DAMAGE } from '../entities/TheChained.js';
+import { RED_CHAINED_SPEC } from '../data/dungeonBosses/red.js';
 import { createDebris } from '../entities/Debris.js';
+import { BackgroundObject } from '../entities/BackgroundObject.js';
 
 const C = GRID.CELL_SIZE;
 
@@ -16,6 +18,13 @@ const STAPLE_ROW = 12;
 const SWING_KNOCKBACK = 300;
 const DEBRIS_COLOR = '#7a3a2a';
 
+// The staple each chain is driven into: a fixture in the wall, struck like
+// any object. Its glyph and color are RED_CHAINED_SPEC's.
+const STAPLE_CHAR = RED_CHAINED_SPEC.staple;
+const STAPLE_COLOR = RED_CHAINED_SPEC.colors.staple;
+const GLANCE_COLOR = '#aaaaaa';
+const LINK_DEBRIS = 5;
+
 /**
  * TheChainedSystem: Red's Vault encounter (claudedocs/dungeon-boss-red.md).
  * DungeonBossSystem holds it and hands it the Vaults whose Dungeon Recipe
@@ -26,15 +35,18 @@ const DEBRIS_COLOR = '#7a3a2a';
  * hit it like any enemy; this system only reads what it raised that tick and
  * resolves it against the world. It never calls chained.update() (#216).
  *
- * Built so far (slice 2): bound, swinging at the harp, hurt by the harp and
- * the player, and dying. The chains (slice 3) and both endings (slice 4) are
- * still to come: dying today only opens the way up.
+ * Built so far: bound, swinging at the harp, hurt by the harp and the
+ * player, and dying (slice 2); its chains, which only the Cinder Hammer
+ * breaks, struck at the staple in the wall (slice 3). Both endings (slice 4)
+ * are still to come: dying today only opens the way up, and breaking both
+ * chains leaves it with both arms hanging still.
  */
 export class TheChainedSystem {
   constructor(game) {
     this.game = game;
     this.chained = null;    // the live encounter entity, or null
     this.vaultFloor = null; // the floor whose roster holds it
+    this.staples = [];      // { obj, arm }: the wall fixtures its chains are driven into
   }
 
   /** True while the Chained is bound and alive. */
@@ -47,11 +59,11 @@ export class TheChainedSystem {
     if (this.game.chainedDefeatedThisRun) return false;
     if (this.chained && !this.chained.defeated) return true; // already live (cached floor)
 
-    const staples = {
-      left:  { x: 1 * C + C / 2, y: STAPLE_ROW * C + C / 2 },
-      right: { x: (floor.gridCols - 2) * C + C / 2, y: STAPLE_ROW * C + C / 2 },
-    };
-    const chained = new TheChained(BOUND_COL * C + C / 2, BOUND_ROW * C + C / 2, staples);
+    const stapleObjs = [1, floor.gridCols - 2].map(col => this._placeStaple(floor, col));
+    const middle = obj => ({ x: obj.position.x + C / 2, y: obj.position.y + C / 2 });
+    const chained = new TheChained(BOUND_COL * C + C / 2, BOUND_ROW * C + C / 2,
+      { left: middle(stapleObjs[0]), right: middle(stapleObjs[1]) });
+    this.staples = chained.arms.map((arm, i) => ({ obj: stapleObjs[i], arm }));
     chained.setCollisionMap(floor.collisionMap);
     chained.setBackgroundObjects(floor.backgroundObjects);
     chained.target = this.game.player;
@@ -91,6 +103,46 @@ export class TheChainedSystem {
     }
     const p = game.player;
     return { x: p.position.x + p.width / 2, y: p.position.y + p.height / 2 };
+  }
+
+  /** A staple in the wall, beside the wall itself, on the staple row. */
+  _placeStaple(floor, col) {
+    const obj = new BackgroundObject(STAPLE_CHAR, col * C, STAPLE_ROW * C, {
+      typeId: 'yard_prop',
+      variantOverrides: { name: 'Staple', color: STAPLE_COLOR, solid: true, bulletInteraction: 'block' },
+    });
+    obj.color = STAPLE_COLOR;
+    obj.animationColor = STAPLE_COLOR; // what actually renders (getRenderPosition)
+    obj.indestructible = true;
+    floor.backgroundObjects.push(obj);
+    return obj;
+  }
+
+  /**
+   * A melee blow landed on `obj`. On one of the Chained's staples, the Cinder
+   * Hammer in the player's hands breaks that chain (`breaksChains`); anything
+   * else glances off with `!`, as a hammer too weak for a glittering rock
+   * does. Returns true when `obj` was a staple, so nothing else answers it.
+   */
+  onStapleHit(attack, obj) {
+    const staple = this.staples.find(s => s.obj === obj);
+    if (!staple || !this.isLive()) return false;
+    attack.hasHitObject = true;
+    const game = this.game;
+    if (attack.owner !== game.player || !attack.breaksChains || staple.arm.broken) {
+      game.combatSystem.createDamageNumber('!', obj.position.x, obj.position.y, GLANCE_COLOR);
+      return true;
+    }
+    this.chained.breakChain(staple.arm);
+    game.audioSystem?.playSFX?.('chain_break');
+    const at = { x: obj.position.x + C / 2, y: obj.position.y + C / 2 };
+    for (const piece of createDebris(at.x, at.y, LINK_DEBRIS, RED_CHAINED_SPEC.colors.chain)) {
+      piece.hutPlane = true;
+      piece.setCollisionMap(this.chained.collisionMap);
+      game.debris.push(piece);
+      game.physicsSystem.addEntity(piece);
+    }
+    return true;
   }
 
   /** A sweep aimed at the harp hurts a player standing in its way (ratified). */
@@ -144,12 +196,27 @@ export class TheChainedSystem {
 
   /** Remove the live Chained from everything that drives it, without an ending. */
   teardown() {
+    this._pullStaples();
     const chained = this.chained;
     if (!chained) { this.vaultFloor = null; return; }
     this.game.physicsSystem?.removeEntity?.(chained);
     this._leaveFloorRoster(chained);
     this.chained = null;
     this.game.dungeonSystem?.syncDungeonMusic?.();
+  }
+
+  /**
+   * Take the staples out of the Vault's floor. Floors persist across leaving
+   * and coming back within one D-room visit, and a Chained met again is put
+   * up fresh, staples and all; without this each meeting would add two more.
+   */
+  _pullStaples() {
+    const objects = this.vaultFloor?.backgroundObjects;
+    for (const { obj } of this.staples) {
+      const i = objects ? objects.indexOf(obj) : -1;
+      if (i !== -1) objects.splice(i, 1);
+    }
+    this.staples = [];
   }
 
   _leaveFloorRoster(chained) {

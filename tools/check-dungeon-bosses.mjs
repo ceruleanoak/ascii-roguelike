@@ -19,6 +19,11 @@
 //   the player's hits hurt it;
 //   dead, it stays dead         the way up opens, the roster empties, and the
 //                               Vault entered again holds nothing.
+//   only the Cinder Hammer      breaks a chain, swung through the real attack
+//   breaks a chain              pipeline at its staple; the Onyx Hammer
+//                               glances off with `!`; a broken chain's arm
+//                               hangs still and never swings again, the other
+//                               keeps swinging; met again, it is chained anew.
 //
 // Each seed rolls its own Dungeon, with the RNG seeded for the whole run, so
 // a failure replays with --seed N.
@@ -43,7 +48,8 @@ const STAND_BACK = { x: 12 * C, y: 5.6 * C };  // by the way in, the harp in ran
 const BESIDE_IT  = { x: 6.9 * C, y: 12.5 * C }; // just off the face's left edge
 const HARP_KILL_SECONDS = [45, 75];             // about a minute (proposed value)
 
-const { Game } = await loadGame();
+const { Game, modules } = await loadGame(['/src/entities/Item.js']);
+const { Item } = modules['/src/entities/Item.js'];
 
 /** Fresh Game, its RNG seeded until unseed(), standing in `zone`'s Vault with two crows along. */
 function inVault(zone, seed, { mawDiedThisRun = false } = {}) {
@@ -180,6 +186,71 @@ for (const seed of SEEDS) {
     r.chained.invulnerabilityTimer = 0;
     r.chained.takeDamage(3, 'check', { kind: 'melee' });
     expect(r.chained.hp === hp - 3, `${at}: the player's hit hurt it (${hp} → ${r.chained.hp})`);
+  } finally { unseed(); }
+}
+
+/**
+ * The player, holding `weaponChar`, swings once at `staple` from the cell
+ * beside it, through the real attack pipeline (Item.createMeleeAttack →
+ * CombatSystem), and the world plays on for `seconds`. Returns which arms
+ * swung meanwhile and whether a `!` glance came up.
+ */
+function swingAtStaple(g, staple, weaponChar, seconds = 1.5) {
+  const side = staple.obj.position.x < C * 12 ? 1 : -1; // stand on the room's side of it
+  const at = { x: staple.obj.position.x + side * C, y: staple.obj.position.y };
+  standAt(g, at);
+  g.player.facing = { x: -side, y: 0 };
+  const numbersBefore = g.combatSystem.damageNumbers.length;
+  g.combatSystem.createAttack(new Item(weaponChar, 0, 0).createMeleeAttack(g.player), g.activeFloor.enemies);
+  let glanced = false;
+  const swung = new Set();
+  for (let t = 0; t < seconds; t += DT) {
+    standAt(g, at);
+    g.update(DT);
+    glanced ||= g.combatSystem.damageNumbers.slice(numbersBefore).some(n => n.value === '!');
+    for (const arm of g.dungeonBossSystem.theChained.chained?.arms ?? []) {
+      if (arm.state === 'sweep') swung.add(arm.side);
+    }
+  }
+  return { glanced, swung };
+}
+
+for (const seed of SEEDS) {
+  const at = `seed ${seed} red chains`;
+  const g = inVault('red', seed);
+  try {
+    g.player.maxHp = 1e6;
+    g.player.hp = 1e6;
+    const sys = g.dungeonBossSystem.theChained;
+    const chained = sys.chained;
+    const [left, right] = sys.staples;
+    expect(sys.staples.length === 2 && sys.staples.every(s => g.activeFloor.backgroundObjects.includes(s.obj)),
+      `${at}: two staples stand in the wall`);
+
+    let r = swingAtStaple(g, left, '⬢');
+    expect(!left.arm.broken, `${at}: the Onyx Hammer broke a chain`);
+    expect(r.glanced, `${at}: the Onyx Hammer didn't glance off with '!'`);
+
+    swingAtStaple(g, left, '⫪');
+    expect(left.arm.broken && !right.arm.broken, `${at}: the Cinder Hammer broke the left chain, and only it`);
+    r = swingAtStaple(g, left, '⫪', 12);
+    expect(left.arm.state === 'limp' && !r.swung.has(left.arm.side),
+      `${at}: the left arm, its chain broken, swung again (state ${left.arm.state})`);
+    expect(r.swung.has(right.arm.side), `${at}: the right arm, still chained, stopped swinging`);
+
+    swingAtStaple(g, right, '⫪');
+    r = swingAtStaple(g, right, '⫪', 8);
+    expect(chained.unchained(), `${at}: both chains broken`);
+    expect(r.swung.size === 0, `${at}: both chains broken, an arm still swung`);
+
+    // Left and met again: chained anew, and still just two staples.
+    g.dungeonBossSystem.reset();
+    g.dungeonBossSystem.onFloorActivated(g.activeFloor);
+    const again = sys.chained;
+    expect(!!again && again !== chained && again.arms.every(a => !a.broken),
+      `${at}: met again, it is chained anew`);
+    const staples = g.activeFloor.backgroundObjects.filter(o => o.char === left.obj.char && o.data?.name === 'Staple');
+    expect(staples.length === 2, `${at}: met again, ${staples.length} staples in the wall (want 2)`);
   } finally { unseed(); }
 }
 
