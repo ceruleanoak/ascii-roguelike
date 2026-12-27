@@ -81,15 +81,43 @@ zone boss, so the user is disinclined to keep it.
 So a player who reaches the twins has already judged well. What still loses the fight is arriving
 without the Cinder Hammer, or being too slow with it.
 
-**The quests — Proposed.** Each is a small version of the choice, with the harp always on the wrong
+**The quests — Proposed** (the `⊥` quest is approved). Each is a small version of the choice, with the harp always on the wrong
 side.
 
 - **`⊥`** Two chained creatures, one raging and one calm. The raging one, freed, leaves in peace. The
-  calm one attacks.
+  calm one attacks. **Approved to build (user, 2026-12-26); not started.** See "Build plan" below.
 - **`❋`** Two ways on. The harp leads down the pleasant one, and the berry's light shows what it is
   leading you past.
 - **The armor** (placeholder `𐤉`) A creature that gives back exactly the harm done to it. The harp
   strikes it and it strikes back. Left alone, it lets you pass.
+
+## Build plan: the two chained creatures — Proposed
+
+The user approved the quest itself. The details here are Claude's plan, and no code is written yet.
+
+- **Placement:** the pair flanks the weapon Slot on row 8 (about columns 5 and 19), sides rolled each
+  visit. Both are the same creature with the same glyph, so only behavior tells them apart. Each is
+  chained to a post and can't stray more than about 2.5 cells from it.
+- **Raging:** attacks anyone in reach (its normal AI plus a leash). **Calm:** stands at its post and does
+  nothing (`pacifist`-style data on a clone; never change `ENEMIES`).
+- **Breaking a chain:** any hammer (`weaponSubtype: 'hammer'`) striking the post. Hitting the creature
+  only hurts it. The Cinder Hammer rule is for the boss's chains. Hook: beside
+  `weaponEffectsSystem.onObjectHit` in `CombatSystem`'s melee-against-objects path.
+- **Right choice:** the raging one turns harmless, walks to the up-stairs (`steerToward`) and is gone.
+  The weapon Slot, empty until then, shows `⊥` and can be named.
+- **Wrong choice:** the calm one is freed and attacks, or the raging one dies. The Slot stays empty.
+  Leaving the floor and coming back restores the pair.
+- **The harp** plays only to the raging one, never to the calm one. That is the tell, and it can kill the
+  raging one if the player is slow. Tune HP for it (8 HP is about 24 seconds). Its notes must not hit the
+  calm one or the freed one.
+- **Companions** leave both alone: one shared predicate, used by every companion target picker and the
+  harp.
+- Both are `uncounted`, give no loot (or a retry would farm it), and must not block the stairs for good.
+- **Red's Pyramid Slots:** `legendOfThree.js` gets Red's weapon only. The other two Slots must stay
+  *unfilled*, not count as filled, so the Vault stays shut until the other quests and the boss exist.
+- **Where it goes:** a new system for the pair and a small leash mechanic in `entities/enemyMechanics/`.
+- **To check:** both choices, the harp killing the raging one, retry on re-entry, the Vault still shut in
+  Red, Green's Pyramid unchanged, and a screenshot.
 
 ## The tell — Proposed
 
