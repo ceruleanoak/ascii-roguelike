@@ -5,7 +5,8 @@
 // no recipe of its own uses Green's.
 //
 // Recipe fields (all read by src/systems/dungeonGraphBuilder.js):
-//   boss          which dungeonBosses/<zone>.js spec guards the Vault
+//   boss          which Dungeon Boss guards the Vault: 'green' (the
+//                 Hoardmaw) or 'red' (the Chained, claudedocs/dungeon-boss-red.md)
 //   corridors     [min, max] corridors between the Entrance and the Branch
 //   shapes        { chain: weight } — how the corridor layer connects
 //   branchPuzzle  the Reveal on the Branch → Pyramid edge (the zone's
@@ -41,8 +42,8 @@
 //                 stillness | tomb (dungeonHidingPlaces.js)
 //
 // Yellow, Red, Cyan and Gray are drafts awaiting the user's revision
-// (claudedocs/dungeon-recipes.md). Their `boss` ('green') is a placeholder
-// until each zone's own boss is designed.
+// (claudedocs/dungeon-recipes.md). Yellow's, Cyan's and Gray's `boss` ('green')
+// is a placeholder until each zone's own boss is designed.
 
 import { validateRecipe } from '../systems/dungeonGraphBuilder.js';
 

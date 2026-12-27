@@ -81,10 +81,19 @@ export class DungeonBossSystem {
 
   // ── Lifecycle ──────────────────────────────────────────────────────────────
 
-  /** Called by DungeonSystem._activateFloor for every floor swap. */
+  /**
+   * Called by DungeonSystem._activateFloor for every floor swap. The Vault's
+   * Dungeon Recipe names its boss (`floor.boss`): Green's is the Hoardmaw;
+   * Red's, the Chained, isn't built yet (claudedocs/dungeon-boss-red.md).
+   * A Vault with no encounter to fight leaves its way up open, or nothing
+   * would ever unlock it (bug #628).
+   */
   onFloorActivated(floor) {
     if (!floor?.isVault) return;
-    if (this.game.hoardmawDefeatedThisRun) return; // once per run (ratified)
+    if (floor.boss !== 'green' || this.game.hoardmawDefeatedThisRun) { // once per run (ratified)
+      this._openVaultStairs(floor);
+      return;
+    }
     if (this.hoardmaw && !this.hoardmaw.defeated) return; // already live (cached floor)
 
     const cs = GRID.CELL_SIZE;
@@ -140,6 +149,13 @@ export class DungeonBossSystem {
     }
     createSparkBurst(game, game.particles, maw.mouthX(), maw.mouthY());
     game.audioSystem?.playSFX?.('boss_slam');
+  }
+
+  /** The Vault's way up, locked while an encounter is live (DungeonFloorGenerator._generateVault). */
+  _openVaultStairs(floor) {
+    if (!floor.stairsUpObj) return;
+    floor.stairsUpLocked = false;
+    paintStairsUpVisual(floor.stairsUpObj, false);
   }
 
   /**
@@ -630,10 +646,7 @@ export class DungeonBossSystem {
     // body lives, so they must stay locked for the whole encounter or a pull/
     // knockback can throw the player into an unintended floor transition.
     const floor = game.activeFloor;
-    if (floor?.stairsUpObj) {
-      floor.stairsUpLocked = false;
-      paintStairsUpVisual(floor.stairsUpObj, false);
-    }
+    if (floor) this._openVaultStairs(floor);
 
     // The body collapses into the payout — acquisition, properly earned.
     this._landCoinFlights();

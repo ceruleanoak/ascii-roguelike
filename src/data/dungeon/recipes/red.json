@@ -1,5 +1,5 @@
 {
-  "boss": "green",
+  "boss": "red",
   "corridors": [1, 2],
   "shapes": { "chain": 3, "triangle": 1 },
   "branchPuzzle": "attuned",

@@ -158,7 +158,9 @@ written yet. *Proposed* items need the user's yes; **Open** items need the user'
 1. **The Vault answers to its recipe.** `DungeonBossSystem` reads the Vault node's `boss`: `green` is
    today's Hoardmaw, untouched; `red` is the Chained. `red.json` says `"boss": "red"`. Red's Vault
    doesn't gild pets: the false companion is Red's Game Changer, and gilding is Green's. A new
-   headless check proves Green's Vault still gets the Hoardmaw and the gilding.
+   headless check proves Green's Vault still gets the Hoardmaw and the gilding. **Built 2026-12-27**
+   (branch `red-the-chained-plan`): until slice 2, Red's Vault is empty with its way up open. A Vault
+   with no encounter now always opens its way up, which also fixes #628.
 2. **The Chained, bound.** A composite body in the Hoardmaw's shape (`src/entities/TheChained.js`,
    spec in `src/data/dungeonBosses/red.js`, drawn through `BossRenderer`): the grotesque face, after
    `LakeBoss`, and two massive arms, each chained to the arena wall. It strains at the chains with
@@ -187,13 +189,13 @@ written yet. *Proposed* items need the user's yes; **Open** items need the user'
   No ingredient or item uses it; the Mourner, a gray enemy, does, as many ingredient letters share an
   enemy's. The user's answer to Open 3 was "Glyph is fine", read as Claude's pick being acceptable.
 
-**Open** — the user's to answer before the slice that needs it:
-1. *(slice 2)* What the Chained does to the player who stands between it and the harp: is a swing
-   aimed at the harp still dangerous to the player in its way?
-2. *(slice 4)* When the Chained dies, does the harp leave for the rest of the run, or wait on its
-   pedestal again as it does when the player climbs out?
-3. *(slice 4)* How the Chained destroys the Attuned.
-4. *(slice 5)* The Holy Hammer's glyph. It is crafted, so a Unicode symbol, never a letter.
+**Answered by the user, 2026-12-27:**
+1. A swing aimed at the harp **is** dangerous to a player standing in its way.
+2. When the Chained dies, **the Attuned disappears.**
+3. The Chained destroys the Attuned by **holding the harp overhead with both arms until it breaks
+   apart.**
+4. The Holy Hammer's glyph is Claude's pick: `⫧` (a hammer with a bar above it, like a halo). Its
+   width is still to be checked in game (set-dressing-rulebook.md G3).
 
 ## What has to change in the game
 

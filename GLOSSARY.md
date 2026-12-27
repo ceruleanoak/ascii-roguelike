@@ -4087,7 +4087,8 @@ identity, not standard programming terms.
   same Floor Kinds; the Recipe is what makes each zone's flow chart its own.
 - **In code:** one JSON file per zone in `src/data/dungeon/recipes/<zone>.json`, loaded and
   shape-checked by `src/data/dungeonRecipes.js` (`getDungeonRecipe(zone)`, falling back to
-  Green's). Fields: `boss`; `corridors: [min, max]` (1-3); `shapes` (weights for `chain` —
+  Green's). Fields: `boss` (`green`, the Hoardmaw, or `red`, the Chained; the Vault floor carries it
+  as `floor.boss`, and only a `green` Vault gilds arriving pets); `corridors: [min, max]` (1-3); `shapes` (weights for `chain` —
   corridors in a row, the last one's Branch door taking the Skull Key — and `triangle` — the
   last two corridors both lead into the Branch and to each other, the first one's Branch door
   keyed and the long way round open, so the loop is the key's bypass); `branchPuzzle` (`panels`,
