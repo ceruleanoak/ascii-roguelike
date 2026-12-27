@@ -19,7 +19,6 @@ const STUB_SWING_SPEED = 2.1;
 const ARM_GAP    = 0.5;  // cells between arm glyphs
 const ARM_SCALE  = 1.25; // arm glyphs drawn heavy
 const FIST_SCALE = 1.2;
-const EYE_LOOK   = 0.22; // cells an eye shifts toward what it watches
 const STRAIN_SHAKE = 0.08; // cells the face trembles at the end of its chains
 
 /**
@@ -28,8 +27,8 @@ const STRAIN_SHAKE = 0.08; // cells the face trembles at the end of its chains
  * Drawn through BossRenderer.renderBossComposite, in the interior pass.
  *
  * Back to front: the chains from each wall staple to its cuff, the arms, the
- * fists, the face. The eyes watch the quarry, the harp: a player who looks
- * sees who the Chained hates (the tell, claudedocs/dungeon-boss-red.md).
+ * fists, the face. The face has no eyes (the user, 2026-12-27); the swings
+ * following the harp are the tell (claudedocs/dungeon-boss-red.md).
  */
 export class TheChainedRenderer {
   constructor(renderer) {
@@ -164,14 +163,6 @@ export class TheChainedRenderer {
         this.renderer.drawEntity(x + shake, y, ch, tint(teeth ? COLORS.teeth : COLORS.face));
       });
     });
-    // The eyes look at the quarry.
-    for (const [r, c, ch] of RED_CHAINED_SPEC.eyes) {
-      const { x, y } = chained.glyphAt(r, c);
-      const dx = chained.quarry.x - x, dy = chained.quarry.y - y;
-      const d = Math.hypot(dx, dy) || 1;
-      this.renderer.drawEntity(x + shake + (dx / d) * EYE_LOOK * C, y + (dy / d) * EYE_LOOK * C,
-        ch, tint(COLORS.eyes));
-    }
   }
 
   /** Shown once it has been hurt. It only ever falls: one phase. */

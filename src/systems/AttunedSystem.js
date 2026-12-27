@@ -297,12 +297,16 @@ export class AttunedSystem {
     return this.game._activeEnemies().filter(e => e.hp > 0 && !e.isDying && !e.tamed && !e.commanded);
   }
 
-  /** The ones it plays to. A hidden enemy isn't given away. */
+  /**
+   * The ones it plays to. A hidden enemy isn't given away. Near is measured
+   * to the nearest edge of an enemy's body, so a big one (the Chained) is
+   * near when its edge is, not its middle.
+   */
   _enemiesNearPlayer() {
     const { game } = this;
     const { x, y } = game.player.position;
     return this._enemies().filter(e => (e.plane ?? 0) === (game.player.plane ?? 0)
-      && !game._isHiddenEnemy(e) && enemyDistance(e, x, y) <= GUARD_RANGE);
+      && !game._isHiddenEnemy(e) && enemyDistance(e, x, y, 'box') <= GUARD_RANGE);
   }
 
   /** The nearest enemy to the harp other than the one it just played to, or that one if it is alone. */

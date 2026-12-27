@@ -6,14 +6,15 @@ import { BackgroundObject } from '../entities/BackgroundObject.js';
 
 const C = GRID.CELL_SIZE;
 
-// Where it is bound in the Vault (24 × 24 cells): the face's middle, well
-// south of the way in, so the player arrives out of its reach and walks to
-// it. The sealed inner door is behind it, in the south wall.
+// Where it is bound in the Vault (24 × 24 cells): the face's middle, low in
+// the south half, so the player arrives with room to move out of its reach
+// (the user, 2026-12-27: more space) and walks to it. The sealed inner door
+// is behind it, in the south wall.
 const BOUND_COL = 12;
-const BOUND_ROW = 13;
+const BOUND_ROW = 17;
 // The staples its chains are driven into, one in each side wall, a row above
 // the face's middle (cells; the wall itself is column 0 and the last column).
-const STAPLE_ROW = 12;
+const STAPLE_ROW = 16;
 
 const SWING_KNOCKBACK = 300;
 const DEBRIS_COLOR = '#7a3a2a';

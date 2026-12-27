@@ -170,9 +170,12 @@ written yet. *Proposed* items need the user's yes; **Open** items need the user'
    HP bar falls steadily: one phase, no change of shape. **Built 2026-12-27** (branch
    `red-the-chained-plan`): `TheChained`, `TheChainedSystem`, `TheChainedRenderer`. 20 HP; the harp
    alone kills it in 62 seconds (the same on all 40 seeds checked). The chains reach across the face, so there is no safe
-   spot beside it, but the Vault's top five rows, by the way in, are out of every swing: a player who
-   stands back watches it die. A player beside it with the harp loses a few HP in 30 seconds. The
-   eyes watch the harp. The harp now circles a body bigger than a cell from outside its hitbox.
+   spot beside it, but the Vault's top nine rows, by the way in, are out of every swing: a player who
+   stands back watches it die. It is bound low in the south half, the face's middle on row 17 and the
+   staples on row 16, to give the player room (user, 2026-12-27). A player beside it with the harp
+   loses a few HP in 30 seconds. The face has no eyes: the user found that eyes under a dotted brow
+   read as a mop of hair (2026-12-27). The harp plays to an enemy whose body's nearest edge is within
+   8 cells of the player, so a big body counts as near by its edge. The harp now circles a body bigger than a cell from outside its hitbox.
    Dying only opens the way up until slice 4. *Proposed, not ratified:* with no harp along (a DUNGEON
    WARP straight to the Vault) it swings at the player.
 3. **The chains.** Only the Cinder Hammer `⫪` breaks a chain, struck where it meets the wall. Any

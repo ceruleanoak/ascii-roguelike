@@ -52,8 +52,8 @@ const HOARDMAW_ZONES = ['green', 'yellow', 'cyan', 'gray'];
 const DT = 1 / 60;
 const C = GRID.CELL_SIZE;
 // Where the player stands for each fight, in px (the Vault is 24 × 24 cells).
-const STAND_BACK = { x: 12 * C, y: 5.6 * C };  // by the way in, the harp in range
-const BESIDE_IT  = { x: 6.9 * C, y: 12.5 * C }; // just off the face's left edge
+const STAND_BACK = { x: 12 * C, y: 7.5 * C };  // well clear of it, the harp in range
+const BESIDE_IT  = { x: 6.9 * C, y: 16.5 * C }; // just off the face's left edge
 const HARP_KILL_SECONDS = [45, 75];             // about a minute (proposed value)
 
 const { Game, modules } = await loadGame(['/src/entities/Item.js']);

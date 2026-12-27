@@ -14,19 +14,17 @@ export const RED_CHAINED_SPEC = {
   id: 'red_chained',
   zone: 'red',
 
-  // The grotesque face, after the Cyan zone boss (LakeBoss): one bulging eye
-  // and one small one, a nose, and a mouth of teeth. Every row is the same
-  // width; a space is no glyph. The eyes are drawn on their own (`eyes`) so
-  // they can look at what the Chained hates.
+  // The grotesque face, after the Cyan zone boss (LakeBoss): no eyes (the
+  // user, 2026-12-27: eyes and a dotted brow read as a mop of hair), a
+  // nose, and a mouth of teeth. Every row is the same width; a space is no
+  // glyph.
   face: [
-    ' _.---._ ',
+    ' _-----_ ',
     '/       \\',
     '|   ^   |',
     '|<VVVVV>|',
     '\\_^^^^^_/',
   ],
-  // [row, col, glyph] — row 1 is left open in `face` for these.
-  eyes: [[1, 2, 'O'], [1, 6, 'o']],
 
   // Each fist, around its middle: a massive two-row block.
   fist: ['nMn', '(#)'],
@@ -41,7 +39,6 @@ export const RED_CHAINED_SPEC = {
   colors: {
     face:  '#c25a3c',
     teeth: '#e8dcc0',
-    eyes:  '#ffe9a0',
     arm:   '#9c4a34',
     fist:  '#b85a40',
     cuff:  '#8a8a92',

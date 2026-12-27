@@ -1917,9 +1917,9 @@ identity, not standard programming terms.
 - **Definition:** Red's Dungeon Boss, fought in Red's Vault. A grotesque face and two massive arms,
   each chained to a staple in the Vault's side wall. It strains toward the Attuned with slow,
   weighted steps and swings wildly at it, never at the player; on the player's shoulder that looks
-  the same, and a swing hurts a player standing in its way. Its eyes watch the harp. The harp's
-  music and the player's hits both hurt it; it has one phase. Its chains keep the Vault's top rows,
-  by the way in, out of reach. The player's companions leave it alone. Each chain is driven into a
+  the same, and a swing hurts a player standing in its way. It has no eyes. The harp's
+  music and the player's hits both hurt it; it has one phase. It is bound low in the Vault, and its
+  chains keep the top nine rows, by the way in, out of reach. The player's companions leave it alone. Each chain is driven into a
   staple, and only the Cinder Hammer breaks one, struck at its staple; any other weapon glances off
   with `!`. A broken chain's arm hangs still. It looks like the boss; the Attuned is the true one.
   Its fight ends one of two ways, once per run. Killed (by the harp, the player or both), the Attuned
