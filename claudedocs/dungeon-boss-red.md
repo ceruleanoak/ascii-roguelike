@@ -219,6 +219,10 @@ written yet. *Proposed* items need the user's yes; **Open** items need the user'
 6. **The gate.** A headless check over many seeds (`tools/lib/headless-game.mjs`): both endings, the
    Cinder Hammer rule, swings that follow the harp, companions leaving the Chained alone, and Green's
    Vault unchanged.
+   **Built 2026-12-27** (`tools/check-dungeon-bosses.mjs`, grown a slice at a time; green over 200
+   seeds, 15,200 checks, about 30s). It also covers the Smith's forge, the Holy Hammer's SMITE, the
+   Smith's line and the THREE room's top slot. Found on the way: its aim scatters, so a player
+   standing beside it can go nearly 50 seconds unhit (seed 134); the check allows a minute.
 
 **Proposed values**, to tune once it can be played:
 - **Two chains**, one per arm.
