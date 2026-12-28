@@ -3535,8 +3535,8 @@ identity, not standard programming terms.
 - **Not:** "the three powers", "correct set", "win condition".
 
 ### True 3
-- **Definition:** The one exact set of offerings the room is looking for — `⬢` Onyx Hammer
-  or `⫪` Cinder Hammer, `⊙` Spectacles, `🜛` Mana Potion, in the Instinct / Experience / Convention slots. It is
+- **Definition:** The one exact set of offerings the room is looking for — `⫧` Holy Hammer
+  (not the Onyx or Cinder Hammer it is forged from), `⊙` Spectacles, `🜛` Mana Potion, in the Instinct / Experience / Convention slots. It is
   spared the north door and instead liberates South of Rest: an ending by permission.
 - **In code:** `TRUE_THREE` in `ThreeRoomSystem`. Because those three items are themselves a
   weapon, an armor and a consumable, the True 3 also satisfies the Power Trio's form rule —

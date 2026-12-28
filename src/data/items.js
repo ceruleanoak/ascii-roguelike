@@ -1599,7 +1599,7 @@ export const ITEMS = {
     char: '⫧', tier: 3, name: 'Holy Hammer',
     type: ITEM_TYPES.WEAPON, weaponType: WEAPON_TYPES.MELEE, weaponSubtype: 'hammer',
     damage: 3, windup: 0.35, recovery: 0.8, range: 20,
-    attackPattern: 'hammerRing', locksMovement: true, critChance: 0.35, weaponLevel: 3,
+    attackPattern: 'hammerRing', locksMovement: true, critChance: 0.5, weaponLevel: 3,
     rollsRock: true,
     slaysAffinity: 'undead',
     forgedOnly: true,

@@ -208,12 +208,14 @@ written yet. *Proposed* items need the user's yes; **Open** items need the user'
    `affinityDamageBonus.js`). A player carrying the Cinder Hammer is offered the Holy Hammer before
    anything else; carrying only the Onyx Hammer, the Cinder Hammer as before. The Smith takes the
    hammer and the alloy, never a gem. A hit on an undead enemy does double damage and floats a word
-   of its own. `⫧` is one cell wide in game (checked in the pickup box, G3). *Proposed, not
-   ratified:* the word `SMITE`; the stats, the Cinder Hammer's without the fire (damage 3, crit 0.35,
-   epic, tier 3); PERSUADE waives no part of it, since the alloy is what the hammer is made of;
-   Red's guaranteed Hammer Trial counts the Holy Hammer as a hammer already held. *Not changed:* the
-   Smith's line still names only the Onyx Hammer (it is the user's text), and the THREE room's
-   Instinct slot still takes only `⬢`/`⫪`, not `⫧`.
+   of its own. `⫧` is one cell wide in game (checked in the pickup box, G3). **Answered by the
+   user, 2026-12-27:** the word is `SMITE`; the stats are the Cinder Hammer's without the fire but
+   with a higher crit (damage 3, crit 0.5, the game's highest; epic, tier 3); PERSUADE waives no part
+   of it; to a player with the Onyx Hammer in hand the Smith speaks of a purging fire that the
+   impure cannot stand; the THREE room's Instinct slot takes only the Holy Hammer (the Onyx and
+   Cinder Hammers no longer read as the True 3). *Proposed, not ratified:* the crit value 0.5; the
+   line's wording, after Malachi 3:2, "WHO SHALL STAND IN THE REFINER'S FIRE? NOTHING IMPURE.";
+   Red's guaranteed Hammer Trial counts the Holy Hammer as a hammer already held.
 6. **The gate.** A headless check over many seeds (`tools/lib/headless-game.mjs`): both endings, the
    Cinder Hammer rule, swings that follow the harp, companions leaving the Chained alone, and Green's
    Vault unchanged.

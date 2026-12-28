@@ -39,6 +39,9 @@
 //                               still offered the Cinder Hammer.
 //   it smites the undead        a swing at a Skeleton says SMITE and does
 //                               double damage; at a Frog, neither.
+//   the refiner's fire          the Smith's line to an Onyx Hammer in hand.
+//   the THREE's top slot        reads the true 3 for the Holy Hammer only,
+//                               not the Onyx or Cinder Hammer.
 //
 // Each seed rolls its own Dungeon, with the RNG seeded for the whole run, so
 // a failure replays with --seed N.
@@ -400,6 +403,27 @@ for (const seed of SEEDS) {
 
     p.quickSlots[0] = new Item('⬢', 0, 0);
     expect(g.smithSystem.forge()?.product === '⫪', `${at}: an Onyx Hammer isn't offered the Cinder Hammer`);
+    const smith = g.interiorManager.activeNpcs().find(n => n.persuadeOwner === 'smithSystem');
+    p.activeSlotIndex = 0;
+    const toOnyx = smith.getDialogueLines(g).join(' ');
+    p.quickSlots[0] = null;
+    const toNone = smith.getDialogueLines(g).join(' ');
+    expect(/REFINER'S FIRE/.test(toOnyx) && !/REFINER'S FIRE/.test(toNone),
+      `${at}: the refiner's fire isn't said to an Onyx Hammer in hand alone (${toOnyx} / ${toNone})`);
+
+    // The THREE's reading: a room of three filled slots, the true 3's Experience
+    // and Convention, and each hammer in turn on top.
+    const slot = char => ({ threeFilled: true, threeCracked: false, threeOffering: char });
+    const reads = top => g.threeRoomSystem.readOffering({ backgroundObjects: [] , __slots: [slot(top), slot('⊙'), slot('🜛')] });
+    const three = g.threeRoomSystem;
+    const realSlots = three._slots;
+    three._slots = room => room.__slots;
+    try {
+      expect(reads('⫧') === 'true-three', `${at}: the THREE didn't read the Holy Hammer as the true 3 (${reads('⫧')})`);
+      for (const hammer of ['⬢', '⫪']) {
+        expect(reads(hammer) === 'power-trio', `${at}: the THREE read ${hammer} as the true 3`);
+      }
+    } finally { three._slots = realSlots; }
   } finally { unseed(); }
 }
 
