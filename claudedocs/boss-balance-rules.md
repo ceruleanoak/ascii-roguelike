@@ -26,7 +26,7 @@ The 3/4-cell edge, the same-frame limit and the one-beat line for a question are
 
 **Adding a boss.** Add one entry to `tools/lib/boss-probes.mjs`; the header lists the fields. The rules never name a boss. An attack the entry doesn't list, or one that never happens, fails the run.
 
-**The Maw's phase 2.5** is on branch `maw-phase-2-5`. Its probe entries switch on only when the game code has that phase, so the same checker runs on both. That branch also fixes the Breach; when it merges, delete `frosted-maw | 0 | breach can land` and `frosted-maw | 2 | breach` from the baseline.
+**The Maw's phase 2.5** is on branch `maw-phase-2-5`. Its probe entries switch on only when the game code has that phase, so the same checker runs on both. That branch also fixes the Breach and the jaw clamp; when it merges, delete `frosted-maw | 0 | breach can land`, `frosted-maw | 0 | jaw clamp can land` and `frosted-maw | 2 | breach` from the baseline.
 
 **The baseline.** `tools/boss-rules-baseline.json` lists what is broken today. The check fails on anything new, and on a listed line that now holds, so fixing a boss means deleting its line.
 
@@ -49,7 +49,7 @@ The 3/4-cell edge, the same-frame limit and the one-beat line for a question are
 - **Jaw clamp (5 dmg): 0 of 26 and 0 of 28.** The slam's ice ring deletes every shot the Maw owns in the frame the clamp appears (`BossSystem`, "Destroy boss ice projectiles").
 - The breach warning is 1.2 s (1.9 beats). The comparison's 2.4 s is the enemy clock, which runs double.
 
-The Breach is fixed on `maw-phase-2-5`; the clamp is not. Thomas, 2026-12-29: armor upgrades are expected by a zone boss, and an armorless player should be heavily punished. So a zone boss's hit is judged against an armored player.
+Both are fixed on `maw-phase-2-5`, where each does 5: two hits kill an armorless player at 10 HP, three in Leather (defense 1), four in Chain (2). The clamp draws its box for the whole 0.6 s jump (0.9 beats). Standing still, it hit 27 of 27; walking out, 1 of 27. Thomas, 2026-12-29: armor upgrades are expected by a zone boss, and an armorless player should be heavily punished. So a zone boss's hit is judged against an armored player.
 
 ## Tricks
 
@@ -90,7 +90,7 @@ The same checks on a copy of `beta-bug-fixes` at 960da333:
 
 ## Questions for Thomas
 
-1. **Maw clamp:** should its 5 damage land too? (The Breach's 7 should: answered 2026-12-29.)
+1. ~~**Maw clamp:** should its damage land?~~ Yes, with a play test (2026-12-29). Built on `maw-phase-2-5`.
 2. **Maw phase 1:** should hitting it early cut its opening short?
 3. **Rule 2, wider warnings:** `src/game/Telegraph.js` says a warning may be wider than the damage on purpose. Does rule 2 replace that? It decides whether the safe cells in the Shell's cone count.
 4. **Rule 2, plain shots:** does every shot need a drawn warning, or is a pose enough (Dragon cone, Maw ice, Shell burst and rocks, scale fan)?
@@ -107,6 +107,11 @@ The same checks on a copy of `beta-bug-fixes` at 960da333:
 
 - Goblin Army and Centipede on one basic weapon.
 - Maw phase 2, standing still on the cracks: does it feel broken or merciful?
+- **Maw jaw clamp, on `maw-phase-2-5`.** Cheat menu, BOSSES, FROSTED MAW. In phase 1, stand right against the Maw when it surfaces; it jumps within about 1.5 s, and a blinking box marks where the jaws land.
+  1. Stay in the box. Expect to lose 5 HP bare, 4 in Leather, 3 in Chain.
+  2. Next jump, walk out as soon as the box shows. Expect no clamp damage; the ice rings can still cost 1 HP.
+  3. Next jump, dodge roll late instead. In the simulation a roll 0.4 s in was still hit 8 times in 25.
+  4. Judge: did you see the box under the Maw's body, was 0.6 s enough, and did the hit look like the jaws?
 - Whether the Dragon's yellow shots read as "hit me back".
 - Whether the Hoardmaw coin is as easy to return as the numbers assume.
 - The Shell's slowdown on the bug-fix branch.

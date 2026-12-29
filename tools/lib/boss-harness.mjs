@@ -34,6 +34,8 @@ export const { GRID, ROOM_TYPES } = { ...modules['/src/game/GameConfig.js'] };
 export const { Item } = modules['/src/entities/Item.js'];
 export const { ZONES } = modules['/src/data/zones.js'];
 export const ITEMDATA = modules['/src/data/items.js'];
+/** The jaw clamp's drawn warning, on code that has one. */
+export const DRAWS_CLAMP = '_drawClampTelegraph' in modules['/src/rendering/state/BossRenderer.js'].BossRenderer.prototype;
 /** Phase 2.5 of the Frosted Maw, on code that has it (branch maw-phase-2-5). */
 export const MAW_PHASE25_HP = modules['/src/entities/LakeBoss.js'].LAKE_BOSS_PHASE25_HP_THRESHOLD ?? null;
 const { BossRenderer } = modules['/src/rendering/state/BossRenderer.js'];
@@ -78,8 +80,8 @@ export class Fight {
       return create(atk);
     };
     // An area hit the Maw lands itself (branch maw-phase-2-5) rather than as a shot
-    const bosses = g.bossSystem, land = bosses._landBreach?.bind(bosses);
-    if (land) bosses._landBreach = (boss, c) => { me.launches.push({ t: me.t, label: `shot dmg ${c.damage} area`, atk: { ...c, owner: boss } }); return land(boss, c); };
+    const bosses = g.bossSystem, land = bosses._landCrush?.bind(bosses);
+    if (land) bosses._landCrush = (boss, c) => { me.launches.push({ t: me.t, label: `area dmg ${c.damage} ${c.radius ? 'disc' : 'box'}`, atk: { ...c, owner: boss } }); return land(boss, c); };
     const storm = g.lightningStrikeSystem;
     const strike = storm.scheduleStrike.bind(storm);
     storm.scheduleStrike = (s) => { me.launches.push({ t: me.t, label: `strike dmg ${s.damage}`, atk: s }); return strike(s); };

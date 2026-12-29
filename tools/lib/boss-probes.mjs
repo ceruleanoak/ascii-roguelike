@@ -34,7 +34,7 @@
 //   choices         [{ what, phase, count, value(f) }] — value is null between
 //                   decisions; the first `count` of them are compared
 
-import { C, MAW_PHASE25_HP } from './boss-harness.mjs';
+import { C, DRAWS_CLAMP, MAW_PHASE25_HP } from './boss-harness.mjs';
 
 const strikes = f => f.game.lightningStrikeSystem.getStrikes();
 const near = (v, step = 2 * C) => Math.round(v / step);
@@ -114,12 +114,12 @@ export const PROBES = [
     ],
     attacks: [
       { name: 'ice shots', phase: 0, launches: /^shot dmg 3 freeze/, bait: at(240, 400) },
-      { name: 'jaw clamp', phase: 0, launches: /^shot dmg 5 /, strikeFor: 0.4,
-        bait: f => { const b = maw(f); return b.state === 'surfaced' || b.state === 'slamming' ? [b.position.x, Math.min(b.position.y + 2 * C, 26 * C)] : [240, 400]; },
-        warning: f => maw(f).state === 'slamming' },
-      { name: 'breach', phase: 1, launches: /^shot dmg 7 /, strikeFor: 0.4, bait: at(240, 240),
+      { name: 'jaw clamp', phase: 0, launches: /^(shot dmg 5 |area .*box)/, strikeFor: 0.4,
+        bait: f => { const b = maw(f); return b.state === 'surfaced' || b.state === 'slamming' ? [b.position.x, b.position.y - C / 4] : [240, 400]; },
+        warning: f => maw(f).state === 'slamming', ...(DRAWS_CLAMP ? { draw: (r, f) => r._drawClampTelegraph(maw(f)) } : {}) },
+      { name: 'breach', phase: 1, launches: /^(shot dmg 7 |area .*disc)/, strikeFor: 0.4, bait: at(240, 240),
         warning: f => maw(f).state === 'breaching', draw: (r, f) => r._drawBreachTelegraph(maw(f)) },
-      ...(MAW_PHASE25_HP ? [{ name: 'breach at the ice', phase: 2, launches: /^shot dmg 7 /, strikeFor: 0.4, bait: at(240, 240),
+      ...(MAW_PHASE25_HP ? [{ name: 'breach at the ice', phase: 2, launches: /^(shot dmg 7 |area .*disc)/, strikeFor: 0.4, bait: at(240, 240),
         warning: f => maw(f).state === 'breaching' && maw(f).iceBreachesLeft > 0, draw: (r, f) => r._drawBreachTelegraph(maw(f)) }] : []),
     ],
     windows: [
