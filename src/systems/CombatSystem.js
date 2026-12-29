@@ -738,7 +738,7 @@ export class CombatSystem {
 
             // Apply lifesteal to player (a 'lifesteal' immunity — bloodless
             // Skeletons — lets the hit land but heals nothing)
-            if (proj.lifesteal && proj.owner === 'player' && enemy.shouldApplyStatusEffect('lifesteal')) {
+            if (proj.lifesteal && proj.owner === this.game.player && enemy.shouldApplyStatusEffect('lifesteal')) {
               proj.owner.hp = Math.min(proj.owner.hp + Math.round(proj.damage * proj.lifesteal), Math.max(proj.owner.hp, proj.owner.maxHp)); // never below standing Overheal
             }
 
