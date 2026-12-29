@@ -2167,7 +2167,7 @@ identity, not standard programming terms.
   asks for, and the attack is meant to be avoided rather than absorbed.
 - **In code:** `LakeBoss` state `'breaching'`, `_updateBreaching()` / `_fireBreach()`.
   `BREACH_TELEGRAPH` counts down while `BossRenderer._drawBreachTelegraph` spreads cracks over
-  the exact disc, then `BossSystem._landBreach()` deals `BREACH_DAMAGE` once to a player on
+  the exact disc, then `BossSystem._landCrush()` deals `BREACH_DAMAGE` once to a player on
   that disc (scenery doesn't block it), alongside two staggered rings of harmless debris, and a Lead opens across the same radius. Leaves the
   boss Surfaced, enraged, and vulnerable across the water it just opened.
 - **Not:** the phase-1 hammer slam, which lands where the boss surfaced rather than where the

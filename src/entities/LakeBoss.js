@@ -48,7 +48,12 @@ const SURFACED_WINDOW          = 4.0;   // fixed vulnerable window before submer
 // of margin. Everything inside is crushed and holed in the same instant — which is
 // what makes standing still lethal and gives the telegraph its whole purpose.
 export const BREACH_RADIUS     = GRID.CELL_SIZE * 3.5;
-const BREACH_DAMAGE            = 7;     // of the player's 10 max HP — two Breaches kill
+// Of the player's starting 10 HP. Armorless, two Breaches kill; in light armor
+// (defense 1) it takes three. Armor is expected by a zone boss.
+const BREACH_DAMAGE            = 5;
+// The jaw clamp a slam lands with: this box, centred on the jaws.
+const CLAMP_DAMAGE             = 5;
+const CLAMP_BOX                = { halfW: GRID.CELL_SIZE * 2.5, halfH: GRID.CELL_SIZE * 0.75 };
 
 // ── Phase 2.5 ───────────────────────────────────────────────────────────────
 // The Maw goes for the floor: it Breaches the deep ice around the player, the
@@ -99,7 +104,7 @@ export class LakeBoss {
     this.deepIce         = [];     // phase 2.5: { x, y } of unbroken deep ice, staged by BossSystem
     this.breachTimer     = 0;
     this.surfacedTimer   = 0;
-    this.pendingCrush    = null;   // { x, y, radius, damage } drained by BossSystem
+    this.pendingCrush    = null;   // { x, y, damage } and a radius or halfW/halfH, drained by BossSystem
     this.pendingLead     = null;   // { x, y, radius } drained by BossSystem
     this.pendingFreezeOver = false;// one-shot: the slam that flips the board
 
@@ -271,6 +276,15 @@ export class LakeBoss {
   evaluateItemPickup()    { return null; }
   pickupItem()            { return false; }
   dropInventory()         { return []; }
+
+  /** Where the jaws come down: the drawn body's own width, on its mouth row. */
+  clampBox() {
+    return {
+      x: this.position.x + GRID.CELL_SIZE / 2,
+      y: this.position.y + GRID.CELL_SIZE / 4,
+      ...CLAMP_BOX,
+    };
+  }
 
   getMouthChars() {
     switch (this.mouthPhase) {
@@ -540,24 +554,9 @@ export class LakeBoss {
 
   // Jaw clamp hitbox + room-wide shockwave rings
   _fireHammer() {
-    // Jaw clamp — large short-lived hitbox
-    this.pendingBossAttacks.push({
-      position: {
-        x: this.position.x - GRID.CELL_SIZE * 2.5,
-        y: this.position.y - GRID.CELL_SIZE * 0.5,
-      },
-      velocity:    { vx: 0, vy: 0 },
-      damage:      5,
-      char:        ')',
-      color:       '#4488aa',
-      onHit:       null,
-      reflectable: false,
-      reflected:   false,
-      owner:       this,
-      width:       GRID.CELL_SIZE * 5,
-      height:      GRID.CELL_SIZE * 1.5,
-      lifetime:    0.25,
-    });
+    // Jaw clamp: an area hit like the Breach. As a projectile it was deleted by
+    // the slam's own ice ring in the frame it appeared.
+    this.pendingCrush = { ...this.clampBox(), damage: CLAMP_DAMAGE };
 
     // Shockwave rings
     const cx = this.position.x, cy = this.position.y;

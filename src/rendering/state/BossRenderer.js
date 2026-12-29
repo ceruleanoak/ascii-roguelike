@@ -252,6 +252,9 @@ export class BossRenderer {
       return;  // no body rendered while submerged
     }
 
+    // SLAMMING: the jaws' landing spot, cracked for the whole jump
+    if (boss.state === 'slamming') this._drawClampTelegraph(boss);
+
     // SURFACED / SLAMMING: draw composite body
     const bx = boss.position.x + cs / 2;
     const by = boss.position.y + cs / 2 + boss.jumpOffset;
@@ -330,6 +333,19 @@ export class BossRenderer {
    * is legible without a bar or a countdown — which the non-instructive UI rule
    * would not allow anyway.
    */
+  _drawClampTelegraph(boss) {
+    const { x, y, halfW, halfH } = boss.clampBox();
+    const color = Math.floor(performance.now() / 100) % 2 === 0 ? '#ffffff' : '#88ccff';
+    const COLS = 5;
+    for (let i = 0; i <= COLS; i++) {
+      const cx = x - halfW + (i / COLS) * halfW * 2;
+      this.renderer.drawEntity(cx, y - halfH, '-', color);
+      this.renderer.drawEntity(cx, y + halfH, '-', color);
+    }
+    this.renderer.drawEntity(x - halfW, y, '|', color);
+    this.renderer.drawEntity(x + halfW, y, '|', color);
+  }
+
   _drawBreachTelegraph(boss) {
     const cs = GRID.CELL_SIZE;
     const bx = boss.position.x + cs / 2;

@@ -302,11 +302,12 @@ export class BossSystem {
     this._drainPendingAttacks(boss);
     this._checkLakePhaseTransition();
 
-    // On Breach: crush whoever is on the cracks, then hole the sheet
+    // On Breach or slam: crush whoever is on the cracks
     if (boss.pendingCrush) {
-      this._landBreach(boss, boss.pendingCrush);
+      this._landCrush(boss, boss.pendingCrush);
       boss.pendingCrush = null;
     }
+    // On Breach: hole the sheet where the boss came up
     if (boss.pendingLead) {
       this._openLead(boss.pendingLead);
       boss.pendingLead = null;
@@ -463,12 +464,15 @@ export class BossSystem {
     if (boss.hp <= LAKE_BOSS_PHASE2_HP_THRESHOLD) boss.freezeOverArmed = true;
   }
 
-  /** The Breach's one hit, over exactly the disc BossRenderer cracked. */
-  _landBreach(boss, { x, y, radius, damage }) {
+  /** The Maw's Breach (a disc) or jaw clamp (a box): one hit on exactly what BossRenderer cracked. */
+  _landCrush(boss, { x, y, radius, halfW, halfH, damage }) {
     const { player, combatSystem, physicsSystem } = this.game;
     const px = player.position.x + GRID.CELL_SIZE / 2;
     const py = player.position.y + GRID.CELL_SIZE / 2;
-    if (Math.hypot(px - x, py - y) > radius) return;
+    const inside = radius
+      ? Math.hypot(px - x, py - y) <= radius
+      : Math.abs(px - x) <= halfW && Math.abs(py - y) <= halfH;
+    if (!inside) return;
     const result = player.takeDamage(damage, { attacker: boss });
     combatSystem._reportDamageResult(result, damage, player);
     physicsSystem.applyDamageKnockback(player, result, x, y);
