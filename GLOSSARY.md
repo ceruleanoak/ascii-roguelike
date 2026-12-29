@@ -2079,7 +2079,10 @@ identity, not standard programming terms.
   from beneath the frozen sheet, visible only as a shadow under the ice. Replaces phase 1's
   random surfacing — you cannot Anticipate a coin flip.
 - **In code:** `LakeBoss` state `'stalking'`, `_updateStalking()`. Moves at `STALK_SPEED`
-  toward the player each frame; ends on proximity (`BREACH_RANGE_SQ`) or `STALK_TIMEOUT`.
+  toward the player each frame; ends on proximity (`BREACH_RANGE_SQ`), after `STALK_LIMIT`
+  from where it dove, or on `STALK_TIMEOUT`. In phase 2.5 the first `ICE_BREACHES` Stalks of
+  each round go for the deep ice near the player instead (`_iceQuarry()`), and it stays under
+  after each.
   Untargetable throughout, via `LakeBoss.isSubmerged()` — the one predicate the renderer (no
   body, just a shadow), `getHitbox()` (nothing to connect with), and the i-frames all read, so
   they cannot drift apart.

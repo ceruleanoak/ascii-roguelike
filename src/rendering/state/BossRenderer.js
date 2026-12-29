@@ -267,7 +267,7 @@ export class BossRenderer {
     // Phase 2 turns the eyes red — the one part of the composite that says the
     // thing hunting under the ice is not the same creature that was circling the
     // lake. Everything else about phase 2 is arena-level; this is the boss itself.
-    const enraged  = boss.phase === 2;
+    const enraged  = boss.phase >= 2;
     const EYE_CLR  = nearDeathColor ?? flashColor ?? (enraged ? '#ff2200' : '#ffffff');
     const RIM_CLR  = nearDeathColor ?? flashColor ?? '#4488aa';
 

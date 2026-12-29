@@ -306,6 +306,7 @@ export class BossSystem {
     if (boss.pendingLead) {
       this._openLead(boss.pendingLead);
       boss.pendingLead = null;
+      boss.deepIce = this._deepIce();
     }
 
     // On slam impact: start expanding shockwave
@@ -330,6 +331,7 @@ export class BossSystem {
       if (flip) {
         this._raiseHummocks();
         boss.transitionToPhase(2);
+        boss.deepIce = this._deepIce();
       }
     }
 
@@ -455,6 +457,13 @@ export class BossSystem {
     const boss = this.lakeBoss;
     if (boss.phase !== 1 || boss.freezeOverArmed) return;
     if (boss.hp <= LAKE_BOSS_PHASE2_HP_THRESHOLD) boss.freezeOverArmed = true;
+  }
+
+  /** The deep tiles no Breach has opened yet: what phase 2.5 can still drown the player with. */
+  _deepIce() {
+    return this.game._activeBackgroundObjects()
+      .filter(o => o.deepWater && !o.isLead && !o.destroyed && o.isWater?.())
+      .map(o => ({ x: o.position.x, y: o.position.y }));
   }
 
   /** True when the player is standing over a lake tile (frozen or not). */
