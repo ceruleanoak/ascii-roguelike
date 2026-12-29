@@ -10,7 +10,7 @@ Nothing in this file decides anything. Where a measurement raises a tuning or de
 
 - **CheatMenu > TRINE** picks each body's character, three weapons, armor and consumable for the BOSSES Mist Battle and Grasp entries; anything not picked stays random. **TRINE > SET > LAST LOST** pins the run's last three mist-out snapshots (the death loadouts). **LAST BATTLE** pins the Trine of the last battle started, so a random roll can be fought again. The console line `[CHEAT] ✓ Mist Battle:` prints each body's character, slots, armor and consumable.
 - **`node tools/mist-battle-probe.mjs timings`** prints every tell, window and pressure timer from live data, in seconds and beats.
-- **`node tools/mist-battle-probe.mjs fight --fight king|grip|clutch|fingers|warmup`** runs a scripted Primary through the real Game over N seeds. Input goes through the real keydown path, and the Flanks mirror the Primary as in play. Policies: `idle` (no input), `press` (walk at the nearest open target and attack), `roll` (press, plus a roll away from every visible tell). `--trine` pins a loadout, `--verbose` prints one line per run and `--trace` prints the run's state every 5 s. Each fight also reports damage taken by source (attacker glyph, and melee, shot or other) and the enemies met.
+- **`node tools/mist-battle-probe.mjs fight --fight king|grip|clutch|fingers|warmup|act1|act1-hands`** runs a scripted Primary through the real Game over N seeds. Input goes through the real keydown path, and the Flanks mirror the Primary as in play. Policies: `idle` (no input), `press` (walk at the nearest open target and attack), `roll` (press, plus a roll away from every visible tell). `--trine` pins a loadout, `--verbose` prints one line per run and `--trace` prints the run's state every 5 s. `act1` chains the warm-up through the Fingers and `act1-hands` starts at the Hands. `--revive 5,15,...` sets the Dormant time per run, and `--tune KEY=V,...` sets GRASP_TUNING values, both inside the probe process only. A "By stage" line shows how worn the Trine arrives at each stage. Each fight also reports damage taken by source (attacker glyph, and melee, shot or other) and the enemies met.
 
 The bot walks a breadth-first path over walls, solid objects, climb rock and the Fingers. It answers a full-slot pickup prompt by keeping its loadout. It never Rotates, never swaps weapons, ignores the mist, and treats a bow as a tap weapon (a bow needs a held charge). Read its numbers as one policy against another, not as what a player will see.
 
@@ -109,6 +109,83 @@ With that fixed:
 - **Clutch:** ends on a timer (three waves, a 10 s linger, a retreat), not on kills. Doing nothing gets through with the least damage.
 - **Great Hands:** most seeds clear in about a minute. A roll slips the catch.
 
+## Fingers as the last leg of a marathon
+
+Thomas, relayed: "The fingers need refined features. Should feel like the last leg of a marathon rather than a skill check." This section maps today's code against that. It records findings only. No default was changed, and nothing below picks a design.
+
+### What the Fingers are today
+
+Source: `src/systems/grasp/fingers.js`, with tuning in `src/data/grasp.js`.
+
+- Four Fingers, each 5 cells wide, come down their own lanes. They start staggered (tips 2, 7, 4 and 9 cells above the screen) and reach at 22 px/s × a random pace of 0.8–1.2 each. They speed up as the shared pool drains, up to ×2 when it's empty (FINGER_RAGE).
+- A hit anywhere on a Finger draws from one shared pool of 120 HP. Mirrored Flank swings count too. A hit knocks the tip back 80 px and stalls it for 1 s.
+- Touch: 1 damage, through armor, on a 1 s per-body cooldown. Only the Primary takes damage, so the Trine loses at most 1 HP a second however many Fingers touch it.
+- Below the Trap Line (7 rows above the floor) the Fingers swell until the gaps between them are one cell wide. Swelling is the Trap Line's only effect: there's no damage, no timer and no failure state.
+- There is no tell, and nothing to dodge. The pool empties, the Fingers withdraw and the Summit starts.
+
+### Why they play as nothing, or as a check
+
+- **As nothing:** a body has 10 to 12 HP and drains at 1 HP a second, so it lasts 10 to 12 s. A Dormant body wakes at full HP after 15 s. The first body is back before the third falls, so a Trine that does nothing never wipes (171 damage over 180 s in every seed). Only how long a body lasts against the Dormant time decides whether standing still can ever end the run.
+- **As a check, but on gear rather than skill:** with no tell, the roll bot played the same as the press bot. The clear time is the pool divided by the Trine's damage output, so reach and damage per second (the loadout) set it, not reading or timing.
+- **The one lever that bites makes a cliff:** at 2 touch damage the same fight wipes the press bot in 9 of 12 seeds, in about 28 s (table below). That's a sudden loss, not a slow drain.
+
+### How worn the Trine arrives
+
+The GRASP: FINGERS cheat entry starts a fresh Trine (97% HP, 3 awake), which hides the earlier stages' wear. Two chained runs, 12 seeds each, press bot, 15 s Dormant time:
+
+| Run | Reached the Fingers | Arrive (awake, share of full HP) | Wiped in the Fingers | Fingers time / damage |
+|---|---|---|---|---|
+| Full Act 1 (warm-up → Hands → Clutch → Fingers) | 3/12 (9 wiped in the warm-up) | 3 awake, 34% | 1 of 3 | 52 s / 17 |
+| From the Hands (Hands → Clutch → Fingers) | 8/12 (4 wiped in the Hands) | 3 awake, 53% | 2 of 8 | 27 s / 15.5 |
+| Fresh (GRASP: FINGERS) | 12/12 | 3 awake, 97% | 0 of 12 | 40 s / 22.5 |
+
+Per stage on the way in, for the from-the-Hands run: the Hands took a median 25 damage over 65 s with 12.5 hand-offs, and the Clutch took 5.5 over 30 s. In the full run the warm-up took 40 over 90 s. "Share of full HP" counts the awake bodies' current HP against the whole Trine's maximum.
+
+So a worn Trine already loses to today's Fingers sometimes: 3 of the 11 that arrived wiped there, against none arriving fresh. The samples are small, 3 and 8 runs, because most bots die earlier. Read this as a direction, not a rate.
+
+### Each lever, measured on a fresh Trine
+
+12 seeds. idle = no input, press = attack the nearest Finger. Each run changed one value inside the probe process only (`--tune` or `--revive`). The game's defaults are untouched.
+
+| Lever (today → tested) | idle | press: clears, time, damage, hand-offs |
+|---|---|---|
+| Today | 0 wipes, 171 dmg in 180 s, 70 s with ≤1 awake | 12/12, 40 s, 22.5, 2 |
+| Touch damage 1 → 2 | 12 wipes, in 32 s | 3/12 (9 wipes), 31 s, 30, 2 |
+| Touch cooldown 1.0 → 0.5 s | same as today | same as today |
+| Dormant time 15 → 20 s | 12 wipes, in 53 s | 12/12, 41 s, 23.5, 2 |
+| Pool 120 → 240 | 0 wipes, 295 dmg in 300 s, 127 s with ≤1 awake | 12/12, 87 s, 56.5, 5 |
+| Reach speed 22 → 11 px/s | 0 wipes, 151.5 dmg | 12/12, 50 s, 32.5, 2.5 |
+| Reach speed 22 → 44 px/s | 0 wipes, 179 dmg | 12/12, 43 s, 22.5, 2 |
+| Rage 1 → 0 (no speed-up) | same as today | 12/12, 45 s, 25.5, 2 |
+| Knockback 80 → 40 px | same as today | 12/12, 46 s, 26.5, 2 |
+| Stall 1.0 → 0.3 s | same as today | 12/12, 43 s, 28, 2 |
+| Squeeze gap 1 → 0 cells | 0 wipes, 119.5 dmg, 12 s with ≤1 awake | 12/12, 40.5 s, 23, 2 |
+| Trap Line 7 → 14 rows | not tested (see below) | not tested |
+
+What the table shows:
+
+- **Drain rate:** touch damage is the only lever that turns the drain into a loss, and at 2 it's a cliff for both bots. A shorter touch cooldown does nothing, because the Player's own 1.0 s invulnerability after any hit (`INVULNERABILITY_DURATION`, `src/entities/Player.js:13`) already caps contact damage at one hit a second. A faster drain would need more than one of these two values changed.
+- **The 15 s Dormant time:** at 20 s the idle Trine wipes in every seed, but the press bot doesn't notice (41 s against 40 s). It decides whether doing nothing can lose, not how hard fighting is. The same constant sets the warm-up's clear rate, as the revive sweep above shows.
+- **Length without a cliff:** only the pool size stretched the fight while keeping it winnable. Doubling the pool more than doubled the time (87 s) and the damage (56.5, about five bodies' worth, five hand-offs), with no wipes. Halving the reach speed added 10 s and 10 damage. For the press bot, those two were the closest to a longer grind.
+- **Small effects:** rage, knockback, stall and a faster reach each moved the press bot by 3 to 6 s and up to 5.5 damage.
+- **Swelling:** closing the gaps fully (squeeze gap 0) lowered the idle Trine's damage, 119.5 against 171, and its time at one awake body or none, 12 s against 70. I haven't traced why. One guess is that fully swollen Fingers push the body out of touch range instead of holding it in contact. The press bot didn't change.
+- **What passing the Trap Line costs:** nothing beyond the swelling, so there's no cost to measure. The row count can't be tested with `--tune`: `TRAP_LINE_Y` is computed once when `fingers.js` loads (`fingers.js:16`, and again in `GraspDraw.js:23`), before the probe sets a tuning value. Testing it needs a module-level override, which I didn't add.
+
+### For Thomas to play (Fingers as a last leg)
+
+- The full MIST BATTLE through to the Fingers, then GRASP: FINGERS on its own with the same Trine (TRINE > SET > LAST BATTLE). Does arriving worn make the Fingers feel like the end of a long run, or are they still flat?
+- Standing still in GRASP: FINGERS: does a 1 HP a second tick with no tell read as wear, or as noise in the background?
+- Passing the Trap Line: does the squeeze read as "the room is closing", and should it read as a cost?
+- Any length change. The bot shows that a bigger pool makes the fight last longer, but only play shows whether 80-odd seconds of hitting Fingers feels like a marathon's last leg or like a chore.
+
+### Questions this raises
+
+1. **Arrival wear:** should the Fingers be judged against a worn Trine (34–53% HP arriving, in the bot's chained runs) or a fresh one? Today's numbers say they're harmless fresh but already finish some worn Trines.
+2. **Attrition or loss:** in the marathon framing, should standing still be able to lose? If so, by what: a faster drain, a longer Dormant time during the Fingers, or something the Trap Line does?
+3. **Drain cap:** contact damage is capped at one hit a second by two values, the touch cooldown and the Player's invulnerability, and goes only to the Primary. Is this cap meant to hold?
+4. **Length:** is the Fingers' length meant to come from the pool (today 120), from the Trine's output, or from something else?
+5. **The Trap Line:** is it meant to cost something? Today it changes the room's shape and nothing else.
+
 ## Rules 2, 4, 5 and 6, read against the code
 
 | Rule | Warm-up | Great Hands | Clutch | Fingers | Gray King |
@@ -166,7 +243,7 @@ Warm-up and Fingers first, per Thomas's focus.
 2. **Warm-up, ranged pressure:** Tyrant, Necromancer and Mourner shots are 85% of the damage the press bot takes, and a Tyrant shot (8, uninterruptible) is nearly a body. Is the warm-up meant to be a ranged-pressure fight?
 3. **Warm-up, length:** Skeletons raised by Necromancers count toward the 3-enemy floor and must all die before the Grasp rises, so a living Necromancer stretches the stage (median clear 112 s for the press bot). Intended?
 4. **Warm-up, opening spawn:** opening enemies can stand 3 cells from the Primary, inside a Tyrant's 7-cell range on the first frame, and 4 of 24 press runs wiped inside 30 s. Should the arena keep a spawn distance, as other rooms may?
-5. **Fingers, too easy:** their most a Trine can lose is 1 HP a second, which the 15 s Dormant wake always outpaces, and passing the Trap Line only narrows the gaps. Which of these is the lever you'd want looked at: touch damage, the wake, the Trap Line's consequence, or a tell to answer?
+5. **Fingers, too easy** (see also "Fingers as the last leg of a marathon" above for five more): their most a Trine can lose is 1 HP a second, which the 15 s Dormant wake always outpaces, and passing the Trap Line only narrows the gaps. Which of these is the lever you'd want looked at: touch damage, the wake, the Trap Line's consequence, or a tell to answer?
 6. **Fingers:** they speed up as the pool drains (×2 at empty). Rule 5 calls a speed-only change weak. Is this an exception?
 7. **Clutch:** the phase ends on a timer, and doing nothing is the safest way through. Is that intended?
 8. **Rule 4 threshold:** the Clutch tell (0.47 beat), the punch tell (0.63) and the King windup (0.78) are each under one beat. How many beats should the fastest tell get (rule 3)?
