@@ -1135,9 +1135,10 @@ class Game {
   }
 
   checkPathAmulet() {
-    // Check if Path Amulet is equipped in either consumable slot
+    // Check if Path Amulet is equipped in either consumable slot. The effect
+    // is item data: an equipped Item has no `effect` of its own (#15).
     const hasPathAmulet = this.inventorySystem.equippedConsumables.some(consumable =>
-      consumable && consumable.char === 'o' && consumable.effect === 'pathTracker'
+      consumable && consumable.char === 'o' && consumable.data?.effect === 'pathTracker'
     );
 
     if (hasPathAmulet && this.zoneSystem.pathHistory.length > 0) {
