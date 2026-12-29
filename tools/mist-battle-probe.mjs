@@ -151,8 +151,11 @@ function targetPoint(game, fight) {
     return nearest(lead, points);
   }
   if (g.phase === 'fingers') {
-    const tips = g.fingers.filter(f => f.tipY > 0).map(f => ({ x: f.left + f.width / 2, y: f.tipY }));
-    return tips.length ? tips.reduce((a, b) => (b.y > a.y ? b : a)) : null;
+    // The nearest point on any Finger's body, not a tip's middle: swollen
+    // at the floor, a Finger's middle is solid all round.
+    const points = g.fingers.filter(f => f.tipY > 0)
+      .map(f => ({ x: Math.max(f.left, Math.min(lead.x, f.left + f.width)), y: Math.max(CS, Math.min(lead.y, f.tipY)) }));
+    return points.length ? nearest(lead, points) : null;
   }
   const foes = game.currentRoom.enemies.filter(e => e.hp > 0 && !e.graspRemoved);
   return foes.length ? nearest(lead, foes.map(center)) : null;
@@ -184,6 +187,98 @@ function threat(game) {
   for (const c of g.clutch?.members ?? []) {
     if ((c.state === 'tell' || c.state === 'dive') && near({ x: c.x, y: c.y }, 5 * CS)) return { x: c.x, y: c.y };
   }
+  // Any other enemy winding up close by (the warm-up waves).
+  for (const e of game.currentRoom.enemies) {
+    if (e.isGraspUnit || e === m.king || e.hp <= 0) continue;
+    if (e.windupTimer > 0 && near(center(e), 3 * CS)) return center(e);
+  }
+  // A shot that will pass within a cell of the Primary in the next 0.4 s.
+  for (const p of game.combatSystem.enemyProjectiles ?? []) {
+    const v = p.velocity;
+    if (!v || p.reflected) continue;
+    const px = p.position.x + CS / 2;
+    const py = p.position.y + CS / 2;
+    const speed2 = v.vx * v.vx + v.vy * v.vy;
+    if (speed2 < 1) continue;
+    const tHit = Math.max(0, Math.min(0.4, ((lead.x - px) * v.vx + (lead.y - py) * v.vy) / speed2));
+    if (tHit <= 0) continue;
+    if (Math.hypot(px + v.vx * tHit - lead.x, py + v.vy * tHit - lead.y) < CS) return { x: px, y: py };
+  }
+  return null;
+}
+
+// ── pathing ───────────────────────────────────────────────────────────────
+// The bot walks a breadth-first path over the cells the Primary can stand
+// in: the room's walls, solid background objects, the climb's rock and the
+// Fingers block, as they do for the player (PhysicsSystem
+// checkBackgroundObjectCollision, GraspSystem.resolveContact).
+function blockedGrid(game) {
+  const room = game.currentRoom;
+  const map = room.collisionMap;
+  const rows = map.length;
+  const cols = map[0].length;
+  const blocked = map.map(row => row.map(Boolean));
+  const mark = (x, y, w, h) => {
+    for (let r = Math.max(0, Math.floor(y / CS)); r < Math.min(rows, Math.ceil((y + h) / CS)); r++) {
+      for (let c = Math.max(0, Math.floor(x / CS)); c < Math.min(cols, Math.ceil((x + w) / CS)); c++) blocked[r][c] = true;
+    }
+  };
+  for (const obj of room.backgroundObjects ?? []) {
+    if (obj.destroyed || !obj.data) continue;
+    if (typeof obj.data.slowing === 'number') continue;
+    const solid = obj.data.tunnelWall || obj.data.solid || obj.data.bulletInteraction === 'block' || obj.data.bulletInteraction === 'interact-preserve';
+    if (solid) mark(obj.position.x, obj.position.y, CS, CS);
+  }
+  const g = game.graspSystem;
+  for (const piece of g.climb?.scenery ?? []) mark(piece.x, piece.y, piece.w, piece.h);
+  // A Finger blocks only the cells whose centers it covers: swollen, the
+  // gaps between Fingers are one cell wide but straddle two grid cells.
+  for (const f of g.fingers ?? []) {
+    if (f.tipY <= 0) continue;
+    for (let c = 0; c < cols; c++) {
+      const cx = (c + 0.5) * CS;
+      if (cx < f.left || cx > f.left + f.width) continue;
+      for (let r = 0; r < rows && (r + 0.5) * CS < f.tipY; r++) blocked[r][c] = true;
+    }
+  }
+  return blocked;
+}
+
+// The next waypoint (cell center, px) on the shortest path from `from` to
+// any open cell within `reach` px of `goal`; null when no path exists or
+// the Primary already stands in one.
+function nextWaypoint(game, from, goal, reach) {
+  const blocked = blockedGrid(game);
+  const rows = blocked.length;
+  const cols = blocked[0].length;
+  const sc = Math.max(0, Math.min(cols - 1, Math.floor(from.x / CS)));
+  const sr = Math.max(0, Math.min(rows - 1, Math.floor(from.y / CS)));
+  const isGoal = (c, r) => Math.hypot((c + 0.5) * CS - goal.x, (r + 0.5) * CS - goal.y) <= reach;
+  if (isGoal(sc, sr)) return null;
+  const prev = new Int32Array(rows * cols).fill(-1);
+  const start = sr * cols + sc;
+  prev[start] = start;
+  const queue = [start];
+  for (let head = 0; head < queue.length; head++) {
+    const cur = queue[head];
+    const c = cur % cols;
+    const r = (cur - c) / cols;
+    if (cur !== start && isGoal(c, r)) {
+      let step = cur;
+      while (prev[step] !== start) step = prev[step];
+      const sc2 = step % cols;
+      return { x: (sc2 + 0.5) * CS, y: ((step - sc2) / cols + 0.5) * CS };
+    }
+    for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nc = c + dc;
+      const nr = r + dr;
+      if (nc < 0 || nr < 0 || nc >= cols || nr >= rows || blocked[nr][nc]) continue;
+      const n = nr * cols + nc;
+      if (prev[n] !== -1) continue;
+      prev[n] = cur;
+      queue.push(n);
+    }
+  }
   return null;
 }
 
@@ -199,6 +294,13 @@ function botStep(game, fight, policy, bot) {
   const lead = game.player;
   if (!lead || lead.hp <= 0) return;
   bot.clock += DT;
+  // A modal froze the world (a full-slot pickup prompt): the bot keeps its
+  // loadout and moves on, as a player pressing past it would.
+  if (game.pauseSystem.isPaused()) {
+    game.pauseSystem.closeModal();
+    bot.prompts++;
+    return;
+  }
   if (policy === 'idle') { steer(game, 0, 0); return; }
   const me = center(lead);
   if (policy === 'roll' && bot.rollCooldown <= 0) {
@@ -225,7 +327,16 @@ function botStep(game, fight, policy, bot) {
   const dx = target.x - me.x;
   const dy = target.y - me.y;
   const dist = Math.hypot(dx, dy);
-  if (dist > keep) steer(game, dx, dy);
+  if (dist > keep) {
+    // Path every 0.2 s; between, keep walking at the last waypoint.
+    if (bot.clock - (bot.pathAt ?? -1) > 0.2) {
+      bot.pathAt = bot.clock;
+      bot.waypoint = nextWaypoint(game, me, target, keep);
+      if (!bot.waypoint) bot.unreachable++;
+    }
+    const w = bot.waypoint ?? target;
+    steer(game, w.x - me.x, w.y - me.y);
+  }
   else if (ranged && dist < 3 * CS) steer(game, -dx, -dy);
   else steer(game, 0, 0);
   if (Math.abs(dx) > Math.abs(dy) * 2) lead.facing = { x: Math.sign(dx), y: 0 };
@@ -255,22 +366,59 @@ function cleared(game, fight) {
   return false;
 }
 
+// Anything holding the world still that a bot can't see (a modal, a pause).
+function modalNote(game) {
+  const flags = [];
+  for (const [name, sys] of Object.entries(game)) {
+    if (!sys || typeof sys !== 'object') continue;
+    for (const key of ['active', 'isOpen', 'open', 'visible', 'showing']) {
+      if (sys[key] === true && /overlay|menu|prompt|dialog|replacement|pause|cheat|spell/i.test(name)) flags.push(`${name}.${key}`);
+    }
+  }
+  return flags.length ? ` [${flags.join(' ')}]` : '';
+}
+
 // One line of a run's state, every 5 s under --trace.
 function traceLine(game, t) {
   const m = game.mistBattleSystem;
   const g = game.graspSystem;
   const foes = game.currentRoom.enemies.filter(e => e.hp > 0 && !e.isGraspUnit);
   const bodies = m.members.map(x => `${x.characterType}:${x.body.hp}${x.dormant > 0 ? 'z' : ''}${x.body === game.player ? '*' : ''}`).join(' ');
-  return `    t=${t.toFixed(0).padStart(3)} ${g.phase} hands=${g.handsHp} fingers=${g.fingersHp} tips=${g.fingers.map(f => Math.round(f.tipY / CS)).join(',')} foes=${foes.length}${foes.length ? ' [' + foes.slice(0, 6).map(e => `${e.char}@${Math.round(e.position.x / CS)},${Math.round(e.position.y / CS)}`).join(' ') + ']' : ''} waves=${m.wavesSpawned} | ${bodies} held=${game.player.heldItem?.char ?? '·'}${m.king ? ` king=${m.king.hp}` : ''}`;
+  return `    t=${t.toFixed(0).padStart(3)} ${g.phase} hands=${g.handsHp} fingers=${g.fingersHp} tips=${g.fingers.map(f => Math.round(f.tipY / CS)).join(',')} foes=${foes.length}${foes.length ? ' [' + foes.slice(0, 6).map(e => `${e.char}@${Math.round(e.position.x / CS)},${Math.round(e.position.y / CS)}`).join(' ') + ']' : ''} waves=${m.wavesSpawned} | ${bodies} held=${game.player.heldItem?.char ?? '·'}${m.king ? ` king=${m.king.hp}` : ''} at=${Math.round(game.player.position.x / CS)},${Math.round(game.player.position.y / CS)}${game.pauseSystem?.isPaused?.() ? ' PAUSED' : ''}${modalNote(game)}`;
+}
+
+// Damage by its source, for every Trine body: the attacker's glyph and how
+// it landed (melee, shot, other), from Player.takeDamage's damageSource.
+let damageLedger = null;
+let wrappedTakeDamage = false;
+function wrapTakeDamage(PlayerClass) {
+  if (wrappedTakeDamage) return;
+  wrappedTakeDamage = true;
+  const real = PlayerClass.prototype.takeDamage;
+  PlayerClass.prototype.takeDamage = function (amount, source = {}) {
+    const before = this.hp;
+    const result = real.call(this, amount, source);
+    const lost = before - this.hp;
+    if (damageLedger && lost > 0) {
+      const who = source.attacker?.isGraspUnit ? `Grasp ${source.attacker.kind}` : source.attacker?.char ?? '?';
+      const how = source.isBullet ? 'shot' : source.isMelee ? 'melee' : 'other';
+      const key = `${who} ${how}`;
+      damageLedger[key] = (damageLedger[key] ?? 0) + lost;
+    }
+    return result;
+  };
 }
 
 function runOne(seed, fight, policy, picks, maxTime, trace = null) {
   const game = newGame(seed);
+  wrapTakeDamage(game.player.constructor);
+  damageLedger = {};
+  const roster = {};
   const m = game.mistBattleSystem;
   if (picks) m.testPicks = structuredClone(picks);
   m.enterArena(null, SKIP[fight]);
   const trine = m.snapshots.map(s => `${s.characterType} ${s.quickSlots.map(q => q?.char ?? '·').join('')}`).join(' / ');
-  const bot = { clock: 0, lastPress: -1, spaceDown: false, rollCooldown: 0, rolls: 0 };
+  const bot = { clock: 0, lastPress: -1, spaceDown: false, rollCooldown: 0, rolls: 0, unreachable: 0, prompts: 0 };
   let t = 0;
   let damage = 0;
   let hits = 0;
@@ -305,6 +453,11 @@ function runOne(seed, fight, policy, picks, maxTime, trace = null) {
       hp.set(x.body, x.body.hp);
     }
     if (game.player !== lastPrimary) { handoffs++; lastPrimary = game.player; }
+    for (const e of game.currentRoom.enemies) {
+      if (e.isGraspUnit || e === m.king || e._probeSeen) continue;
+      e._probeSeen = true;
+      roster[e.char] = (roster[e.char] ?? 0) + 1;
+    }
     if (trace && Math.floor(t / 5) !== Math.floor((t - DT) / 5)) trace(traceLine(game, t));
     if (cleared(game, fight)) { outcome = 'cleared'; break; }
     const state = game.stateMachine.getCurrentState();
@@ -312,7 +465,7 @@ function runOne(seed, fight, policy, picks, maxTime, trace = null) {
     if (startAt !== null && t - startAt >= maxTime) break;
   }
   unseed();
-  return { seed, trine, outcome, time: t - (startAt ?? t), damage, hits, handoffs, rolls: bot.rolls, king };
+  return { seed, trine, outcome, time: t - (startAt ?? t), damage, hits, handoffs, rolls: bot.rolls, prompts: bot.prompts, king, bySource: damageLedger, roster };
 }
 
 const median = (xs) => {
@@ -332,18 +485,35 @@ function fight() {
   const quiet = console.log;
   console.log(`Mist Battle probe — fight ${which}, ${runs} runs a policy, seeds ${seed0}..${seed0 + runs - 1}${picks ? ', pinned Trine' : ', random Trines'}, cap ${maxTime} s\n`);
   const summary = [];
+  const sources = [];
+  const rosters = [];
   for (const policy of policies) {
     const results = [];
     for (let i = 0; i < runs; i++) {
       // The game logs a great deal; keep only the probe's own lines.
-      console.log = () => {};
+      const { warn, error } = console;
+      console.log = console.warn = console.error = () => {};
       let r;
-      try { r = runOne(seed0 + i, which, policy, picks, maxTime, args.includes('--trace') ? quiet : null); } finally { console.log = quiet; }
+      try { r = runOne(seed0 + i, which, policy, picks, maxTime, args.includes('--trace') ? quiet : null); } finally {
+        console.log = quiet;
+        console.warn = warn;
+        console.error = error;
+      }
       results.push(r);
       const kingNote = which === 'king' ? `, King windups ${r.king.windups} (${r.king.swings} swung, ${r.king.cut} cut short)` : '';
-      if (verbose) console.log(`  ${policy} seed ${r.seed}: ${r.outcome} ${r.time.toFixed(1)} s, ${r.damage} dmg in ${r.hits} hits, ${r.handoffs} hand-offs, ${r.rolls} rolls${kingNote} — ${r.trine}`);
+      if (verbose) console.log(`  ${policy} seed ${r.seed}: ${r.outcome} ${r.time.toFixed(1)} s, ${r.damage} dmg in ${r.hits} hits, ${r.handoffs} hand-offs, ${r.rolls} rolls, ${r.prompts} pickup prompts${kingNote} — ${r.trine}`);
     }
     const clear = results.filter(r => r.outcome === 'cleared');
+    const bySource = {};
+    const roster = {};
+    for (const r of results) {
+      for (const [k, v] of Object.entries(r.bySource)) bySource[k] = (bySource[k] ?? 0) + v;
+      for (const [k, v] of Object.entries(r.roster)) roster[k] = (roster[k] ?? 0) + v;
+    }
+    const total = Object.values(bySource).reduce((a, b) => a + b, 0);
+    sources.push(`${policy}: ` + Object.entries(bySource).sort((a, b) => b[1] - a[1])
+      .map(([k, v]) => `${k} ${Math.round((100 * v) / total)}%`).join(', '));
+    if (Object.keys(roster).length) rosters.push(`${policy}: ` + Object.entries(roster).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}×${v}`).join(' '));
     const wipes = results.filter(r => r.outcome === 'wipe').length;
     summary.push({
       policy,
@@ -363,6 +533,12 @@ function fight() {
   for (const s of summary) {
     const time = Number.isNaN(s.time) ? '—' : `${s.time.toFixed(1)} (${beats(s.time)})`;
     console.log(`${s.policy.padEnd(6)} | ${s.cleared.padEnd(7)} | ${String(s.wipes).padEnd(5)} | ${time.padEnd(22)} | ${String(s.damage).padEnd(13)} | ${String(s.hits).padEnd(11)} | ${s.handoffs} ${s.other}`);
+  }
+  console.log('\nDamage taken by source (attacker glyph, how it landed), share of all damage:');
+  for (const line of sources) console.log(`  ${line}`);
+  if (rosters.length) {
+    console.log('Enemies met (glyph × count, all runs):');
+    for (const line of rosters) console.log(`  ${line}`);
   }
   const zone = ZONES.gray;
   console.log(`\nGray hardMode: ${!!zone?.hardMode}. Each body's HP comes from its character type.`);
