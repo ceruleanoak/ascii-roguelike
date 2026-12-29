@@ -63,6 +63,11 @@ export function dressYards(room, { zone, abundant }) {
       if (yard.wants(where, abundant)) yard.put(minCol + dc, minRow + dr, prop);
     }
     approaches.push({ c: hut.doorPosition.col, r: hut.doorPosition.row + 1, kind: hut.hutKind });
+    // The doorstep is always clear ground: the room's own scatter could leave
+    // something solid and unbreakable on it (a Deflector, in red), and no
+    // prop of the Yard's own is ever the thing in the way (#593). Water and
+    // lava stay, as everywhere round a hut.
+    yard.clearCell(hut.doorPosition.col, hut.doorPosition.row + 1, { keepLiquid: true });
     if (YARD_PEN_KINDS.has(hut.hutKind) && (abundant || Math.random() < YARD_PEN_CHANCE_HUT)) yard.placePen(hut);
     if (!abundant) continue;
     if (hut.hutKind === 'shed') {
@@ -134,11 +139,11 @@ export class YardPlacer {
     return !!prop && YARD_PROPS[prop].solid;
   }
 
-  clearCell(c, r) {
+  clearCell(c, r, { keepLiquid = false } = {}) {
     const objs = this.room.backgroundObjects;
     for (let i = objs.length - 1; i >= 0; i--) {
       const o = objs[i];
-      if (o.structural) continue;
+      if (o.structural || (keepLiquid && LIQUID_CHARS.has(o.char))) continue;
       const [oc, or] = cellOf(o);
       if (oc === c && or === r) objs.splice(i, 1);
     }
