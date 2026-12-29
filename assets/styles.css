@@ -9,12 +9,16 @@
    Registered under the 'Unifont' family with a restricted unicode-range so
    every existing canvas font stack resolves Phoenician codepoints to this
    face without touching any fillText font string. Base Unifont (cdnfonts)
-   is BMP-only and would render these as tofu. */
+   is BMP-only and would render these as tofu.
+   Weight 500, the CDN Unifont face's own: with matching descriptors the two
+   faces form one segmented family. At `normal` (400) a canvas asking for
+   `16px 'Unifont'` matched this face alone, which covers no BMP character,
+   and Chrome fell back to monospace for everything else (#591). */
 @font-face {
   font-family: 'Unifont';
   src: url('/assets/fonts/NotoSansPhoenician-Regular.ttf') format('truetype');
   unicode-range: U+10900-1091F;
-  font-weight: normal;
+  font-weight: 500;
   font-style: normal;
 }
 
