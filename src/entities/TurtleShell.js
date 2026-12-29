@@ -11,6 +11,13 @@ const RICOCHET_SPEED_P2   = 130;   // px/s rolling speed phase 2
 const ROLL_ANIM_INTERVAL  = 0.08;  // seconds between animation frames
 export const ROLL_CHARS   = ['O', 'o', '0', 'Q'];  // exported for renderer
 
+// Momentum (#213) and the beat before the head (#214): "decel is the telegraph"
+// (boss-design.md, Red). On the enemy clock (ENEMY_TIMER_RATE = 2), so each is
+// half as many real seconds. Proposed values, to tune in play.
+const ROLL_ACCEL_TIME     = 0.8;   // from a standstill to full speed (0.4s real)
+const ROLL_DECEL_TIME     = 1.2;   // slowing to the stop at the end of a roll (0.6s real)
+const HEAD_REVEAL_DELAY   = 1.0;   // stopped, before the head comes out (0.5s real)
+
 const STOP_INTERVAL_MIN   = 2.5;   // seconds of rolling before head reveal
 const STOP_INTERVAL_MAX   = 4.5;
 export const CHARGE_DURATION    = 3.0;   // seconds to charge flame blast
@@ -74,7 +81,9 @@ export class TurtleShell extends Enemy {
     this.ricochetVy     = Math.sin(angle) * RICOCHET_SPEED_P1;
 
     // ── State machine ─────────────────────────────────────────────────────────
-    this.shellState     = 'rolling';  // 'rolling' | 'charging'
+    this.shellState     = 'rolling';  // 'rolling' | 'settling' (stopped, head not yet out) | 'charging'
+    this.rollAccelTimer = 0;          // time since the last launch, for ROLL_ACCEL_TIME
+    this.settleTimer    = 0;          // time stopped, for HEAD_REVEAL_DELAY
     this.stopTimer      = STOP_INTERVAL_MIN + Math.random() * (STOP_INTERVAL_MAX - STOP_INTERVAL_MIN);
     this.chargeTimer    = 0;
     this.chargeTargetAngle = 0;
@@ -115,6 +124,8 @@ export class TurtleShell extends Enemy {
     // State machine dispatch
     if (this.shellState === 'rolling') {
       this._updateRolling(deltaTime);
+    } else if (this.shellState === 'settling') {
+      this._updateSettling(deltaTime);
     } else {
       this._updateCharging(deltaTime);
     }
@@ -131,9 +142,16 @@ export class TurtleShell extends Enemy {
     const minY = cs * 2;
     const maxY = GRID.HEIGHT - cs * 2;
 
-    // Move
-    this.position.x += this.ricochetVx * deltaTime;
-    this.position.y += this.ricochetVy * deltaTime;
+    // Move. ricochetV is the heading at full speed; the shell gathers speed
+    // after each launch and, in phase 1, loses it over the last stretch
+    // before it stops, so the slowing is what tells the player a stop is
+    // coming (#213).
+    this.rollAccelTimer += deltaTime;
+    const accel = Math.min(1, this.rollAccelTimer / ROLL_ACCEL_TIME);
+    const decel = this.bossPhase === 1 ? Math.max(0, Math.min(1, this.stopTimer / ROLL_DECEL_TIME)) : 1;
+    const speedScale = Math.min(accel, decel);
+    this.position.x += this.ricochetVx * speedScale * deltaTime;
+    this.position.y += this.ricochetVy * speedScale * deltaTime;
 
     // Bounce
     let bounced = false;
@@ -163,14 +181,23 @@ export class TurtleShell extends Enemy {
           const dy = this.target.position.y - this.position.y;
           this.chargeTargetAngle = Math.atan2(dy, dx);
         }
-        // Come to a stop
+        // Come to a stop; the head follows a beat later (#214)
         this.ricochetVx = 0;
         this.ricochetVy = 0;
-        this.chargeTimer       = 0;
-        this.shellState        = 'charging';
-        this.headRevealPending = true;
+        this.settleTimer = 0;
+        this.shellState  = 'settling';
       }
     }
+  }
+
+  // Stopped, head still in: the window between "it stopped" and "the head is
+  // out" that the player reacts in (#214).
+  _updateSettling(deltaTime) {
+    this.settleTimer += deltaTime;
+    if (this.settleTimer < HEAD_REVEAL_DELAY) return;
+    this.chargeTimer       = 0;
+    this.shellState        = 'charging';
+    this.headRevealPending = true;
   }
 
   _updateCharging(deltaTime) {
@@ -199,6 +226,7 @@ export class TurtleShell extends Enemy {
       this.ricochetVy = Math.sin(angle) * speed;
 
       this.shellState = 'rolling';
+      this.rollAccelTimer = 0;
       this.justFired  = true;
     }
   }
@@ -269,6 +297,7 @@ export class TurtleShell extends Enemy {
       const a = Math.random() * Math.PI * 2;
       this.ricochetVx = Math.cos(a) * RICOCHET_SPEED_P2;
       this.ricochetVy = Math.sin(a) * RICOCHET_SPEED_P2;
+      this.rollAccelTimer = 0;
     }
 
     // Flesh-colored — whole body is now vulnerable in P2
