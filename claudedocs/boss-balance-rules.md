@@ -26,7 +26,7 @@ The 3/4-cell edge, the same-frame limit and the one-beat line for a question are
 
 **Adding a boss.** Add one entry to `tools/lib/boss-probes.mjs`; the header lists the fields. The rules never name a boss. An attack the entry doesn't list, or one that never happens, fails the run.
 
-**The Maw's phase 2.5** is on branch `maw-phase-2-5`. Its probe entries switch on only when the game code has that phase, so the same checker runs on both.
+**The Maw's phase 2.5** is on branch `maw-phase-2-5`. Its probe entries switch on only when the game code has that phase, so the same checker runs on both. That branch also fixes the Breach; when it merges, delete `frosted-maw | 0 | breach can land` and `frosted-maw | 2 | breach` from the baseline.
 
 **The baseline.** `tools/boss-rules-baseline.json` lists what is broken today. The check fails on anything new, and on a listed line that now holds, so fixing a boss means deleting its line.
 
@@ -49,7 +49,7 @@ The 3/4-cell edge, the same-frame limit and the one-beat line for a question are
 - **Jaw clamp (5 dmg): 0 of 26 and 0 of 28.** The slam's ice ring deletes every shot the Maw owns in the frame the clamp appears (`BossSystem`, "Destroy boss ice projectiles").
 - The breach warning is 1.2 s (1.9 beats). The comparison's 2.4 s is the enemy clock, which runs double.
 
-Fixing these makes the Maw much harder: 7 of a starting 10 HP in one hit.
+The Breach is fixed on `maw-phase-2-5`; the clamp is not. Thomas, 2026-12-29: armor upgrades are expected by a zone boss, and an armorless player should be heavily punished. So a zone boss's hit is judged against an armored player.
 
 ## Tricks
 
@@ -90,7 +90,7 @@ The same checks on a copy of `beta-bug-fixes` at 960da333:
 
 ## Questions for Thomas
 
-1. **Maw breach and clamp:** should they land as written? If so, is 7 of 10 HP the hit you want?
+1. **Maw clamp:** should its 5 damage land too? (The Breach's 7 should: answered 2026-12-29.)
 2. **Maw phase 1:** should hitting it early cut its opening short?
 3. **Rule 2, wider warnings:** `src/game/Telegraph.js` says a warning may be wider than the damage on purpose. Does rule 2 replace that? It decides whether the safe cells in the Shell's cone count.
 4. **Rule 2, plain shots:** does every shot need a drawn warning, or is a pose enough (Dragon cone, Maw ice, Shell burst and rocks, scale fan)?

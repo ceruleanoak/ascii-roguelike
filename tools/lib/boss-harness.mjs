@@ -77,6 +77,9 @@ export class Fight {
       if (atk && !Array.isArray(atk) && (atk.damage > 0)) me.launches.push({ t: me.t, label: attackLabel(atk), atk });
       return create(atk);
     };
+    // An area hit the Maw lands itself (branch maw-phase-2-5) rather than as a shot
+    const bosses = g.bossSystem, land = bosses._landBreach?.bind(bosses);
+    if (land) bosses._landBreach = (boss, c) => { me.launches.push({ t: me.t, label: `shot dmg ${c.damage} area`, atk: { ...c, owner: boss } }); return land(boss, c); };
     const storm = g.lightningStrikeSystem;
     const strike = storm.scheduleStrike.bind(storm);
     storm.scheduleStrike = (s) => { me.launches.push({ t: me.t, label: `strike dmg ${s.damage}`, atk: s }); return strike(s); };
