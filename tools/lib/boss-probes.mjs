@@ -34,7 +34,7 @@
 //   choices         [{ what, phase, count, value(f) }] — value is null between
 //                   decisions; the first `count` of them are compared
 
-import { C } from './boss-harness.mjs';
+import { C, MAW_PHASE25_HP } from './boss-harness.mjs';
 
 const strikes = f => f.game.lightningStrikeSystem.getStrikes();
 const near = (v, step = 2 * C) => Math.round(v / step);
@@ -51,6 +51,17 @@ const hoard = f => f.game.dungeonBossSystem.hoardmaw;
 const hpTo = (boss, share) => f => { const b = boss(f); b.hp = Math.floor(b.maxHp * share); f.tick(0.1); };
 
 const eyeForm = form => f => { const e = eye(f); e.form = form; e.cycleStep = 'windup'; e._enterStep('windup'); };
+
+const freezeOver = f => { // The Freeze-Over takes a slam with the player over the lake
+  const b = maw(f); b.hp = 30; f.tick(0.1);
+  for (let i = 0; i < 60 * 60 && b.phase !== 2; i++) {
+    if (b.state === 'surfaced' && b.hammerCountdown === null) b.hammerCountdown = 0.1;
+    f.hold(b.position.x, b.position.y + C); f.tick();
+  }
+  if (b.phase !== 2) throw new Error('the Freeze-Over never came');
+  // Its freezing ring deletes the Maw's own shots while it spreads
+  while (f.game.bossSystem._iceShockwave) f.tick();
+};
 
 export const PROBES = [
   {
@@ -95,16 +106,11 @@ export const PROBES = [
     enter: f => f.enterZoneBoss('cyan'), boss: maw,
     phases: [
       { name: '1' },
-      { name: '2', set: f => { // The Freeze-Over takes a slam with the player over the lake
-        const b = maw(f); b.hp = 30; f.tick(0.1);
-        for (let i = 0; i < 60 * 60 && b.phase !== 2; i++) {
-          if (b.state === 'surfaced' && b.hammerCountdown === null) b.hammerCountdown = 0.1;
-          f.hold(b.position.x, b.position.y + C); f.tick();
-        }
-        if (b.phase !== 2) throw new Error('the Freeze-Over never came');
-        // Its freezing ring deletes the Maw's own shots while it spreads
-        while (f.game.bossSystem._iceShockwave) f.tick();
-      } },
+      { name: '2', set: freezeOver },
+      ...(MAW_PHASE25_HP ? [{ name: '2.5', set: f => {
+        freezeOver(f); maw(f).hp = MAW_PHASE25_HP;
+        while (maw(f).phase !== 2.5) { f.hold(240, 380); f.tick(); }
+      } }] : []),
     ],
     attacks: [
       { name: 'ice shots', phase: 0, launches: /^shot dmg 3 freeze/, bait: at(240, 400) },
@@ -113,15 +119,19 @@ export const PROBES = [
         warning: f => maw(f).state === 'slamming' },
       { name: 'breach', phase: 1, launches: /^shot dmg 7 /, strikeFor: 0.4, bait: at(240, 240),
         warning: f => maw(f).state === 'breaching', draw: (r, f) => r._drawBreachTelegraph(maw(f)) },
+      ...(MAW_PHASE25_HP ? [{ name: 'breach at the ice', phase: 2, launches: /^shot dmg 7 /, strikeFor: 0.4, bait: at(240, 240),
+        warning: f => maw(f).state === 'breaching' && maw(f).iceBreachesLeft > 0, draw: (r, f) => r._drawBreachTelegraph(maw(f)) }] : []),
     ],
     windows: [
       { name: 'surfaced', phase: 0, by: 'boss', open: f => maw(f).state === 'surfaced', tell: () => false },
       { name: 'surfaced after a breach', phase: 1, by: 'boss', open: f => maw(f).state === 'surfaced', tell: f => maw(f).state === 'breaching' },
+      ...(MAW_PHASE25_HP ? [{ name: 'surfaced in phase 2.5', phase: 2, by: 'boss', open: f => maw(f).state === 'surfaced', tell: f => maw(f).state === 'breaching' }] : []),
     ],
-    contract: f => [maw(f).state === 'breaching' ? 'the floor under you breaks' : null, maw(f).state === 'slamming' ? 'room-wide slam' : null],
+    contract: f => [maw(f).state === 'breaching' ? (maw(f).iceBreachesLeft > 0 ? 'the deep ice around you breaks' : 'the floor under you breaks') : null, maw(f).state === 'slamming' ? 'room-wide slam' : null],
     choices: [
       { what: 'where it surfaces', count: 3, value: f => maw(f).state === 'surfaced' ? `${near(maw(f).position.x)},${near(maw(f).position.y)}` : null },
       { what: 'where it breaches', phase: 1, count: 2, value: f => maw(f).state === 'breaching' ? `${near(maw(f).position.x)},${near(maw(f).position.y)}` : null },
+      ...(MAW_PHASE25_HP ? [{ what: 'where it breaches in phase 2.5', phase: 2, count: 3, value: f => maw(f).state === 'breaching' ? `${near(maw(f).position.x)},${near(maw(f).position.y)}` : null }] : []),
     ],
   },
   {

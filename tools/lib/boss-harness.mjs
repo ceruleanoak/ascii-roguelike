@@ -28,12 +28,14 @@ Date.now = () => EPOCH + clockMs;
 const { Game, modules } = await loadGame([
   '/src/game/GameConfig.js', '/src/entities/Item.js', '/src/systems/RoomGenerator.js',
   '/src/data/zones.js', '/src/data/items.js', '/src/rendering/state/BossRenderer.js',
-  '/src/data/exitLetters.js',
+  '/src/data/exitLetters.js', '/src/entities/LakeBoss.js',
 ]);
 export const { GRID, ROOM_TYPES } = { ...modules['/src/game/GameConfig.js'] };
 export const { Item } = modules['/src/entities/Item.js'];
 export const { ZONES } = modules['/src/data/zones.js'];
 export const ITEMDATA = modules['/src/data/items.js'];
+/** Phase 2.5 of the Frosted Maw, on code that has it (branch maw-phase-2-5). */
+export const MAW_PHASE25_HP = modules['/src/entities/LakeBoss.js'].LAKE_BOSS_PHASE25_HP_THRESHOLD ?? null;
 const { BossRenderer } = modules['/src/rendering/state/BossRenderer.js'];
 export const C = GRID.CELL_SIZE;
 

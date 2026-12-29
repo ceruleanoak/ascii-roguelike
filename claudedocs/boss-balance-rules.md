@@ -26,6 +26,8 @@ The 3/4-cell edge, the same-frame limit and the one-beat line for a question are
 
 **Adding a boss.** Add one entry to `tools/lib/boss-probes.mjs`; the header lists the fields. The rules never name a boss. An attack the entry doesn't list, or one that never happens, fails the run.
 
+**The Maw's phase 2.5** is on branch `maw-phase-2-5`. Its probe entries switch on only when the game code has that phase, so the same checker runs on both.
+
 **The baseline.** `tools/boss-rules-baseline.json` lists what is broken today. The check fails on anything new, and on a listed line that now holds, so fixing a boss means deleting its line.
 
 ## Zone bosses and the Hoardmaw

@@ -72,8 +72,9 @@ function strikeCell(probe, attack, seed, at, [x, y], bare) {
   stand();
     f.tick(strikeTicks * DT, () => {
     tick++;
-    if (attack.draw && (attack.warning(f)) && (attack.lands !== 'during' || !shapes)) {
-      // Blinking warnings: keep the last one that was on
+    if (attack.draw && tick <= at.tick && attack.warning(f) && (attack.lands !== 'during' || !shapes)) {
+      // Blinking warnings: keep the last one that was on. Past the strike, a
+      // warning on screen belongs to the next one.
       const s = recordDraw((r, ctx) => attack.draw(r, f, ctx));
       if (s.length) shapes = s;
     }
