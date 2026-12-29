@@ -10,7 +10,7 @@ Nothing in this file decides anything. Where a measurement raises a tuning or de
 
 - **CheatMenu > TRINE** picks each body's character, three weapons, armor and consumable for the BOSSES Mist Battle and Grasp entries; anything not picked stays random. **TRINE > SET > LAST LOST** pins the run's last three mist-out snapshots (the death loadouts). **LAST BATTLE** pins the Trine of the last battle started, so a random roll can be fought again. The console line `[CHEAT] ✓ Mist Battle:` prints each body's character, slots, armor and consumable.
 - **`node tools/mist-battle-probe.mjs timings`** prints every tell, window and pressure timer from live data, in seconds and beats.
-- **`node tools/mist-battle-probe.mjs fight --fight king|grip|clutch|fingers|warmup|act1|act1-hands`** runs a scripted Primary through the real Game over N seeds. Input goes through the real keydown path, and the Flanks mirror the Primary as in play. Policies: `idle` (no input), `press` (walk at the nearest open target and attack), `roll` (press, plus a roll away from every visible tell). `--trine` pins a loadout, `--verbose` prints one line per run and `--trace` prints the run's state every 5 s. `act1` chains the warm-up through the Fingers and `act1-hands` starts at the Hands. `--revive 5,15,...` sets the Dormant time per run, and `--tune KEY=V,...` sets GRASP_TUNING values, both inside the probe process only. A "By stage" line shows how worn the Trine arrives at each stage. Each fight also reports damage taken by source (attacker glyph, and melee, shot or other) and the enemies met.
+- **`node tools/mist-battle-probe.mjs fight --fight king|grip|clutch|fingers|warmup|act1|act1-hands`** runs a scripted Primary through the real Game over N seeds. Input goes through the real keydown path, and the Flanks mirror the Primary as in play. Policies: `idle` (no input), `press` (walk at the nearest open target and attack), `roll` (press, plus a roll away from every visible tell). `--trine` pins a loadout, `--verbose` prints one line per run and `--trace` prints the run's state every 5 s. `act1` chains the warm-up through the Fingers and `act1-hands` starts at the Hands. `--revive 5,15,...` sets the Dormant time per run, and `--tune KEY=V,...` sets GRASP_TUNING values, both inside the probe process only. A "By stage" line shows how worn the Trine arrives at each stage. With `--verbose`, each run's line also gives the Fingers' time, arrival HP, damage, pool left, and seconds with a tip at the floor or past the Trap Line. Each fight also reports damage taken by source (attacker glyph, and melee, shot or other) and the enemies met.
 
 The bot walks a breadth-first path over walls, solid objects, climb rock and the Fingers. It answers a full-slot pickup prompt by keeping its loadout. It never Rotates, never swaps weapons, ignores the mist, and treats a bow as a tap weapon (a bow needs a held charge). Read its numbers as one policy against another, not as what a player will see.
 
@@ -185,6 +185,51 @@ What the table shows:
 3. **Drain cap:** contact damage is capped at one hit a second by two values, the touch cooldown and the Player's invulnerability, and goes only to the Primary. Is this cap meant to hold?
 4. **Length:** is the Fingers' length meant to come from the pool (today 120), from the Trine's output, or from something else?
 5. **The Trap Line:** is it meant to cost something? Today it changes the room's shape and nothing else.
+
+### Thomas's answers (2026-12-29)
+
+1. **Arrival wear:** judge the Fingers against a worn Trine, not a fresh one.
+2. **Attrition or loss:** "You have to fight or die." The Fingers can't reach the bottom without penalties.
+3. **Drain cap:** unsure about the one-hit-a-second contact cap. Still open.
+4. **Length:** length comes from the pool's HP, but how long the fight takes is the biggest risk.
+5. **The Trap Line:** explained in Duet; no answer needed here.
+
+### Pool HP from a worn arrival
+
+Per answers 1 and 4: worn arrivals only, with clear time as the headline. The runs start at the Hands (`--fight act1-hands`), since a full Act 1 sends only 3 of 12 bot runs to the Fingers. Settings: attacking bot, 24 seeds, today's 15 s Dormant time, and `--tune FINGERS_HP` inside the probe process only. The stages before the Fingers don't depend on the pool, so the same 20 of 24 seeds reach the Fingers at every value. They arrive with a median 48–50% of the Trine's full HP, all three awake in 15 of the 20.
+
+| Pool HP | Cleared / reached | Median Fingers clear time | Fastest – slowest clear | Median damage taken (cleared) | Share of the fight with a tip at the floor | Past the Trap Line |
+|---|---|---|---|---|---|---|
+| 60 | 17 / 20 | 30 s | 12 – 61 s | 9 | 23% | 35% |
+| 120 (today) | 16 / 20 | 43 s | 19 – 112 s | 17.5 | 46% | 55% |
+| 180 | 14 / 20 | 53 s | 30 – 146 s | 23 | 54% | 62% |
+| 240 | 17 / 20 | 76 s | 38 – 194 s | 34 | 65% | 71% |
+| 360 | 14 / 20 | 98 s | 60 – 308 s | 61 | 74% | 79% |
+
+The clear time runs from the Fingers' arrival to the start of the Summit, so it includes the short withdrawal. The floor and Trap Line shares are medians over the cleared runs, of the seconds with any Finger's tip there.
+
+What it shows:
+
+- **Clear time grows with the pool, but the spread grows faster.** At today's 120 the slowest Trine takes 6 times as long as the fastest (19 s against 112 s). At 360 the range is 60–308 s. The same seeds are slowest at every pool (20, 21, 22 and 4), and the seed fixes the Trine, so the loadout sets the tail. This is the length risk from answer 4: one pool value gives very different fight lengths to different Trines.
+- **The pool doesn't decide most Fingers wipes.** Seeds 7, 14 and 23 wipe in every pool, within 2 to 26 s. Seed 14 arrives with 3% HP. Those losses come from arrival wear, not length. The extra wipes at 180 and 360 (seeds 2, 4 and 12) include one long grind loss: seed 4 at 180 went down after 163 s, with 9 of 180 pool left. Wipe counts move by 1 or 2 between neighbouring values (seed 12 wipes at 120 and 180 but not at 60 or 240). Read wipe differences of that size as noise.
+- **Today's winning play already lets the Fingers reach the bottom.** At 120, a Finger's tip sits at the floor for 46% of a winning fight and below the Trap Line for 55%. The bot attacks the nearest Finger, so the other three keep reaching. Any penalty for reaching the bottom (answer 2) would land on today's winning play about half the time, more with a bigger pool. A player would have to spread hits across all four lanes to avoid it. Whether that reads as "fight or die" or as a sudden loss is for play.
+
+### Where a bottom-reach penalty would hook in
+
+Code only. Nothing here was changed, and this doesn't pick a penalty.
+
+- **The moment a tip reaches the floor:** `src/systems/grasp/fingers.js`, `update()`. The line `f.tipY = Math.min(FLOOR_TOP, f.tipY + reach * f.pace * dt)` clamps the tip at the floor. Nothing is flagged or fired when the clamp first holds. The per-Finger object made in `spawn()` is fresh each stage, so a per-Finger flag or timer there needs no reset handling.
+- **How far past the Trap Line a tip is:** the same file's `squeeze(finger)` already returns 0 at the Trap Line and 1 at the floor. It drives the swelling and could also drive a graded cost.
+- **A per-frame check over all four Fingers:** `src/systems/GraspSystem.js`, `update()`, `case 'fingers'`, which already calls `fingers.update` and tests `fingersHp` for the move to the Summit. The phase clock `this.timer` resets in `_setPhase`, so time spent in the Fingers is available there. Any new field on GraspSystem itself would need adding to its reset, and `node tools/check-reset-parity.mjs` checks that.
+- **Damage to the Trine:** `GraspSystem.hurt(body, damage, from, { cooldown, ignoresArmor })` → `MistBattleSystem.hurt`. The Fingers' touch damage and the climb's crush (`climb.resolveBlockers`, CRUSH_DAMAGE 1) both go this way. It carries the per-body cooldown (CONTACT_COOLDOWN 0.8 s by default), and each hit is also capped by the Player's 1.0 s invulnerability. A penalty sent through it inherits both caps unless it passes its own cooldown, and it reaches only the bodies passed to it.
+- **Bodies in reach:** `grasp.bodies()` (`mist.livingBodies()`), as `fingers.resolveContact` uses it. Rock blocks a wider set, `mist.presentBodies()`, which includes Dormant bodies so none wakes inside rock.
+- **Shown to the player:** `src/rendering/effects/GraspDraw.js:86` draws the Trap Line while the Fingers live. Its row is computed at load (`GraspDraw.js:23`), as in `fingers.js:16`.
+- **Measuring it:** the probe now prints, per run with `--verbose`, the seconds any tip spends at the floor and past the Trap Line, plus the pool left when the Fingers stage ends. That gives a baseline for how often a penalty would fire.
+
+### For Thomas to play (pool length)
+
+- The full MIST BATTLE with a slow Trine and a fast one (TRINE picks), to feel whether a 20 s and a 110 s Fingers stage at today's pool are both acceptable. The bot's spread at 120 is that wide.
+- Watch how often a Finger touches the floor while you fight the others. Should that already count as reaching the bottom?
 
 ## Rules 2, 4, 5 and 6, read against the code
 
