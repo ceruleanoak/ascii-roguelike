@@ -265,9 +265,8 @@ export class ElectricitySystem {
         return true;
       }
     }
-    // Charged ground items live on the storm record, not in the background list.
-    for (const item of this.game.currentRoom?.ascentStorm?.chargedObjects ?? []) {
-      if (!item.charged || bg.includes(item)) continue;
+    // Charged ground items (a weapon a zap knocked loose) are not in the background list.
+    for (const item of this.game.stormAscentSystem?.chargedGroundItems() ?? []) {
       const ix = item.position.x + C / 2;
       const iy = item.position.y + C / 2;
       if (Math.hypot(ix - x, iy - y) <= CHARGED_CONTACT_RANGE) return true;

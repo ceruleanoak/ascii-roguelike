@@ -209,9 +209,12 @@ export const StatusEffectSystem = {
   applyPlayerDisarm(game) {
     const fx = game.player.statusEffects;
     if (!fx.zap.disarm && !fx.stun.disarm) return;
+    const zapped = fx.zap.disarm;
     fx.zap.disarm = false;
     fx.stun.disarm = false;
-    disarmPlayer(game);
+    const item = disarmPlayer(game);
+    // A metal weapon knocked loose by current lands charged (#234).
+    if (item && zapped) game.stormAscentSystem?.chargeGroundItem(item);
   }
 };
 

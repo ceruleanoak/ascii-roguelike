@@ -802,13 +802,11 @@ export function seedStormAscent(gen, room, centerCol, centerRow, innerRadius, ou
     }
   }
 
-  // Track charged metal objects in the room (weapons on ground, etc.)
   room.ascentStorm = {
     phase: 'idle',
     timer: 0,
     spire: spireTile,
     floorTiles,
-    chargedObjects: [], // items on ground that got charged
   };
 }
 

@@ -426,6 +426,7 @@ export class InventorySystem {
       if (!canReachLoot(this.game, player, item)) continue; // Other-Plane / other-layer items are unreachable
       if (item.data?.refillsArrows) continue; // An Arrow Bundle is walked over, never carried (QuiverRefill)
       if (item.pickupReadyAt && item.pickupReadyAt > now) continue; // Recently swapped — wait
+      if (item.charged) continue; // A charged weapon can't be taken up until the current runs out (#234)
       const distance = physicsSystem.getDistance(player, item);
 
       if (distance < 20) {

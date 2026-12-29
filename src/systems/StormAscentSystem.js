@@ -51,7 +51,7 @@ export class StormAscentSystem {
     const storm = room.ascentStorm ?? null;
 
     // Tick charged object timers
-    this._tickCharges(storm, dt);
+    this._tickCharges(dt);
 
     // Electrified water charges conductive objects touching it (Ascent only)
     if (storm) this._chargeFromWater(storm, room);
@@ -64,13 +64,22 @@ export class StormAscentSystem {
     this._checkEnemyContact();
   }
 
-  /** Mark an item on the ground as charged (e.g. dropped by stunned player). */
+  /**
+   * Mark a metal weapon on the ground as charged: the one a zap lock knocked
+   * out of the player's hand (StatusEffectSystem.applyPlayerDisarm, #234). It
+   * blinks (ExploreRenderer's item pass reads `charged`), shocks on contact,
+   * and can't be picked up until the charge runs out.
+   */
   chargeGroundItem(item) {
     if (!this._isMetalWeapon(item)) return;
     item.charged = true;
     item.chargeTimer = CHARGE_DURATION;
-    const storm = this.game.currentRoom?.ascentStorm;
-    if (storm) storm.chargedObjects.push(item);
+    item.pickupReadyAt = Math.max(item.pickupReadyAt ?? 0, performance.now() + CHARGE_DURATION * 1000);
+  }
+
+  // Charged weapons lying in the room: any room, like every charged object.
+  chargedGroundItems() {
+    return (this.game.items ?? []).filter(it => it.charged);
   }
 
   /**
@@ -118,18 +127,10 @@ export class StormAscentSystem {
     }
   }
 
-  _tickCharges(storm, dt) {
-    const toRemove = [];
-    for (const obj of storm?.chargedObjects ?? []) {
-      obj.chargeTimer -= dt;
-      if (obj.chargeTimer <= 0) {
-        obj.charged = false;
-        toRemove.push(obj);
-      }
-    }
-    for (const obj of toRemove) {
-      const idx = storm.chargedObjects.indexOf(obj);
-      if (idx !== -1) storm.chargedObjects.splice(idx, 1);
+  _tickCharges(dt) {
+    for (const item of this.chargedGroundItems()) {
+      item.chargeTimer -= dt;
+      if (item.chargeTimer <= 0) item.charged = false;
     }
 
     // Also tick background objects
@@ -159,7 +160,7 @@ export class StormAscentSystem {
     const player = this.game.player;
     if (!player || player.invulnerabilityTimer > 0) return;
 
-    for (const obj of this.game._activeBackgroundObjects()) {
+    for (const obj of [...this.game._activeBackgroundObjects(), ...this.chargedGroundItems()]) {
       // Only what shares the player's plane: a U room's Charged Rock is under
       // the surface, not on it.
       if (obj.destroyed || !obj.charged || planeOf(obj) !== planeOf(player)) continue;
@@ -185,7 +186,7 @@ export class StormAscentSystem {
   }
 
   _checkEnemyContact() {
-    const bg = this.game._activeBackgroundObjects();
+    const bg = [...this.game._activeBackgroundObjects(), ...this.chargedGroundItems()];
     for (const enemy of this.game._activeEnemies()) {
       if (enemy.hp <= 0 || enemy.collapsed) continue;
       for (const obj of bg) {
