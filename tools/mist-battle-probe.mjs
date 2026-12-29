@@ -13,6 +13,9 @@
 //       [--verbose] (a line per run) [--trace] (the run's state every 5 s)
 //       [--revive 8,15,25] (each policy at each Dormant time, the Trine's
 //       revive cooldown; the game's DORMANT_TIME is 15 s and stays so)
+//       [--tune KEY=V,...] (GRASP_TUNING values for these runs only)
+//       --fight act1 runs the warm-up through the Fingers to the Summit, and
+//       act1-hands the same from the Hands; both report each stage.
 //       A scripted Primary fights one stage through the real Game (input
 //       through the real keydown path; Flanks mirror it as in play) over N
 //       seeds, each seed rolling its own Trine unless --trine pins it.
@@ -356,7 +359,10 @@ function botStep(game, fight, policy, bot) {
   }
 }
 
-const SKIP = { king: 'king', grip: 'grip', clutch: 'clutch', fingers: 'fingers', warmup: null };
+const SKIP = { king: 'king', grip: 'grip', clutch: 'clutch', fingers: 'fingers', warmup: null, act1: null, 'act1-hands': 'grip' };
+// The Grasp's phases grouped into the stages a report names.
+const STAGE_OF = { warmup: 'warm-up', tremble: 'warm-up', grip: 'hands', flee: 'hands', clutch: 'clutch', fingers: 'fingers', summit: 'summit', zoom: 'summit', done: 'king' };
+const STAGES = ['warm-up', 'hands', 'clutch', 'fingers'];
 function cleared(game, fight) {
   const m = game.mistBattleSystem;
   const g = game.graspSystem;
@@ -365,6 +371,8 @@ function cleared(game, fight) {
   if (fight === 'clutch') return g.phase === 'fingers' || g.phase === 'summit' || g.phase === 'zoom' || g.phase === 'done';
   if (fight === 'fingers') return g.phase === 'summit' || g.phase === 'zoom' || g.phase === 'done';
   if (fight === 'warmup') return g.phase !== 'warmup';
+  // The whole climb, to the Summit (the King is a scenario, measured apart).
+  if (fight === 'act1' || fight === 'act1-hands') return g.phase === 'summit' || g.phase === 'zoom' || g.phase === 'done';
   return false;
 }
 
@@ -436,6 +444,17 @@ function runOne(seed, fight, policy, picks, maxTime, trace = null, revive = null
   let lastPrimary = game.player;
   const hp = new Map(m.members.map(x => [x.body, x.body.hp]));
   let outcome = 'timeout';
+  // Per stage: when it began, how the Trine arrived (awake bodies, their HP
+  // share), damage and hand-offs inside it, its lowest point (fewest awake
+  // bodies) and the seconds spent with one awake body or none.
+  const stages = {};
+  let stage = null;
+  const awakeState = () => {
+    const awake = m.members.filter(x => x.body.hp > 0 && !(x.dormant > 0));
+    const hp = awake.reduce((a, x) => a + x.body.hp, 0);
+    const max = m.members.reduce((a, x) => a + x.body.maxHp, 0);
+    return { awake: awake.length, hpShare: hp / max };
+  };
   const king = { windups: 0, swings: 0, cut: 0, inWindup: false, hpAtWindup: 0, windupLeft: 0 };
   // The King fight is measured from the King's arrival, not the zoom before it.
   let startAt = fight === 'king' ? null : 0;
@@ -444,6 +463,21 @@ function runOne(seed, fight, policy, picks, maxTime, trace = null, revive = null
     try { game.update(DT); } catch (err) { outcome = `threw: ${err.message}`; break; }
     t += DT;
     if (startAt === null && m.king) startAt = t;
+    const now = STAGE_OF[game.graspSystem.phase] ?? null;
+    if (now !== stage) {
+      if (stage && stages[stage]) stages[stage].end = t;
+      stage = now;
+      if (stage && !stages[stage]) {
+        const a = awakeState();
+        stages[stage] = { start: t, end: null, arrive: a, damage: 0, handoffs: 0, lowest: a.awake, lowTime: 0 };
+      }
+    }
+    const cur = stage && stages[stage];
+    if (cur) {
+      const a = awakeState();
+      cur.lowest = Math.min(cur.lowest, a.awake);
+      if (a.awake <= 1) cur.lowTime += DT;
+    }
     // The King's windups: started, and how many ran out into a swing
     // (cut short = the windup ended early, or the King was hit or stunned in it).
     if (m.king) {
@@ -459,10 +493,10 @@ function runOne(seed, fight, policy, picks, maxTime, trace = null, revive = null
     }
     for (const x of m.members) {
       const before = hp.get(x.body) ?? x.body.hp;
-      if (x.body.hp < before) { damage += before - x.body.hp; hits++; }
+      if (x.body.hp < before) { damage += before - x.body.hp; hits++; if (cur) cur.damage += before - x.body.hp; }
       hp.set(x.body, x.body.hp);
     }
-    if (game.player !== lastPrimary) { handoffs++; lastPrimary = game.player; }
+    if (game.player !== lastPrimary) { handoffs++; lastPrimary = game.player; if (cur) cur.handoffs++; }
     for (const e of game.currentRoom.enemies) {
       if (e.isGraspUnit || e === m.king || e._probeSeen) continue;
       e._probeSeen = true;
@@ -470,12 +504,17 @@ function runOne(seed, fight, policy, picks, maxTime, trace = null, revive = null
     }
     if (trace && Math.floor(t / 5) !== Math.floor((t - DT) / 5)) trace(traceLine(game, t));
     if (cleared(game, fight)) { outcome = 'cleared'; break; }
+    // Fingers lever sweeps: the stage is over once the pool is spent.
+    if (fight === 'fingers' && game.graspSystem.fingersHp <= 0 && !stages.fingers?.beaten) stages.fingers && (stages.fingers.beaten = t);
     const state = game.stateMachine.getCurrentState();
     if (state !== 'EXPLORE' || m.members.every(x => x.body.hp <= 0)) { outcome = 'wipe'; break; }
     if (startAt !== null && t - startAt >= maxTime) break;
   }
   unseed();
-  return { seed, trine, outcome, time: t - (startAt ?? t), damage, hits, handoffs, rolls: bot.rolls, prompts: bot.prompts, king, bySource: damageLedger, roster };
+  if (stage && stages[stage] && stages[stage].end === null) stages[stage].end = t;
+  for (const st of Object.values(stages)) st.endedIn = st === stages[stage] ? outcome : 'passed';
+  return {
+    stages, seed, trine, outcome, time: t - (startAt ?? t), damage, hits, handoffs, rolls: bot.rolls, prompts: bot.prompts, king, bySource: damageLedger, roster };
 }
 
 const median = (xs) => {
@@ -486,6 +525,16 @@ const median = (xs) => {
 
 function fight() {
   const which = opt('fight', 'king');
+  // --tune KEY=V,KEY=V: GRASP_TUNING values for these runs only (the data
+  // module's object, which the game reads live); printed so a report names them.
+  const tune = opt('tune', null);
+  if (tune) {
+    for (const pair of tune.split(',')) {
+      const [key, value] = pair.split('=');
+      if (!(key in T)) throw new Error(`--tune: GRASP_TUNING has no ${key}`);
+      T[key] = Number(value);
+    }
+  }
   const policies = opt('policy', 'idle,press,roll').split(',');
   const runs = Number(opt('runs', 10));
   const seed0 = Number(opt('seed', 1));
@@ -493,10 +542,11 @@ function fight() {
   const picks = parseTrine(opt('trine', null));
   const verbose = args.includes('--verbose');
   const quiet = console.log;
-  console.log(`Mist Battle probe — fight ${which}, ${runs} runs a policy, seeds ${seed0}..${seed0 + runs - 1}${picks ? ', pinned Trine' : ', random Trines'}, cap ${maxTime} s\n`);
+  console.log(`Mist Battle probe — fight ${which}${tune ? ` (tune ${tune})` : ''}, ${runs} runs a policy, seeds ${seed0}..${seed0 + runs - 1}${picks ? ', pinned Trine' : ', random Trines'}, cap ${maxTime} s\n`);
   const summary = [];
   const sources = [];
   const rosters = [];
+  const stageLines = [];
   // --revive 8,15,25 runs every policy at each Dormant time; omitted, the game's own.
   const revives = opt('revive', null)?.split(',').map(Number) ?? [null];
   for (const revive of revives)
@@ -522,6 +572,15 @@ function fight() {
     for (const r of results) {
       for (const [k, v] of Object.entries(r.bySource)) bySource[k] = (bySource[k] ?? 0) + v;
       for (const [k, v] of Object.entries(r.roster)) roster[k] = (roster[k] ?? 0) + v;
+    }
+    const label = revive == null ? policy : `${policy} @${revive}s`;
+    for (const name of STAGES) {
+      const reached = results.map(r => r.stages[name]).filter(Boolean);
+      if (!reached.length) continue;
+      const wipedIn = reached.filter(st => st.endedIn === 'wipe').length;
+      const passed = reached.filter(st => st.endedIn === 'passed' || st.endedIn === 'cleared').length;
+      const med = (f) => median(reached.map(f));
+      stageLines.push(`  ${label.padEnd(11)} ${name.padEnd(8)} reached ${String(reached.length).padStart(2)}/${runs}, through ${String(passed).padStart(2)}, wiped in ${String(wipedIn).padStart(2)} | ${med(st => st.end - st.start).toFixed(0).padStart(4)} s | arrive ${med(st => st.arrive.awake)} awake, ${Math.round(100 * med(st => st.arrive.hpShare))}% HP | damage ${med(st => st.damage)} | hand-offs ${med(st => st.handoffs)} | low ${med(st => st.lowest)} | ≤1 awake ${med(st => st.lowTime).toFixed(0)} s`);
     }
     const total = Object.values(bySource).reduce((a, b) => a + b, 0);
     sources.push(`${revive == null ? policy : `${policy} @${revive}s`}: ` + Object.entries(bySource).sort((a, b) => b[1] - a[1])
@@ -552,6 +611,10 @@ function fight() {
   if (rosters.length) {
     console.log('Enemies met (glyph × count, all runs):');
     for (const line of rosters) console.log(`  ${line}`);
+  }
+  if (stageLines.length) {
+    console.log('\nBy stage (median over the runs that reached it; arrive = awake bodies and their share of the Trine\'s full HP on entry; low = fewest awake bodies inside; ≤1 awake = seconds with one awake body or none):');
+    for (const line of stageLines) console.log(line);
   }
   const zone = ZONES.gray;
   console.log(`\nGray hardMode: ${!!zone?.hardMode}. Each body's HP comes from its character type.`);
