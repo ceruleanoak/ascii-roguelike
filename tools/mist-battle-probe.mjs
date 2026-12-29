@@ -486,6 +486,21 @@ function runOne(seed, fight, policy, picks, maxTime, trace = null, revive = null
         cur.floorTime = (cur.floorTime ?? 0) + (g.fingers.some(f => f.tipY >= floor - 0.5) ? DT : 0);
         cur.pastTrapTime = (cur.pastTrapTime ?? 0) + (g.fingers.some(f => f.tipY > trap) ? DT : 0);
         cur.poolLeft = g.fingersHp;
+        // Arrivals: a tip newly at the floor (counted per Finger), the first
+        // one's time into the stage, and where the Primary stands (rows above
+        // the floor row) while a tip is down.
+        cur.atFloor ??= new Map();
+        for (const f of g.fingers) {
+          const down = f.tipY >= floor - 0.5;
+          if (down && !cur.atFloor.get(f)) {
+            cur.arrivals = (cur.arrivals ?? 0) + 1;
+            cur.firstArrival ??= t - cur.start;
+          }
+          cur.atFloor.set(f, down);
+        }
+        if (g.fingers.some(f => f.tipY >= floor - 0.5) && game.player?.position) {
+          (cur.primaryRows ??= []).push(Math.max(0, (floor - game.player.position.y) / CS));
+        }
       }
     }
     // The King's windups: started, and how many ran out into a swing
@@ -575,7 +590,7 @@ function fight() {
       results.push(r);
       const kingNote = which === 'king' ? `, King windups ${r.king.windups} (${r.king.swings} swung, ${r.king.cut} cut short)` : '';
       const f = r.stages.fingers;
-      const fingersNote = f ? ` | fingers ${f.endedIn} in ${(f.end - f.start).toFixed(1)} s, arrive ${f.arrive.awake} awake ${Math.round(f.arrive.hpShare * 100)}%, dmg ${f.damage}, pool left ${f.poolLeft}, ${(f.floorTime ?? 0).toFixed(1)} s with a tip at the floor, ${(f.pastTrapTime ?? 0).toFixed(1)} s past the Trap Line` : '';
+      const fingersNote = f ? ` | fingers ${f.endedIn} in ${(f.end - f.start).toFixed(1)} s, arrive ${f.arrive.awake} awake ${Math.round(f.arrive.hpShare * 100)}%, dmg ${f.damage}, pool left ${f.poolLeft}, ${(f.floorTime ?? 0).toFixed(1)} s with a tip at the floor, ${(f.pastTrapTime ?? 0).toFixed(1)} s past the Trap Line, ${f.arrivals ?? 0} floor arrivals, first at ${f.firstArrival === undefined ? '—' : f.firstArrival.toFixed(1) + ' s'}, Primary median ${f.primaryRows?.length ? f.primaryRows.slice().sort((a, b) => a - b)[f.primaryRows.length >> 1].toFixed(1) : '—'} rows above the floor while a tip is down` : '';
       if (verbose) console.log(`  ${policy} seed ${r.seed}: ${r.outcome} ${r.time.toFixed(1)} s, ${r.damage} dmg in ${r.hits} hits, ${r.handoffs} hand-offs, ${r.rolls} rolls, ${r.prompts} pickup prompts${kingNote}${fingersNote} — ${r.trine}`);
     }
     const clear = results.filter(r => r.outcome === 'cleared');
