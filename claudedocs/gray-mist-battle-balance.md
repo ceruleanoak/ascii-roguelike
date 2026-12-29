@@ -10,7 +10,7 @@ Nothing in this file decides anything. Where a measurement raises a tuning or de
 
 - **CheatMenu > TRINE** picks each body's character, three weapons, armor and consumable for the BOSSES Mist Battle and Grasp entries; anything not picked stays random. **TRINE > SET > LAST LOST** pins the run's last three mist-out snapshots (the death loadouts). **LAST BATTLE** pins the Trine of the last battle started, so a random roll can be fought again. The console line `[CHEAT] ✓ Mist Battle:` prints each body's character, slots, armor and consumable.
 - **`node tools/mist-battle-probe.mjs timings`** prints every tell, window and pressure timer from live data, in seconds and beats.
-- **`node tools/mist-battle-probe.mjs fight --fight king|grip|clutch|fingers|warmup|act1|act1-hands`** runs a scripted Primary through the real Game over N seeds. Input goes through the real keydown path, and the Flanks mirror the Primary as in play. Policies: `idle` (no input), `press` (walk at the nearest open target and attack), `roll` (press, plus a roll away from every visible tell). `--trine` pins a loadout, `--verbose` prints one line per run and `--trace` prints the run's state every 5 s. `act1` chains the warm-up through the Fingers and `act1-hands` starts at the Hands. `--revive 5,15,...` sets the Dormant time per run, and `--tune KEY=V,...` sets GRASP_TUNING values, both inside the probe process only. A "By stage" line shows how worn the Trine arrives at each stage. With `--verbose`, each run's line also gives the Fingers' time, arrival HP, damage, pool left, and seconds with a tip at the floor or past the Trap Line. Each fight also reports damage taken by source (attacker glyph, and melee, shot or other) and the enemies met.
+- **`node tools/mist-battle-probe.mjs fight --fight king|grip|clutch|fingers|warmup|act1|act1-hands`** runs a scripted Primary through the real Game over N seeds. Input goes through the real keydown path, and the Flanks mirror the Primary as in play. Policies: `idle` (no input), `press` (walk at the nearest open target and attack), `roll` (press, plus a roll away from every visible tell). `--trine` pins a loadout, `--verbose` prints one line per run and `--trace` prints the run's state every 5 s. `act1` chains the warm-up through the Fingers and `act1-hands` starts at the Hands. `--revive 5,15,...` sets the Dormant time per run, and `--tune KEY=V,...` sets GRASP_TUNING values, both inside the probe process only. A "By stage" line shows how worn the Trine arrives at each stage. With `--verbose`, each run's line also gives the Fingers' time, arrival HP, damage, pool left, seconds with a tip at the floor or past the Trap Line, floor arrivals, the first one's time, and the Primary's height while a tip is down. Each fight also reports damage taken by source (attacker glyph, and melee, shot or other) and the enemies met.
 
 The bot walks a breadth-first path over walls, solid objects, climb rock and the Fingers. It answers a full-slot pickup prompt by keeping its loadout. It never Rotates, never swaps weapons, ignores the mist, and treats a bow as a tap weapon (a bow needs a held charge). Read its numbers as one policy against another, not as what a player will see.
 
@@ -225,6 +225,57 @@ Code only. Nothing here was changed, and this doesn't pick a penalty.
 - **Bodies in reach:** `grasp.bodies()` (`mist.livingBodies()`), as `fingers.resolveContact` uses it. Rock blocks a wider set, `mist.presentBodies()`, which includes Dormant bodies so none wakes inside rock.
 - **Shown to the player:** `src/rendering/effects/GraspDraw.js:86` draws the Trap Line while the Fingers live. Its row is computed at load (`GraspDraw.js:23`), as in `fingers.js:16`.
 - **Measuring it:** the probe now prints, per run with `--verbose`, the seconds any tip spends at the floor and past the Trap Line, plus the pool left when the Fingers stage ends. That gives a baseline for how often a penalty would fire.
+
+### Thomas's idea: a rising mist as the bottom-reach penalty
+
+Thomas, relayed (his words, 10:40 AM, 2026-12-29): "The trap line was meant for the fingers to squeeze togeth making them impossible to dodge. But what would be better is a burgeoning mist from the bottom that takes one member of the trine if enveloped."
+
+The relay frames this as the penalty for the Fingers reaching the bottom (answer 2). Below are the code hooks and what such a mist would interact with. Nothing has been built and no default has changed.
+
+#### Where it would hook in
+
+- **When the mist rises:** the same trigger points as above. The floor clamp in `fingers.js` `update()` catches a tip arriving. `squeeze(finger)` gives a graded 0–1 past the Trap Line, which could set how high the mist has risen. The `'fingers'` case of `GraspSystem.update()` covers all four Fingers each frame. The Trap Line row (`TRAP_LINE_Y`, `fingers.js:16` and `GraspDraw.js:23`) already marks a height, and today it only drives the swelling.
+- **Drawing it:** the gray mist is `GrayZoneSystem`'s field of `~` motes, built by `buildMistMotes` in `rendering/effects/MistMotes.js` and drawn in `renderMist()`. In the Mist Battle the field thins around every body and every Grasp part, through `_clearings()` → `MistBattleSystem.mistClearings()` → `GraspSystem.mistClearings()`. A rising band would be a new term there, the opposite of a clearing: mist that stays thick below some line whatever bodies stand in it. A closing mist already exists twice: the depth-10 mist-out (`mistOutPhase` grace → shrink) and the Act 2 ending (`grayZoneSystem.closeOver(callback)`). These are the game's existing "the mist takes someone" ceremonies.
+- **"Enveloped":** a body test against the band's top edge. `mist.presentBodies()` covers awake and Dormant bodies, and `grasp.bodies()` (`mist.livingBodies()`) covers awake ones only. The Flanks stand 2 cells behind and 1.5 to the side of the Primary (`FLANK_BACK`, `FLANK_SIDE`), so the three bodies can sit at different heights, and one can be enveloped without the others.
+- **"Takes one member":** two existing paths, with different results.
+  - `MistBattleSystem._goDormant(member)` puts the body down for `DORMANT_TIME` (15 s), then it wakes at full HP. Taking a body this way is a 15 s loss.
+  - `MistBattleSystem._fall(member)` bursts the body and removes it from physics for good. In Act 1 nothing brings it back. This path is closest to the depth-10 mist-out, where the mist takes a character.
+  - Taking the Primary needs the hand-off that `_catchPrimaryDeath()` does (`rotate()` before the body goes). Otherwise `game.player` stays pointed at a removed body.
+  - Today nothing hurts a Flank in Act 1: `hurt()` and `_applyDot` both skip Flanks. A mist that takes a Flank would be the first thing in Act 1 that can.
+
+#### What it would interact with
+
+- **The Dormant revive:** if a taken body goes Dormant, the 15 s wake gives it back. That's the loop that makes standing still safe today. If it falls for good, the Dormant wake can't undo it, and the Trine has one fewer body to hand off to. A Dormant body still stands in the arena (`presentBodies`), so whether the mist can take a Dormant body changes the cost: taking it gives up a body that was coming back anyway.
+- **The wipe check:** the run ends in `_catchPrimaryDeath()` → `_extinguishOthers()` only when the Primary falls with no awake Flank left. Each body the mist takes for good brings that check one body closer. Two taken leaves a single body, and its next fall ends the run.
+- **The stages after the Fingers:** the Summit, then the Gray King (6 a hit at the arena's depth). A Trine down a body or two reaches the King with fewer hand-offs. `startAct2()` rebuilds all three bodies from `this.snapshots`, using `old[i].body` positions. As written, a body taken in Act 1 comes back for Act 2 unless that changes.
+- **Reset parity:** any new GraspSystem or MistBattleSystem field (the mist's height, which bodies it took) goes in their `reset()`, and `node tools/check-reset-parity.mjs` checks it. A per-Finger value can live on the Finger objects, which `spawn()` makes fresh each stage.
+
+#### How often it would fire today
+
+The probe now counts, per run, how many times a tip newly reaches the floor, when the first one arrives, and how high the Primary stands while a tip is down. I reran these from Hands starts at today's pool 120, attacking bot, 24 seeds. 19 reached the Fingers, one fewer than the earlier sweep's 20, which is seed noise. 14 cleared. An idle Trine on the fresh cheat entry was also run, 24 seeds.
+
+| | Floor arrivals per fight | First arrival | Primary's height while a tip is down |
+|---|---|---|---|
+| Worn, attacking, cleared runs (14) | median 2, range 1–9 | median 21 s, range 16–26 s | median 27 rows above the floor (of 29) |
+| Worn, attacking, all that reached (19) | median 2; 0 in 4 runs, all wipes inside 16 s | | |
+| Fresh, idle (24) | 4 every time | median 22 s | median 3 rows above the floor |
+
+- **Every winning fight lets at least one tip reach the bottom,** typically two. The first gets there about 21 s in, which is roughly how long an unhit Finger takes to come down. If each arrival took a body, the median winning Trine would lose two of its three and leave the Fingers with one.
+- **Tips reaching the bottom and bodies being enveloped are different triggers.** The attacking bot fights from near the top of the screen, a median 27 rows up, while the tips that reach the floor are the ones it isn't hitting. A mist that takes only bodies it envelops would almost never reach the bot. One that rises with each arrival, or off the Trap Line, would have to climb most of the screen first. The idle Trine sits about 3 rows above the floor and would be enveloped early. So the mist's trigger and its height set who it punishes: the Trine that stands still, or the one that fights some Fingers and lets the others through. The bot standing near the top is its own pathing habit, and a player may stand elsewhere.
+- **This links to answer 3:** a mist that takes a whole body skips the one-hit-a-second contact cap altogether, since it goes through `_goDormant` or `_fall`, not `hurt()`.
+
+#### Questions the idea leaves open
+
+1. **What sets it off:** a tip reaching the floor, a tip passing the Trap Line, time spent there, or several Fingers down at once?
+2. **How high it rises:** does it rise only from the bottom row up, so only bodies that stand low are taken, or high enough to reach a Trine fighting near the top?
+3. **What "takes" means:** Dormant for 15 s, gone for the rest of Act 1 like the depth-10 mist-out, or gone for Act 2 too?
+4. **Which member:** the first body enveloped, the Primary, or a Flank? Taking a Flank would be the first Act 1 harm to one.
+5. **How many:** one per arrival, or one per Fingers stage? Today's winning fights see a median of two arrivals.
+6. **Telling the player:** what tells the player the mist is rising, under rules 2 and 4 (the warning is the hit, a beat before every window)?
+
+#### For Thomas to play
+
+Only a build can settle these. Watch, in today's GRASP: FINGERS, where you stand while a Finger you aren't hitting reaches the floor. Is the room's bottom a place you'd be at all, if a rising mist were there?
 
 ### For Thomas to play (pool length)
 
