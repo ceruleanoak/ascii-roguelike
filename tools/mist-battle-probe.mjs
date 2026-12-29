@@ -11,6 +11,8 @@
 //   node tools/mist-battle-probe.mjs fight [--fight king|grip|clutch|fingers|warmup]
 //       [--policy idle,press,roll] [--runs N] [--seed S] [--trine SPEC] [--max SECONDS]
 //       [--verbose] (a line per run) [--trace] (the run's state every 5 s)
+//       [--revive 8,15,25] (each policy at each Dormant time, the Trine's
+//       revive cooldown; the game's DORMANT_TIME is 15 s and stays so)
 //       A scripted Primary fights one stage through the real Game (input
 //       through the real keydown path; Flanks mirror it as in play) over N
 //       seeds, each seed rolling its own Trine unless --trine pins it.
@@ -409,8 +411,16 @@ function wrapTakeDamage(PlayerClass) {
   };
 }
 
-function runOne(seed, fight, policy, picks, maxTime, trace = null) {
+function runOne(seed, fight, policy, picks, maxTime, trace = null, revive = null) {
   const game = newGame(seed);
+  // --revive: a fallen body's Dormant time (the Trine's revive cooldown,
+  // MistBattleSystem DORMANT_TIME) for this run only; the game's own
+  // constant is untouched.
+  if (revive != null) {
+    const mist = game.mistBattleSystem;
+    const goDormant = mist._goDormant.bind(mist);
+    mist._goDormant = (member) => { goDormant(member); member.dormant = revive; };
+  }
   wrapTakeDamage(game.player.constructor);
   damageLedger = {};
   const roster = {};
@@ -487,6 +497,9 @@ function fight() {
   const summary = [];
   const sources = [];
   const rosters = [];
+  // --revive 8,15,25 runs every policy at each Dormant time; omitted, the game's own.
+  const revives = opt('revive', null)?.split(',').map(Number) ?? [null];
+  for (const revive of revives)
   for (const policy of policies) {
     const results = [];
     for (let i = 0; i < runs; i++) {
@@ -494,7 +507,7 @@ function fight() {
       const { warn, error } = console;
       console.log = console.warn = console.error = () => {};
       let r;
-      try { r = runOne(seed0 + i, which, policy, picks, maxTime, args.includes('--trace') ? quiet : null); } finally {
+      try { r = runOne(seed0 + i, which, policy, picks, maxTime, args.includes('--trace') ? quiet : null, revive); } finally {
         console.log = quiet;
         console.warn = warn;
         console.error = error;
@@ -511,12 +524,12 @@ function fight() {
       for (const [k, v] of Object.entries(r.roster)) roster[k] = (roster[k] ?? 0) + v;
     }
     const total = Object.values(bySource).reduce((a, b) => a + b, 0);
-    sources.push(`${policy}: ` + Object.entries(bySource).sort((a, b) => b[1] - a[1])
+    sources.push(`${revive == null ? policy : `${policy} @${revive}s`}: ` + Object.entries(bySource).sort((a, b) => b[1] - a[1])
       .map(([k, v]) => `${k} ${Math.round((100 * v) / total)}%`).join(', '));
-    if (Object.keys(roster).length) rosters.push(`${policy}: ` + Object.entries(roster).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}×${v}`).join(' '));
+    if (Object.keys(roster).length) rosters.push(`${revive == null ? policy : `${policy} @${revive}s`}: ` + Object.entries(roster).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}×${v}`).join(' '));
     const wipes = results.filter(r => r.outcome === 'wipe').length;
     summary.push({
-      policy,
+      policy: revive == null ? policy : `${policy} @${revive}s`,
       cleared: `${clear.length}/${runs}`,
       wipes,
       time: median(clear.map(r => r.time)),
@@ -528,11 +541,11 @@ function fight() {
         : '') + (results.filter(r => r.outcome.startsWith('threw')).map(r => r.outcome)[0] ?? ''),
     });
   }
-  console.log('policy | cleared | wipes | median clear s (beats) | median damage | median hits | median hand-offs');
-  console.log('-------|---------|-------|------------------------|---------------|-------------|-----------------');
+  console.log('policy      | cleared | wipes | median clear s (beats) | median damage | median hits | median hand-offs');
+  console.log('------------|---------|-------|------------------------|---------------|-------------|-----------------');
   for (const s of summary) {
     const time = Number.isNaN(s.time) ? '—' : `${s.time.toFixed(1)} (${beats(s.time)})`;
-    console.log(`${s.policy.padEnd(6)} | ${s.cleared.padEnd(7)} | ${String(s.wipes).padEnd(5)} | ${time.padEnd(22)} | ${String(s.damage).padEnd(13)} | ${String(s.hits).padEnd(11)} | ${s.handoffs} ${s.other}`);
+    console.log(`${s.policy.padEnd(11)} | ${s.cleared.padEnd(7)} | ${String(s.wipes).padEnd(5)} | ${time.padEnd(22)} | ${String(s.damage).padEnd(13)} | ${String(s.hits).padEnd(11)} | ${s.handoffs} ${s.other}`);
   }
   console.log('\nDamage taken by source (attacker glyph, how it landed), share of all damage:');
   for (const line of sources) console.log(`  ${line}`);
