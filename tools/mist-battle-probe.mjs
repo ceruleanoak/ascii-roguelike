@@ -477,6 +477,16 @@ function runOne(seed, fight, policy, picks, maxTime, trace = null, revive = null
       const a = awakeState();
       cur.lowest = Math.min(cur.lowest, a.awake);
       if (a.awake <= 1) cur.lowTime += DT;
+      // Fingers: seconds with any tip at the floor (full reach) and with any
+      // tip below the Trap Line, and the pool left when the stage ends.
+      if (stage === 'fingers') {
+        const g = game.graspSystem;
+        const floor = (GRID.ROWS - 1) * CS;
+        const trap = (GRID.ROWS - 1 - T.TRAP_LINE_ROWS) * CS;
+        cur.floorTime = (cur.floorTime ?? 0) + (g.fingers.some(f => f.tipY >= floor - 0.5) ? DT : 0);
+        cur.pastTrapTime = (cur.pastTrapTime ?? 0) + (g.fingers.some(f => f.tipY > trap) ? DT : 0);
+        cur.poolLeft = g.fingersHp;
+      }
     }
     // The King's windups: started, and how many ran out into a swing
     // (cut short = the windup ended early, or the King was hit or stunned in it).
@@ -564,7 +574,9 @@ function fight() {
       }
       results.push(r);
       const kingNote = which === 'king' ? `, King windups ${r.king.windups} (${r.king.swings} swung, ${r.king.cut} cut short)` : '';
-      if (verbose) console.log(`  ${policy} seed ${r.seed}: ${r.outcome} ${r.time.toFixed(1)} s, ${r.damage} dmg in ${r.hits} hits, ${r.handoffs} hand-offs, ${r.rolls} rolls, ${r.prompts} pickup prompts${kingNote} — ${r.trine}`);
+      const f = r.stages.fingers;
+      const fingersNote = f ? ` | fingers ${f.endedIn} in ${(f.end - f.start).toFixed(1)} s, arrive ${f.arrive.awake} awake ${Math.round(f.arrive.hpShare * 100)}%, dmg ${f.damage}, pool left ${f.poolLeft}, ${(f.floorTime ?? 0).toFixed(1)} s with a tip at the floor, ${(f.pastTrapTime ?? 0).toFixed(1)} s past the Trap Line` : '';
+      if (verbose) console.log(`  ${policy} seed ${r.seed}: ${r.outcome} ${r.time.toFixed(1)} s, ${r.damage} dmg in ${r.hits} hits, ${r.handoffs} hand-offs, ${r.rolls} rolls, ${r.prompts} pickup prompts${kingNote}${fingersNote} — ${r.trine}`);
     }
     const clear = results.filter(r => r.outcome === 'cleared');
     const bySource = {};
