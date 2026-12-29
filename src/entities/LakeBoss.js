@@ -99,6 +99,7 @@ export class LakeBoss {
     this.deepIce         = [];     // phase 2.5: { x, y } of unbroken deep ice, staged by BossSystem
     this.breachTimer     = 0;
     this.surfacedTimer   = 0;
+    this.pendingCrush    = null;   // { x, y, radius, damage } drained by BossSystem
     this.pendingLead     = null;   // { x, y, radius } drained by BossSystem
     this.pendingFreezeOver = false;// one-shot: the slam that flips the board
 
@@ -451,24 +452,10 @@ export class LakeBoss {
     const cs = GRID.CELL_SIZE;
     const cx = this.position.x, cy = this.position.y;
 
-    // The crush. One hitbox covering the entire eruption, not the phase-1 jaw
-    // clamp: the boss is coming up through the floor the player is standing on,
-    // so the whole disc is lethal at once. Nothing about this is meant to be
-    // tanked — BREACH_TELEGRAPH exists so the player can be somewhere else.
-    this.pendingBossAttacks.push({
-      position:    { x: cx - BREACH_RADIUS, y: cy - BREACH_RADIUS },
-      velocity:    { vx: 0, vy: 0 },
-      damage:      BREACH_DAMAGE,
-      char:        ' ',          // the debris below is the visual; this box is the hit
-      color:       '#4488aa',
-      onHit:       null,
-      reflectable: false,
-      reflected:   false,
-      owner:       this,
-      width:       BREACH_RADIUS * 2,
-      height:      BREACH_RADIUS * 2,
-      lifetime:    0.3,
-    });
+    // The crush: the whole cracked disc at once, on the instant the telegraph ends.
+    // BossSystem lands it as an area hit, not a projectile. As an oversized
+    // bullet it sat off-centre and broke on the first Hummock it touched.
+    this.pendingCrush = { x: cx, y: cy, radius: BREACH_RADIUS, damage: BREACH_DAMAGE };
 
     // Shattered sheet flung outward. Zero damage — these are the destruction made
     // visible, so the player can read how far the eruption reached and learn the
@@ -489,6 +476,7 @@ export class LakeBoss {
           damage:      0,
           char:        CHUNKS[Math.floor(Math.random() * CHUNKS.length)],
           color:       ring === 1 ? '#ffffff' : '#cceeff',
+          harmless:    true,         // looks only: it never touches the player
           onHit:       null,
           reflectable: false,
           reflected:   false,

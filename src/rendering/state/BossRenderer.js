@@ -244,7 +244,7 @@ export class BossRenderer {
       drawSubmergedShadow(ctx, game.currentRoom, boss.position.x, boss.position.y);
 
       // BREACHING: the anticipation window made visible. Cracks spread outward
-      // over the exact disc the eruption will crush, tightening as the timer runs
+      // over the exact disc the eruption will crush, multiplying as the timer runs
       // out, so the player can see both where it lands and how long they have.
       // Without this the telegraph is a pause with nothing to read, and the whole
       // beat becomes the coin flip the rework exists to remove.
@@ -338,12 +338,11 @@ export class BossRenderer {
     // 0 at the moment the telegraph starts → 1 at the instant of eruption
     const t = 1 - Math.max(0, Math.min(1, boss.breachTimer / BREACH_TELEGRAPH));
 
-    // Cracks close in on the centre as the timer runs out. They never reach it —
-    // the ring stays wide enough to keep reading as "this whole disc", not "this
-    // point", because the whole disc is what hits.
-    const ringR = BREACH_RADIUS * (1 - t * 0.35);
+    // The rim holds the exact edge of the hit from first crack to eruption, so a
+    // player just outside it is safe and one just inside is not.
+    const ringR = BREACH_RADIUS;
 
-    // Spokes multiply as it tightens: 6 at first sight, 12 at the last moment.
+    // Spokes multiply as time runs out: 6 at first sight, 12 at the last moment.
     const spokes = 6 + Math.round(t * 6);
     const CRACK  = ['/', '|', '\\', '-'];
 

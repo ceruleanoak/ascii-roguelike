@@ -302,7 +302,11 @@ export class BossSystem {
     this._drainPendingAttacks(boss);
     this._checkLakePhaseTransition();
 
-    // On Breach: hole the sheet where the boss came up
+    // On Breach: crush whoever is on the cracks, then hole the sheet
+    if (boss.pendingCrush) {
+      this._landBreach(boss, boss.pendingCrush);
+      boss.pendingCrush = null;
+    }
     if (boss.pendingLead) {
       this._openLead(boss.pendingLead);
       boss.pendingLead = null;
@@ -457,6 +461,17 @@ export class BossSystem {
     const boss = this.lakeBoss;
     if (boss.phase !== 1 || boss.freezeOverArmed) return;
     if (boss.hp <= LAKE_BOSS_PHASE2_HP_THRESHOLD) boss.freezeOverArmed = true;
+  }
+
+  /** The Breach's one hit, over exactly the disc BossRenderer cracked. */
+  _landBreach(boss, { x, y, radius, damage }) {
+    const { player, combatSystem, physicsSystem } = this.game;
+    const px = player.position.x + GRID.CELL_SIZE / 2;
+    const py = player.position.y + GRID.CELL_SIZE / 2;
+    if (Math.hypot(px - x, py - y) > radius) return;
+    const result = player.takeDamage(damage, { attacker: boss });
+    combatSystem._reportDamageResult(result, damage, player);
+    physicsSystem.applyDamageKnockback(player, result, x, y);
   }
 
   /** The deep tiles no Breach has opened yet: what phase 2.5 can still drown the player with. */
@@ -708,6 +723,7 @@ export class BossSystem {
           height:       atk.height,
           lifetime:     atk.lifetime,
           delay:        atk.delay,
+          harmless:     atk.harmless,
         });
       }
     }
