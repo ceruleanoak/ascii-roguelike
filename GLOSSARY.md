@@ -1633,8 +1633,12 @@ identity, not standard programming terms.
   There are no credits; the run closes on the Crown Ending.
 - **In code:** `MistBattleSystem`, entered through `enterArena(snapshots)`: by the third gray
   mist-out (`GrayZoneSystem._finalizeMistOut` once `lostCharacters` reaches `MIST_BATTLE_LOST`,
-  passing the last three `graySnapshots`), or from the CheatMenu BOSSES entries with random
-  characters (`CheatWarpSystem.handleMistBattleTest`). Act 1 runs warm-up waves, then the Grasp
+  passing the last three `graySnapshots`), or from the CheatMenu BOSSES entries
+  (`CheatWarpSystem.handleMistBattleTest`), which build test snapshots from the CheatMenu TRINE
+  folder's picks (`testPicks`, `mistBattle/testSnapshots.js`, `mistBattle/trineCheatFolder.js`):
+  each body's character, three weapons, armor and consumable, random where nothing is picked;
+  TRINE > SET pins the run's last three mist-outs or the last battle started
+  (`lastBattleSnapshots`). Act 1 runs warm-up waves, then the Grasp
   (`GraspSystem`), whose Summit zoom brings the Gray King (`startKing()`); a body taking the
   crown holds every body still for `CROWN_HOLD` (`_updateCrownHold`, input swallowed through
   `holdsTrine()`), then `startAct2()`. Act 2 rebuilds the three as fresh bodies (full HP,

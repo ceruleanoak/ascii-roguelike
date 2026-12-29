@@ -53,8 +53,9 @@
 //
 // Reached two ways: the third character the gray mist takes
 // (GrayZoneSystem._finalizeMistOut hands `game.graySnapshots` to enterArena),
-// and the CheatMenu BOSSES entries (random snapshots). Both build the arena
-// through enterArena.
+// and the CheatMenu BOSSES entries (test snapshots: the CheatMenu TRINE
+// picks, random where nothing is picked). Both build the arena through
+// enterArena.
 import { GAME_STATES, GRID, PHYSICS, ROOM_TYPES } from '../game/GameConfig.js';
 import { ENDINGS } from './EndingSystem.js';
 import { ZONES, ZONE_COLORS } from '../data/zones.js';
@@ -76,6 +77,7 @@ import { DEATH_CAUSES } from '../data/deathCauses.js';
 import { DemoSystem } from './DemoSystem.js';
 import { createBrain, driveBody, resolveRivalHits, facingToward } from './mistBattle/autoBattle.js';
 import { enemyNearestPoint } from './enemyHitTest.js';
+import { emptyPick, fillSnapshots, picksFromSnapshots } from './mistBattle/testSnapshots.js';
 
 const CELL = GRID.CELL_SIZE;
 // Trine geometry, in cells, measured from the Primary along its facing.
@@ -187,21 +189,16 @@ function buildLoadoutPools() {
   return pools;
 }
 
-const pick = (list) => list[Math.floor(Math.random() * list.length)];
-
-function shuffled(list) {
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
-
 export class MistBattleSystem {
   constructor(game) {
     this.game = game;
     this.pools = null; // built lazily on first start — ITEMS is static, so once is enough
+    // Test tooling, kept outside reset() so it survives rooms and runs: the
+    // CheatMenu TRINE picks the BOSSES entries build from
+    // (mistBattle/testSnapshots.js), and the snapshots of the last battle
+    // started, which the TRINE folder can pin to fight it again.
+    this.testPicks = [emptyPick(), emptyPick(), emptyPick()];
+    this.lastBattleSnapshots = null;
     this.reset();
   }
 
@@ -260,19 +257,29 @@ export class MistBattleSystem {
   }
 
   /**
-   * Random lost-character snapshots for the test entry: three distinct
-   * character types, each with 1 melee + 1 ranged + 1 utility weapon, one
-   * armor and one consumable. Same shape as a `game.graySnapshots` entry.
+   * Lost-character snapshots for the test entries, from the TRINE picks
+   * (testPicks): three distinct character types, each with 1 melee + 1 ranged
+   * + 1 utility weapon, one armor and one consumable, every part not picked
+   * rolled at random. Same shape as a `game.graySnapshots` entry.
    */
   rollTestSnapshots() {
+    return fillSnapshots(this.testPicks, this.loadoutPools(), Object.keys(CHARACTER_TYPES));
+  }
+
+  /** The gear a test snapshot draws from, by kind (melee, ranged, utility, armor, consumables). */
+  loadoutPools() {
     this.pools ??= buildLoadoutPools();
-    const p = this.pools;
-    return shuffled(Object.keys(CHARACTER_TYPES)).slice(0, 3).map(characterType => ({
-      characterType,
-      quickSlots: [pick(p.melee), pick(p.ranged), pick(p.utility)].map(char => ({ char })),
-      armor: { char: pick(p.armor) },
-      consumables: [{ char: pick(p.consumables) }],
-    }));
+    return this.pools;
+  }
+
+  /** Pin three snapshots as the TRINE picks, so the test entries build exactly them. */
+  pinTestSnapshots(snapshots) {
+    this.testPicks = picksFromSnapshots(snapshots);
+  }
+
+  /** Clear the TRINE picks: the test entries roll every part again. */
+  clearTestPicks() {
+    this.testPicks = [emptyPick(), emptyPick(), emptyPick()];
   }
 
   /**
@@ -287,6 +294,7 @@ export class MistBattleSystem {
     const game = this.game;
     this.reset();
     this.snapshots = snapshots.slice(0, 3);
+    this.lastBattleSnapshots = this.snapshots;
 
     const primary = game.player;
     snapshots.slice(0, 3).forEach((snap, i) => {
