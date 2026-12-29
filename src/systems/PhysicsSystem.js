@@ -338,7 +338,15 @@ export class PhysicsSystem {
     // loop already idles the main state machine while knockback is active.
     // An interrupted attack hands the turn to the enemy's other attack kind
     // (ChargeMechanic: charge ↔ melee) rather than re-arming the same one.
-    if (entity.state === 'windup') {
+    // A spine enemy winds up inside Strike, which reads an expired windup as
+    // "swing now"; leaving Strike is the cancel (as Enemy.takeDamage does), or
+    // the swing lands the moment the knockback ends (#559). Unlike damage,
+    // knockback cancels windupImmune swings too, as it always meant to.
+    if (entity.stateMachine?.current === 'strike' && entity.windupTimer > 0) {
+      entity.windupTimer = 0;
+      entity.stateMachine.transition(entity, null, 'approach', 'windup knocked away');
+      ChargeMechanic.onMeleeInterrupted(entity);
+    } else if (entity.state === 'windup') {
       entity.state = 'chase';
       entity.windupTimer = 0;
       ChargeMechanic.onMeleeInterrupted(entity);
