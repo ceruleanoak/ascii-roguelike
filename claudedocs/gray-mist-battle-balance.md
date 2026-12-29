@@ -60,13 +60,45 @@ The hardest part of Act 1 for the bot by a wide margin, and the only stage where
 - **Rolling made it worse:** the roll bot rolls away from every windup and shot it can see, which pulls it off its target. It took more damage (75 against 49.5) and cleared less. A player who rolls with judgment may do far better; this only says the waves don't reward rolling on every warning.
 - **Not in the bot:** Mourners pull the mist in by 2 cells each, and the Trine parts it 1.5× around every body. Ranged enemies firing from inside the mist is something only play can show.
 
+### Warm-up against the revive cooldown
+
+Thomas named the revive cooldown as the major balance lever for the waves. It is `DORMANT_TIME = 15` at `src/systems/MistBattleSystem.js:113`: a Primary that falls with an awake Flank left goes Dormant for that long, then wakes at full HP. The probe's `--revive` option overrides it for its own runs only; the game's value is unchanged.
+
+`node tools/mist-battle-probe.mjs fight --fight warmup --runs 24 --policy press,roll --revive 5,10,15,20,30 --max 300`, the same 24 seeds at each value (20 s: 20 seeds, since the last four ran past the tool's time limit):
+
+| Dormant time | press: cleared | press: wipes | press: median clear | press: median damage | roll: cleared | roll: wipes | roll: median clear |
+|---|---|---|---|---|---|---|---|
+| 5 s | **22/24** | 1 | 131 s | 77.5 | 19/24 | 2 | 208 s |
+| 10 s | 14/24 | 8 | 118 s | 68 | 7/24 | 14 | 211 s |
+| **15 s (today)** | 9/24 | 13 | 112 s | 49.5 | 4/24 | 17 | 157 s |
+| 20 s | 9/20 | 11 | 141 s | 40 | 2/24 | 21 | 245 s |
+| 30 s | 5/24 | 18 | 92 s | 30 | 1/24 | 21 | 194 s |
+
+How to read it:
+
+- **Clear rate tracks the cooldown steeply.** From 15 s down to 10 s the press clear rate goes from 9/24 to 14/24, and at 5 s to 22/24. Above 15 s it falls more slowly.
+- **Damage taken rises as the cooldown falls.** This doesn't mean the fight is harder: bodies come back sooner and take more hits before the stage ends.
+- **Median clear time isn't comparable across rows.** At long cooldowns only the fast runs survive, which pulls the median down (92 s at 30 s).
+- **Roll trails press at every value.** The bot's roll-on-every-warning habit loses at every cooldown, so the cooldown changes how far it trails, not the order.
+- **Repeat runs vary by about one run.** The same seeds without an override gave press 9/24 and roll 5/24 at 15 s. The press numbers are the steadier read.
+- **The Dormant time is shared.** The same value covers every Act 1 stage, so it also sets how forgiving the Hands, the Clutch and the Fingers are. For the Fingers it is the whole threat (12 seeds, 180 s cap):
+
+| Dormant time | Fingers, idle | Fingers, press |
+|---|---|---|
+| 15 s (today) | 0 wipes (171 damage absorbed) | 12/12 in 40 s |
+| 20 s | **12/12 wipe** | 12/12 in 41 s |
+| 25 s | 12/12 wipe | 9/12, 3 wipes |
+| 30 s | 12/12 wipe | 9/12, 3 wipes |
+
+So the two concerns pull this one lever in opposite directions. A shorter Dormant time makes the warm-up kinder and keeps the Fingers harmless. A longer one makes the Fingers able to end a run, from 20 s up, and the warm-up harder.
+
 ### Fingers
 
 The first pass's stall was the bot, not the fight. A controlled test let the Fingers press to the floor with the Primary in god mode, then swung at the nearest Finger. A sword landed 8 of 20 blows (pool 120 → 104), a Rootstaff, Pearl Dagger and Kunai 3 or 4 each, and a gun hit from 97 px. Swollen Fingers keep taking damage. The bot had been treating the one-cell gaps between them as blocked.
 
 With that fixed:
 
-- **The Fingers can't end a run by themselves.** Touch damage is 1 a second per body and lands only on the Primary, so it drains at most 1 HP a second. A body of 10 to 12 HP lasts 10 to 12 s, and a Dormant body wakes at full HP after 15 s, so the first body is back before the third falls. An idle Trine took 171 damage over 180 s in every seed and never wiped.
+- **The Fingers can't end a run by themselves at today's 15 s Dormant time** (see the revive sweep above for longer ones). Touch damage is 1 a second per body and lands only on the Primary, so it drains at most 1 HP a second. A body of 10 to 12 HP lasts 10 to 12 s, and a Dormant body wakes at full HP after 15 s, so the first body is back before the third falls. An idle Trine took 171 damage over 180 s in every seed and never wiped.
 - **Passing the Trap Line changes nothing but the room's shape:** the Fingers swell until the gaps are one cell wide. There's no extra damage and no failure state.
 - **Fighting them is cheap:** pressing clears every seed in a median 40 s for 22.5 damage, about two bodies' worth, which the Dormant wake gives back.
 - **No reading:** there is no tell and nothing to dodge, so the roll bot played exactly like the press bot. The only variables are each Finger's random pace (0.8–1.2) and the speed-up as the pool drains (up to ×2).
@@ -124,24 +156,26 @@ The bug-fix branch wasn't on the remote when this was written, so dependencies a
 5. The full MIST BATTLE with TRINE > SET > LAST LOST after a real three-character mist-out: do the death loadouts change the fight enough to matter?
 6. The warm-up waves (MIST BATTLE, the first stage): the bot wipes in more than half its runs. Where do the deaths come from in play: Tyrant shots out of the mist, the opening spawn landing in range, or the Necromancers' Skeletons stretching the stage? Does killing Necromancers first read as the answer?
 7. The same warm-up with a pinned ranged-heavy Trine and a pinned melee-heavy one (TRINE), to see whether the waves favour distance strikes.
+8. The warm-up at a shorter and a longer Dormant time, if a test build is wanted: the bot shows the clear rate, but only play shows whether a fast revive makes the waves feel like a fight or a grind.
 
 ## Open questions for Thomas
 
 Warm-up and Fingers first, per Thomas's focus.
 
-1. **Warm-up, ranged pressure:** Tyrant, Necromancer and Mourner shots are 85% of the damage the press bot takes, and a Tyrant shot (8, uninterruptible) is nearly a body. Is the warm-up meant to be a ranged-pressure fight?
-2. **Warm-up, length:** Skeletons raised by Necromancers count toward the 3-enemy floor and must all die before the Grasp rises, so a living Necromancer stretches the stage (median clear 112 s for the press bot). Intended?
-3. **Warm-up, opening spawn:** opening enemies can stand 3 cells from the Primary, inside a Tyrant's 7-cell range on the first frame, and 4 of 24 press runs wiped inside 30 s. Should the arena keep a spawn distance, as other rooms may?
-4. **Fingers, too easy:** their most a Trine can lose is 1 HP a second, which the 15 s Dormant wake always outpaces, and passing the Trap Line only narrows the gaps. Which of these is the lever you'd want looked at: touch damage, the wake, the Trap Line's consequence, or a tell to answer?
-5. **Fingers:** they speed up as the pool drains (×2 at empty). Rule 5 calls a speed-only change weak. Is this an exception?
-6. **Clutch:** the phase ends on a timer, and doing nothing is the safest way through. Is that intended?
-7. **Rule 4 threshold:** the Clutch tell (0.47 beat), the punch tell (0.63) and the King windup (0.78) are each under one beat. How many beats should the fastest tell get (rule 3)?
-8. **Rule 6:** the Clutch picks divers and target bodies at random, and grip gaps are random. Do these count as reading moments that rule 6 covers?
-9. **Rule 2:** `src/game/Telegraph.js` says "The warning may be wider than the damage shape on purpose". Accepted rule 2 says the warning is drawn in the exact shape. Which one stands for future bosses?
+1. **Warm-up, revive cooldown:** the sweep above gives the press bot's clear rate at each Dormant time (5 s 22/24, 10 s 14/24, 15 s 9/24, 20 s 9/20, 30 s 5/24). Which clear rate is the target? The Fingers become able to wipe an idle Trine from 20 s up, so a shorter value for the waves and a longer one for the Fingers can't both come from one shared constant. Should the Dormant time be the same for every Act 1 stage, or set per stage?
+2. **Warm-up, ranged pressure:** Tyrant, Necromancer and Mourner shots are 85% of the damage the press bot takes, and a Tyrant shot (8, uninterruptible) is nearly a body. Is the warm-up meant to be a ranged-pressure fight?
+3. **Warm-up, length:** Skeletons raised by Necromancers count toward the 3-enemy floor and must all die before the Grasp rises, so a living Necromancer stretches the stage (median clear 112 s for the press bot). Intended?
+4. **Warm-up, opening spawn:** opening enemies can stand 3 cells from the Primary, inside a Tyrant's 7-cell range on the first frame, and 4 of 24 press runs wiped inside 30 s. Should the arena keep a spawn distance, as other rooms may?
+5. **Fingers, too easy:** their most a Trine can lose is 1 HP a second, which the 15 s Dormant wake always outpaces, and passing the Trap Line only narrows the gaps. Which of these is the lever you'd want looked at: touch damage, the wake, the Trap Line's consequence, or a tell to answer?
+6. **Fingers:** they speed up as the pool drains (×2 at empty). Rule 5 calls a speed-only change weak. Is this an exception?
+7. **Clutch:** the phase ends on a timer, and doing nothing is the safest way through. Is that intended?
+8. **Rule 4 threshold:** the Clutch tell (0.47 beat), the punch tell (0.63) and the King windup (0.78) are each under one beat. How many beats should the fastest tell get (rule 3)?
+9. **Rule 6:** the Clutch picks divers and target bodies at random, and grip gaps are random. Do these count as reading moments that rule 6 covers?
+10. **Rule 2:** `src/game/Telegraph.js` says "The warning may be wider than the damage shape on purpose". Accepted rule 2 says the warning is drawn in the exact shape. Which one stands for future bosses?
 
 Lower priority, since the Gray King is a scenario rather than a battle:
 
-10. **King:** three mirrored swings interrupt nearly every windup (113 of 115 against the press bot). Is the King meant to be stunlockable by the Trine, or should its windup resist interruption the way `windupImmune` lets other enemies?
-11. **King:** it has one phase and the legacy single-rect windup, no Telegraph Area. Does rule 2 or rule 5 apply to it?
-12. **King:** a hit is 6 against 10 to 12 HP per body. Is that the big-hit balance you'd rather avoid?
-13. **Mist Battle `GRAY_KING` comment:** it says 45 HP and 5 damage in the arena, and about 8 s to bring down. At depth 9 it measures 18 HP and 6 damage. Is the comment stale, or is the arena meant to scale it differently?
+11. **King:** three mirrored swings interrupt nearly every windup (113 of 115 against the press bot). Is the King meant to be stunlockable by the Trine, or should its windup resist interruption the way `windupImmune` lets other enemies?
+12. **King:** it has one phase and the legacy single-rect windup, no Telegraph Area. Does rule 2 or rule 5 apply to it?
+13. **King:** a hit is 6 against 10 to 12 HP per body. Is that the big-hit balance you'd rather avoid?
+14. **Mist Battle `GRAY_KING` comment:** it says 45 HP and 5 damage in the arena, and about 8 s to bring down. At depth 9 it measures 18 HP and 6 damage. Is the comment stale, or is the arena meant to scale it differently?
