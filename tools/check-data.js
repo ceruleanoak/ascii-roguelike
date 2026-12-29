@@ -210,9 +210,7 @@ for (const [key, def] of Object.entries(ITEMS)) {
 // generateEnemyDrops treats a plain string as an AFFINITY_POOLS lookup; an
 // unknown value yields nothing, silently (#90). Scanned across src/ because
 // the values are authored next to room/zone content, not in one file.
-const DROP_TABLE_ALLOWLIST = {
-  basic: '#90 — default mineral-formation rocks; pool choice is an open design call',
-};
+const DROP_TABLE_ALLOWLIST = {};
 const srcDirFiles = [];
 import { readdirSync, statSync } from 'node:fs';
 (function walk(dir) {

@@ -951,8 +951,8 @@ export class InteractionSystem {
       return;
     }
 
-    // Rock harvest is checked BEFORE generic dropTable so mineral-formation rocks
-    // (which have dropTable='basic' set by RoomGenerator) still get the guaranteed
+    // Rock harvest is checked BEFORE generic dropTable so zone-formation rocks
+    // (which carry a zone dropTable from RoomGenerator) still get the guaranteed
     // Rock drop. Zone dropTable extras stack on top of the harvest rolls.
     if (effect === 'destroyObject:rockHarvest') {
       obj.destroyAfterAnimation = true;
