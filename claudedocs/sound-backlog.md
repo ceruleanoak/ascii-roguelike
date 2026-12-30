@@ -27,7 +27,7 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 A sound plays today, but it isn't the one wanted.
 
 **The user has said so**
-- [ ] `catch_fire`, burning grass: "a steady march, but it should be chaotic and sizzling, wary" (2026-12-30). The gaps are uneven now; four sizzling takes, `catch_fire-j` to `-m`, wait for the user's ear, to replace the two in the game
+- [x] `catch_fire`, burning grass: "a steady march, but it should be chaotic and sizzling, wary" (2026-12-30). The gaps are uneven now, and three sizzling takes joined the two in the game (`-l` was "too high end")
 - [ ] `catch_fire`, take `catch_fire-i`: "Unsure but tentatively approved". The other take, `-h`, was approved outright. Decide by ear in play, where fires overlap
 
 Section D lists the other borrowed sounds. The complaints from the 2026-12-24 and 12-25 playtests (enemy windup, menu open, water and lightning, hits and deaths, the delay on the animal hit) all have new sounds in the game. Add a line here if one still grates.
@@ -202,9 +202,12 @@ Section D lists the other borrowed sounds. The complaints from the 2026-12-24 an
 - [ ] Enemy frozen; Frozen enemy breaks
 
 **Bosses**
-- [ ] Goo Dragon: burst, spray, heads lunge, grab, tear loose and spit (Green)
-- [ ] Ancient Shell: roll, bounce, head, flame stream, flip (Red)
-- [ ] Frosted Maw: surface, ice stream, leap, hammer, freeze-over, breach warning, breach (Cyan)
+- [x] Goo Dragon: burst (Green) — `goo_dragon_burst`
+- [ ] Goo Dragon: spray, heads lunge, grab, tear loose and spit
+- [x] Ancient Shell: roll, head, flame stream, flip (Red) — `ancient_shell_roll`, `_head`, `_flame`, `_flip`
+- [ ] Ancient Shell: bounce
+- [x] Frosted Maw: surface, freeze-over, breach warning, breach (Cyan) — `frosted_maw_surface`, `_freeze_over`, `_breach_warning`, `_breach`. More takes wanted of the breach
+- [ ] Frosted Maw: ice stream, leap, hammer
 - [ ] Sea Serpents: surface, strike, death
 - [ ] Centipede: segment splits, turns to rock
 - [ ] Mist Battle: King arrives, act change, a hero falls (`MistBattleSystem`)

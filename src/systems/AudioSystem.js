@@ -1702,6 +1702,16 @@ export class AudioSystem {
     this.loadSFX('spike_ball_land', [`${base}assets/audio/sfx-spike-ball-land-1.wav`, `${base}assets/audio/sfx-spike-ball-land-2.wav`]);  // iron bouncing on the floor
     this.loadSFX('spike_ball_charge', `${base}assets/audio/sfx-spike-ball-charge.wav`);  // current takes hold of it
     this.loadSFX('spike_ball_boss_hit', `${base}assets/audio/sfx-spike-ball-boss-hit.wav`);  // knocked into the eye, storm broken
+    // The other zone Bosses (BossSoundSystem).
+    this.loadSFX('goo_dragon_burst', `${base}assets/audio/sfx-goo-dragon-burst.wav`);  // Goo Dragon: a fan of shots
+    this.loadSFX('ancient_shell_roll', `${base}assets/audio/sfx-ancient-shell-roll.wav`);  // Ancient Shell: one turn, played again for as long as it rolls
+    this.loadSFX('ancient_shell_head', [`${base}assets/audio/sfx-ancient-shell-head-1.wav`, `${base}assets/audio/sfx-ancient-shell-head-2.wav`]);  // the head comes out and draws breath
+    this.loadSFX('ancient_shell_flame', `${base}assets/audio/sfx-ancient-shell-flame.wav`);  // one gust, played again for as long as the flame runs
+    this.loadSFX('ancient_shell_flip', `${base}assets/audio/sfx-ancient-shell-flip.wav`);  // thrown onto its back: Boss Phase 2
+    this.loadSFX('frosted_maw_surface', `${base}assets/audio/sfx-frosted-maw-surface.wav`);  // Frosted Maw: up out of open water
+    this.loadSFX('frosted_maw_freeze_over', `${base}assets/audio/sfx-frosted-maw-freeze-over.wav`);  // the slam that turns the lake to ice
+    this.loadSFX('frosted_maw_breach_warning', `${base}assets/audio/sfx-frosted-maw-breach-warning.wav`);  // held under the ice, as long as the telegraph
+    this.loadSFX('frosted_maw_breach', `${base}assets/audio/sfx-frosted-maw-breach.wav`);  // up through the ice
     // Dungeon keys.
     this.loadSFX('dungeon_key_pickup', `${base}assets/audio/sfx-dungeon-key-pickup.wav`); // Simple Key or Skull Key taken
     this.loadSFX('dungeon_key_use', `${base}assets/audio/sfx-dungeon-key-use.wav`);    // Key consumed at the Vault door
@@ -1734,7 +1744,7 @@ export class AudioSystem {
     this.loadSFX('whip_ice', `${base}assets/audio/sfx-whip-ice.wav`);
     this.loadSFX('whip_poison', `${base}assets/audio/sfx-whip-poison.wav`);
     this.loadSFX('whip_lightning', [`${base}assets/audio/sfx-whip-lightning-1.wav`, `${base}assets/audio/sfx-whip-lightning-2.wav`]);
-    this.loadSFX('catch_fire', [`${base}assets/audio/sfx-catch-fire-1.wav`, `${base}assets/audio/sfx-catch-fire-2.wav`]);  // a room object catches fire (FireSystem)
+    this.loadSFX('catch_fire', [`${base}assets/audio/sfx-catch-fire-1.wav`, `${base}assets/audio/sfx-catch-fire-2.wav`, `${base}assets/audio/sfx-catch-fire-3.wav`, `${base}assets/audio/sfx-catch-fire-4.wav`, `${base}assets/audio/sfx-catch-fire-5.wav`]);  // a room object catches fire (FireSystem)
     this.loadSFX('enemy_escape', `${base}assets/audio/sfx-enemy-escape.wav`);  // an enemy leaves by an open exit (EnemyUpdateSystem)
     // Enemy deaths (`sfx.death` in enemies.js) and hits (hitSound.js). The
     // numbered ones can serve several enemies; the named ones belong to one.

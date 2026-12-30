@@ -185,6 +185,11 @@ export class TurtleHead extends Enemy {
     });
   }
 
+  // Phase 2's burst is running. Phase 1's flame belongs to the shell.
+  get breathesFlame() {
+    return this.bossPhase >= 2 && this.burstTimer > 0;
+  }
+
   // ── Called by BossSystem when shell stops for head reveal ────────────────
   extendHead(chargeTargetAngle) {
     this.headState   = 'extended';

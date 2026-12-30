@@ -26,6 +26,7 @@ import { tagInteriorPlane } from './PlaneSystem.js';
 import { MawShadowSystem } from './MawShadowSystem.js';
 import { WindFieldSystem } from './WindFieldSystem.js';
 import { SpikeBallSystem } from './SpikeBallSystem.js';
+import { BossSoundSystem } from './BossSoundSystem.js';
 import { scatterArenaManaRocks } from './ManaRock.js';
 import { stampStormEyeArena, stampStormPool } from './roomFeatures.js';
 
@@ -65,6 +66,7 @@ export class BossSystem {
     this.windFieldSystem = new WindFieldSystem(game);
     // The iron balls each Gale leaves in the arena.
     this.spikeBallSystem = new SpikeBallSystem(game);
+    this.bossSounds = new BossSoundSystem(game);
 
     // Collision damage cooldown per head (prevents damage spam)
   }
@@ -191,6 +193,7 @@ export class BossSystem {
     this.turtleLegs    = [];
     this.stormEye      = null;
     this.windFieldSystem.reset();
+    this.bossSounds.reset();
     this.zone          = null;
     this.bossPhase = 1;
     this.prevBossHp = Infinity;
@@ -257,6 +260,9 @@ export class BossSystem {
     // rest-parity: absent because Spike Balls exist only in the EXPLORE boss arena.
     this.spikeBallSystem.update(deltaTime);
     if (!this.active) { this.mawShadowSystem.update(deltaTime); return; }
+    // Ahead of the branches below: each of them clears the signals it reads.
+    // rest-parity: absent because zone Bosses exist only in EXPLORE.
+    this.bossSounds.update(deltaTime, this);
     if (this.lakeBoss)    { this._updateLakeBoss(deltaTime); this._trackBossDamage(); return; }
     if (this.turtleShell) { this._updateRedBoss(deltaTime);  this._trackBossDamage(); return; }
     if (this.stormEye)    { this._updateYellowBoss(deltaTime); this._trackBossDamage(); return; }

@@ -83,6 +83,7 @@ export class TurtleShell extends Enemy {
     // ── State machine ─────────────────────────────────────────────────────────
     this.shellState     = 'rolling';  // 'rolling' | 'settling' (stopped, head not yet out) | 'charging'
     this.rollAccelTimer = 0;          // time since the last launch, for ROLL_ACCEL_TIME
+    this.rollSpeedScale = 0;          // share of full speed it rolls at now, 0-1 (BossSoundSystem)
     this.settleTimer    = 0;          // time stopped, for HEAD_REVEAL_DELAY
     this.stopTimer      = STOP_INTERVAL_MIN + Math.random() * (STOP_INTERVAL_MAX - STOP_INTERVAL_MIN);
     this.chargeTimer    = 0;
@@ -149,9 +150,9 @@ export class TurtleShell extends Enemy {
     this.rollAccelTimer += deltaTime;
     const accel = Math.min(1, this.rollAccelTimer / ROLL_ACCEL_TIME);
     const decel = this.bossPhase === 1 ? Math.max(0, Math.min(1, this.stopTimer / ROLL_DECEL_TIME)) : 1;
-    const speedScale = Math.min(accel, decel);
-    this.position.x += this.ricochetVx * speedScale * deltaTime;
-    this.position.y += this.ricochetVy * speedScale * deltaTime;
+    this.rollSpeedScale = Math.min(accel, decel);
+    this.position.x += this.ricochetVx * this.rollSpeedScale * deltaTime;
+    this.position.y += this.ricochetVy * this.rollSpeedScale * deltaTime;
 
     // Bounce
     let bounced = false;
@@ -316,6 +317,11 @@ export class TurtleShell extends Enemy {
     this.hitFlash = true;
     this.hasTakenDamage = true;
     return true;
+  }
+
+  // The flame stream is running (past the charge's windup).
+  get breathesFlame() {
+    return this.shellState === 'charging' && this.chargeTimer >= FLAME_WINDUP;
   }
 
   get vulnerable() {
