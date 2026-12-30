@@ -50,7 +50,7 @@
 | Left | Right | Result | Name | Effect | Notes |
 |------|-------|--------|------|--------|-------|
 | `F` | `g` | `@` | Bomb | Explode | 5 damage, 40 radius |
-| `m` | `F` | `H` | Health Potion | Heal | +5 HP |
+| `m` | `F` | `ᒧ` | Meat Jerky | Heal | +2 HP |
 | `♥` | `s` | `♦` | Dragon Heart | Passive | +5 max HP while equipped; shatters on death or death save |
 | `w` | `w` | `∞` | Wings | Speed | 30s duration |
 | `t` | `f` | `◊` | Trophy | Gold | +10 gold |
@@ -220,7 +220,7 @@ b (Bone)
 
 ### By Ingredient: Fire Essence (F)
 - `F` + `g` → `@` (Bomb)
-- `m` + `F` → `H` (Health Potion)
+- `m` + `F` → `ᒧ` (Meat Jerky)
 - `†` + `F` → `‡` (Flame Sword)
 - `)` + `F` → `⟩` (Fire Bow)
 - `∞` + `F` → `✦` (Phoenix Feather)

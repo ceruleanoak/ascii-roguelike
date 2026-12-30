@@ -203,7 +203,7 @@ function availableChars(zone, depth) {
 // ============================================================================
 
 // result char -> every recipe that produces it (a char can have several, e.g.
-// Health Potion from Meat+Fire or Base Potion+Meat — any one path suffices).
+// Meat Jerky from Meat+Meat or Meat+Fire — any one path suffices).
 const RECIPES_BY_RESULT = new Map();
 for (const recipe of RECIPES) {
   if (!RECIPES_BY_RESULT.has(recipe.result)) RECIPES_BY_RESULT.set(recipe.result, []);

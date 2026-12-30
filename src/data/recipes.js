@@ -102,7 +102,6 @@ export const RECIPES = [
 
   // Consumables
   { left: 'F', right: 'g', result: '⊗', name: 'Bomb' },          // Fire + Goo = Bomb
-  { left: 'm', right: 'F', result: 'H', name: 'Health Potion' }, // Meat + Fire = Health Potion
   { left: 'y', right: 'y', result: '⊗', name: 'Bomb' },           // Firecracker + Firecracker = Bomb
   { left: 'D', right: 'a', result: 'y', name: 'Firecracker' },    // Sand + Ash = Firecracker (second route; it also drops raw, like Fire Essence)
   { left: '🜄', right: 'm', result: 'H', name: 'Health Potion' },  // Base Potion + Meat = Health Potion
@@ -159,6 +158,7 @@ export const RECIPES = [
 
   // === GREEN GAP RECIPES (early game common ingredients) ===
   { left: 'm', right: 'm', result: 'ᒧ', name: 'Meat Jerky' },    // Meat + Meat = Meat Jerky (heal 2)
+  { left: 'm', right: 'F', result: 'ᒧ', name: 'Meat Jerky' },    // Meat + Fire = Meat Jerky (what a fireplace does to Meat)
   { left: '⌬', right: 'm', result: '☰', name: 'Sandwich' },      // Bread + Meat = Sandwich (heal 3, still Feed)
   { left: 'b', right: 'a', result: 'ᐧ', name: 'Bone Dust' },     // Bone + Ash = Bone Dust (panic blind)
   { left: 'f', right: 'f', result: 'ꙍ', name: 'Boots' },         // Fur + Fur = Boots (slight speed)
