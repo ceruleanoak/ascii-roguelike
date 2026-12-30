@@ -854,8 +854,9 @@ export class HutSystem {
    * than regenerating the interior.
    *
    *   - Pre-rescue: absent (nothing to sync).
-   *   - Rescued, lesson not yet given: always present (first hut visit).
-   *   - Lesson given: present only while the player currently carries a
+   *   - Rescued, Path still locked: always present, for the lesson and the
+   *     Bottle tips that lead up to the Hot Water.
+   *   - Path unlocked: present only while the player currently carries a
    *     Bottle of Hot Water — otherwise he's out roaming (see roomFeatures
    *     maybeSpawnRoamingAlchemist).
    */
@@ -868,7 +869,7 @@ export class HutSystem {
 
     // A Forsaken Alchemist (Cursed Run) is no longer placed anywhere.
     const shouldBePresent = !this._isForsaken(AlchemistNPC)
-      && (!alchemist.lessonGiven || this.playerCarriesHotWater());
+      && (!alchemist.pathUnlocked || this.playerCarriesHotWater());
 
     const idx = floor.npcs.indexOf(alchemist);
     if (shouldBePresent && idx === -1) {

@@ -347,9 +347,9 @@ export function spawnShoreFisherman(gen, room) {
 }
 
 /**
- * Post-lesson roaming placement for the rescued Alchemist (see
- * AlchemistNPC.js). Once he's taught the Hot Water lesson, he only sits in
- * his hut while the player is currently carrying a Bottle of Hot Water —
+ * Roaming placement for the rescued Alchemist (see AlchemistNPC.js). Until
+ * the Alchemist's Path is unlocked he waits in his hut; after that he only
+ * sits there while the player is currently carrying a Bottle of Hot Water —
  * otherwise he roams one fixed room per zone (Red-L, Yellow-O, Cyan-T)
  * sharing zone-flavored alchemy lore. Only one room ever hosts him at a
  * time, guarded by `!alchemist.placement`; released back to null in
@@ -362,7 +362,7 @@ export function spawnShoreFisherman(gen, room) {
 export function maybeSpawnRoamingAlchemist(gen, room) {
   const game = gen.game;
   const alchemist = game?.alchemistNPC;
-  if (!alchemist?.rescued || !alchemist.lessonGiven || alchemist.placement) return false;
+  if (!alchemist?.rescued || !alchemist.pathUnlocked || alchemist.placement) return false;
   // Forsaken on a Cursed Run (CursedRunSystem.forsake): placed nowhere again.
   if (game.cursedRunSystem?.isForsaken(game, alchemist.constructor)) return false;
 

@@ -1,4 +1,7 @@
 import { NeutralCharacter } from './NeutralCharacter.js';
+import { EMPTY_BOTTLE_CHAR } from '../systems/BottlesSystem.js';
+
+const WATER_BOTTLE_CHAR = '🜉'; // Bottle of Water, not yet heated
 
 /**
  * AlchemistNPC — the Settlement Alchemy hut's advisor, rescued from the
@@ -15,15 +18,18 @@ import { NeutralCharacter } from './NeutralCharacter.js';
  *   2. Hut, first visit (placement = 'hut', !lessonGiven) — explains the
  *      surviving note, asks for help, speculates hot water purifies an
  *      unstable ingredient. Sets lessonGiven.
- *   3. Once lessonGiven, HutSystem only places him in the hut while the
- *      player currently carries Hot Water (🜊) — otherwise he roams
- *      red-L/yellow-O/cyan-T (see setLocation()).
+ *   3. Hut, lesson given but the Path still locked — he waits there and
+ *      walks the player through filling a Bottle, one step per state of the
+ *      Bottles they carry (_bottleTip).
  *   4. Hut, carrying Hot Water, first time after the lesson — SPACE starts
  *      the Scripted Event `alchemist_hot_water_demo` (data/scriptedEvents.js)
  *      ahead of his dialogue: he takes the Hot Water, brews a finished
  *      purified potion from his own stock, reads it at the condenser, hands
  *      it over and unlocks "the Alchemist's Path" (purified potions are devoid
  *      of color but still condenser-detectable). The event sets pathUnlocked.
+ *   5. Once pathUnlocked, HutSystem only places him in the hut while the
+ *      player currently carries Hot Water (🜊) — otherwise he roams
+ *      red-L/yellow-O/cyan-T (see setLocation()).
  */
 export class AlchemistNPC extends NeutralCharacter {
   constructor(x, y) {
@@ -86,6 +92,21 @@ export class AlchemistNPC extends NeutralCharacter {
     return line;
   }
 
+  /**
+   * The next step toward a Bottle of Hot Water, read off the Bottles the
+   * player carries: find one, arm it (from the Bottles column or a slot), fill
+   * it, heat it.
+   */
+  _bottleTip(game) {
+    const bottles = game.bottlesSystem;
+    if (bottles.findRef(WATER_BOTTLE_CHAR)) return 'BRING HOT WATER.';
+    if (!bottles.emptyBottleRef()) return 'FIND AN EMPTY BOTTLE. BRING IT TO ME.';
+    if (game.consumableTriggerSystem.armed()?.item.char !== EMPTY_BOTTLE_CHAR) {
+      return 'LOOK IN YOUR INVENTORY. HOLD THE BOTTLE READY.';
+    }
+    return 'NOW FILL IT WITH WATER.';
+  }
+
   getDialogueLines(game) {
     // Cursed Run: one line, and he is Forsaken — placed nowhere again this
     // run (HutSystem._syncAlchemistHutPresence, maybeSpawnRoamingAlchemist).
@@ -114,12 +135,12 @@ export class AlchemistNPC extends NeutralCharacter {
       ];
     }
 
-    // 3. Hut, after the lesson, Path still locked. He stays in the hut for
-    //    the rest of the visit the lesson was given in, so being here is not
-    //    proof of the Hot Water. Carrying it, SPACE runs his Hot Water demo
+    // 3. Hut, after the lesson, Path still locked. He waits in the hut until
+    //    it unlocks (HutSystem._syncAlchemistHutPresence), so being here is
+    //    not proof of the Hot Water. Carrying it, SPACE runs his Hot Water demo
     //    (a Scripted Event, which unlocks the Path) instead of reaching here.
     if (this.placement === 'hut' && this.lessonGiven && !this.pathUnlocked) {
-      return ['BRING HOT WATER.'];
+      return [this._bottleTip(game)];
     }
 
     // 4. Hut, repeat visits after the Path is unlocked.
@@ -127,7 +148,7 @@ export class AlchemistNPC extends NeutralCharacter {
       return [this._drawPathLine()];
     }
 
-    // 5. Roaming — zone-flavored lore, gated on lessonGiven by roomFeatures
+    // 5. Roaming — zone-flavored lore, gated on pathUnlocked by roomFeatures
     //    before placement is ever set to a roaming location.
     if (this.location === 'red-L') {
       return [Math.random() < 0.5
