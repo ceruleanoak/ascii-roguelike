@@ -17,7 +17,7 @@ const CS = GRID.CELL_SIZE;
 const MANA_CHAR = '𝑚';
 const MANA_DROPS = 2;
 const CHARGED_MANA_DROPS = 4;
-const MANA_ROCK_CHANCE = 0.04;   // share of a yellow room's plain Rocks: about one room in 12
+const MANA_ROCK_CHANCE = 0.04;   // share of a yellow room's plain Rocks: about one room in 10
 
 // Arena placement, in cells.
 const ARENA_ROCKS = 7;

@@ -56,26 +56,39 @@ Most likely to need a change, worst first:
 5. **Mana income.** Seven rocks give 14 Mana, 28 if all are charged. Compare with what the player
    normally holds on arrival, and with the reward for the boss itself.
 
+### Figures from a scripted player, 2026-12-30
+
+`node tools/debug/storm-eye-fight.mjs 16` (local, gitignored). The script never dies, gets stripped
+gear straight back and dodges crudely, so compare its columns with each other, not with a person.
+12 fights each:
+
+| Loadout | Time to kill | Black Holes cancelled by a loose ball | Interrupts by player | Balls at end |
+|---|---|---|---|---|
+| Hammer, ignores balls | 147 s | 45 of 67 | 0.1 a fight | 4.8 |
+| Hammer, knocks balls | 100 s | 21 of 48 | 2.8 of 12.9 attacks | 2.5 |
+| Sword, ignores balls | 180 s | 54 of 77 | 0 | 6.8 (most seen: 13) |
+| Sword, knocks balls | 117 s | 17 of 40 | 3.0 of 15 attacks | 3.8 |
+| Bow, then fists | 206 s (1 of 12 not done at 300 s) | 61 of 90 | 0 | 7.1 |
+
+1. **Confirmed.** With a ball in the room, about 8 in 10 Black Holes cancel if the player leaves balls
+   alone, on average 1.3 s into a 4 s attack. Balls arrive at 150 px/s at most, so `SWALLOW_SPEED`
+   only has room between 120 (76% cancel) and 150 (none): 130 gives 62%, 140 gives 34%, 145 gives 19%.
+2. **Not seen.** The script broke about one attack in five. A better player may do more.
+3. **No runaway.** Ends at 3 to 7 balls, 13 at worst.
+4. **Bow.** It has 10 arrows a room, so it runs dry with the eye near 64 of 90 HP. The rest is
+   Punches, and a Punch does knock balls.
+5. **Mana.** Not measured. Each Mana is worth 2 on the meter, so 14 fill almost three slots of 10.
+
 Record per run: time to kill, damage taken by source, balls at the end, interrupts by player and by
 Black Hole, Mana gained.
 
-## 3. Edge cases, headless
+## 3. Edge cases, headless: done 2026-12-30
 
-Write as one script in `tools/debug/` on `tools/lib/headless-game.mjs`. Seed it, and let the boss run
-its own cycle instead of forcing forms.
-
-- Leave the arena and come back, before and after the kill: balls, pools, rocks and boss are
-  consistent, with no second set of rocks.
-- Die in the arena, then start a new run and reach it again: nothing carries over.
-- Kill the eye with a ball, and with a ball in flight: loot and exits still work.
-- Two balls hitting the eye in one frame: one interrupt, no error.
-- A ball against a pillar, a border corner, a Mana Rock: never stuck, never outside the room.
-- Ten or more balls through a full Cyclone and Black Hole: positions stay finite, frame time holds.
-- 200 arenas: every exit is reachable past the rocks, and no rock is in water or a pillar.
-- 1000 yellow rooms: Mana Rocks in about 1 in 12, none in other zones.
-- Rubber Boots worn: a charged ball costs its 1 HP but doesn't zap.
-- Companions near balls and winds: no crash. Not being caught by the Cyclone or Black Hole is known
-  bug #590, not a new one.
+All pass, no faults to log. Seeded runs, with the boss on its own cycle: leaving and coming back (before
+and after the kill, and with a pool on the floor), dying and starting a new run, a kill by ball, two
+balls in one frame, 783 throws at pillars, corners and rocks, 14 to 22 balls for 120 s, 200 arenas,
+Rubber Boots, companions. Frame time was measured on the update only, not on drawing. Mana Rocks turn
+up in 1 yellow room in 10 (5000 rooms), none in other zones.
 
 ## 4. Sound
 
@@ -84,6 +97,6 @@ Once made, check that a knock, a landing and a hit on the eye can be told apart 
 
 ## Order
 
-Section 3 first, since a bug there would spoil the playtest. Then 1 and 2 together. Log confirmed
+Section 3 is done. Next, 1 and 2 together. Log confirmed
 faults in `known-bugs.md`, tune constants one at a time, and rerun `npm run build` and
 `node tools/check-reset-parity.mjs` after each change.
