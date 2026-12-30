@@ -37,6 +37,8 @@ export function tryDeathSave(game) {
     // (e.g. died mid-dodge-roll — dodgeRoll.active must be false or
     // updatePlayerMechanics zeroes input every frame; bug #1865).
     game._clearReviveMovementLocks();
+    // In the Three Room, Death goes back to its corner.
+    game.threeRoomSystem.onRevive(game);
     game.combatSystem.createDamageNumber(
       item.char,
       player.position.x,

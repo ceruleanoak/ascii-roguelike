@@ -60,6 +60,10 @@ const HUNT_MAX_SPEED = 200;     // px/s ceiling
 const KNOCKBACK_SPEED = 260;
 const KNOCKBACK_TIME = 0.35;    // seconds thrown back before it comes again
 const KNOCKBACK_DECAY = 6;      // knockback velocity bleed-off per second
+// Every blow that throws Death back takes this share off its top speed for the
+// rest of the fight, down to the floor. Never shown: fighting back just helps.
+const BLOW_SLOW = 0.04;
+const BLOW_SLOW_FLOOR = 0.5;
 // Seconds of the plain hunt before the first enemy.
 const HUNT_SECONDS = 15;
 // Seconds Death stands still for DO YOU FEAR US?.
@@ -182,6 +186,7 @@ export class DeathFightSystem {
       current: null,         // the enemy being fought (single spawns)
       horde: [],             // the horde, while it stands
       nextSpawnIn: 0,        // seconds until the next single spawn, when > 0
+      blows: 0,              // blows that have thrown Death back (BLOW_SLOW)
       pause: 0,              // seconds Death stands still (talk, watch has its own flag)
       talked: false,         // DO YOU FEAR US? asked this fight
       watching: false,       // a free CONSUME was taken in the weak phase
@@ -483,18 +488,18 @@ export class DeathFightSystem {
   }
 
   /**
-   * A revive landed (WishSystem.executeRevive → ThreeRoomSystem.onWishRevive).
-   * A fight kept for CONTINUE goes on where it stood, Death set back down from
-   * a standstill — whether Death said the word or the player typed it first.
-   * Either way the CONTINUE is spent for the run.
-   * @returns {boolean} true when the fight resumes
+   * The player was brought back (ThreeRoomSystem.onRevive). A fight still
+   * standing goes on where it was, Death set back down from a standstill. If it
+   * was kept for CONTINUE, that is spent for the run, whether Death said the
+   * word or the player typed it first.
+   * @returns {boolean} true when the fight resumes; false when there is none
    */
-  takeContinue() {
+  resume() {
     const f = this.fight;
-    if (!f?.down && !f?.continuing) return false;
+    if (!f) return false;
+    if (f.down || f.continuing) this.game.deathContinueGiven = true;
     f.down = null;
     f.continuing = false;
-    this.game.deathContinueGiven = true;
     if (f.dash) Object.assign(f.dash, { stage: 'hover', t: 0, shadow: null, baseY: null });
     f.pause = 0;
     return true;
@@ -583,7 +588,8 @@ export class DeathFightSystem {
       return;
     }
     const max = f.phase === 'hunt' || f.phase === 'weak' ? HUNT_MAX_SPEED : FOREVER_MAX_SPEED;
-    this._home(dt, p, death, HUNT_ACCEL, max, true);
+    const slowed = Math.max(BLOW_SLOW_FLOOR, 1 - BLOW_SLOW * f.blows);
+    this._home(dt, p, death, HUNT_ACCEL, max * slowed, true);
   }
 
   /**
@@ -604,6 +610,7 @@ export class DeathFightSystem {
         kb.vy = -(dy / dist) * KNOCKBACK_SPEED;
         kb.timer = KNOCKBACK_TIME;
         death.speed = 0;
+        this.fight.blows++;
       }
     }
 
@@ -619,8 +626,10 @@ export class DeathFightSystem {
     }
 
     death.speed = Math.min(death.speed + accel * dt, maxSpeed);
-    death.position.x += (dx / dist) * death.speed * dt;
-    death.position.y += (dy / dist) * death.speed * dt;
+    // Never past the player: at full speed one frame's step is wider than the kill.
+    const step = Math.min(death.speed * dt, dist);
+    death.position.x += (dx / dist) * step;
+    death.position.y += (dy / dist) * step;
   }
 
   /**

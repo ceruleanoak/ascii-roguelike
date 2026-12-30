@@ -3530,8 +3530,9 @@ identity, not standard programming terms.
 ### Death (the Three's Figure)
 - **Definition:** The Three's own figure, `☠` drawn three cells tall, met behind the Three
   Room's north door. Its voice is the Three's voice. It takes no damage — a blow only throws
-  it back — and its touch ends the run outright: no Death Save catches it. Enemies and Death
-  never touch each other.
+  it back, and each blow takes a little off its top speed for the rest of the fight. Its touch,
+  which reaches only the middle of the skull, ends the run outright: no Death Save catches it.
+  Enemies and Death never touch each other.
 - **In code:** a `BackgroundObject` with `isDeath` (`ThreeRoomSystem._releaseDeath`), moved
   by hand by `DeathFightSystem`; the touch is `ThreeRoomSystem._resolveContactDeath`; drawn
   by `ThreeRoomRenderer.renderDeath`.
@@ -3542,8 +3543,9 @@ identity, not standard programming terms.
 - **Definition:** What follows the north door: less a battle than a recruitment — Death's
   invitation to take the Cursed Run on the way to the Gray Crown. It runs through the Death
   Fight Phases in order and ends with Death killing the player: FULFILLMENT NEARS, SEEK THE
-  CROWN. Taking the offered CONSUME is the recruitment accepted. A wish-revive from Death's
-  touch starts it over from Death's arrival: the room dark, Death standing in the far corner.
+  CROWN. Taking the offered CONSUME is the recruitment accepted. Any revive
+  sends Death back to the far corner from a standstill. After a kill by an enemy the fight goes
+  on where it stood; after Death's touch it starts over from Death's arrival.
   Through every phase but Fulfillment Death says, at random, `END OF LINE`, `RETURN` or
   `ENTER`, the words for the key no one taught, and while the fight runs the ENTER key flashes
   the screen white. Once a run, a player who dies after the Weak phase hears Death say
@@ -3552,10 +3554,10 @@ identity, not standard programming terms.
 - **In code:** `DeathFightSystem` (`src/systems/DeathFightSystem.js`), ticked from
   `ThreeRoomSystem.update` once the cinematic reaches `chasing`; `fight` is its state, reset
   per room (Reset Registry). `game.deathSpokeConsume` is the run-scoped once-a-run flag for
-  the CONSUME line. The restart after a wish-revive is `ThreeRoomSystem.onWishRevive`.
+  the CONSUME line. Every revive goes through `ThreeRoomSystem.onRevive`.
   Death's CONTINUE: `onPlayerDeath` keeps the fight (`fight.down`), `updateDeathScreen` says
-  the word and revives (`WishSystem.executeRevive`, `free` with no wish left), `takeContinue`
-  resumes it; `game.deathContinueGiven` is its run-scoped once-a-run flag. The ENTER words are
+  the word and revives (`WishSystem.executeRevive`, `free` with no wish left), `resume`
+  picks it up again; `game.deathContinueGiven` is its run-scoped once-a-run flag. The ENTER words are
   `_tickEnterWords`, the flash `onEnterKey`.
 - **Not:** a boss fight (nothing in it can be won), "the Death chase" (the chase is only its
   first phase), "Death battle".

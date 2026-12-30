@@ -153,9 +153,8 @@ export class WishSystem {
       game.bossSystem.reactivate(game.currentRoom);
     }
 
-    // Death's touch in the Three Room ended its fight: the room goes back to
-    // Death's arrival rather than resuming lit with Death mid-stride.
-    game.threeRoomSystem.onWishRevive(game);
+    // In the Three Room, Death goes back to its corner.
+    game.threeRoomSystem.onRevive(game);
 
     // Resume music
     game.audioSystem.play();

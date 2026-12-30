@@ -56,9 +56,10 @@ const DEATH_COLOR = '#dddddd';
 const DEATH_SCALE = 3;
 
 // How it moves once it walks is the Death Fight's (DeathFightSystem).
-// Contact distance for the kill, center to center: inside the skull's ink.
-const DEATH_KILL_RADIUS = GRID.CELL_SIZE * DEATH_SCALE * 0.35;
-// The struck area: most of the drawn glyph.
+// Contact distance for the kill, center to center. Deep inside the skull, so
+// Death overlaps the player for a moment before it takes them: time to strike.
+const DEATH_KILL_RADIUS = 6;
+// The struck area: most of the drawn glyph, far wider than the kill.
 const DEATH_HITBOX = Math.round(GRID.CELL_SIZE * DEATH_SCALE * 0.7);
 
 // ── The offering ────────────────────────────────────────────────────────────
@@ -126,6 +127,16 @@ const DARKEN_STEPS = 5;
 const DARKEN_STEP_MS = 240;
 // Death stands at the edge of the dark before it starts walking.
 const ARRIVAL_HOLD_MS = 900;
+
+/** Distance from `point` to the segment `a`–`b`. */
+function distanceToSegment(point, a, b) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const lengthSq = dx * dx + dy * dy;
+  const along = lengthSq === 0 ? 0
+    : Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / lengthSq));
+  return Math.hypot(point.x - (a.x + dx * along), point.y - (a.y + dy * along));
+}
 
 export class ThreeRoomSystem {
   constructor() {
@@ -554,17 +565,20 @@ export class ThreeRoomSystem {
   }
 
   /**
-   * A wish-revive after Death's touch (WishSystem.executeRevive). The touch
-   * ended the cinematic and the fight (_resolveContactDeath), but Death is
-   * still in the room, lit and at the speed it caught the player with. The
-   * room goes back to the moment Death arrived: dark, Death standing up in the
-   * far corner from a standstill, the fight to begin again, and nothing from
-   * the fight that killed the player left in it. A revive from any other
-   * death resumes the fight in place, as everywhere else.
+   * The player was brought back while Death is in the room: by a wish or
+   * Death's CONTINUE (WishSystem.executeRevive), or by a Death Save
+   * (DeathSaveSystem.tryDeathSave). Whatever killed them, Death goes back to
+   * the far corner and starts from a standstill.
+   *
+   * A fight still standing goes on where it was: an enemy's kill never ends
+   * it, and Death's CONTINUE keeps it through the touch. Otherwise the touch
+   * ended it (_resolveContactDeath), and the room goes back to the moment
+   * Death arrived: the fight to begin again, and nothing left in the room from
+   * the one that killed the player.
    */
-  onWishRevive(game) {
+  onRevive(game) {
     const room = game.currentRoom;
-    if (!room?.isThreeRoom || this.cinematic) return;
+    if (!room?.isThreeRoom) return;
     const death = room.backgroundObjects?.find(o => o.isDeath);
     if (!death) return;
 
@@ -575,8 +589,9 @@ export class ThreeRoomSystem {
     death.knockback = { vx: 0, vy: 0, timer: 0 };
     death.glitterHit = false;
 
-    // Death's own CONTINUE: the fight goes on where it stood.
-    if (game.deathFightSystem.takeContinue()) {
+    if (game.deathFightSystem.resume()) {
+      // The touch lifted the dark, and Death is only drawn in it.
+      this.cinematic = { phase: 'chasing', elapsed: 0, opacity: 1 };
       game.renderer.markBackgroundDirty();
       return;
     }
@@ -641,10 +656,12 @@ export class ThreeRoomSystem {
     // Blows are the shared world tick's, against Death and the fight's
     // enemies alike. How Death moves, and what the fight brings, is the
     // Death Fight's.
+    const from = { x: death.position.x, y: death.position.y };
     game.deathFightSystem.update(dt, death);
 
-    const dist = Math.hypot(p.position.x - death.position.x, p.position.y - death.position.y);
-    if (dist < DEATH_KILL_RADIUS) {
+    // Measured along the frame's whole step: a dash covers more ground in one
+    // frame than the kill is wide.
+    if (distanceToSegment(p.position, from, death.position) < DEATH_KILL_RADIUS) {
       // It cannot be blocked, dodged, or tanked — its touch is the end.
       p.hp = 0;
       // Beyond naming: clear the record so the ledger does not credit
