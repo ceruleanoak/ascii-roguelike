@@ -79,3 +79,39 @@ export function placeBombableRocks(room, bombableRocks) {
     room.backgroundObjects.push(onCavePlane(new BackgroundObject('0', col * CS, row * CS, { typeId: 'bombable_rock' })));
   }
 }
+
+/**
+ * True when a melee reach from `attacker` to `target` (cell center to cell
+ * center) enters the Sealed Alcove through cave rock or a seal that still
+ * stands. Weapons test plain box overlap, so a long blade swung in the pocket
+ * next door opened the Chests through the wall. Once the seal is down, a reach
+ * through the gap lands. The seal itself is always in reach: it is the way in.
+ */
+export function alcoveWallBlocksReach(room, attacker, target) {
+  const underground = room?.underground;
+  const cellKeys = underground?.alcove?.cellKeys;
+  if (!cellKeys || !underground.caveGrid) return false;
+  const centerOf = e => ({ x: e.position.x + CS / 2, y: e.position.y + CS / 2 });
+  const cellOf = ({ x, y }) => ({ col: Math.floor(x / CS), row: Math.floor(y / CS) });
+  const from = centerOf(attacker), to = centerOf(target);
+  const start = cellOf(from), end = cellOf(to);
+  if (!cellKeys.has(`${end.col},${end.row}`) || cellKeys.has(`${start.col},${start.row}`)) return false;
+
+  const isWall = (col, row) => underground.caveGrid[row]?.[col] !== 0
+    || (underground.alcove.sealKeys.has(`${col},${row}`) && room.backgroundObjects.some(o =>
+      !o.destroyed && o.typeId?.startsWith('alcove_seal')
+      && Math.round(o.position.x / CS) === col && Math.round(o.position.y / CS) === row));
+
+  const dx = to.x - from.x, dy = to.y - from.y;
+  const steps = Math.ceil(Math.hypot(dx, dy) / (CS / 8));
+  let last = start;
+  for (let i = 1; i <= steps; i++) {
+    const cell = cellOf({ x: from.x + dx * (i / steps), y: from.y + dy * (i / steps) });
+    if (isWall(cell.col, cell.row)) return true;
+    // A step across a corner slips between two cells: closed if both are wall.
+    if (cell.col !== last.col && cell.row !== last.row
+      && isWall(cell.col, last.row) && isWall(last.col, cell.row)) return true;
+    last = cell;
+  }
+  return false;
+}

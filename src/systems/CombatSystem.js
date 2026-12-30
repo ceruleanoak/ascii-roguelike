@@ -27,6 +27,7 @@ import { applyKeenAim } from './KeenAim.js';
 import { rollCrit } from './CritRoll.js';
 import { projectileSailsOver, tagLaunchPit } from './pits.js';
 import { vaultWallBlocksReach } from './vaultWalls.js';
+import { alcoveWallBlocksReach } from './undergroundAlcove.js';
 import { strikeWatcherEye } from './WatcherEye.js';
 import { knockbackTakenScale } from '../entities/knockbackTaken.js';
 import { enemyOverlapsBox, enemyNearestPoint, enemyVisualAnchor, enemyEffectSource } from './enemyHitTest.js';
@@ -833,7 +834,8 @@ export class CombatSystem {
           if (!objectOnPlane(obj, attack.shooterPlane ?? 0)) continue;
 
           if (this.checkMeleeCollisionWithObject(attack, obj)) {
-            if (attack.owner && vaultWallBlocksReach(room, attack.owner, obj)) continue;
+            if (attack.owner && (vaultWallBlocksReach(room, attack.owner, obj)
+              || alcoveWallBlocksReach(room, attack.owner, obj))) continue;
             // A pickaxe on stone is heard (miningMark.js: the Ice Golem).
             markMining(this.game, attack, obj);
             // Glittering rocks answer to the pickaxe, the Flail, and a hammer
