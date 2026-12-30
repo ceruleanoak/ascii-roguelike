@@ -84,6 +84,8 @@ export class ErrandCharacter extends NeutralCharacter {
     // leave them asking for an item they no longer want.
     const errand = game?.errandSystem?.activeErrand;
     if (errand) {
+      // A new request drops the speech about the old one.
+      if (errand.requestedItem !== this.requestedItem) game.dialogueSystem?.forget(this);
       this.requestedItem = errand.requestedItem;
       this.stage = errand.stage;
     }

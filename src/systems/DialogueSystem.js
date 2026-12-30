@@ -65,6 +65,15 @@ export class DialogueSystem {
     return this.open(npc, npc.getDialogueLines(this.game));
   }
 
+  /**
+   * Drop what `npc` was saying: the line on screen and any untold remainder.
+   * For a speaker whose subject has changed, so its next line starts a new speech.
+   */
+  forget(npc) {
+    this.speeches.delete(npc);
+    if (this.active?.npc === npc) this.close();
+  }
+
   close() {
     this.active = null;
   }

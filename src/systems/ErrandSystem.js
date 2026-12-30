@@ -426,8 +426,8 @@ export class ErrandSystem {
     // Start next errand at new stage, excluding the item just handed over
     this._pickRequest(player, givenChar);
     if (this.activeErrand) {
-      errandChar.requestedItem = this.activeErrand.requestedItem;
-      errandChar.stage = this.activeErrand.stage;
+      // The traveler reads the new request itself on its next update, which
+      // is also where it drops its speech about the old one.
       errandChar.playerIsClose = false; // force indicator refresh
     }
 
