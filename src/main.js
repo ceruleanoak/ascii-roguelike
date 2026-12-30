@@ -3407,7 +3407,7 @@ class Game {
     );
 
     // Full quick slots: paused slot-choice prompt instead of auto-displacement
-    if (this.slotReplacementSystem.maybeOpen(result)) return;
+    if (this.slotReplacementSystem.maybeOpen(result, { found: true })) return;
 
     if (result.success) settlePickup(this, result);
   }

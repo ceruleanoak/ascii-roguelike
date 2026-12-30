@@ -8,7 +8,8 @@ import { GRID } from '../../game/GameConfig.js';
  * COMPLIANCE RULE (non-instructive UI): no key hints, no explanatory labels,
  * no "X → Y" messages. The visuals speak for themselves — the incoming item
  * glyph, the three slot cells, the ▼ cursor, and the STORE IN CHEST / DISMANTLE /
- * USE option labels are the only content allowed. Do not add instructional text here.
+ * USE option labels are the only content allowed, plus one line the user asked
+ * for: "You found [name]" under the glyph of an item picked up. Do not add instructional text here.
  *
  * The options (slots, STORE IN CHEST, DISMANTLE) fade in over the system's
  * input lockout window so the brief unresponsive period reads as an
@@ -31,12 +32,16 @@ export class SlotReplacementOverlay {
       { index: state.dismantleIndex, label: 'DISMANTLE' },
       { index: state.useIndex, label: 'USE' },
     ].filter(o => o.index !== -1);
-    const boxW = cs * 12;
-    const boxH = cs * (!hasStore ? 6 : 7.5 + 1.5 * extraOptions.length);
+    ctx.save();
+
+    // The name line adds a row above the slots, and widens the box for a long name.
+    const foundText = state.found && item.data?.name ? `You found ${item.data.name}` : null;
+    const foundRow = foundText ? cs : 0;
+    ctx.font = `${cs}px 'Unifont', monospace`;
+    const boxW = Math.max(cs * 12, foundText ? Math.ceil(ctx.measureText(foundText).width) + cs * 2 : 0);
+    const boxH = cs * (!hasStore ? 6 : 7.5 + 1.5 * extraOptions.length) + foundRow;
     const boxX = Math.floor((GRID.WIDTH - boxW) / 2);
     const boxY = Math.floor((GRID.HEIGHT - boxH) / 2);
-
-    ctx.save();
 
     // Dim the frozen frame, then draw the panel
     ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
@@ -54,6 +59,11 @@ export class SlotReplacementOverlay {
     ctx.font = `${cs * 1.3}px 'Unifont', monospace`;
     ctx.fillStyle = item.data?.color || '#ffffff';
     ctx.fillText(item.char, boxX + boxW / 2, boxY + cs * 1.2);
+    if (foundText) {
+      ctx.font = `${cs}px 'Unifont', monospace`;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(foundText, boxX + boxW / 2, boxY + cs * 2.4);
+    }
 
     // Fade the selectable options in over the input-lockout window.
     const now = performance.now();
@@ -80,7 +90,7 @@ export class SlotReplacementOverlay {
 
     const rowW = cellSize * slots.length + gap * (slots.length - 1);
     const rowX = boxX + (boxW - rowW) / 2;
-    const rowY = boxY + cs * 3;
+    const rowY = boxY + cs * 3 + foundRow;
     const player = game.player;
     const reservedManaSlots = (slotType === 'consumable' && player.magicMeter?.active)
       ? (player.magicMeter.slots || [])

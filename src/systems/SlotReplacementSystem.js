@@ -50,6 +50,9 @@ export class SlotReplacementSystem {
     this.lockedSlots = [];
     // True when pendingItem sits in the consumable inventory, not the world.
     this.fromInventory = false;
+    // True when pendingItem was picked up off the ground, not crafted, bought
+    // or already owned: the overlay then says "You found [name]".
+    this.found = false;
   }
 
   // The number key for the first option. Consumable slots answer to 4-8 in
@@ -143,10 +146,14 @@ export class SlotReplacementSystem {
     if (!this.pendingItem) this.fromInventory = false; // resolved without the modal, or refused
   }
 
-  /** Dispatch helper for main.js: opens the prompt when a pickup result asks for it. */
-  maybeOpen(result) {
+  /**
+   * Opens the prompt when a pickup result asks for it. `found` marks a pickup
+   * off the ground (main.js), as opposed to a purchase (purchaseDelivery.js).
+   */
+  maybeOpen(result, { found = false } = {}) {
     if (!result?.needsSlotChoice) return false;
     this.open(result.pendingItem, result.slotType || 'weapon');
+    this.found = found && this.pendingItem !== null;
     return true;
   }
 
@@ -265,6 +272,7 @@ export class SlotReplacementSystem {
     this.pendingItem = null;
     this.lockedSlots = [];
     this.fromInventory = false;
+    this.found = false;
   }
 
   // ── Internals ────────────────────────────────────────────────────────────
