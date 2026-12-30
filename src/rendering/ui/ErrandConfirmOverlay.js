@@ -23,8 +23,8 @@ export class ErrandConfirmOverlay {
 
   /**
    * Surface pass. Skipped while an interior floor is active: a hut traveler's
-   * popup is drawn by HutInteriorOverlay's NPC pass through the same
-   * drawErrandConfirmPanel helper, so it lands inside the PiP's translate.
+   * popup is drawn at the end of HutInteriorOverlay through the same
+   * drawErrandConfirmPanel helper, in the interior's coordinates.
    */
   render(game) {
     if (activeInteriorFloor(game)) return;

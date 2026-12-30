@@ -73,7 +73,7 @@ export class HutInteriorOverlay {
     // untagged puddles/gooBlobs) from drawing on top of the PiP frame.
     const isCavern = game.activeFloor.hutKind === 'cavern';
     const isRock = isCavern || game.player.inAquifer || game.player.inWarren;
-    drawInteriorFrame(ctx, {
+    const { offsetX, offsetY } = drawInteriorFrame(ctx, {
       gridCols: game.activeFloor.gridCols,
       gridRows: game.activeFloor.gridRows,
       panelColor: isRock ? CAVERN_PANEL_COLOR : '#111108',
@@ -290,10 +290,6 @@ export class HutInteriorOverlay {
       // (DialogueSystem + DialogueBox) — no passive proximity text here.
     }
 
-    // Errand trade popup — same helper as the surface pass, which skips
-    // itself while a floor is active (ctx translate already applied).
-    drawErrandConfirmPanel(ctx, game, game.activeFloor.npcs);
-
     // Fisherman coin pay — spinning arc from player to the fisherman
     // (interior coords; shared draw helper, ctx translate already applied).
     const coinAnim = game.fishermanDemoSystem?.getCoinAnim?.();
@@ -450,5 +446,14 @@ export class HutInteriorOverlay {
 
     // ── Restore interior offset ────────────────────────────────────────────────
     ctx.restore(); // removes translate + restores outer state
+
+    // ── 21. Errand trade popup — same helper as the surface pass, which skips
+    // itself while a floor is active. Drawn last and outside the PiP clip: the
+    // panel floats well above the traveler, so in a small hut it reaches past
+    // the frame's top edge.
+    ctx.save();
+    ctx.translate(offsetX, offsetY);
+    drawErrandConfirmPanel(ctx, game, game.activeFloor.npcs);
+    ctx.restore();
   }
 }
