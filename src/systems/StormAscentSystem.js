@@ -27,6 +27,7 @@ import { MAX_PIPS } from './StatusEffects.js';
 import { absorbsZap } from './ImbuePoolSystem.js';
 import { immuneToCurrent } from './ElectricConduction.js';
 import { tickPlacedRods } from './LightningSpire.js';
+import { tickManaAuras } from './ManaSpike.js';
 import { planeOf } from './PlaneSystem.js';
 
 // Metal weapon subtypes that conduct electricity
@@ -58,7 +59,9 @@ export class StormAscentSystem {
     if (storm) this._chargeFromWater(storm, room);
 
     // A placed Lightning Rod calls its own strikes, storm or not
+    // (rest-parity: absent, like the storm: no lightning falls at REST).
     tickPlacedRods(this.game, dt);
+    tickManaAuras(this.game, dt);
 
     // Contact with charged objects — any room, since any spire can be struck
     this._checkPlayerContact();

@@ -262,6 +262,7 @@ export const RECIPES = [
   { left: 'c', right: '~', result: '"', name: 'Music Box' },       // Coin + String = Music Box
   { left: 'b', right: '~', result: ':', name: 'Noise-maker' },     // Bone + String = Noise-maker
   { left: 'M', right: 'F', result: '⟟', name: 'Lightning Rod' },   // Metal + Fire = Lightning Rod
+  { left: '⟟', right: '𝑚', result: '⟒', name: 'Mana Spike' },     // Lightning Rod + Mana = Mana Spike
   { left: '⟟', right: '◇', result: ']', name: 'Tesla Coil' },     // Lightning Rod + Topaz = Tesla Coil (gem infusion: base left, gem right)
   { left: 'j', right: 'w', result: '↩', name: 'Boomerang' },       // Stick + Wing = Boomerang
   { left: 'g', right: '~', result: '⌇', name: 'Sticky Tripline' }, // Goo + String = Sticky Tripline

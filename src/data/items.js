@@ -3406,6 +3406,19 @@ export const ITEMS = {
     placesLightningSpire: true,
     color: '#ccccaa'
   },
+  // Mana Spike: a Lightning Rod whose strikes wake an aura that fills the
+  // player's meter while they stand in it (ManaSpike.js).
+  '⟒': {
+    rarity: 'rare',
+    char: '⟒',
+    name: 'Mana Spike',
+    type: ITEM_TYPES.TRAP,
+    oneShot: false,
+    charges: 1,
+    placesLightningSpire: true,
+    manaSpike: true,
+    color: '#8866ff'
+  },
   ']': {
     rarity: 'rare',
     char: ']',

@@ -3948,6 +3948,16 @@ identity, not standard programming terms.
 - **Not:** a Mana Gem (the indestructible gems of the boss room), and not the yellow U room's
   Charged Rock.
 
+### Mana Spike
+- **Definition:** A Lightning Rod with Mana (𝑚) in it (⟒, Lightning Rod + Mana), drawn in Mana's
+  violet once placed. It is a Lightning Spire in every way; when lightning strikes it, a **Mana
+  Aura** reaching three cells lights the floor around it for four seconds and fills the player's meter
+  by one mana a second while they stand in it. It gives no Mana to pick up.
+- **In code:** `src/systems/ManaSpike.js`; `manaSpike` on the ITEMS entry and on the placed spire,
+  `manaAuraTimer` on the spire. Woken by `LightningSpire.spireStruck`, run by `tickManaAuras`
+  (`StormAscentSystem.update`), drawn by the `manaAuras` Frame Pass.
+- **Not:** a Mana Rock (broken for Mana to pick up), and not a Mana Gem.
+
 ### Rolling rock
 - **Definition:** A rock rolling along one cardinal axis. It hurts whatever it hits, players
   and enemies alike, and it is spent on anything a bomb breaks (a Bombable Rock or Bombable

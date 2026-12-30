@@ -1,15 +1,17 @@
 /**
  * The Lightning Spire — one mechanic for every spire in the game: the storm
  * spire on the yellow Ascent's plateau, the rod standing in the electric Imbue
- * Pool, and the Lightning Rod the player places (TrapSystem). They are the same
- * object built by the same factory, so a change here changes all three.
+ * Pool, and the Lightning Rod the player places (TrapSystem), its Mana Spike
+ * included. They are the same object built by the same factory, so a change
+ * here changes them all.
  *
  *   - Catch: every lightning strike, from any source, lands on the spire
  *     nearest to where it was going to land (LightningStrikeSystem.scheduleStrike
  *     asks findStrikeSpire before the telegraph is drawn, so the dodge window
  *     is shown on the spire itself).
  *   - Struck: at impact the spire charges the conductive objects around it,
- *     itself included (spireStruck → StormAscentSystem.chargeNearby).
+ *     itself included (spireStruck → StormAscentSystem.chargeNearby). A Mana
+ *     Spike's aura wakes with it (ManaSpike.js).
  *   - Call: a Lightning Rod the player placed also calls a strike on itself
  *     every few seconds, with no storm needed (armPlacedRod / tickPlacedRods).
  */
@@ -17,6 +19,7 @@
 import { GRID, LIGHTNING_SPIRE_CHAR } from '../game/GameConfig.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
 import { planeOf } from './PlaneSystem.js';
+import { wakeManaAura } from './ManaSpike.js';
 
 // An indestructible conductive rod. Non-solid, so it never walls off a room.
 export function createLightningSpire(x, y) {
@@ -40,6 +43,9 @@ export function createLightningSpire(x, y) {
   // no storm (armPlacedRod); the room's own spires only catch them.
   spireTile.callsLightning = false;
   spireTile.callTimer = 0;
+  // A placed Mana Spike, and the seconds its aura has left (ManaSpike.js).
+  spireTile.manaSpike = false;
+  spireTile.manaAuraTimer = 0;
   return spireTile;
 }
 
@@ -99,7 +105,9 @@ export function findStrikeSpire(game, x, y, plane = 0) {
   return best;
 }
 
-// A strike has landed on `spire`: energise the conductive objects around it.
+// A strike has landed on `spire`: energise the conductive objects around it
+// and wake a Mana Spike's aura.
 export function spireStruck(game, spire) {
   game.stormAscentSystem?.chargeNearby(spire);
+  wakeManaAura(spire);
 }

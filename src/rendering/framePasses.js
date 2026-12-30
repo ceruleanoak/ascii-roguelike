@@ -62,6 +62,7 @@ import { drawWandProximityFailures, drawAoeEffects } from './effects/WandEffects
 import { drawRollingRocks } from './effects/RollingRockDraw.js';
 import { drawPunches } from './effects/MeleeAttackDraw.js';
 import { drawShockwaveFloor } from './effects/ShockwaveFloorDraw.js';
+import { drawManaAuras } from './effects/ManaAuraDraw.js';
 import { drawCurseMark, drawConsumePulls } from './effects/CurseMarkDraw.js';
 import { drawTidalWave } from './effects/TidalWaveDraw.js';
 import { drawSpikeBalls } from './effects/SpikeBallDraw.js';
@@ -103,6 +104,7 @@ const deathHeld = (game, owner) => isInterior(owner) && isDeathHeldOffSurface(ga
 const stairBound = (game, owner) => owner === 'floor' && !!game.dungeonSystem?.stairTransition?.isActive();
 const playerHeld = (game, owner) => deathHeld(game, owner) || stairBound(game, owner);
 
+const NO_LIGHTNING = 'no lightning falls at REST, so no Mana Spike is struck there (StormAscentSystem rest-parity)';
 const NO_ENEMIES = 'REST has no enemies (Game State: REST)';
 const ECHO_AWAY = 'the Echo is away at REST, where a broken Echo returns (DragonSpiritSystem rest-parity)';
 const TRINE_ONLY = 'the Trine fights only in the Mist Battle, on a surface Room';
@@ -128,6 +130,8 @@ export const FRAME_PASSES = {
   ground: [
     // The floor lit dark gray under a passing shockwave ring — first, under everything.
     { id: 'shockwaveFloor', on: everywhere, draw: (rc, game) => drawShockwaveFloor(rc.renderer, game) },
+    // The floor around a Mana Spike lightning has just struck.
+    { id: 'manaAuras', on: { ...everywhere, rest: NO_LIGHTNING }, draw: (rc, game) => drawManaAuras(rc.renderer, game) },
     // The Grasp's North Barrier, Climb Scenery and speed streaks (Mist Battle).
     { id: 'graspScenery', on: surfaceOnly(TRINE_ONLY), draw: (rc, game) => drawGraspScenery(rc.renderer, game) },
     { id: 'metalPlatform', on: surfaceOnly(ISLAND_ONLY), draw: (rc, game) => drawMetalPlatform(rc.renderer, game) },
