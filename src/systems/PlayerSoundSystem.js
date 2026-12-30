@@ -1,5 +1,5 @@
 // PlayerSoundSystem — the sounds of what happens to the player: hurt, HP
-// running low, and a harmful status effect landing.
+// running low, a harmful status effect landing, and regen's ticks.
 //
 // Damage and statuses reach the player from dozens of places, through modules
 // with no game or audio access (PlayerDamageSystem, StatusEffects). So this
@@ -7,6 +7,8 @@
 // pips with the frame before. A different player (character swap, a Mist
 // Battle body) or a changed max HP only sets the new baseline, since HP that
 // moved with either wasn't lost to a hit.
+
+import { playHealTick } from './combatSounds.js';
 
 // Wet and slimeBoost are left out: neither harms.
 const HARMFUL_STATUSES = ['burn', 'poison', 'freeze', 'zap', 'stun', 'sleep', 'charm', 'blind', 'dizzy', 'goo'];
@@ -31,6 +33,7 @@ export class PlayerSoundSystem {
     this.player = null; // whose baseline is held below
     this.hp = 0;
     this.maxHp = 0;
+    this.regenTickTimer = 0;
     this.pips = {};
   }
 
@@ -43,6 +46,8 @@ export class PlayerSoundSystem {
       if (player.hp < this.hp) audioSystem?.playSFX?.('player_hurt', HURT_VOLUME);
       const low = player.maxHp * LOW_HP_FRACTION;
       if (player.hp <= low && this.hp > low) audioSystem?.playSFX?.('low_hp', LOW_HP_VOLUME, LOW_HP_DELAY);
+      // The regen timer only jumps back up on a tick. Other heals have their own sounds.
+      if (player.hp > this.hp && player.regenTickTimer > this.regenTickTimer) playHealTick(audioSystem);
       // A pip gained, not a refresh: standing in fire doesn't retrigger it.
       if (HARMFUL_STATUSES.some(status => pipsOf(player, status) > this.pips[status])) {
         audioSystem?.playSFX?.('status_taken', STATUS_VOLUME);
@@ -51,6 +56,7 @@ export class PlayerSoundSystem {
     this.player = player;
     this.hp = player.hp;
     this.maxHp = player.maxHp;
+    this.regenTickTimer = player.regenTickTimer;
     for (const status of HARMFUL_STATUSES) this.pips[status] = pipsOf(player, status);
   }
 }

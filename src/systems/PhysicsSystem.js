@@ -18,6 +18,7 @@ import { interruptDashes } from '../entities/enemyMechanics/dashInterrupt.js';
 import { cancelParry } from '../entities/enemyMechanics/ParryMechanic.js';
 import { DEEP_LAVA_SPEED } from './DeepLava.js';
 import { isMireTile } from './MireLake.js';
+import { playHealTick } from './combatSounds.js';
 import { BackgroundObjectIndex } from './backgroundObjectIndex.js';
 
 // Re-exported so existing imports (e.g. Enemy.js) keep working.
@@ -2003,6 +2004,7 @@ export class PhysicsSystem {
           if (entity.hp < entity.maxHp) {
             entity.heal(healingLiquid.amount);
             game.combatSystem.showHeal(healingLiquid.amount, entity.position.x, entity.position.y, entity);
+            playHealTick(game.audioSystem);
           }
           entity.hotWaterHealTimer = healingLiquid.interval;
         }

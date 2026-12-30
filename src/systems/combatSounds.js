@@ -14,8 +14,13 @@ const VOLUME = {
   rock_mine: 0.55,
   grass_cut: 0.25,
   crystal_break: 0.5,
+  wood_break: 0.6,
   heal: 0.5,
+  heal_tick: 0.25,
 };
+
+// Crate and Barrel. Read from originalChar: a cracked one shows another glyph.
+const WOODEN_CHARS = new Set(['#', 'p']);
 
 const GAP_MS = 100;
 // A heal that comes with every blow must not become a ticking.
@@ -60,7 +65,13 @@ export function playObjectEffectSounds(audio, objectEffects) {
   for (const { obj, effect } of objectEffects) {
     if (effect === 'cutGrass') playSpaced(audio, 'grass_cut');
     else if (obj.char === '*') playSpaced(audio, 'crystal_break');
+    else playWoodBreak(audio, obj);
   }
+}
+
+/** A Crate or Barrel comes apart, struck or opened by hand. */
+export function playWoodBreak(audio, obj) {
+  if (WOODEN_CHARS.has(obj.originalChar)) playSpaced(audio, 'wood_break');
 }
 
 /** HP won back by a passive (lifesteal, the Blood Robe). Call before the heal:
@@ -68,6 +79,9 @@ export function playObjectEffectSounds(audio, objectEffects) {
 export function playPassiveHeal(audio, body) {
   if (body.hp < body.maxHp) playSpaced(audio, 'heal', HEAL_GAP_MS);
 }
+
+/** HP coming back bit by bit: regen, a hot spring, healing grass. */
+export const playHealTick = audio => playSpaced(audio, 'heal_tick');
 
 /** Lifesteal: the blow's share of `damage` comes back as HP, never below
  *  standing Overheal. */

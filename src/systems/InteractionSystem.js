@@ -8,6 +8,7 @@ import { isIngredient, isItem, generateEnemyDrops } from '../data/items.js';
 import { pickQuagmireIngredient } from '../data/alchemy.js';
 import { getZoneRandomEnemy, ENEMIES } from '../data/enemies.js';
 import { ZONE_MINERALS } from '../data/zones.js';
+import { playWoodBreak } from './combatSounds.js';
 import { shedMoss, isMoss } from './MossyRock.js';
 import { dropRockMana } from './ManaRock.js';
 import { createIceBurst, Particle } from '../entities/Particle.js';
@@ -851,6 +852,7 @@ export class InteractionSystem {
     } else {
       obj.destroyAfterAnimation = true;
       obj._playAnimation('crack');
+      playWoodBreak(this.game.audioSystem, obj);
     }
     // Same dropChance roll as the weapon-destroy path (main.js objectEffects),
     // so opening by hand is never a better harvest than breaking it.

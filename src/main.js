@@ -1219,6 +1219,7 @@ class Game {
   animateExitWarp(direction, warpFn) {
     if (this.animationSystem.isAnimating(this.player)) return;
     this.player.exitFadeTimer = 0.3;
+    this.audioSystem.playSFX('room_exit', 0.35);
     const C = GRID.CELL_SIZE;
     const cx = (GRID.COLS / 2) * C;
     const cy = (GRID.ROWS / 2) * C;

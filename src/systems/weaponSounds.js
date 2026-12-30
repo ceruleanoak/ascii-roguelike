@@ -14,6 +14,7 @@ const MAGICAL_WHIP_HITS = new Set(['burn', 'freeze', 'poison', 'stun', 'dizzy'])
 const SHOT_VOLUME = 0.55;
 const THRUST_VOLUME = 0.5;
 const AXE_VOLUME = 0.55;
+const HAMMER_VOLUME = 0.5;
 
 export function playWeaponSound(audio, weapon) {
   const data = weapon?.data;
@@ -22,6 +23,8 @@ export function playWeaponSound(audio, weapon) {
     audio.playSFX('spear_thrust', THRUST_VOLUME); // a blade in the data, but it is thrust, not swung
   } else if (data.weaponSubtype === 'axe' || data.weaponSubtype === 'pickaxe') {
     audio.playSFX('axe_swing', AXE_VOLUME);
+  } else if (data.weaponSubtype === 'hammer') {
+    audio.playSFX('hammer_swing', HAMMER_VOLUME); // the Crystal Maul's charged blow is hammer_impact (MagicSystem)
   } else if (data.isBlade) {
     audio.playSFX('attack_blade');
   } else if (data.weaponSubtype === 'whip') {

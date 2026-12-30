@@ -108,7 +108,7 @@ Section D lists the other borrowed sounds. The complaints from the 2026-12-24 an
 - [x] Shielded or blocked hit, staff block — `hit_blocked`, wherever BLOCK floats
 - [x] ★ Status taken: burn, poison, freeze pip, Frozen, stun (`StatusEffectSystem`) — `status_taken`
 - [ ] Struggling free of a hold
-- [x] Healing — `heal`, only when a passive gives HP back in one go (the Blood Robe, lifesteal). "If it will be a tick, it's too noisy": regen, a hot spring and healing grass stay silent
+- [x] Healing — `heal` when a passive gives HP back in one go (the Blood Robe, lifesteal); `heal_tick`, much quieter, for regen, a hot spring and healing grass
 - [ ] Max HP up
 - [x] Low HP — `low_hp`, once, as HP falls to a quarter
 - [x] Punch swing and punch landing (`PunchSystem`) — `punch_swing`, `punch_hit`
@@ -123,7 +123,7 @@ Section D lists the other borrowed sounds. The complaints from the 2026-12-24 an
 - [x] Spear, axe and pickaxe swings — `spear_thrust`, `axe_swing`
 - [ ] Staff and bat swings
 - [x] Charged hammer impact, the Crystal Maul's — `hammer_impact`: "good for a charged impact, not for frequent hammer swings"
-- [ ] A hammer's ordinary impact: shorter and lighter
+- [x] A hammer's ordinary swing — `hammer_swing`
 - [ ] Bat launch, and launched enemies hitting each other (`BatSystem`)
 - [ ] Staff missile
 - [ ] Gem wand casts: fire area, Blizzard, chain stun, blinding cone, grass circle, charm, force blast (`MagicSystem`)
@@ -147,13 +147,14 @@ Section D lists the other borrowed sounds. The complaints from the 2026-12-24 an
 **Rooms and exits**
 - [x] ★ Exits unlock when a room is cleared (`ExitSystem`) — `exits_unlock`
 - [ ] ★ Exit-letter warp, B-O-S-S (new in 1.0; its indicator isn't designed yet)
-- [ ] Walking through an exit: sent back, "3 steps convention"
+- [x] Walking through an exit — `room_exit`, three steps
 - [ ] Hut: door in and out. Lowering the raised hut has a sound
 - [ ] Stairs down and up (`DungeonSystem`); entering a cave or maze
 - [ ] Dungeon Reveal: a hidden descent opens. Borrows `dungeon_key_use`
 - [ ] Push Rock slides; reaches its place (`PushRockSystem`)
 - [x] Crystal breaks — `crystal_break`
-- [ ] Other destructible objects by material: crate and barrel (sent back, "lighter"), metal box, bush, bone
+- [x] Crate and barrel breaking, or opened by hand — `wood_break`
+- [ ] Other destructible objects by material: metal box, bush, bone
 - [x] Grass cut — `grass_cut`, once however many cells a swing takes
 - [x] Chop a tree, mine a rock — `tree_chop`, `rock_mine`
 - [ ] Bridge planks laid (`RidgeSystem`; `plank_place` exists for this)
@@ -261,7 +262,7 @@ Works today, and the user hasn't objected to any of these. Replace when a better
 
 ## F. Made, but not heard in the game
 
-- [x] SFX candidates (`tools/sfx-editor/templates/candidates/`): ten rounds judged, and the approved ones are in the game (2026-12-30). **Waiting for the user's ear since 2026-12-30:** `room_exit-c` `-d` (three steps), `wood_break-c` `-d` (lighter), `hammer_swing-a` `-b` (a hammer's ordinary swing) and `heal_tick-a` `-b` (regen, a hot spring, healing grass). To hear new ones: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`
+- [x] SFX candidates (`tools/sfx-editor/templates/candidates/`): eleven rounds judged, and the approved ones are in the game (2026-12-30). To hear new ones: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`
 - [ ] Of the user's own deaths, `death-0` and `death-16` are approved but have no enemy
 - [ ] Kept for another use: `heal-d` "for achievement/success sounds" · `water_zap-c` liked, "but not for this use case" · `fish_bite-f` "interesting but not fishing adjacent" · `hit-d` a different kind of hit · `pyramid_solve-d` liked, but not for the pyramid · `sea_snake-a`, `looter-b`, `voltaic_golem-b`, liked, but not for those enemies
 - [ ] Four enemy Motifs: rat, frog, bumper, skeleton. The files are in the game, but enemy music was switched off on 2026-11-16 (`MOTIFS_ENABLED` in `EnemyMotifSystem.js`). Nothing to make; only whether 1.0 wants them

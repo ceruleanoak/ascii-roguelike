@@ -13,6 +13,7 @@
 import { BackgroundObject } from '../entities/BackgroundObject.js';
 import { Particle } from '../entities/Particle.js';
 import { GRID } from '../game/GameConfig.js';
+import { playHealTick } from './combatSounds.js';
 import { tagInteriorPlane, planeOf } from './PlaneSystem.js';
 import { MAX_PIPS } from './StatusEffects.js';
 import { objectsMagicStrikes } from './magicPassage.js';
@@ -434,6 +435,7 @@ export class MagicSystem {
       if (player.hp < player.maxHp) {
         player.heal(1);
         game.combatSystem.showHeal(1, player.position.x, player.position.y, player);
+        playHealTick(game.audioSystem);
       }
       player.staffGrassHealTimer = 3.0;
     }

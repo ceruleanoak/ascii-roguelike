@@ -1768,10 +1768,13 @@ export class AudioSystem {
     this.loadSFX('rock_mine', [`${base}assets/audio/sfx-rock-mine-1.wav`, `${base}assets/audio/sfx-rock-mine-2.wav`]);
     this.loadSFX('grass_cut', `${base}assets/audio/sfx-grass-cut.wav`);
     this.loadSFX('crystal_break', `${base}assets/audio/sfx-crystal-break.wav`);
-    this.loadSFX('heal', `${base}assets/audio/sfx-heal.wav`);  // a passive gives HP back; never a tick
+    this.loadSFX('heal', `${base}assets/audio/sfx-heal.wav`);  // a passive gives HP back in one go
+    this.loadSFX('heal_tick', [`${base}assets/audio/sfx-heal-tick-1.wav`, `${base}assets/audio/sfx-heal-tick-2.wav`]);  // and bit by bit
+    this.loadSFX('wood_break', `${base}assets/audio/sfx-wood-break.wav`);  // a Crate or Barrel
     this.loadSFX('spear_thrust', [`${base}assets/audio/sfx-spear-thrust-1.wav`, `${base}assets/audio/sfx-spear-thrust-2.wav`]);  // weaponSounds.js, with axe_swing
     this.loadSFX('axe_swing', `${base}assets/audio/sfx-axe-swing.wav`);
     this.loadSFX('hammer_impact', `${base}assets/audio/sfx-hammer-impact.wav`);  // the charged blow only (MagicSystem)
+    this.loadSFX('hammer_swing', [`${base}assets/audio/sfx-hammer-swing-1.wav`, `${base}assets/audio/sfx-hammer-swing-2.wav`]);  // weaponSounds.js
     this.loadSFX('enemy_strike', [`${base}assets/audio/sfx-enemy-strike-1.wav`, `${base}assets/audio/sfx-enemy-strike-2.wav`]);  // windupSound.js, with charge_wall
     this.loadSFX('charge_wall', `${base}assets/audio/sfx-charge-wall.wav`);
     this.loadSFX('thief_steal', [`${base}assets/audio/sfx-thief-steal-1.wav`, `${base}assets/audio/sfx-thief-steal-2.wav`]);  // ThiefMechanic
@@ -1779,6 +1782,7 @@ export class AudioSystem {
     this.loadSFX('mana_empty', `${base}assets/audio/sfx-mana-empty.wav`);  // a gem wand without the mana for it (MagicSystem)
     this.loadSFX('tongue', [`${base}assets/audio/sfx-tongue-1.wav`, `${base}assets/audio/sfx-tongue-2.wav`]);  // an enemy's, or the player's as a frog
     // World.
+    this.loadSFX('room_exit', `${base}assets/audio/sfx-room-exit.wav`);  // Game.animateExitWarp
     this.loadSFX('rusalka_appear', `${base}assets/audio/sfx-rusalka-appear.wav`);  // (FishingSystem.spawnRusalkaAt)
     this.loadSFX('charon_toll', `${base}assets/audio/sfx-charon-toll.wav`);  // each ingredient Charon takes (CharonSystem)
     this.loadSFX('character_join', `${base}assets/audio/sfx-character-join.wav`);  // a freed Captive joins (CaptiveSystem)
