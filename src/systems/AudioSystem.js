@@ -1755,6 +1755,7 @@ export class AudioSystem {
     this.loadSFX('eat', [`${base}assets/audio/sfx-eat-1.wav`, `${base}assets/audio/sfx-eat-2.wav`]);
     this.loadSFX('drink_heal', `${base}assets/audio/sfx-drink-heal.wav`);
     this.loadSFX('drink_buff', `${base}assets/audio/sfx-drink-buff.wav`);
+    this.loadSFX('bandage', null); // wrapping a Bandage — placeholder, no asset yet
     // Dialogue box and menus.
     this.loadSFX('dialogue_open', `${base}assets/audio/sfx-dialogue-open.wav`);
     this.loadSFX('dialogue_advance', `${base}assets/audio/sfx-dialogue-advance.wav`);

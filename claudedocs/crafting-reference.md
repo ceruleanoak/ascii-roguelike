@@ -51,6 +51,7 @@
 |------|-------|--------|------|--------|-------|
 | `F` | `g` | `@` | Bomb | Explode | 5 damage, 40 radius |
 | `m` | `F` | `ᒧ` | Meat Jerky | Heal | +2 HP |
+| `▤` | `h` | `✚` | Bandage | Regen | 3 HP over 5s; stackable |
 | `♥` | `s` | `♦` | Dragon Heart | Passive | +5 max HP while equipped; shatters on death or death save |
 | `w` | `w` | `∞` | Wings | Speed | 30s duration |
 | `t` | `f` | `◊` | Trophy | Gold | +10 gold |

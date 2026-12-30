@@ -2903,6 +2903,14 @@ identity, not standard programming terms.
   `FireplaceSystem`.
 - **Not:** Cooked Clam (⌓, heals 1, baked from a raw Clam); a raw Fish, which is never eaten.
 
+### Bandage
+- **Definition:** Cloth + Herb (✚). The Mending Brew's effect, healing over time, without a
+  potion base: easier to make and weaker (3 HP over 5 seconds against the Brew's 6). Stackable;
+  not a Bottle, so nothing is left behind when it is used.
+- **In code:** `ITEMS['✚']` (`effect: 'regen'`, `regenInterval: 2.0`); its recipe is in
+  `src/data/recipes.js`.
+- **Not:** Mending Brew (`z`, a potion: always a base potion + Herb); "poultice", "medkit".
+
 ### Exclusive Group
 - **Definition:** A set of Consumables that can't be equipped side by side, so only one member
   sits in the consumable slots at a time. Boots, Floating Boots and Rubber Boots form the

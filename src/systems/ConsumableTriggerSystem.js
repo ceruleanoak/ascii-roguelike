@@ -573,7 +573,7 @@ export class ConsumableTriggerSystem {
       case 'regen': {
         const p = params();
         player.applyRegen(cd.duration || 5, p?.regenAmount ?? cd.regenAmount ?? 1, cd.regenInterval || 1.0);
-        this._playUse('drink_buff');
+        this._playUse(cd.bottle ? 'drink_buff' : 'bandage');
         break;
       }
       case 'damageBuff': {

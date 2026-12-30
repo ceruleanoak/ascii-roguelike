@@ -2345,6 +2345,22 @@ export const ITEMS = {
     autoTriggerHP: 0.30, color: '#3355ff',
     leavesBottle: true
   },
+  // Bandage (Cloth + Herb): the Mending Brew's regen without a potion base,
+  // ticking at half its rate. 3 HP over 5 seconds against the Brew's 6.
+  '✚': {
+    rarity: 'uncommon',
+    char: '✚',
+    name: 'Bandage',
+    type: ITEM_TYPES.CONSUMABLE,
+    effect: 'regen',
+    duration: 5,
+    regenAmount: 1,
+    regenInterval: 2.0,
+    oneShot: true,
+    stackable: true, // shares one quick slot by count — see InventorySystem.mergeStackableConsumable
+    autoTriggerHP: 0.30,
+    color: '#f0e6d2'
+  },
   // Hearts — slot-holding passives, never fired. maxHpBonus raises max HP
   // (not current HP) while equipped (EquipmentEffectsSystem). breaksOnDeath:
   // the heart shatters the moment HP hits 0, whether or not a death save

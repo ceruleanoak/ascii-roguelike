@@ -171,13 +171,13 @@ export const RECIPES = [
   { left: '▤', right: 'f', result: 'ᐤ', name: 'Fur Cloak' },     // Cloth + Fur = Fur Cloak (armor, dodge)
   { left: '▤', right: '|', result: '⚑', name: 'Flag' },          // Cloth + Stick = Flag (0 dmg, dizzy, deflects charges)
   // Cloth alt routes — String + String is the most common craft, so Cloth
-  // gets second routes into existing garments/remedies. Each still needs a
+  // gets second routes into existing garments, and the Bandage. Each still needs a
   // real second ingredient; Silk-gated items (Shield, Tower Shield) stay Silk-only.
   { left: '▤', right: 'k', result: '𐤏', name: 'Ninja Garb' },    // Cloth + Silk = Ninja Garb (second route alongside Silk + Venom)
   { left: '▤', right: 'a', result: '𐤉', name: 'Ember Cloak' },   // Cloth + Ash = Ember Cloak
   { left: '▤', right: '❦', result: '𐤒', name: 'Moss Cloak' },    // Cloth + Moss = Moss Cloak (one Moss instead of two)
   { left: '▤', right: 'ł', result: '𐤖', name: 'Bloom Mantle' },  // Cloth + Pollen = Bloom Mantle
-  { left: '▤', right: 'h', result: 'z', name: 'Mending Brew' },   // Cloth + Herb = Mending Brew (poultice)
+  { left: '▤', right: 'h', result: '✚', name: 'Bandage' },       // Cloth + Herb = Bandage (a weaker Mending Brew, no potion base)
   { left: '❦', right: '❦', result: '𐤒', name: 'Moss Cloak' },    // Moss + Moss = Moss Cloak (stealth bush transform)
 
   // More combinations
