@@ -6,6 +6,7 @@ import { createWildFairy } from '../entities/FairyKing.js';
 import { ITEMS, ITEM_TYPES, INGREDIENTS, getItemData, isIngredient } from './items.js';
 import { ZONES } from './zones.js';
 import { seedLakeGlint } from '../systems/SunkenGlintSystem.js';
+import { isRollingThisFrame } from '../systems/PlayerDodgeRollSystem.js';
 
 /**
  * Neutral Room Scripts
@@ -608,7 +609,7 @@ export const NEUTRAL_ROOMS = {
     },
 
     onUpdate(dt, room, player, state) {
-      if (!player.dodgeRoll?.active && !player.continuousRollActive) return;
+      if (!isRollingThisFrame(player)) return;
 
       const px = Math.round(player.position.x + (player.width  ?? GRID.CELL_SIZE) / 2);
       const py = Math.round(player.position.y + (player.height ?? GRID.CELL_SIZE) / 2);

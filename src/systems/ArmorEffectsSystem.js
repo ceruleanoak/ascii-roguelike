@@ -18,6 +18,7 @@ import { GRID } from '../game/GameConfig.js';
 import { makeAuraParticle } from './WorldEffectsSystem.js';
 import { tagInteriorPlane } from './PlaneSystem.js';
 import { enemyInRadius } from './enemyHitTest.js';
+import { isRollingThisFrame } from './PlayerDodgeRollSystem.js';
 
 // How far from a Moss-Cloaked player any memory mark is kept.
 const MOSS_MARK_CLEARANCE = GRID.CELL_SIZE * 2.5;
@@ -100,10 +101,11 @@ export class ArmorEffectsSystem {
       }
     }
 
-    // Roll pulse: triggers on the first frame of a dodge roll, once per room
+    // Roll pulse: triggers on the first frame of a dodge roll, once per room.
+    // A blink pulses where it lands.
     if (!armorData.rollPulse || !currentRoom?.enemies) return;
 
-    const isRolling = player.dodgeRoll.active;
+    const isRolling = isRollingThisFrame(player);
     const rollJustStarted = isRolling && !player._lastAuraDodgeActive;
 
     if (rollJustStarted && !player._auraRollPulseUsed) {
@@ -138,8 +140,8 @@ export class ArmorEffectsSystem {
     player._lastAuraDodgeActive = isRolling;
   }
 
-  // Moss Cloak 𐤒 stealth state machine. Armed by the active→inactive dodge
-  // transition; becomes active when the player stops issuing WASD input.
+  // Moss Cloak 𐤒 stealth state machine. Armed when a roll of any kind ends (a
+  // blink and Green Ranger's slide included); becomes active when the player stops issuing WASD input.
   // Any WASD held cancels: the keyboard's, or the keys a Spell holds for the
   // player (FIGHT, CHOP/MINE/HARVEST), which reach the movement path as this
   // frame's player.inputState (set before this runs). Reading the keyboard
@@ -149,15 +151,16 @@ export class ArmorEffectsSystem {
     const game = this.game;
     const player = game.player;
     const cloakEquipped = game.inventorySystem.equippedArmor?.data?.mossCloak === true;
+    const rolling = player.dodgeRoll.active || player.continuousRollActive;
     if (cloakEquipped) {
       const moving = player.inputState;
       const wasdHeld = game.keys.w || game.keys.a || game.keys.s || game.keys.d
         || moving.up || moving.down || moving.left || moving.right;
-      if (player._lastDodgeActive && !player.dodgeRoll.active) {
+      if (player.dodgeRoll.justEnded || (player._lastDodgeActive && !rolling)) {
         player.mossCloakArmed = true;
       }
-      player._lastDodgeActive = player.dodgeRoll.active;
-      if (wasdHeld || player.dodgeRoll.active) {
+      player._lastDodgeActive = rolling;
+      if (wasdHeld || rolling) {
         player.mossCloakArmed = false;
         player.mossCloakActive = false;
       } else if (player.mossCloakArmed) {
@@ -167,7 +170,7 @@ export class ArmorEffectsSystem {
     } else {
       player.mossCloakArmed = false;
       player.mossCloakActive = false;
-      player._lastDodgeActive = player.dodgeRoll.active;
+      player._lastDodgeActive = rolling;
     }
   }
 

@@ -63,6 +63,17 @@ function rollIframesFor(player, rollTime = player.dodgeRoll.duration) {
   }
 }
 
+/**
+ * Is this body rolling this frame, whatever its character's roll looks like?
+ * Read this, not `dodgeRoll.active` alone, for anything a roll sets off: the
+ * Yellow Mage's blink starts and ends inside one Player.update(), so it is
+ * never seen active, only `justEnded`; Green Ranger's slide is
+ * `continuousRollActive`.
+ */
+export function isRollingThisFrame(player) {
+  return player.dodgeRoll.active || player.dodgeRoll.justEnded === true || player.continuousRollActive;
+}
+
 export const PlayerDodgeRollSystem = {
   // Returns true when the roll started, false when it was blocked.
   start(player, direction, enemies = []) {

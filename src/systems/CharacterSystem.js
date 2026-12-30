@@ -355,6 +355,13 @@ export class CharacterSystem {
           // maze returns [] (ghosts aren't enemies); hut/dungeon returns activeFloor.enemies; surface returns currentRoom.enemies
           const enemies = game._activeEnemies();
           player.dodgeRoll.queuedAttack = false;
+          // The Whirlwind Cape's spin replaces the character's own roll only
+          // while it is worn. Set before the roll starts, so the spin is a
+          // spin from its first roll and the character's roll is back on the
+          // first one after the Cape comes off.
+          player.dodgeRoll.type = player.whirlwindCape
+            ? 'whirlwind'
+            : CHARACTER_TYPES[game.activeCharacterType]?.rollType ?? player.dodgeRoll.type;
           const rollStarted = player.batTransform
             ? false // bat form replaces the roll
             : player.startDodgeRoll(dodgeDirection, enemies);
@@ -368,7 +375,6 @@ export class CharacterSystem {
 
             // Whirlwind Cape: transform roll into a spinning dash — covers distance, dizzies nearby enemies, no iframes
             if (player.whirlwindCape) {
-              player.dodgeRoll.type = 'whirlwind';
               player.dodgeRoll.speed *= 1.5;
               const spinRadius = GRID.CELL_SIZE * 2;
               const px = player.position.x + GRID.CELL_SIZE / 2;
