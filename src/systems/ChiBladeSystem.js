@@ -4,6 +4,7 @@ import { isInteriorActive } from './PlaneSystem.js';
 
 const BUZZ_MAX_RADIUS = 400;   // px — beyond this, silence
 const BUZZ_MIN_VOLUME = 0.05;  // floor volume while in range (never fully silent)
+const BUZZ_MAX_VOLUME = 0.35;  // right on top of it
 const X_ITEM_PATTERN = /x/i;
 const REVEAL_ITEM_THRESHOLD = 3;
 
@@ -69,7 +70,7 @@ export class ChiBladeSystem {
     }
 
     const proximity = 1 - dist / BUZZ_MAX_RADIUS;
-    const volume = BUZZ_MIN_VOLUME + proximity * (1 - BUZZ_MIN_VOLUME);
+    const volume = BUZZ_MIN_VOLUME + proximity * (BUZZ_MAX_VOLUME - BUZZ_MIN_VOLUME);
 
     if (audio.stoppableSources?.['chi_buzz']) {
       audio.setLoopingSFXVolume('chi_buzz', volume);

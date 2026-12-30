@@ -233,7 +233,7 @@ export class ZenithSystem {
       if (this._allGatheredOnPlatforms(zenith)) {
         zenith.phase = 'converging';
         zenith.t = 0;
-        game.audioSystem?.playSFX('zenith_gather');
+        game.audioSystem?.playSFX('zenith_gather', 0.3);
       }
     } else if (zenith.phase === 'converging') {
       zenith.t += dt;

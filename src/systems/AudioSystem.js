@@ -1629,7 +1629,7 @@ export class AudioSystem {
     this.loadSFX('weapon_pickup', `${base}assets/audio/sfx-weapon-pickup.wav`);
     this.loadSFX('boss_defeat', `${base}assets/audio/sfx-boss-defeat.wav`);
     this.loadSFX('coin_plink', `${base}assets/audio/sfx-coin-plink.wav`);
-    this.loadSFX('ricochet', `${base}assets/audio/sfx-ricochet.wav`);
+    this.loadSFX('ricochet', [`${base}assets/audio/sfx-ricochet-1.wav`, `${base}assets/audio/sfx-ricochet-2.wav`, `${base}assets/audio/sfx-ricochet-3.wav`]);
     this.loadSFX('lightning', `${base}assets/audio/sfx-lightning.wav`);
     this.loadSFX('chest_open', `${base}assets/audio/sfx-chest-open.wav`);
     this.loadSFX('crow_takeoff_1', `${base}assets/audio/sfx-crow-1.wav`);
@@ -1654,12 +1654,12 @@ export class AudioSystem {
     // Gray zone.
     this.loadSFX('mist_take', [`${base}assets/audio/sfx-mist-take-1.wav`, `${base}assets/audio/sfx-mist-take-2.wav`]);   // depth-10 mist-out sequence
     this.loadSFX('jeweler_drink', `${base}assets/audio/sfx-jeweler-drink.wav`); // the parched Jeweler drinks the water given
-    this.loadSFX('zenith_gather', null); // the Zenith Gathering's five motes set off for the center
+    this.loadSFX('zenith_gather', `${base}assets/audio/sfx-zenith-gather.wav`); // the Zenith Gathering's five motes set off for the center
     this.loadSFX('bone_rise', [`${base}assets/audio/sfx-bone-rise-1.wav`, `${base}assets/audio/sfx-bone-rise-2.wav`]);   // Risen reassembling from its bone pile
     // P-room puzzles + key items. A null path is a placeholder: playSFX no-ops on it.
     this.loadSFX('puzzle_pulse', [`${base}assets/audio/sfx-puzzle-pulse-1.wav`, `${base}assets/audio/sfx-puzzle-pulse-2.wav`]);  // correct listening-stone strike
     this.loadSFX('puzzle_fizzle', null); // wrong stone — sequence reset
-    this.loadSFX('maze_flood_panel', null); // a Flood Panel fires (MazeTrapSystem)
+    this.loadSFX('maze_flood_panel', `${base}assets/audio/sfx-maze-flood-panel.wav`); // a Flood Panel fires (MazeTrapSystem)
     this.loadSFX('maze_rat_nest', [`${base}assets/audio/sfx-maze-rat-nest-1.wav`, `${base}assets/audio/sfx-maze-rat-nest-2.wav`]);    // a Rat Nest releases its brood (MazeTrapSystem)
     this.loadSFX('puzzle_solve', [`${base}assets/audio/sfx-puzzle-solve-1.wav`, `${base}assets/audio/sfx-puzzle-solve-2.wav`]);  // puzzle solved, spirit rises
     this.loadSFX('barricade_lift', [`${base}assets/audio/sfx-barricade-lift-1.wav`, `${base}assets/audio/sfx-barricade-lift-2.wav`]); // a trigger Barricade's plug gives way
@@ -1687,7 +1687,7 @@ export class AudioSystem {
     this.loadSFX('storm_eye_mood_thundercloud', `${base}assets/audio/sfx-storm-eye-mood-thundercloud.wav`);
     this.loadSFX('storm_eye_mood_blackHole', `${base}assets/audio/sfx-storm-eye-mood-black-hole.wav`);
     this.loadSFX('storm_eye_channel', `${base}assets/audio/sfx-storm-eye-channel.wav`);  // attack fires: the eye turns ⛭
-    this.loadSFX('storm_eye_calm', `${base}assets/audio/sfx-storm-eye-calm.wav`);  // the wind dies — the opening
+    this.loadSFX('storm_eye_calm', [`${base}assets/audio/sfx-storm-eye-calm-1.wav`, `${base}assets/audio/sfx-storm-eye-calm-2.wav`]);  // the wind dies — the opening
     this.loadSFX('storm_eye_phase', `${base}assets/audio/sfx-storm-eye-phase.wav`);  // Boss Phase escalation
     this.loadSFX('storm_eye_hit', [`${base}assets/audio/sfx-storm-eye-hit-1.wav`, `${base}assets/audio/sfx-storm-eye-hit-2.wav`]);  // struck during the calm
     this.loadSFX('storm_eye_ward', `${base}assets/audio/sfx-storm-eye-ward.wav`);  // struck outside the calm: nothing
@@ -1721,7 +1721,7 @@ export class AudioSystem {
     // Shop. Purchase-confirm reuses 'coin_plink'.
     this.loadSFX('shop_error', `${base}assets/audio/sfx-shop-error.wav`);         // barter toggle rejected (can't afford/don't own)
     this.loadSFX('attuned_phrase', [`${base}assets/audio/sfx-attuned-phrase-1.wav`, `${base}assets/audio/sfx-attuned-phrase-2.wav`]);     // the Attuned plays a phrase to an enemy (AttunedSystem)
-    this.loadSFX('chi_buzz', null);           // proximity buzz — hidden χ in the X room
+    this.loadSFX('chi_buzz', `${base}assets/audio/sfx-chi-buzz.wav`);           // proximity buzz — hidden χ in the X room
     // The player: hurt, and a harmful status landing (PlayerSoundSystem).
     this.loadSFX('player_hurt', [`${base}assets/audio/sfx-player-hurt-1.wav`, `${base}assets/audio/sfx-player-hurt-2.wav`]);
     this.loadSFX('status_taken', [`${base}assets/audio/sfx-status-taken-1.wav`, `${base}assets/audio/sfx-status-taken-2.wav`]);
