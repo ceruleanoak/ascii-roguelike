@@ -12,7 +12,8 @@ import { NeutralCharacter } from './NeutralCharacter.js';
  *   - What the local waters yield — derived from the zone's common catches
  *     (rare low-weight catches stay undisclosed; discovery is the reward).
  *   - The extraction hint — catches must be opened with a blade.
- *   - Ocean: the pearl legend. Hut and shore: the coin-trade breadcrumb.
+ *   - Ocean: the pearl legend. Shore: the rod's price. (The hut Fisherman's
+ *     lesson isn't a tip: he offers it himself, FishermanDemoSystem.)
  */
 // What a Fisherman gives the player on a Cursed Run, at his feet.
 const CURSED_OFFERING = '∝'; // Fish
@@ -68,9 +69,6 @@ export class Fisherman extends NeutralCharacter {
     lines.push('EVERY GOOD FISHERMAN CARRIES A BLADE TO OPEN THE CATCH.');
     if (zoneName === 'ocean') {
       lines.push('OLD LEGEND SAYS THE TIDE ITSELF PARTS FOR ONE WHO CARRIES A PEARL.');
-    }
-    if (coinDemo) {
-      lines.push("GOT A COIN? I'LL SHOW YOU THE TRICK.");
     }
     if (sellsRod) {
       lines.push("A PEARL OR TWO COINS, AND MY SPARE ROD IS YOURS.");

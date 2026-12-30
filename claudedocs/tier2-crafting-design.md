@@ -198,7 +198,7 @@ door becomes the resource strategy.
   thanks to bug #65), so the K-room path is the reliable route and enemy drops
   remain a discovery — matches the ask without changes.
 - **Fisherman coin demo (hut only)**: after his tips are heard once, SPACE with
-  a wallet coin buys the lesson — fish appears (0.9s), pause (1.2s), he cuts it
+  a wallet coin has him offer the lesson, and SPACE again buys it — fish appears (0.9s), pause (1.2s), he cuts it
   open and the catch's ingredients scatter for normal passive pickup
   (`FishermanDemoSystem`; rolls the hut zone's fishing table, re-rolling
   drop-less catches). Shows "a blade opens the catch" instead of telling.

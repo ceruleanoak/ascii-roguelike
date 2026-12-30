@@ -21,8 +21,9 @@ const SWING_DURATION = BLADE_STEP * (BLADE_OFFSETS.length - 1) + BLADE_HOLD + ST
 /**
  * FishermanDemoSystem — the hut fisherman's paid lesson.
  *
- * SPACE near the hut Fisherman (after his tips have been heard once) spends a
- * wallet coin: he produces a fish, pauses, then demonstrates cutting it open —
+ * SPACE near the hut Fisherman (after his tips have been heard once, and with a
+ * coin in the wallet) has him offer the lesson; the next SPACE accepts and
+ * spends the coin. No coin is ever taken unasked. He produces a fish, pauses, then demonstrates cutting it open —
  * the catch's ingredients scatter and are picked up by the normal passive
  * pickup mechanics. Teaches "a blade opens the catch" by showing, not telling.
  *
@@ -34,6 +35,7 @@ export class FishermanDemoSystem {
     this.game = game;
     this.state = null; // { phase: 'cast'|'cut'|'swing', timer, fisherman, fish: {char,color,x,y,drops} }
     this.coinAnim = null; // { startX, startY, endX, endY, t, spinPhase, fisherman } — interior coords
+    this.offeredBy = null; // the Fisherman whose offer stands; dropped on leaving the hut
   }
 
   getFishMarker() {
@@ -93,6 +95,14 @@ export class FishermanDemoSystem {
     if (sellCatchToFisherman(game)) return true;
     if (!game.inventorySystem?.hasCoin()) return false;
 
+    // He asks first; pressing SPACE again is the yes.
+    if (this.offeredBy !== fisherman) {
+      this.offeredBy = fisherman;
+      game.dialogueSystem?.open(fisherman, ["GOT A COIN? I'LL SHOW YOU THE TRICK."]);
+      return true;
+    }
+    this.offeredBy = null;
+
     // Pay: the coin arcs from player to fisherman (well/camp-NPC ritual);
     // the demonstration starts when it lands.
     game.inventorySystem.removeCoin();
@@ -108,6 +118,7 @@ export class FishermanDemoSystem {
   }
 
   update(dt) {
+    if (!this.game.player?.inHut) this.offeredBy = null;
     if (!this.state && !this.coinAnim) return;
     const game = this.game;
 
