@@ -295,17 +295,17 @@ export class MenuSystem {
   }
 
   /**
-   * Queue a plain notice for the pickup box (PickupBox, bottom of screen):
+   * Show a plain notice in the pickup box (PickupBox, bottom of screen):
    * status lines like 'FIREPLACE LIT' or a boss defeat. Items go through
    * announceItem instead, so their name can retire after the first sighting.
    * Never center-screen: large center text is the THREE's voice alone.
    */
   showPickupMessage(text, color = null, duration = null) {
-    this._queuePickupMessage({ glyph: null, text: text.toUpperCase(), color, duration });
+    this._showAlert({ glyph: null, text: text.toUpperCase(), color, duration });
   }
 
   /**
-   * Queue an item for the pickup box — its glyph and its name (`label`,
+   * Show an item in the pickup box — its glyph and its name (`label`,
    * default the item's own name) — only the first time this run the item
    * comes to hand. After that no box shows at all: the item is already known.
    * A Bottle's box adds a smaller line under the name pointing at the TAB
@@ -319,7 +319,7 @@ export class MenuSystem {
     const data = getItemData(char);
     const text = (label ?? data?.name ?? char).toUpperCase();
     const hint = data?.bottle ? BOTTLE_PICKUP_HINT : null;
-    this._queuePickupMessage({ glyph: char, text, hint, color: data?.color ?? null, duration: null });
+    this._showAlert({ glyph: char, text, hint, color: data?.color ?? null, duration: null });
   }
 
   /**
@@ -334,7 +334,7 @@ export class MenuSystem {
     const named = !game.announcedItemChars.has(char);
     game.announcedItemChars.add(char);
     const text = named ? `${data?.name ?? char} ×${count}`.toUpperCase() : `×${count}`;
-    this._queuePickupMessage({ glyph: char, text, color: data?.color ?? null, duration: null });
+    this._showAlert({ glyph: char, text, color: data?.color ?? null, duration: null });
   }
 
   /**
@@ -351,7 +351,7 @@ export class MenuSystem {
     const game = this.game;
     if (!game.announcedItemChars.has(char)) { this.announceItem(char); return; }
     const data = getItemData(char);
-    this._queuePickupMessage({ glyph: char, text: '', color: data?.color ?? null, duration: null });
+    this._showAlert({ glyph: char, text: '', color: data?.color ?? null, duration: null });
   }
 
   /** Pickup-result dispatch shared by the world pickup (main.js) and the shop. */
@@ -362,35 +362,24 @@ export class MenuSystem {
     else this.showPickupMessage(result.message);
   }
 
-  _queuePickupMessage(entry) {
+  // The newest alert always takes the box at once: whatever was showing is
+  // replaced, and nothing waits its turn. An alert is about what the player
+  // just did, so one shown late reads as an answer to the wrong action.
+  _showAlert(entry) {
     const game = this.game;
-    game.pickupMessageQueue.push(entry);
-    // If no message is currently showing, start showing the first one
-    if (!game.pickupMessage) {
-      this.showNextPickupMessage();
-    }
+    game.pickupMessage = entry;
+    game.pickupMessageTimer = entry.duration ?? game.PICKUP_MESSAGE_DURATION;
+    entry.shownFor = game.pickupMessageTimer;
   }
 
-  // Symmetric clear for full state resets — pickup feedback must never cross
-  // a run/session boundary (bug #198: a demo-replay pickup left "SPEAR"
-  // showing on the first REST screen of the next real run). Enforced by
+  // Clears the pickup box: when its alert has run its time (main.js), and on
+  // full state resets — pickup feedback must never cross a run/session
+  // boundary (bug #198: a demo-replay pickup left "SPEAR" showing on the first
+  // REST screen of the next real run). Enforced by
   // tools/check-reset-parity.mjs on both reset paths.
   clearPickupFeedback() {
     this.game.pickupMessage = null;
     this.game.pickupMessageTimer = 0;
-    this.game.pickupMessageQueue = [];
-  }
-
-  showNextPickupMessage() {
-    const game = this.game;
-    if (game.pickupMessageQueue.length > 0) {
-      game.pickupMessage = game.pickupMessageQueue.shift();
-      game.pickupMessageTimer = game.pickupMessage.duration ?? game.PICKUP_MESSAGE_DURATION;
-      game.pickupMessage.shownFor = game.pickupMessageTimer;
-    } else {
-      game.pickupMessage = null;
-      game.pickupMessageTimer = 0;
-    }
   }
 
   /**

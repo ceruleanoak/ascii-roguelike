@@ -2,8 +2,8 @@ import { GRID, COLORS } from '../../game/GameConfig.js';
 
 /**
  * PickupBox — the small bordered box, bottom-center, that says what just came
- * to hand (game.pickupMessage, queued by MenuSystem.showPickupMessage /
- * announceItem).
+ * to hand (game.pickupMessage, set by MenuSystem.showPickupMessage /
+ * announceItem). A new alert replaces the one showing.
  *
  * An item shows its glyph in its own color and its name, only the first time
  * it comes to hand this run (announceItem skips repeats); a plain notice

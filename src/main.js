@@ -416,7 +416,7 @@ class Game {
     this.INACTIVITY_THRESHOLD = 10.0; // seconds before blinking starts
     this.WASD_BLINK_INTERVAL = 0.5; // seconds per blink cycle
 
-    // Item pickup notification with queue system
+    // How long the pickup box shows an alert (MenuSystem._showAlert)
     this.PICKUP_MESSAGE_DURATION = 2.0; // seconds
 
     // Path announcement system (for Path Amulet)
@@ -764,10 +764,6 @@ class Game {
 
   showPickupMessage(itemName) {
     this.menuSystem.showPickupMessage(itemName);
-  }
-
-  showNextPickupMessage() {
-    this.menuSystem.showNextPickupMessage();
   }
 
   // Zone depth helpers
@@ -1913,7 +1909,7 @@ class Game {
     if (this.pickupMessageTimer > 0) {
       this.pickupMessageTimer -= deltaTime;
       if (this.pickupMessageTimer <= 0) {
-        this.showNextPickupMessage();
+        this.menuSystem.clearPickupFeedback();
       }
     }
 

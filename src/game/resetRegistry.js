@@ -324,7 +324,7 @@ export const RESET_REGISTRY = [
     path: 'menuSystem.clearPickupFeedback',
     scope: 'run',
     call: (game) => game.menuSystem.clearPickupFeedback(),
-    covers: ['pickupMessage', 'pickupMessageTimer', 'pickupMessageQueue'],
+    covers: ['pickupMessage', 'pickupMessageTimer'],
     why: 'Same transient-feedback clears as TITLE (bug #198 family).',
   },
   {

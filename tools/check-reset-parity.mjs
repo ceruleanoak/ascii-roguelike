@@ -388,7 +388,7 @@ function driveThroughRun(game) {
   // REST: creates the player + hub room, banks nothing yet.
   game.enterRestState();
   tick(game, 20);
-  // Real pickup path sets pickupMessage/pickupMessageTimer/pickupMessageQueue
+  // Real pickup path sets pickupMessage/pickupMessageTimer
   // (the exact #198 dirt that used to survive TITLE).
   game.menuSystem?.showPickupMessage?.('↑');
   tick(game, 5);
