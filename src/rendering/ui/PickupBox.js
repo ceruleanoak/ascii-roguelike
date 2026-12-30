@@ -26,7 +26,8 @@ export class PickupBox {
     this.renderer = renderer;
   }
 
-  render(game) {
+  /** `dialogueTop`: the NPC speech panel's top edge, used while one is open. */
+  render(game, dialogueTop) {
     const msg = game.pickupMessage;
     if (!msg || game.pickupMessageTimer <= 0) return;
 
@@ -54,7 +55,7 @@ export class PickupBox {
     // Sits just above the NPC speech panel while one is open, otherwise near
     // the bottom edge where that panel would be.
     const bottom = game.dialogueSystem?.getState()
-      ? GRID.HEIGHT - Math.floor(cs * 6.5)
+      ? dialogueTop - Math.floor(cs * 0.5)
       : GRID.HEIGHT - Math.floor(cs * 1.5);
     const boxY = Math.floor(bottom - boxH + (1 - rise) * RISE_PX);
 

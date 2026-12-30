@@ -3,7 +3,8 @@
  *
  * Laid out exactly like the REST crafting station — [left] [result] [right] —
  * so it reads as a recipe without a word of explanation. Screen-space UI
- * (centered, like the pickup message), so it has no interior PiP pass.
+ * (centered, on the UI layer the camera zoom leaves alone, like the pickup
+ * box), so it has no interior PiP pass.
  * State and timing live in CursedRunSystem.activeScrollReveal().
  */
 
@@ -23,7 +24,7 @@ export function drawCursedRecipeReveal(renderer, game) {
   if (!recipe) return;
 
   const C = GRID.CELL_SIZE;
-  const ctx = renderer.fgCtx;
+  const ctx = renderer.uiCtx;
   const cx = GRID.WIDTH / 2;
   const cy = GRID.HEIGHT / 2 + Y_OFFSET;
   const slots = [recipe.left, recipe.result, recipe.right];

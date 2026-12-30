@@ -14,20 +14,23 @@ import { GRID } from '../../game/GameConfig.js';
 export class DialogueBox {
   constructor(renderer) {
     this.renderer = renderer;
+    // Top edge of the panel as last drawn, for the pickup box to sit above.
+    this.top = GRID.HEIGHT;
   }
 
   /**
-   * Draws the line on screen. `ctx` defaults to the foreground layer; a modal
-   * that answers inside its own menu (the Weapons Master's, `drawsDialogue`)
-   * draws it on the UI layer over its dim instead, so the foreground pass
-   * skips it while that modal is open.
+   * Draws the line on screen. On the UI layer, not fg: the camera zoom scales
+   * bg + fg only (RenderController.applyCameraEffects), and a zoomed box ran
+   * off the screen's edges. A modal that answers inside its own menu (the
+   * Weapons Master's, `drawsDialogue`) passes its ctx and draws the line over
+   * its own dim, so the ordinary pass skips it while that modal is open.
    */
   render(game, ctx = null) {
     const state = game.dialogueSystem?.getState();
     if (!state) return;
     if (!ctx && game.pauseSystem?.activeModal?.drawsDialogue) return;
 
-    ctx = ctx ?? this.renderer.fgCtx;
+    ctx = ctx ?? this.renderer.uiCtx;
     const cs = GRID.CELL_SIZE;
     const boxW = Math.floor(GRID.WIDTH * 0.72);
     const glyphCellW = cs * 2.5;
@@ -49,6 +52,7 @@ export class DialogueBox {
     const boxH = Math.floor(Math.max(cs * 4.5, TEXT_TOP + (rows.length - 1) * rowH + cs * 1.3));
     const boxX = Math.floor((GRID.WIDTH - boxW) / 2);
     const boxY = GRID.HEIGHT - boxH - Math.floor(cs * 1.5);
+    this.top = boxY;
 
     // Panel
     ctx.globalAlpha = 0.88;

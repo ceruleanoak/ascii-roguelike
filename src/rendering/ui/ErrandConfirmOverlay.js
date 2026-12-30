@@ -16,38 +16,44 @@ import { activeInteriorFloor } from '../../systems/PlaneSystem.js';
  * labels GIVE / CANCEL — SPACE always confirms, SHIFT always cancels
  * (ErrandSystem.confirmGive / closeMenu), so there's no cursor to move.
  */
+const EDGE = 4; // least gap kept between the panel and the screen's edge, px
+
 export class ErrandConfirmOverlay {
   constructor(renderer) {
     this.renderer = renderer;
   }
 
   /**
-   * Surface pass. Skipped while an interior floor is active: a hut traveler's
-   * popup is drawn at the end of HutInteriorOverlay through the same
-   * drawErrandConfirmPanel helper, in the interior's coordinates.
+   * One pass for the surface and a hut alike. Drawn on the UI layer at the
+   * point where the camera zoom shows the traveler, so the panel keeps its
+   * size and is held inside the screen however tight the frame is.
    */
   render(game) {
-    if (activeInteriorFloor(game)) return;
-    drawErrandConfirmPanel(this.renderer.fgCtx, game, game.neutralCharacters);
+    if (!game.errandSystem?.isMenuOpen()) return;
+
+    const floor = activeInteriorFloor(game);
+    const npcs = floor ? floor.npcs : game.neutralCharacters;
+    const errandChar = npcs?.find(nc => nc instanceof ErrandCharacter);
+    if (!errandChar) return;
+
+    const camera = game.cameraZoomSystem;
+    const at = camera.toScreen(camera.entityCanvasCenter(errandChar));
+    drawPanel(this.renderer.uiCtx, game, at, camera.getScale());
   }
 }
 
-/**
- * Shared draw for the confirm popup, in room coordinates on whatever ctx the
- * caller has already positioned. `npcs` is the traveler's layer list (the
- * surface neutralCharacters or a hut floor's npcs).
- */
-export function drawErrandConfirmPanel(ctx, game, npcs) {
-  if (!game.errandSystem?.isMenuOpen()) return;
-
-  const errandChar = npcs?.find(nc => nc instanceof ErrandCharacter);
-  if (!errandChar) return;
+// `at` is the traveler's center on screen, drawn at `scale`.
+function drawPanel(ctx, game, at, scale) {
 
   const cs = GRID.CELL_SIZE;
   const PAN_W = cs * 5;
   const PAN_H = cs * 4.5;
-  const panX = Math.round(errandChar.position.x + cs / 2 - PAN_W / 2);
-  const panY = Math.round(errandChar.position.y - PAN_H - cs * 1.2);
+  const clamp = (value, max) => Math.round(Math.min(Math.max(value, EDGE), max - EDGE));
+  const reach = (cs / 2) * scale + cs * 1.2; // from the traveler's center to the panel
+  const panX = clamp(at.x - PAN_W / 2, GRID.WIDTH - PAN_W);
+  // Over the traveler's head; under their feet when there's no room above.
+  const above = at.y - reach - PAN_H;
+  const panY = clamp(above >= EDGE ? above : at.y + reach, GRID.HEIGHT - PAN_H);
 
   ctx.save();
 

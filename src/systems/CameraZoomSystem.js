@@ -505,6 +505,18 @@ export class CameraZoomSystem {
     };
   }
 
+  /**
+   * Where a point in canvas pixels shows on screen under the zoom, in the UI
+   * layer's coordinates (that layer is never zoomed). For a text box that
+   * belongs to something in the world: place it from here and draw it on the
+   * UI layer, so it follows its owner and can still be kept inside the screen.
+   */
+  toScreen({ x, y }, scale = this.currentZoom) {
+    const ox = (this.originXPercent / 100) * GRID.WIDTH;
+    const oy = (this.originYPercent / 100) * GRID.HEIGHT;
+    return { x: ox + (x - ox) * scale, y: oy + (y - oy) * scale };
+  }
+
   // Whether `entity` falls inside the visible canvas under the current zoom
   // transform. At scale 1 (no zoom) everything is on-screen by definition.
   // Same projection OffscreenEnemyIndicators uses to place its edge arrows —
@@ -514,11 +526,7 @@ export class CameraZoomSystem {
   // `scale` defaults to the live zoom; the release check passes the target.
   isEntityOnScreen(entity, scale = this.currentZoom) {
     if (scale <= 1) return true;
-    const ox = (this.originXPercent / 100) * GRID.WIDTH;
-    const oy = (this.originYPercent / 100) * GRID.HEIGHT;
-    const { x: ex, y: ey } = this.entityCanvasCenter(entity);
-    const screenX = ox + (ex - ox) * scale;
-    const screenY = oy + (ey - oy) * scale;
+    const { x: screenX, y: screenY } = this.toScreen(this.entityCanvasCenter(entity), scale);
     return screenX >= 0 && screenX <= GRID.WIDTH && screenY >= 0 && screenY <= GRID.HEIGHT;
   }
 }

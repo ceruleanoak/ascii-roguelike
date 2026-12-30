@@ -555,8 +555,12 @@ export class RestRenderer {
     // === RIGHT SIDE: ARROW KEYS WITH "D O D G E" ===
     this.renderController.arrowKeyIndicators.render(game);
 
+    // NPC speech: under the pickup box, TAB overlay and cheat menu, which share
+    // its layer.
+    this.renderController.dialogueBox.render(game);
+
     // Pickup box (what just came to hand) — see PickupBox.
-    this.renderController.pickupBox.render(game);
+    this.renderController.pickupBox.render(game, this.renderController.dialogueBox.top);
 
     // Draw path announcement if active (Path Amulet)
     if (game.pathAnnouncement && game.pathAnnouncementTimer > 0) {

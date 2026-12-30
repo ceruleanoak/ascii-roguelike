@@ -645,6 +645,11 @@ export class ExploreRenderer {
     // point — routes to hut/dungeon/maze (and future pond) by active kind.
     this.renderController.interiorOverlay.render(game);
 
+    // NPC speech and the Errand's trade popup. They share the UI layer with the
+    // TAB overlay, the pickup box and the cheat menu, so they go under those.
+    this.renderController.dialogueBox.render(game);
+    this.renderController.errandConfirmOverlay.render(game);
+
     // Draw inventory overlay when Tab is held — after the interior PiP so it
     // isn't painted over by the PiP's full-canvas dim veil + opaque panel
     // (drawInteriorFrame) when the player is inside a hut/dungeon/maze.
@@ -656,7 +661,7 @@ export class ExploreRenderer {
     drawWellRitual(this.renderer, game);
 
     // Pickup box (what just came to hand) — see PickupBox.
-    this.renderController.pickupBox.render(game);
+    this.renderController.pickupBox.render(game, this.renderController.dialogueBox.top);
 
     // A just-read cursed recipe scroll's recipe, station-shaped
     drawCursedRecipeReveal(this.renderer, game);

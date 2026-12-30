@@ -8,7 +8,6 @@ import {
 } from '../../systems/MazeSystem.js';
 import { drawCoinArc, drawDonationArc } from '../effects/ArcTossEffects.js';
 import { drawAttunedOverDark } from '../effects/AttunedDraw.js';
-import { drawErrandConfirmPanel } from './ErrandConfirmOverlay.js';
 import { drawTamedRats, drawGolems } from './CompanionRenderers.js';
 import { SLOT_CHROME } from '../../data/slotChrome.js';
 import { isSpectaclesActive, spectaclesTransform } from '../../data/cipher.js';
@@ -446,14 +445,5 @@ export class HutInteriorOverlay {
 
     // ── Restore interior offset ────────────────────────────────────────────────
     ctx.restore(); // removes translate + restores outer state
-
-    // ── 21. Errand trade popup — same helper as the surface pass, which skips
-    // itself while a floor is active. Drawn last and outside the PiP clip: the
-    // panel floats well above the traveler, so in a small hut it reaches past
-    // the frame's top edge.
-    ctx.save();
-    ctx.translate(offsetX, offsetY);
-    drawErrandConfirmPanel(ctx, game, game.activeFloor.npcs);
-    ctx.restore();
   }
 }

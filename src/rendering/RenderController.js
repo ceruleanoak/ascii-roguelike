@@ -117,14 +117,11 @@ export class RenderController {
 
   renderRestState(game) {
     this.restRenderer.render(game);
-    this.dialogueBox.render(game);
   }
 
   renderExploreState(game) {
     this.exploreRenderer.render(game);
     this.compassIndicator.render(game);
-    this.dialogueBox.render(game);
-    this.errandConfirmOverlay.render(game);
   }
 
   renderGameOverState(game) {

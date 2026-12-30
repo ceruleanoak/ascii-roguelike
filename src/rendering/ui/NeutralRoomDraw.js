@@ -67,9 +67,10 @@ export function drawNeutralRoomOverlay(rc, game) {
   const { currentScript, state } = game.neutralRoomSystem;
   currentScript?.onRender?.(renderer, game.currentRoom, game.player, state);
 
-  // Cuts left while the grove's minigame is on.
+  // Cuts left while the grove's minigame is on. UI layer: it is pinned to the
+  // screen's top, which the camera zoom would push out of view.
   if (state?.cutsRemaining === undefined || state.celebrationActive) return;
-  const ctx = renderer.fgCtx;
+  const ctx = renderer.uiCtx;
   ctx.save();
   ctx.font = `${GRID.CELL_SIZE}px 'Unifont', monospace`;
   ctx.textAlign = 'center';
