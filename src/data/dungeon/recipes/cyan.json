@@ -8,6 +8,7 @@
   "keyGate": { "pushChance": 0.33 },
   "hidingPlace": "stillness",
   "heroCache": { "kinds": ["watched"], "chance": 0.4 },
+  "spikedWall": { "chance": 1, "runs": [5, 7], "length": [2, 4] },
   "spurs": { "count": [1, 2], "depth": [1, 2], "keyBias": 0.7 },
   "pressure": { "enemiesPerBasement": 0 },
   "trapRoomRewards": ["⇒", "ⲯ", "⍖", "⍑"]

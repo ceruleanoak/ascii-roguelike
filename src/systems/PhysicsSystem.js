@@ -20,6 +20,7 @@ import { DEEP_LAVA_SPEED } from './DeepLava.js';
 import { isMireTile } from './MireLake.js';
 import { playHealTick } from './combatSounds.js';
 import { BackgroundObjectIndex } from './backgroundObjectIndex.js';
+import { touchesSpikedWall } from './dungeonSpikedWalls.js';
 
 // Re-exported so existing imports (e.g. Enemy.js) keep working.
 // New code should import directly from PlaneSystem.
@@ -72,13 +73,22 @@ const SLAM_DIZZY_SECONDS = 4.0;
 
 // What a wall or solid object costs an enemy that slams into it. A Dungeon's
 // walls are its hazard: an enemy knocked into one there takes DUNGEON_SLAM_DAMAGE,
-// so a hero with nothing but a Punch has a real weapon in the layout. An
-// enemy's own dash into a wall is not a knock, and costs it 1 everywhere.
+// or SPIKED_SLAM_DAMAGE where the wall is spiked, so a hero with nothing but a
+// Punch has a real weapon in the layout. An enemy's own dash into a wall is not
+// a knock, and costs it 1 everywhere.
 const SLAM_DAMAGE = 1;
-const DUNGEON_SLAM_DAMAGE = 3;
+const DUNGEON_SLAM_DAMAGE = 2;
+const SPIKED_SLAM_DAMAGE = 3; // a Spiked Wall (dungeonSpikedWalls.js)
 
-function slamDamage(entity, room) {
-  return room?.type === 'DUNGEON_FLOOR' && entity.isKnockedBack?.() ? DUNGEON_SLAM_DAMAGE : SLAM_DAMAGE;
+// (newX, newY) is where the blocked move was headed.
+function slamDamage(entity, room, collision, newX, newY) {
+  if (room?.type !== 'DUNGEON_FLOOR' || !entity.isKnockedBack?.()) return SLAM_DAMAGE;
+  const { x, y } = entity.position;
+  const width = entity.width || GRID.CELL_SIZE;
+  const height = entity.height || GRID.CELL_SIZE;
+  const spiked = (collision.x && touchesSpikedWall(room, newX, y, width, height))
+    || (collision.y && touchesSpikedWall(room, x, newY, width, height));
+  return spiked ? SPIKED_SLAM_DAMAGE : DUNGEON_SLAM_DAMAGE;
 }
 
 // True when an enemy is moving fast enough for a speed collision (wall
@@ -862,7 +872,7 @@ export class PhysicsSystem {
         // damage right now), so only show the number when the damage actually
         // landed, matching the dodge-roll wall-slam's own guard at
         // CombatSystem.js's `if (result)`.
-        const slam = slamDamage(entity, room);
+        const slam = slamDamage(entity, room, collision, newX, newY);
         const damaged = entity.takeDamage(slam, null, { impact: IMPACT_HIT_ID });
         if (damaged !== false) {
           combatSystem?.createDamageNumber(slam, entity.position.x, entity.position.y, '#ff4444');

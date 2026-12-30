@@ -2803,8 +2803,8 @@ identity, not standard programming terms.
   small forward step of the thrower into it, and ready again 0.3 seconds later. It holds a weapon's priority on SPACE: a Background Object in reach is
   touched by the same press but never takes the Punch's place (only a Maze cover object still
   recovering from a hit swallows the press). It shoves what it hits straight along the thrower's
-  facing, so an enemy with its back near a wall is knocked into it: 1 damage and dizzy, and 3 damage
-  on a Dungeon floor, where the walls are the bare hand's real weapon. Its hit skips Background Objects and a Maze's cover
+  facing, so an enemy with its back near a wall is knocked into it: 1 damage and dizzy, and on a
+  Dungeon floor 2 damage, or 3 on a Spiked Wall. Its hit skips Background Objects and a Maze's cover
   objects, except a Brick Wall and a dead Centipede segment's husk, which it always brings down. An empty slot may be selected while another slot can fight, but the first SPACE there
   Punches once and returns the hand to that slot, a weapon first. So the Punch stays the attack
   only when no slot can fight. Not thrown at REST. Armor can harden it:
@@ -2815,7 +2815,7 @@ identity, not standard programming terms.
   The landed blow is a player melee hitbox via `CombatSystem.createAttack` with no `accuracy`
   (so no miss roll), `telegraphDrawn` and `isPunch` (MazeSystem's cover-object
   hit pass skips it). Damage/knockback come from the equipped armor's `punchDamage`/`punchKnockback`
-  when authored (`ITEMS` armor fields), else 1 / 0, read off the thrower's armor when the Punch
+  when authored (`ITEMS` armor fields), else 1 / `PUNCH_KNOCKBACK`, read off the thrower's armor when the Punch
   starts. Each body has its own Punch and cooldown (`tryPunch(body)`, `isPunching(body)`,
   `isCoolingDown(body)`): an empty-handed Mist Battle Act 2 body throws it too
   (`autoBattle.attack` → `MistBattleSystem._punch`). Drawn by the `punches` Frame Pass.
@@ -4264,6 +4264,20 @@ identity, not standard programming terms.
   `placeCrusherDoorways` (`src/systems/dungeonCrusherLanes.js`) from
   `DungeonFloorGenerator._placeCrushers`, kept in `floor.crusherLanes` as one-Crusher lanes.
 - **Not:** the Bone Crusher (a weapon); a Cache Door.
+
+### Spiked Wall
+- **Definition:** A block of a Dungeon floor's own wall with iron spikes on every side that looks
+  onto open floor. An enemy knocked into one takes 3 damage and is dizzy, where the plain wall
+  beside it does 2. It is still wall: it blocks like any other, and touching it costs nothing, to
+  the player or to an enemy that wasn't knocked. Found in short runs on Entrance and corridor
+  floors in every zone.
+- **In code:** the recipe's `spikedWall` (`{ chance, runs: [min, max], length: [min, max] }`);
+  `placeSpikedWalls` (`src/systems/dungeonSpikedWalls.js`) from
+  `DungeonFloorGenerator._placeSpikedWalls`, kept in `floor.spikedWalls` (a Set of "row,col"). The
+  damage is `SPIKED_SLAM_DAMAGE` (`PhysicsSystem.js`), read through `touchesSpikedWall`. Drawn by
+  `drawSpikedWall` (`src/rendering/sprites/spikedWallSprite.js`) from `HutInteriorOverlay`, which
+  tells it which neighbours are open.
+- **Not:** a Crusher (it moves, and hurts the player too); a Trap; a Background Object.
 
 ### Sentry Eye
 - **Definition:** An eye that guards a Hero Cache's prize. It sees the player within a few cells,

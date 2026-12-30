@@ -10,6 +10,7 @@
   "heroCache": { "kinds": ["timed"], "chance": 0.4 },
   "crusherLane": { "chance": 1, "crushers": [3, 6] },
   "crusherDoorway": { "chance": 1, "count": [1, 2], "minBasement": 2 },
+  "spikedWall": { "chance": 1, "runs": [5, 7], "length": [2, 4] },
   "spurs": { "count": [0, 1], "depth": [1, 1], "keyBias": 0.5 },
   "pressure": { "enemiesPerBasement": 0.5 },
   "trapRoomRewards": ["⫯", "∻", "⊤", "↿"]

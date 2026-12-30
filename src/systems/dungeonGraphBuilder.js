@@ -175,6 +175,13 @@ export function validateRecipe(recipe) {
       errors.push('crusherDoorway.count must be [min, max] with 1 <= min <= max');
     }
   }
+  if (recipe.spikedWall !== undefined) {
+    const { chance, runs, length } = recipe.spikedWall ?? {};
+    const range = r => Array.isArray(r) && Number.isInteger(r[0]) && Number.isInteger(r[1]) && r[0] >= 1 && r[0] <= r[1];
+    if (!(chance >= 0 && chance <= 1)) errors.push('spikedWall.chance must be between 0 and 1');
+    if (!range(runs)) errors.push('spikedWall.runs must be [min, max] with 1 <= min <= max');
+    if (!range(length)) errors.push('spikedWall.length must be [min, max] with 1 <= min <= max');
+  }
   if (recipe.spurs !== undefined) {
     const { count, depth, keyBias } = recipe.spurs ?? {};
     const range = (r, lo, hi) => Array.isArray(r) && Number.isInteger(r[0]) && Number.isInteger(r[1]) && lo <= r[0] && r[0] <= r[1] && r[1] <= hi;

@@ -13,6 +13,7 @@ import { SLOT_CHROME } from '../../data/slotChrome.js';
 import { isSpectaclesActive, spectaclesTransform } from '../../data/cipher.js';
 import { drawFramePasses } from '../framePasses.js';
 import { drawCustomSprite } from '../sprites/customSprites.js';
+import { drawSpikedWall } from '../sprites/spikedWallSprite.js';
 
 /**
  * HutInteriorOverlay — picture-in-picture rendering for every floor Interior
@@ -149,6 +150,15 @@ export class HutInteriorOverlay {
               ctx.fillText(glyph, c * CS + CS / 2, r * CS + CS / 2);
               continue;
             }
+          }
+          // Teeth only on the sides that look onto floor; wall and chasm
+          // cells on either side take none (cm covers both).
+          if (game.activeFloor.spikedWalls?.has(`${r},${c}`)) {
+            const isFloor = (row, col) => cm[row]?.[col] === false;
+            drawSpikedWall(ctx, c * CS, r * CS, {
+              up: isFloor(r - 1, c), down: isFloor(r + 1, c), left: isFloor(r, c - 1), right: isFloor(r, c + 1),
+            });
+            continue;
           }
           ctx.fillStyle = '#3a2a1c';
           ctx.fillRect(c * CS, r * CS, CS, CS);

@@ -11,6 +11,7 @@
   "diagonals": { "chance": 0.5, "reveals": ["clear"] },
   "keyGate": { "pushChance": 0.5 },
   "hidingPlace": "pushRock",
+  "spikedWall": { "chance": 1, "runs": [5, 7], "length": [2, 4] },
   "spurs": { "count": [0, 1], "depth": [1, 1], "keyBias": 0.3 },
   "pressure": { "enemiesPerBasement": 1 },
   "trapRoomRewards": ["‡", "⟘", "ᚠ", "⫫"]

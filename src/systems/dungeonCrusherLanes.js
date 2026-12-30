@@ -54,7 +54,7 @@ const STAIRS_CLEARANCE = 3;
 
 const DAMAGE = 1;
 // Enemies fare worse than the hero, so knocking one into closing jaws pays the
-// same as slamming it into a Dungeon wall (PhysicsSystem's DUNGEON_SLAM_DAMAGE).
+// same as slamming it into a Spiked Wall (PhysicsSystem's SPIKED_SLAM_DAMAGE).
 const ENEMY_DAMAGE = 3;
 const DIZZY_SECONDS = 1.5;
 // The jaws' hit box is the cell less this inset (px) on each side, so a body
@@ -74,18 +74,18 @@ const DIRS = [{ dr: 0, dc: 1 }, { dr: 1, dc: 0 }];
  * rect of cells it must not touch (a Hero Cache's patch). Returns the lane
  * entry, or null.
  */
-// The cells no Crusher may take: a reserved footprint (the floor's descents,
+// The cells no Crusher (or Spiked Wall, dungeonSpikedWalls.js) may take: a reserved footprint (the floor's descents,
 // `reservedCells`, a list of { row, col }) or the cell beside one, where the
 // player lands; near the stairs or the exit; inside `keepOut`; or under an
 // object already placed.
-function blockedCells({ backgroundObjects, reservedCells = [], avoid = [], keepOut = null }) {
+export function blockedCells({ backgroundObjects, reservedCells = [], avoid = [], keepOut = null }) {
   return (r, c) => reservedCells.some(f => Math.max(Math.abs(f.row - r), Math.abs(f.col - c)) <= 1)
     || avoid.some(a => Math.max(Math.abs(a.row - r), Math.abs(a.col - c)) <= STAIRS_CLEARANCE)
     || (keepOut && r >= keepOut.minRow && r <= keepOut.maxRow && c >= keepOut.minCol && c <= keepOut.maxCol)
     || backgroundObjects.some(o => !o.destroyed && Math.round(o.position.y / GRID.CELL_SIZE) === r && Math.round(o.position.x / GRID.CELL_SIZE) === c);
 }
 
-function shuffle(list) {
+export function shuffle(list) {
   for (let i = list.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [list[i], list[j]] = [list[j], list[i]];
