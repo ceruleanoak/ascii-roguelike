@@ -50,7 +50,8 @@ export function applyBlessing(player, blessingItem, blessingsCollected) {
 }
 
 /**
- * NeutralRoomSystem - Script executor for NEUTRAL state rooms
+ * NeutralRoomSystem - Script executor for the scripted, non-combat rooms,
+ * which run on EXPLORE like any other room (`room.scriptName` marks one)
  * Handles lifecycle management for neutral room scripts (Leshy Grove, future shops/puzzles)
  */
 export class NeutralRoomSystem {
@@ -110,6 +111,80 @@ export class NeutralRoomSystem {
     return room;
   }
 
+  /** Arrival from outside (never an Inner Room hop): the music settles. */
+  onEnter(game) {
+    // No bassline in a peaceful room.
+    game.audioSystem.setLayer2Enabled(false);
+    // The Three Room takes the music over; no-ops in every other room.
+    game.threeRoomSystem.onRoomEnter(game);
+  }
+
+  /**
+   * The scripted part of the EXPLORE frame, ahead of the shared world tick:
+   * the room script, then the systems that own one scripted room each. A no-op
+   * in every generated room.
+   * @returns {boolean} false when it ended the run (Death's touch), so the
+   *   frame must stop
+   */
+  updateScriptedRoom(game, deltaTime) {
+    if (!game.currentRoom.scriptName) return true;
+    const state = game.stateMachine.getCurrentState();
+    this.update(deltaTime, game.currentRoom, game.player);
+    game.sunkenShipSystem.update(deltaTime); // no-op outside the Sunken Ship
+    game.seaSerpentSystem.update(deltaTime); // no-op outside the Sunken Hold
+    game.threeRoomSystem.update(deltaTime, game); // Death homing once its door is open
+    if (game.stateMachine.getCurrentState() !== state) return false;
+    game.undeadSystem.update(deltaTime, game); // inert until a slot cracks
+    return true;
+  }
+
+  /**
+   * SPACE on an object the room's script put there.
+   * @returns {boolean} true when it took the press
+   */
+  handleSpacePress(game) {
+    if (!game.currentRoom.scriptName) return false;
+    const object = game.findNearbyBackgroundObject();
+    if (object?.leshyGrass && object.char === '|') {
+      this.cutLeshyGrass(game, object);
+      return true;
+    }
+    // The shut way north. ThreeRoomSystem refuses it while a slot is empty.
+    if (object?.threeDoor) {
+      game.threeRoomSystem.handleDoorPress(game);
+      return true;
+    }
+    // An empty slot opens the globe of offerings; a filled one is refused.
+    if (typeof object?.threeSlot === 'number') {
+      game.threeRoomSystem.handleSlotPress(game, object);
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * A scripted room's exits: into an Inner Room and back out of one, or
+   * through the return exit to the room it was entered from.
+   * @returns {boolean} true in any scripted room — the ordinary exits, which
+   *   lead deeper or home to REST, never apply here
+   */
+  handleExits(game) {
+    const room = game.currentRoom;
+    if (!room.scriptName) return false;
+    if (this.tryInnerRoomExit(game)) return true;
+    if (game.animationSystem.isAnimating(game.player)) return true;
+    if (!this.isInReturnExit(room, game.player)) return true;
+
+    this.onExit(room, game.player);
+    // A Cursed run is not given its room back (ThreeRoomSystem).
+    if (game.threeRoomSystem.takeCursedRetreat(game, room)) return true;
+    this.returnToSavedRoom(game);
+    // After the restore, so the zone read is the room being returned to.
+    game.threeRoomSystem.onRoomExit(game, room);
+    game.cursedRunSystem.onRoomExit(game, room);
+    return true;
+  }
+
   /**
    * Is the player inside the return exit's warp band — the strip of floor
    * against whichever edge they entered through?
@@ -117,12 +192,9 @@ export class NeutralRoomSystem {
    * The band is 3 cells wide, centered on the edge's midpoint, and reaches
    * RETURN_BAND_DEPTH cells in from the wall.
    *
-   * Extracted from updateNeutralState, where it also carried a separate
-   * "crossed the boundary this frame" test. That test was redundant — having
-   * crossed inward strictly implies being inside — so only the containment
-   * check survives the move. The geometry is the neutral room's, not the
-   * orchestrator's, and it grew a fourth edge when the Graveyard became
-   * reachable by walking south out of REST.
+   * No "crossed the boundary this frame" test is needed: having crossed
+   * inward strictly implies being inside. Any of the four edges can be the
+   * one, since the Graveyard is reached by walking south out of REST.
    */
   isInReturnExit(room, player) {
     const edge = room?.returnExit || 'south';
@@ -225,6 +297,10 @@ export class NeutralRoomSystem {
       // The neutral room's physics and combat lists go with it; the restored
       // room's entities take their place.
       game.registerRoomWorld(saved.room);
+      // The way in disarmed the gray mist and spent the entry grace: both
+      // belong to the room now stood in again.
+      game.grayZoneSystem.onRoomEnter(saved.room.zone, game.zoneDepths[saved.room.zone] || 0);
+      if (saved.room.enemies.some(e => e._savedAggroRange !== undefined)) game.roomEntryGraceTimer = 2.0;
     }
 
     game.updateExitCollisions();
@@ -257,12 +333,10 @@ export class NeutralRoomSystem {
     const outerRoom = { scriptName: outer.scriptName, entryDirection: outer.entryDirection };
     game.transitionToNeutralRoom(scriptName, edge, { inner: true });
     game.currentRoom.outerRoom = outerRoom;
-    // Already NEUTRAL, so the state machine runs no enter handler to do this.
-    game.renderer.markBackgroundDirty();
   }
 
   /**
-   * Per-frame from updateNeutralState: standing in an Inner Room's way in
+   * Per-frame from handleExits: standing in an Inner Room's way in
    * (or, from inside one, its way back out) starts the exit warp to it.
    * True when a warp started, so the frame's own return-exit check is skipped.
    */
@@ -286,7 +360,6 @@ export class NeutralRoomSystem {
   returnToOuterRoom(game) {
     const { scriptName, entryDirection } = game.currentRoom.outerRoom;
     game.transitionToNeutralRoom(scriptName, entryDirection, { inner: true });
-    game.renderer.markBackgroundDirty();
   }
 
   /**
@@ -311,15 +384,6 @@ export class NeutralRoomSystem {
     }
 
     return this.currentScript.onInteract(target, player, room, this.state);
-  }
-
-  /**
-   * The background objects weapons can hit in this neutral room — whatever
-   * the script declares through combatObjects(room), else none. Feeds the
-   * shared world tick's combat update (Limited Explore).
-   */
-  combatObjects(room) {
-    return this.currentScript?.combatObjects?.(room) ?? [];
   }
 
   /**

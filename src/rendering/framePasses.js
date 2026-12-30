@@ -3,11 +3,10 @@
  * Frame Owner draws.
  *
  * A **Frame Owner** is the space that owns the frame this tick — exactly one of:
- *   surface  ExploreRenderer (EXPLORE Room, also ARCADE_DEMO)
+ *   surface  ExploreRenderer (EXPLORE Room, scripted ones included; also ARCADE_DEMO)
  *   floor    HutInteriorOverlay (Hut, Cavern, Dungeon floor, Aquifer PiP)
  *   maze     MazeInteriorOverlay (Maze PiP)
  *   rest     RestRenderer
- *   neutral  NeutralRenderer
  * `resolveFrameOwner(game)` is the only place that decides which.
  *
  * Every owner renderer calls `drawFramePasses(rc, game, '<itself>', layer)`
@@ -66,7 +65,7 @@ import { drawShockwaveFloor } from './effects/ShockwaveFloorDraw.js';
 import { drawCurseMark, drawConsumePulls } from './effects/CurseMarkDraw.js';
 import { drawTidalWave } from './effects/TidalWaveDraw.js';
 
-export const FRAME_OWNERS = ['surface', 'floor', 'maze', 'rest', 'neutral'];
+export const FRAME_OWNERS = ['surface', 'floor', 'maze', 'rest'];
 export const FRAME_LAYERS = ['ground', 'combat', 'player', 'indicators'];
 
 /**
@@ -77,7 +76,6 @@ export const FRAME_LAYERS = ['ground', 'combat', 'player', 'indicators'];
 export function resolveFrameOwner(game) {
   const state = game.stateMachine?.currentState;
   if (state === GAME_STATES.REST) return 'rest';
-  if (state === GAME_STATES.NEUTRAL) return 'neutral';
   if (!isInteriorActive(game)) return 'surface';
   return game.player._activeInteriorKind === 'maze' ? 'maze' : 'floor';
 }
@@ -105,7 +103,6 @@ const stairBound = (game, owner) => owner === 'floor' && !!game.dungeonSystem?.s
 const playerHeld = (game, owner) => deathHeld(game, owner) || stairBound(game, owner);
 
 const NO_ENEMIES = 'REST has no enemies (Game State: REST)';
-const PLAIN_PRIZES = 'NeutralRenderer draws room prizes plainly: the shared tall-grass concealment would hide Leshy grass prizes';
 const ECHO_AWAY = 'the Echo is away at REST, where a broken Echo returns (DragonSpiritSystem rest-parity)';
 const TRINE_ONLY = 'the Trine fights only in the Mist Battle, on a surface Room';
 const RUSALKA_ONLY = 'the cure Rusalka surfaces only in Lake Rooms (surface)';
@@ -113,16 +110,14 @@ const NO_DARK = 'nothing here is dark enough for a torch to cut';
 const SHORE_FISHERMAN_ONLY = 'the shore Fisherman stands only on a surface Lake or Ocean bank';
 const STORM_EYE_ONLY = 'Wind Fields blow only in the Storm Eye arena, a surface Room';
 const NO_PUNCH = 'an unarmed SPACE at REST makes the idle echo, not a Punch (PunchSystem rest-parity)';
-const NO_PUNCH_NEUTRAL = 'SPACE in a NEUTRAL room interacts and never attacks, armed or not';
 const ISLAND_ONLY = 'the Metal Platform crosses only the lava lake of an Island Room (surface)';
 const ZENITH_ONLY = 'the Zenith Platforms stand only in the Z Room (surface)';
 const ATTUNED_DUNGEON_ONLY = "the Attuned can't leave Red's Dungeon: outside it is seen only beside the door, on the surface";
 const OCEAN_ONLY = 'the Tidal Wave breaks only across a surface Ocean Room';
 
-// NEUTRAL included: it runs the EXPLORE world tick (Limited Explore).
-const everywhere = { surface: true, floor: true, maze: true, rest: true, neutral: true };
+const everywhere = { surface: true, floor: true, maze: true, rest: true };
 const enemySide = { ...everywhere, rest: NO_ENEMIES };
-const surfaceOnly = (reason) => ({ surface: true, floor: reason, maze: reason, rest: reason, neutral: reason });
+const surfaceOnly = (reason) => ({ surface: true, floor: reason, maze: reason, rest: reason });
 
 const er = (rc) => rc.exploreRenderer;
 
@@ -138,8 +133,8 @@ export const FRAME_PASSES = {
     { id: 'puddles', on: everywhere, draw: (rc, game, owner) => er(rc).drawPuddles(game, isInterior(owner)) },
     { id: 'gooBlobs', on: everywhere, draw: (rc, game, owner) => er(rc).drawGooBlobs(game, isInterior(owner)) },
     { id: 'debris', on: everywhere, draw: (rc, game, owner) => er(rc).drawDebris(game, isInterior(owner)) },
-    { id: 'ingredients', on: { ...everywhere, neutral: PLAIN_PRIZES }, draw: (rc, game, owner) => er(rc).drawIngredients(game, isInterior(owner)) },
-    { id: 'items', on: { ...everywhere, neutral: PLAIN_PRIZES }, draw: (rc, game, owner) => er(rc).drawItems(game, isInterior(owner)) },
+    { id: 'ingredients', on: everywhere, draw: (rc, game, owner) => er(rc).drawIngredients(game, isInterior(owner)) },
+    { id: 'items', on: everywhere, draw: (rc, game, owner) => er(rc).drawItems(game, isInterior(owner)) },
     // The red U room's Cave-in tell: dust falling where the roof will come down.
     { id: 'caveInTells', on: surfaceOnly('Cave-ins fall only in the U room\'s cave, a surface Room (CaveInSystem)'), draw: (rc, game) => game.caveInSystem?.drawTells(rc.renderer) },
     { id: 'placedTraps', on: everywhere, draw: (rc, game, owner) => er(rc).drawPlacedTraps(game, isInterior(owner)) },
@@ -155,7 +150,7 @@ export const FRAME_PASSES = {
     { id: 'projectiles', on: everywhere, draw: (rc, game, owner) => er(rc).drawProjectiles(game, isInterior(owner)) },
     { id: 'enemyProjectiles', on: enemySide, draw: (rc, game, owner) => er(rc).drawEnemyProjectiles(game, isInterior(owner)) },
     { id: 'meleeAttacks', on: everywhere, draw: (rc, game, owner) => er(rc).drawMeleeAttacks(game, isInterior(owner)) },
-    { id: 'punches', on: { ...everywhere, rest: NO_PUNCH, neutral: NO_PUNCH_NEUTRAL }, draw: (rc, game, owner) => drawPunches(rc.renderer, game, isInterior(owner)) },
+    { id: 'punches', on: { ...everywhere, rest: NO_PUNCH }, draw: (rc, game, owner) => drawPunches(rc.renderer, game, isInterior(owner)) },
     // A consumed enemy's glyph flying into the player (ConsumeSystem).
     { id: 'consumePulls', on: enemySide, draw: (rc, game, owner) => drawConsumePulls(rc.renderer, game, isInterior(owner)) },
     { id: 'enemyMeleeAttacks', on: enemySide, draw: (rc, game, owner) => er(rc).drawEnemyMeleeAttacks(game, isInterior(owner)) },
@@ -199,7 +194,7 @@ export const FRAME_PASSES = {
     { id: 'echo', on: { ...everywhere, rest: ECHO_AWAY }, draw: (rc, game) => drawEcho(rc.renderer, game) },
     {
       id: 'torchLight',
-      on: { surface: 'surface torch light is the cave-fog torch boost (drawVisionFogOverlay)', floor: true, maze: true, rest: NO_DARK, neutral: 'neutral light is the underwater Lantern glow (drawVisionFogOverlay)' },
+      on: { surface: 'surface torch light is the cave-fog torch boost and the underwater Lantern glow (drawVisionFogOverlay)', floor: true, maze: true, rest: NO_DARK },
       draw: (rc, game, owner) => {
         if (playerHeld(game, owner) || !hasTorchLight(game)) return;
         drawPlayerTorchLight(rc.renderer,
@@ -214,7 +209,7 @@ export const FRAME_PASSES = {
         if (deathHeld(game, owner)) return;
         const conceal = owner === 'surface' ? er(rc).playerConcealAlpha(game)
           : stairBound(game, owner) ? game.dungeonSystem.stairTransition.playerAlpha() : 1;
-        drawPlayerGlyph(rc.renderer, game, owner, conceal);
+        drawPlayerGlyph(rc.renderer, game, conceal);
       }
     },
     {
@@ -233,7 +228,7 @@ export const FRAME_PASSES = {
     // Fairy King in a Bottle ready: a fairy circles the player.
     { id: 'fairyKingOrbit', on: everywhere, draw: (rc, game, owner) => { if (!playerHeld(game, owner)) drawFairyKingOrbit(rc.renderer, game); } },
     // The Attuned: Red's harp, on its pedestal or at the player's shoulder (AttunedSystem).
-    { id: 'attuned', on: { surface: true, floor: true, maze: ATTUNED_DUNGEON_ONLY, rest: ATTUNED_DUNGEON_ONLY, neutral: ATTUNED_DUNGEON_ONLY }, draw: (rc, game, owner) => { if (!playerHeld(game, owner)) drawAttuned(rc.renderer, game); } },
+    { id: 'attuned', on: { surface: true, floor: true, maze: ATTUNED_DUNGEON_ONLY, rest: ATTUNED_DUNGEON_ONLY }, draw: (rc, game, owner) => { if (!playerHeld(game, owner)) drawAttuned(rc.renderer, game); } },
     // The Armed Consumable's glyph over the player (slot or Bottle) — ArmedGlyphDraw.
     { id: 'armedGlyph', on: everywhere, controlCue: true, draw: (rc, game, owner) => { if (!playerHeld(game, owner)) drawArmedGlyph(rc.renderer, game); } },
     // A newly held weapon's glyph, for a moment — HeldGlyphSystem.

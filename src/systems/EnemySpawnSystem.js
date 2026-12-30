@@ -85,5 +85,14 @@ export class EnemySpawnSystem {
       player.grabbed = false;
       player.grabbedBy = null;
     }
+
+    // A bat killed while latched lets go. Damage breaks a sap through
+    // takeDamage, but a burn or poison tick kills without it, and the dead bat
+    // stayed in player.activeSappingBats: the player kept its slow until REST (#500).
+    const sappers = enemy.sappingTarget?.activeSappingBats;
+    const idx = sappers ? sappers.indexOf(enemy) : -1;
+    if (idx !== -1) sappers.splice(idx, 1);
+    enemy.sapping = false;
+    enemy.sappingTarget = null;
   }
 }

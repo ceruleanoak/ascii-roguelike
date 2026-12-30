@@ -638,6 +638,7 @@ export class Item {
         splitCount: this.data.splitCount || 3,
         knockback: this.data.knockback,
         lifesteal: this.data.lifesteal,
+        bulletRange: this.data.bulletRange, // authored range, else CombatSystem's default (#326)
         chain: this.data.chain && (!this.data.requiresCharge || scaledChainCount > 0),
         chainCount: scaledChainCount,
         explode: this.data.explode,
@@ -700,6 +701,7 @@ export class Item {
         splitCount: this.data.splitCount || 3,
         knockback: this.data.knockback,
         lifesteal: this.data.lifesteal,
+        bulletRange: this.data.bulletRange, // authored range, else CombatSystem's default (#326)
         chain: this.data.chain,
         chainCount: this.data.chainCount || 3,
         explode: this.data.explode,
@@ -756,6 +758,7 @@ export class Item {
         splitCount: this.data.splitCount || 3,
         knockback: this.data.knockback,
         lifesteal: this.data.lifesteal,
+        bulletRange: this.data.bulletRange, // authored range, else CombatSystem's default (#326)
         chain: this.data.chain,
         chainCount: this.data.chainCount || 3,
         explode: this.data.explode,
@@ -813,6 +816,7 @@ export class Item {
         splitCount: this.data.splitCount || 3,
         knockback: this.data.knockback,
         lifesteal: this.data.lifesteal,
+        bulletRange: this.data.bulletRange, // authored range, else CombatSystem's default (#326)
         chain: this.data.chain,
         chainCount: this.data.chainCount || 3,
         explode: this.data.explode,
@@ -870,6 +874,7 @@ export class Item {
         splitCount: this.data.splitCount || 3,
         knockback: this.data.knockback,
         lifesteal: this.data.lifesteal,
+        bulletRange: this.data.bulletRange, // authored range, else CombatSystem's default (#326)
         chain: this.data.chain,
         chainCount: this.data.chainCount || 3,
         explode: this.data.explode,

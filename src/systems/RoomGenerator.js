@@ -2623,9 +2623,10 @@ export class RoomGenerator {
     if (features && features.rockVariants) {
       rockData = features.rockVariants;
     } else {
-      // Default rock selection
+      // Default rock selection. No dropTable: each mineral's own dropEffect
+      // (BACKGROUND_OBJECTS) is what it pays out, e.g. the Crystal's Metal (#90).
       const mineralChars = this.currentDepth < 10 ? ['0'] : ['0', '*', 'Q'];
-      rockData = mineralChars.map(char => ({ char, dropTable: 'basic' }));
+      rockData = mineralChars.map(char => ({ char }));
     }
 
     for (let i = 0; i < formationCount; i++) {

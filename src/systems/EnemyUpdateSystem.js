@@ -651,8 +651,7 @@ export class EnemyUpdateSystem {
    * Post-combat enemy lifecycle: ticks the dying shake of deathDelay enemies,
    * then removes every dead enemy from the room — death SFX, spawn-on-death,
    * death explosion, Hex Witch spell, inventory drops, loot, mana drop and
-   * death detritus. Moved out of updateExploreState so EXPLORE and NEUTRAL
-   * (Limited Explore) share one removal path.
+   * death detritus. The one removal path, scripted rooms included.
    */
   removeDeadEnemies(deltaTime) {
     const game = this.game;

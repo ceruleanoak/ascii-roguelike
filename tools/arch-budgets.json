@@ -1,5 +1,5 @@
 {
-  "src/main.js": 168286,
+  "src/main.js": 162155,
   "src/systems/RoomGenerator.js": 149484,
   "src/entities/Enemy.js": 105269,
   "src/rendering/state/ExploreRenderer.js": 87214,

@@ -1,5 +1,5 @@
 /**
- * ExploreRenderer - Renders the EXPLORE state (combat rooms)
+ * ExploreRenderer - Renders the EXPLORE state (combat rooms and scripted ones)
  *
  * Responsibilities:
  * - Render background with collision map and background objects
@@ -20,6 +20,7 @@
  */
 
 import { GRID, COLORS, ROOM_TYPES } from '../../game/GameConfig.js';
+import { drawHutSigns } from '../ui/HutSignDraw.js';
 import { drawExitLetters } from '../ui/ExitLetters.js';
 import { drawOffscreenEnemyIndicators } from '../ui/OffscreenEnemyIndicators.js';
 import { drawRestExitLabel, southExitShowsOpen, southDoorColor, REST_WORD, CRAFT_WORD } from '../ui/RestExitLabel.js';
@@ -60,6 +61,9 @@ import { drawCursedRecipeReveal } from '../ui/CursedRecipeReveal.js';
 import { drawParryIndicator } from '../ui/ParryIndicator.js';
 import { drawDizzyOrbitals } from '../effects/DizzyOrbitals.js';
 import { drawFramePasses, ownsFrame } from '../framePasses.js';
+import {
+  isScriptedRoom, drawReturnExit, enemiesWaitForDark, drawNeutralRoomUnderPlayer, drawNeutralRoomOverlay
+} from '../ui/NeutralRoomDraw.js';
 import { animatingSetChanged } from '../animatingObjectRepaint.js';
 import { BackgroundLayerSignature } from '../backgroundLayerSignature.js';
 import { GrappleTongueMechanic } from '../../entities/enemyMechanics/GrappleTongueMechanic.js';
@@ -181,9 +185,11 @@ export class ExploreRenderer {
     // black so the only thing that reads is whatever the fog radius leaves
     // unwashed (drawVisionFogOverlay). Clearing to the zone's daylight
     // ground and darkening it afterwards left the surface colour glowing
-    // through the cave.
-    const environmentColors = game.zoneSystem.getBlendedEnvironmentColors(game.currentRoom.zone);
-    this.renderer.clearBackground(undergroundDark ? '#000000' : environmentColors.background);
+    // through the cave. A scripted room is no zone's ground: it stands on black.
+    const scripted = isScriptedRoom(game);
+    this.renderer.clearBackground(undergroundDark || scripted
+      ? '#000000'
+      : game.zoneSystem.getBlendedEnvironmentColors(game.currentRoom.zone).background);
 
     // Always draw visual gaps for every exit that exists on this room.
     // The split panels on the foreground act as doors — they cover each gap
@@ -200,7 +206,8 @@ export class ExploreRenderer {
     // so the gap is never painted over by a solid wall cell.
     const centerX = Math.floor(GRID.COLS / 2);
     const centerY = Math.floor(GRID.ROWS / 2);
-    for (let y = 0; y < GRID.ROWS; y++) {
+    // A scripted room draws its own walls as objects, so its cells stay bare.
+    for (let y = 0; y < GRID.ROWS && !scripted; y++) {
       for (let x = 0; x < GRID.COLS; x++) {
         if (game.currentRoom.collisionMap[y][x]) {
           if (exits.south && y === GRID.ROWS - 1 && x === centerX) continue;
@@ -230,7 +237,8 @@ export class ExploreRenderer {
     }
 
     // Draw border after collision map so zone color overwrites the gray perimeter cells.
-    this.renderer.drawBorder(borderExits, game.currentRoom.borderColor, game.zoneSystem.getStagingStripeColor());
+    this.renderer.drawBorder(borderExits, game.currentRoom.borderColor,
+      scripted ? null : game.zoneSystem.getStagingStripeColor());
 
     // Draw recipe sign FIRST (under all other background objects)
     if (game.currentRoom.recipeSign) {
@@ -317,11 +325,15 @@ export class ExploreRenderer {
     const centerY = Math.floor(GRID.ROWS / 2);
     const exitsUnlocked = !game.currentRoom.exitsLocked;
 
-    const southExitOpen = southExitShowsOpen(game);
+    // A scripted room's way out leads back to the room before it, whichever
+    // edge that is: no REST word, no pull south, no letters.
+    const scripted = isScriptedRoom(game);
+    drawReturnExit(this.renderer, game);
+    const southExitOpen = !scripted && southExitShowsOpen(game);
     // Thrown-weapon pointer: with no weapon left in reach, the exit reads CRAFT.
     const pointerActive = thrownWeaponPointerActive(game);
     const pointerTarget = pointerActive ? nearestThrownWeaponTarget(game) : null;
-    if (game.currentRoom.exits.south) {
+    if (game.currentRoom.exits.south && !scripted) {
       const word = pointerActive && !pointerTarget ? CRAFT_WORD : REST_WORD;
       drawRestExitLabel(this.renderer, game, this._restDissolve, word, southExitOpen);
     }
@@ -337,33 +349,9 @@ export class ExploreRenderer {
       this._updateAndDrawSouthVacuumParticles(_svpDt);
     }
 
-    // Settlement room: a wooden sign hovering above each hut's door, a
-    // smaller capital letter centered on it identifying the hut kind.
-    if (game.currentRoom.huts?.length) {
-      const HUT_DOOR_LABELS = { press: 'P', wise_man: 'W', alchemy: 'A', neutral_npc: 'E', fisherman: 'F', weapons_master: 'M', shopkeeper: 'S' };
-      const CS = GRID.CELL_SIZE;
-      const ctx = this.renderer.fgCtx;
-      for (const hut of game.currentRoom.huts) {
-        const label = HUT_DOOR_LABELS[hut.hutKind];
-        if (!label || !hut.doorPosition) continue;
-        const cx = hut.doorPosition.col * CS + CS / 2;
-        const cy = (hut.doorPosition.row - 1) * CS + CS / 2;
-        ctx.save();
-        ctx.fillStyle = '#5a3a22';
-        ctx.fillRect(cx - CS / 2 + 1, cy - CS / 2 + 1, CS - 2, CS - 2);
-        ctx.strokeStyle = '#2e1f12';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(cx - CS / 2 + 1, cy - CS / 2 + 1, CS - 2, CS - 2);
-        ctx.font = `${Math.round(CS * 0.65)}px 'VentureArcade', monospace`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#00ff00';
-        ctx.fillText(label, cx, cy);
-        ctx.restore();
-      }
-    }
+    drawHutSigns(this.renderer, game);
 
-    drawExitLetters(this.renderer, game, centerX, centerY);
+    if (!scripted) drawExitLetters(this.renderer, game, centerX, centerY);
 
     // Exit gap split-reveal overlays — drawn after letters so panels mask them
     // during the opening animation, then slide away to reveal the open gap.
@@ -376,8 +364,8 @@ export class ExploreRenderer {
         if (!this.shouldRenderBackgroundObject(obj, game.player, game.currentRoom)) continue;
 
         const renderData = obj.getRenderPosition();
-        const rx = renderData.x + GRID.CELL_SIZE / 2 + obj.animationOffset.x;
-        const ry = renderData.y + GRID.CELL_SIZE / 2 + obj.animationOffset.y;
+        const rx = renderData.x + GRID.CELL_SIZE / 2 + obj.animationOffset.x + (obj.renderOffsetX || 0);
+        const ry = renderData.y + GRID.CELL_SIZE / 2 + obj.animationOffset.y + (obj.renderOffsetY || 0);
         // Deflectors and custom sprites render at custom, larger-than-glyph
         // sizes (see the static draw pass above) — routing them through the
         // plain drawEntity glyph fallback here made them visibly shrink to
@@ -519,9 +507,11 @@ export class ExploreRenderer {
       // Commanded warband renders through the same Enemy pass — full Enemy
       // instances, and the charm slot lights the shared magenta tint.
       const commanded = game.commandedEnemies ?? [];
-      this.drawNonSappingEnemies(game, commanded.length
-        ? [...game.activeRoom.enemies, ...commanded]
-        : game.activeRoom.enemies);
+      if (!enemiesWaitForDark(this.renderController, game)) {
+        this.drawNonSappingEnemies(game, commanded.length
+          ? [...game.activeRoom.enemies, ...commanded]
+          : game.activeRoom.enemies);
+      }
       drawOffscreenEnemyIndicators(this.renderer, game, game.activeRoom.enemies);
       // Tamed rats render through a dedicated minimal path — NPCRat doesn't
       // implement the full Enemy indicator surface (windup/memory/detection
@@ -536,6 +526,8 @@ export class ExploreRenderer {
     if (game.showVectors && ownsSurface) {
       this._renderDetectionVisuals(game);
     }
+
+    drawNeutralRoomUnderPlayer(this.renderController, game);
 
     // Shared combat Frame Passes: consumable windups, projectiles, melee,
     // tongues, wires, the cure Rusalka, stuck arrows, wand feedback, lightning,
@@ -590,8 +582,8 @@ export class ExploreRenderer {
 
           const offsetX = obj.grassRenderOffset ? obj.grassRenderOffset.x : 0;
           this.renderer.drawEntity(
-            obj.position.x + GRID.CELL_SIZE / 2 + offsetX,
-            obj.position.y + GRID.CELL_SIZE / 2,
+            obj.position.x + GRID.CELL_SIZE / 2 + offsetX + (obj.renderOffsetX || 0),
+            obj.position.y + GRID.CELL_SIZE / 2 + (obj.renderOffsetY || 0),
             obj.char,
             obj.color
           );
@@ -647,6 +639,7 @@ export class ExploreRenderer {
     // Vision fog: underground cave fog (radius + torch glow boost) and the
     // player's blind status, whichever is tighter.
     drawVisionFogOverlay(this.renderer, game, !ownsSurface);
+    drawNeutralRoomOverlay(this.renderController, game);
 
     // Render the active interior overlay (picture-in-picture). Single dispatch
     // point — routes to hut/dungeon/maze (and future pond) by active kind.
@@ -1344,9 +1337,10 @@ export class ExploreRenderer {
   }
 
   // Render visibility of a surface-room background object for the player's
-  // plane — the rule lives in PlaneSystem.objectVisibleToPlayer.
+  // plane — the rule lives in PlaneSystem.objectVisibleToPlayer. A tile with
+  // another object drawn in its place (`coveredBy`) gives up its glyph.
   shouldRenderBackgroundObject(obj, player, room) {
-    return objectVisibleToPlayer(obj, player, room);
+    return !obj.coveredBy && objectVisibleToPlayer(obj, player, room);
   }
 
   /**

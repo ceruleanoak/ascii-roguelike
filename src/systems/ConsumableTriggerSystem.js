@@ -116,7 +116,7 @@ export class ConsumableTriggerSystem {
   selectSlot(index) {
     const game = this.game;
     const state = game.stateMachine.getCurrentState();
-    if (state !== GAME_STATES.EXPLORE && state !== GAME_STATES.REST && state !== GAME_STATES.NEUTRAL) return;
+    if (state !== GAME_STATES.EXPLORE && state !== GAME_STATES.REST) return;
     if (index >= game.inventorySystem.maxConsumableSlots) return; // locked slot — no-op
     if (!game.player.equippedConsumables?.[index]) return; // nothing to select
     game.player.armedBottle = null;
@@ -138,8 +138,7 @@ export class ConsumableTriggerSystem {
   // consumable actually triggered), so the caller knows SPACE was consumed.
   fireSelected(state) {
     const game = this.game;
-    const validState = state === GAME_STATES.EXPLORE || state === GAME_STATES.REST
-      || state === GAME_STATES.NEUTRAL || state === GAME_STATES.ARCADE_DEMO;
+    const validState = state === GAME_STATES.EXPLORE || state === GAME_STATES.REST || state === GAME_STATES.ARCADE_DEMO;
     const ref = validState ? this.armed() : null;
     if (!ref) return false;
 

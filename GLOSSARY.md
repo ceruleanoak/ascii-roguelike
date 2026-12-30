@@ -42,26 +42,15 @@ identity, not standard programming terms.
   "native zone", "origin".
 
 ### Game State
-- **Definition:** The top-level mode the game is in. The three play modes are **REST** (safe
-  hub: crafting, prep, no enemies), **EXPLORE** (procedural combat rooms), and **NEUTRAL**
-  (scripted rooms: fishing, errands, NPCs — run as Limited Explore). Plus `TITLE`, `COMBAT`,
-  `GAME_OVER`, `ARCADE_DEMO`.
+- **Definition:** The top-level mode the game is in. The two play modes are **REST** (safe
+  hub: crafting, prep, no enemies) and **EXPLORE** (every room outside it, scripted ones
+  included). Plus `TITLE`, `COMBAT`, `GAME_OVER`, `ARCADE_DEMO`. "Neutral" is a planning word for
+  a scripted, non-combat room, never a Game State: such a room (`room.scriptName`, built by
+  `NeutralRoomSystem` from `neutralRooms.js`) runs on EXPLORE exactly like a generated one. Only
+  its contents, its script hooks and where its exits lead are its own.
 - **In code:** `GAME_STATES` enum in `GameConfig.js`; values are the SCREAMING strings
   (`'EXPLORE'`). State-specific rendering lives in `src/rendering/state/`.
 - **Not:** "screen", "scene", "mode" (as a code identifier).
-
-### Limited Explore
-- **Definition:** What a NEUTRAL room is: the same world as EXPLORE — liquids and drowning,
-  enemies, combat, traps, world effects, the death catch-all — limited by what the room's script
-  declares, not by a separate mode. A room has no spawns unless its script adds them, and its
-  decorations can't be broken unless the script names them as combat objects. Neutral rooms still
-  skip room-clear and depth bookkeeping.
-- **In code:** `Game._updateRoomWorld(dt, dotKilledPlayer)` is the shared world tick, called by both
-  `updateExploreState` and `updateNeutralState`. `Game.registerRoomWorld(room)` rebuilds physics and
-  combat for a room swap. A script's `combatObjects(room)` hook
-  (`NeutralRoomSystem.combatObjects`) lists the objects swings may hit. Script flags such as
-  `room.interactionsOff` limit the SPACE chain.
-- **Not:** "non-combat room", "safe room" (REST is the safe hub), or a second physics mode.
 
 ### Floor
 - **Definition:** The space of the Interior the player currently occupies (hut, Cavern, dungeon
@@ -636,7 +625,7 @@ identity, not standard programming terms.
   The Sunken Ship's hold holds seven more, one of them the Slow Glint.
 - **In code:** `SunkenGlintSystem` (`seedSunkenGlints` from `generateOceanTerrain`, both it and
   SunkenShipSystem flag tiles through `flagSunkenGlints`; `handleSpacePress` from the EXPLORE and
-  NEUTRAL SPACE dispatch, gated by `wearsGoggles`); flag `BackgroundObject.sunkenGlint` on a
+  EXPLORE SPACE dispatch, gated by `wearsGoggles`); flag `BackgroundObject.sunkenGlint` on a
   deep `~` tile, contents `BackgroundObject.sunkenContents`; drawn by `drawSunkenGlints`
   (SparkleEffects) at `GRASS_SPARKLE_SPEED`, or as the darkened contents glyph under Goggles.
 - **Not:** a Glittering Rock (a harvestable rock that advertises itself at double sparkle speed);
@@ -651,7 +640,7 @@ identity, not standard programming terms.
   rebuilt on every entry, but what the run did there (glints spent, south open) holds for the
   run. The secret south leads down into the Sunken Hold.
 - **In code:** neutral script `sunkenShip` (`neutralRooms.js`), laid out and ticked by
-  `SunkenShipSystem` (`build`, `update` from `updateNeutralState`); `room.isSunkenShip`; hull
+  `SunkenShipSystem` (`build`, `update` from `NeutralRoomSystem.updateScriptedRoom`); `room.isSunkenShip`; hull
   pieces are the `ship_hull` Background Object variant; run record `game.sunkenShip` (Reset
   Registry, run scope). Reached through PearlSystem's `neutralScript: 'sunkenShip'` exit.
 - **Not:** the retired blue Zone (Tidefall), which this Room replaces as what lies past the
@@ -675,7 +664,7 @@ identity, not standard programming terms.
   into the Sunken Ship.
 - **In code:** neutral script `sunkenHold` (`neutralRooms.js`), laid out by
   `SunkenShipSystem.buildHold`; `room.isSunkenHold`, `room.underwater` (read by
-  `torchLight.underwaterFogRadius`), `room.interactionsOff` (the NEUTRAL SPACE chain).
+  `torchLight.underwaterFogRadius`), `room.interactionsOff` (ground pickup and Sunken Glints refuse SPACE).
 - **Not:** the ship's hold — the flooded inside of the hull in the Sunken Ship itself, where the
   glints lie; an Interior (the Sunken Ship is not frozen behind it — it is rebuilt on return).
 
@@ -708,7 +697,7 @@ identity, not standard programming terms.
   from its script on the way back, like any neutral Room on entry.
 - **In code:** the outer Room declares `room.innerExits = { <edge>: '<script>' }`;
   `NeutralRoomSystem.innerExitAt` / `enterInnerRoom` / `returnToOuterRoom`, dispatched from
-  `updateNeutralState`; the inner Room carries `room.outerRoom = { scriptName, entryDirection }`;
+  `NeutralRoomSystem.handleExits`; the inner Room carries `room.outerRoom = { scriptName, entryDirection }`;
   `transitionToNeutralRoom(..., { inner: true })` skips the `savedExploreState` save.
 - **Not:** an Interior (no PiP, no frozen surface); the `savedExploreState.returnTo` handshake
   (which drops the saved Room for a fresh one in another Zone).
@@ -724,10 +713,10 @@ identity, not standard programming terms.
   per-frame guards (the layer-leak anti-pattern — bug #107).
 ### Frame Owner
 - **Definition:** The one space that owns the frame on a given tick, meaning the place the player
-  currently is: the surface Room, a Floor's PiP, the Maze's PiP, REST, or NEUTRAL. There is exactly
-  one each frame. A Frame Owner tells you who draws the frame. A Plane tells you which layer of a
+  currently is: the surface Room, a Floor's PiP, the Maze's PiP, or REST. There is exactly
+  one each frame. A scripted Room is a surface Room like any other. A Frame Owner tells you who draws the frame. A Plane tells you which layer of a
   live Room an entity is on, and Planes can share one owner's frame.
-- **In code:** `FRAME_OWNERS` (`'surface' | 'floor' | 'maze' | 'rest' | 'neutral'`),
+- **In code:** `FRAME_OWNERS` (`'surface' | 'floor' | 'maze' | 'rest'`),
   `resolveFrameOwner(game)` and `ownsFrame(game, owner, reason)` in
   `src/rendering/framePasses.js`. The resolver mirrors InteriorOverlay's dispatch.
 - **Not:** a Plane; a Game State (EXPLORE has two to three owners); "scene"; the `!playerInInterior`
@@ -743,7 +732,7 @@ identity, not standard programming terms.
 - **Not:** owner content (the scenery of one owner only, such as surface enemies or the Maze
   ghosts, which gate with `ownsFrame`); a hand-kept per-renderer call list (the #376/#385 shape).
 ### Room
-- **Definition:** One procedurally generated surface space in EXPLORE/NEUTRAL. Has a type
+- **Definition:** One procedurally generated surface space in EXPLORE. Has a type
   from the room-type registry.
 - **In code:** `ROOM_TYPES` in `GameConfig.js`; `RoomGenerator`; `game.currentRoom`. Combat
   spawns route through `game.activeRoom` / `_activeBackgroundObjects()`, never raw
@@ -872,7 +861,7 @@ identity, not standard programming terms.
   An Enemy's declared block is `data.states`, defaulted from `movementStyle`/`movementConfig`
   by `stateDefaults.js#defaultStates` when absent. Live behind `SPINE.enabled`; parity with the
   legacy ladder it replaces is certified by `tools/debug/fsm-parity.mjs`.
-- **Not:** Game State (the top-level game mode — REST/EXPLORE/NEUTRAL; unrelated concept despite
+- **Not:** Game State (the top-level game mode — REST/EXPLORE; unrelated concept despite
   the shared word); a free-form per-enemy state graph (explicitly rejected — the named set is
   closed, and extending it is authorial, never data-only); a Mechanic (composable behavior
   layered on top of whichever State is current, not a State itself).
@@ -1879,7 +1868,7 @@ identity, not standard programming terms.
 - **Not:** a Flank (no body or HP of its own, never part of the Trine); a Companion.
 
 ### NPC
-- **Definition:** A non-hostile character that inhabits NEUTRAL rooms and interacts with the
+- **Definition:** A non-hostile character that inhabits rooms and interacts with the
   player through dialogue or errands. Each NPC has a unique archetype and role.
 - **In code:** base class `NeutralCharacter` in `src/entities/NeutralCharacter.js`; subclasses
   include `Leshy`, `Rusalka`, `Witch`, `Fisherman`, `WiseFellow`, `Fairy`, and others. Defined
@@ -2779,7 +2768,7 @@ identity, not standard programming terms.
   recovering from a hit swallows the press). Its hit skips Background Objects and a Maze's cover
   objects, except a Brick Wall and a dead Centipede segment's husk, which it always brings down. An empty slot may be selected while another slot can fight, but the first SPACE there
   Punches once and returns the hand to that slot, a weapon first. So the Punch stays the attack
-  only when no slot can fight. Not thrown at REST or in NEUTRAL rooms. Armor can harden it:
+  only when no slot can fight. Not thrown at REST. Armor can harden it:
   the Dragon Gauntlets (𐤕, Scale + Scale at the Dragon Forge) raise its damage and give it knockback.
 - **In code:** `src/systems/PunchSystem.js` — `handleEmptyHandedPress()` (the SPACE entry), `tryPunch()` (spent check: `Item.isSpent()`), `update(dt)` (the cooldown and
   the jab's flash on the enemy-melee clock: `PUNCH_COOLDOWN`, `PUNCH_SHAPE`; the step is the attack's
@@ -2872,7 +2861,7 @@ identity, not standard programming terms.
   then electrified water. GETFAIRY needs no bottle: with one carried the fairy is caught,
   without one it heals the player, or blesses them (+1 max HP) at full health. "Could walk to"
   is a flood over the player's steering terrain: walls, solid objects, lava and deep water stop
-  it, so an islet or the far side of a lava moat is out of reach. REST, EXPLORE or NEUTRAL;
+  it, so an islet or the far side of a lava moat is out of reach. REST or EXPLORE;
   `NO BOTTLE.` (a liquid, no Empty Bottle carried), `...NOTHING.` (nothing in reach).
 - **In code:** `src/systems/GetSpellSystem.js` — `cast(kind)`; fills through
   `AlchemySystem.fillLiquidBottle` / `fillHotWaterBottle` / `fillBottle` and
@@ -3154,7 +3143,7 @@ identity, not standard programming terms.
   once; wider resets get it automatically through the cascade, never by duplicating the entry.
 - **In code:** `RESET_SCOPES` and `scopeIncludes(scope)` in `src/game/resetRegistry.js`; the
   `scope` field on each `RESET_REGISTRY` entry.
-- **Not:** Game State (REST/EXPLORE/NEUTRAL/TITLE) — an unrelated top-level-mode concept that
+- **Not:** Game State (REST/EXPLORE/TITLE) — an unrelated top-level-mode concept that
   happens to share the word "state" informally; a Reset Scope is a lifetime tier, not a mode.
 
 ### Quagmire
@@ -3201,7 +3190,7 @@ identity, not standard programming terms.
 - **Not:** death or despawn — the rabbit persists, just hidden and non-interactable.
 
 ### Room Type
-- **Definition:** The category of surface room (EXPLORE or NEUTRAL) that determines its
+- **Definition:** The category of surface room that determines its
   procedural layout, enemy spawn, and mechanics.
 - **In code:** `ROOM_TYPES` enum in `src/GameConfig.js` (COMBAT, BOSS, DISCOVERY, CAMP,
   TUNNEL, ASCENT, UNDERGROUND, BAT_BELFRY, RIDGE, WELL, FOUNTAIN, PUZZLE, etc.). Generated
@@ -3414,13 +3403,13 @@ identity, not standard programming terms.
 - **Definition:** An NPC-initiated task that the player can accept and complete (e.g., fetch
   an item, defeat an enemy type). Completion may unlock new zones or grant rewards.
 - **In code:** managed by `ErrandSystem`; NPC data includes errand definitions; state tracked
-  on `game.activeErrand`. NPCs spawn errand offer messages in NEUTRAL rooms.
+  on `game.activeErrand`. NPCs spawn errand offer messages in their rooms.
 - **Not:** a dialogue choice (errands are transactional); not automatic (player must accept).
 
 ### Fishing
 - **Definition:** An alternative gameplay mode where the player casts a line (Bobber) into
   water, catches fish, and may encounter special NPCs (Rusalka).
-- **In code:** triggered in NEUTRAL rooms with water; `FishingSystem` handles Bobber physics
+- **In code:** triggered in rooms with water; `FishingSystem` handles Bobber physics
   and catch mechanics. Uses `fishingSpots` data per zone.
 - **Not:** combat. Fishing is a non-violent, skill-based mini-game.
 

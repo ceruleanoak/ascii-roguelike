@@ -34,6 +34,9 @@ function backgroundObjectsOf(game) {
 // cell right and down, holds every object the test can count. The cell test
 // decides as before.
 export function isOnTallGrass(game, x, y, { countBent = false } = {}) {
+  // Nothing hides in a scripted room: the grove's prizes have to show where the
+  // blade was cut, and the Sunken Ship's mast is a '|' too.
+  if (game.currentRoom?.scriptName) return false;
   const cs = GRID.CELL_SIZE;
   const cx = Math.floor(x / cs);
   const cy = Math.floor(y / cs);

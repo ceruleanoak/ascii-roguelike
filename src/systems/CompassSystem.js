@@ -141,6 +141,8 @@ export class CompassSystem {
   // exit's slot otherwise. Null when not worn or nothing is marked.
   getNeedleTarget() {
     if (!this.isWorn()) return null;
+    // The mark belongs to the room left behind; it waits there.
+    if (this.game.currentRoom?.scriptName) return null;
     if (this.game.player?.inMaze && this.game.mazeInterior) return mazeCenterPosition();
     return this.getMarkedTargetPosition();
   }

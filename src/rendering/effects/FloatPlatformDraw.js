@@ -6,7 +6,7 @@ import { GRID } from '../../game/GameConfig.js';
 // player up (charged boots AND liquid underfoot — see FloatingBootsSystem /
 // PhysicsSystem), and blinks once the charge is nearly spent. One helper,
 // called before the player glyph at every player draw site (surface,
-// interiors, NEUTRAL, REST) so the platform reads identically on every plane.
+// interiors, REST) so the platform reads identically on every plane.
 
 const RADIUS_X = GRID.CELL_SIZE * 0.55;
 const RADIUS_Y = 1.5;

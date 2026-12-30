@@ -56,7 +56,7 @@ const SCRIPTED_FIT_IN_SECONDS = 1.2;
  *
  * Updated unconditionally every frame (not gated inside updateExploreState) so
  * it can ease back to 1.0 if the player leaves EXPLORE or an Interior while
- * zoomed in, rather than leaving REST/NEUTRAL views stuck zoomed. The pivot
+ * zoomed in, rather than leaving REST views stuck zoomed. The pivot
  * origin is only recomputed while actively tracking the player (EXPLORE/
  * Interior); on leaving that state it holds its last value instead of
  * snapping to canvas-center, so a still-elevated zoom eases from the pivot

@@ -164,14 +164,14 @@ export class SunkenGlintSystem {
   }
 
   /**
-   * EXPLORE / NEUTRAL SPACE dispatch. With Goggles on, discovers the glint
+   * EXPLORE SPACE dispatch. With Goggles on, discovers the glint
    * in range, if there is one: the flag clears and what it hid surfaces as a
    * drop on the tile. Without them SPACE passes it by. A Slow Glint hides
    * nothing to pick up — what it held was the way south, which
    * SunkenShipSystem opens when it sees the flag go.
    */
   handleSpacePress() {
-    if (!wearsGoggles(this.game)) return false;
+    if (this.game.currentRoom.interactionsOff || !wearsGoggles(this.game)) return false;
     const glint = this.findNearby();
     if (!glint) return false;
     this._bringUp(glint, glint.position.x, glint.position.y);

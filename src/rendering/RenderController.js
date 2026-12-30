@@ -22,7 +22,6 @@ import { TitleRenderer } from './state/TitleRenderer.js';
 import { GameOverRenderer } from './state/GameOverRenderer.js';
 import { RestRenderer } from './state/RestRenderer.js';
 import { ExploreRenderer } from './state/ExploreRenderer.js';
-import { NeutralRenderer } from './state/NeutralRenderer.js';
 import { DemoRenderer } from './state/DemoRenderer.js';
 import { CliRenderer } from './state/CliRenderer.js';
 import { HutInteriorOverlay } from './ui/HutInteriorOverlay.js';
@@ -77,7 +76,6 @@ export class RenderController {
     this.gameOverRenderer = new GameOverRenderer(renderer, this);
     this.restRenderer = new RestRenderer(renderer, this);
     this.exploreRenderer = new ExploreRenderer(renderer, this);
-    this.neutralRenderer = new NeutralRenderer(renderer, this);
     this.threeRoomRenderer = new ThreeRoomRenderer();
     this.demoRenderer = new DemoRenderer(renderer, this);
     this.cliRenderer = new CliRenderer(renderer);
@@ -127,13 +125,6 @@ export class RenderController {
     this.compassIndicator.render(game);
     this.dialogueBox.render(game);
     this.errandConfirmOverlay.render(game);
-  }
-
-  renderNeutralState(game) {
-    // NeutralRenderer draws the Three Room's frames and darkness itself, under
-    // the player — see ThreeRoomRenderer.
-    this.neutralRenderer.render(game);
-    this.dialogueBox.render(game);
   }
 
   renderGameOverState(game) {

@@ -82,7 +82,6 @@ src/
 │   │   ├── TitleRenderer.js
 │   │   ├── RestRenderer.js
 │   │   ├── ExploreRenderer.js
-│   │   ├── NeutralRenderer.js
 │   │   └── GameOverRenderer.js
 │   └── ui/
 │       ├── ArrowKeyIndicators.js
@@ -135,7 +134,7 @@ src/
 | Title screen | `src/rendering/state/TitleRenderer.js` |
 | REST hub | `src/rendering/state/RestRenderer.js` |
 | Combat rooms | `src/rendering/state/ExploreRenderer.js` |
-| Neutral rooms | `src/rendering/state/NeutralRenderer.js` |
+| Neutral rooms (what only a scripted room draws) | `src/rendering/ui/NeutralRoomDraw.js` |
 | Game over | `src/rendering/state/GameOverRenderer.js` |
 | Bow charge bar | `src/rendering/ui/BowChargeIndicator.js` |
 | Dodge controls | `src/rendering/ui/ArrowKeyIndicators.js` |

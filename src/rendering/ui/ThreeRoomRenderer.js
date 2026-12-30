@@ -23,7 +23,7 @@ import { shiverOffset } from '../effects/ShiverDraw.js';
  * The arrival: when the door opens, the room goes out in stepped darkness —
  * the game's fade idiom is quantized, never a smooth ramp — until only the
  * player is left lit. Death then stands up out of the dark at the far end of
- * the room, giant, and comes. NeutralRenderer calls render() just before its
+ * the room, giant, and comes. NeutralRoomDraw calls render() just before the
  * combat and player Frame Passes, so the darkness covers the room but never
  * the player or their swings — that is the "leaving only the player" the
  * scene is built around, and it lets the player fight back in the dark.

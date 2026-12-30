@@ -455,7 +455,7 @@ export class CompanionSystem {
   }
 
   // The frame's whole Companion pass, run by every state the pack follows the
-  // player into: EXPLORE, NEUTRAL and REST. REST has no enemies, so there the
+  // player into: EXPLORE and REST. REST has no enemies, so there the
   // pack only follows, perches and feeds. Wild crows (updateCrows) are not
   // Companions and stay with EXPLORE.
   updateCompanions(deltaTime) {

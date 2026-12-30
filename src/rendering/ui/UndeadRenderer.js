@@ -3,11 +3,11 @@ import { GRID } from '../../game/GameConfig.js';
 /**
  * drawUndead — the one foreground pass for the Undead (UndeadSystem).
  *
- * A Cursed run puts them in both non-combat states — around the cracked slot
- * and in the graveyard (NEUTRAL), then inside REST once the curse has run far
+ * A Cursed run puts them in the scripted rooms and REST — around the cracked slot
+ * and in the graveyard, then inside REST once the curse has run far
  * enough — so this is a single shared helper called from both render paths
- * rather than two drawing bodies that will drift apart. Neither state has an
- * enemy pass to hang them off; foreground text is the whole of it.
+ * rather than two drawing bodies that will drift apart. They are not Enemies
+ * (UndeadSystem), so no enemy pass draws them; foreground text is the whole of it.
  *
  * Drawn on the foreground, never baked into the background layer: these move
  * every frame, and a moving background object invalidates that cache every

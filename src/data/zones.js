@@ -162,7 +162,7 @@ export const ZONES = {
       grassPreburned: true,         // Grass spawns burned
 
       rockVariants: [
-        { char: '0', name: 'Scorched Rock', dropTable: 'basic' },
+        { char: '0', name: 'Scorched Rock' },
         { char: 'Q', name: 'Obsidian Boulder', dropTable: 'gemstone' },
         { char: '*', name: 'Lava Crystal', dropTable: 'rare_gemstone' }
       ]

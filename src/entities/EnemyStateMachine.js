@@ -128,10 +128,11 @@ const FALLBACK = {
 // distinction is the generalization of `UNCOMMITTED_STATES` in SniperMechanic,
 // which is the codebase's only existing interruptibility declaration.
 export const INTERRUPTS = [
-  { id: 'frozen',  hard: true,  test: (e) => e.frozen || e.freezeTimer > 0 },
-  { id: 'stunned', hard: true,  test: (e) => e.stunTimer > 0 },
-  { id: 'asleep',  hard: true,  test: (e) => e.sleepTimer > 0 },
-  { id: 'knocked', hard: true,  test: (e) => e.knockbackTimer > 0 },
+  // Status lives in Enemy.statusEffects, read through its predicates (#321).
+  { id: 'frozen',  hard: true,  test: (e) => !!e.isFrozen?.() },
+  { id: 'stunned', hard: true,  test: (e) => !!e.isStunned?.() },
+  { id: 'asleep',  hard: true,  test: (e) => !!e.isFullyAsleep?.() },
+  { id: 'knocked', hard: true,  test: (e) => !!e.isKnockedBack?.() },
   { id: 'carried', hard: true,  test: (e) => e.carriedBySpear },
 ];
 

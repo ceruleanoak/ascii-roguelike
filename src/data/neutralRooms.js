@@ -9,11 +9,9 @@ import { seedLakeGlint } from '../systems/SunkenGlintSystem.js';
 
 /**
  * Neutral Room Scripts
- * Define lifecycle hooks: onGenerate, onInteract, onUpdate, onExit, and
- * optionally combatObjects(room) — the background objects weapons can hit.
- * A neutral room runs the shared world tick (Limited Explore), but its
- * decorations are not breakable unless the script names them here; the
- * default is none.
+ * Define lifecycle hooks: onGenerate, onInteract, onUpdate, onExit.
+ * A neutral room runs on EXPLORE like any other, so weapons hit what stands
+ * in it: scenery that must survive a swing is `indestructible`.
  */
 
 export const NEUTRAL_ROOMS = {
@@ -156,12 +154,14 @@ export const NEUTRAL_ROOMS = {
               // single blade looks too thin; the +6px twin gives the dense visual.
               const grass = new BackgroundObject('|', grassX, grassY);
               grass.leshyGrass = true;
+              grass.indestructible = true; // cut by SPACE alone, against the cut count
               grass.clusterIndex = clusterIndex;
               grass.renderOffsetX = jitter();
               grass.renderOffsetY = jitter();
 
               const grass2 = new BackgroundObject('|', grassX + 6, grassY);
               grass2.leshyGrass = true;
+              grass2.indestructible = true;
               grass2.clusterIndex = clusterIndex;
               grass2.renderOffsetX = jitter();
               grass2.renderOffsetY = jitter();
@@ -493,7 +493,7 @@ export const NEUTRAL_ROOMS = {
       // one row or the other no matter which row is anchored, and that
       // half-cell is exactly the lopsided triangle this replaces. Half-cells
       // cost nothing here: background objects render at their pixel position
-      // (NeutralRenderer) and the slots carry no collision.
+      // (ExploreRenderer) and the slots carry no collision.
       //
       // Centering it spawns nothing on top of the player: entry to the Three
       // Room always runs through animateExitWarp('north', ...), which
@@ -545,10 +545,6 @@ export const NEUTRAL_ROOMS = {
       room.backgroundObjects.push(door);
       room.collisionMap[doorRow][doorCol] = true;
     },
-
-    // Combat resolves against Death alone, so nothing else in the room can be
-    // broken in the dark.
-    combatObjects(room) { return room.backgroundObjects.filter(o => o.isDeath); },
 
     onInteract(target, player, room, state) { return null; },
 

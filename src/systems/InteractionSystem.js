@@ -579,10 +579,10 @@ export class InteractionSystem {
   //
   // Only fires while the fairy is in 'flutter' state. Fleeing/dusting/
   // delivering fairies don't react to touch.
-  // Shared by Game.updateExploreState and Game.updateNeutralState — handles
+  // Called from Game.updateExploreState — handles
   // Leshy (chase-start on reaching an exit) and Fairy (bottle-catch via
   // checkFairyTouch) neutral characters. The Leshy branch is a no-op in
-  // NEUTRAL state since no Leshy is ever pushed into neutralCharacters there.
+  // scripted rooms: no Leshy is ever pushed into neutralCharacters there.
   updateNeutralCharacters(deltaTime) {
     const game = this.game;
     for (let i = game.neutralCharacters.length - 1; i >= 0; i--) {
@@ -951,8 +951,8 @@ export class InteractionSystem {
       return;
     }
 
-    // Rock harvest is checked BEFORE generic dropTable so mineral-formation rocks
-    // (which have dropTable='basic' set by RoomGenerator) still get the guaranteed
+    // Rock harvest is checked BEFORE generic dropTable so zone-formation rocks
+    // (which carry a zone dropTable from RoomGenerator) still get the guaranteed
     // Rock drop. Zone dropTable extras stack on top of the harvest rolls.
     if (effect === 'destroyObject:rockHarvest') {
       obj.destroyAfterAnimation = true;

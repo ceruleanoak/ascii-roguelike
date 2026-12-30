@@ -16,7 +16,7 @@ import { DragonSpiritSystem } from './systems/DragonSpiritSystem.js';
 import { ExitSystem, isPressingIntoExitGap } from './systems/ExitSystem.js';
 import { PersistenceSystem } from './systems/PersistenceSystem.js';
 import { InventorySystem } from './systems/InventorySystem.js';
-import { captureExploreRoomForRest, captureNeutralEntryRoomForRest } from './systems/RoomStatePersistence.js';
+import { captureExploreRoomForRest } from './systems/RoomStatePersistence.js';
 import { ArmorEffectsSystem } from './systems/ArmorEffectsSystem.js';
 import { WingsSystem } from './systems/WingsSystem.js';
 import { SlopeFlightSystem } from './systems/SlopeFlightSystem.js';
@@ -750,10 +750,6 @@ class Game {
       this.enterExploreState();
     });
 
-    this.stateMachine.registerStateHandler(GAME_STATES.NEUTRAL, () => {
-      this.enterNeutralState();
-    });
-
     this.stateMachine.registerStateHandler(GAME_STATES.GAME_OVER, () => {
       this.enterGameOverState();
     });
@@ -1135,9 +1131,10 @@ class Game {
   }
 
   checkPathAmulet() {
-    // Check if Path Amulet is equipped in either consumable slot
+    // Check if Path Amulet is equipped in either consumable slot. The effect
+    // is item data: an equipped Item has no `effect` of its own (#15).
     const hasPathAmulet = this.inventorySystem.equippedConsumables.some(consumable =>
-      consumable && consumable.char === 'o' && consumable.effect === 'pathTracker'
+      consumable && consumable.char === 'o' && consumable.data?.effect === 'pathTracker'
     );
 
     if (hasPathAmulet && this.zoneSystem.pathHistory.length > 0) {
@@ -1186,45 +1183,27 @@ class Game {
     this.player.position.y = Math.floor(GRID.ROWS / 2) * GRID.CELL_SIZE;
     this.player.velocity = { vx: 0, vy: 0 };
 
-    // Clear transient entities
-    this.items = [...this.currentRoom.items]; // Use room's items
-    this.ingredients = [];
-    // The room being left keeps its traps and captives in savedExploreState;
-    // the world tick would otherwise run them inside the neutral room.
-    this.placedTraps = [];
-    this.captives = [];
-    this._resetEnvironmentalEffects();
-    this.neutralCharacters = [];
+    // A new room reloads every gun and bow in full
+    const fletch = refillQuiversForNewRoom(this.player);
+
+    // Carry companions in — snapped to the player before the swap registers them.
+    this.companionSystem.snapAllCompanionsOnRoomEnter();
+    this.applyRoomSwap(this.currentRoom);
+    if (fletch) announceQuiverFull(this, fletch);
     // Scripts with no `game` ref in onGenerate (e.g. Oasis) stash chars here.
     if (this.currentRoom.pendingNeutralCharacters) {
       this.neutralCharacters.push(...this.currentRoom.pendingNeutralCharacters);
       delete this.currentRoom.pendingNeutralCharacters;
     }
-
-    // Reset fishing system for new room
-    this.fishingSystem.resetForNewRoom(this.player);
-    // A new room reloads every gun and bow in full
-    const fletch = refillQuiversForNewRoom(this.player);
-
-    // Reset hut/dungeon/maze state on room transition
-    this.interiorManager.reset();
-    this.cureRusalka = null;
-    this.playerTongueAttacks = [];
-
-    // Carry companions into the neutral room — snap to player, then re-register
-    // with physics on the rebuild below.
-    this.companionSystem.snapAllCompanionsOnRoomEnter();
-
-    // Physics + combat for the neutral room, enemies included (Limited Explore).
-    this.wireRoomEnemies(this.currentRoom);
-    this.registerRoomWorld(this.currentRoom);
-    if (fletch) announceQuiverFull(this, fletch);
-
-    // Update collision map
     this.updateExitCollisions();
 
-    // Transition to NEUTRAL state
-    this.stateMachine.transition(GAME_STATES.NEUTRAL);
+    // The room runs on EXPLORE. The state is set rather than transitioned to:
+    // EXPLORE's enter handler would generate a room over this one. A demo keeps
+    // its own state, which already drives the EXPLORE update.
+    if (this.stateMachine.getCurrentState() !== GAME_STATES.ARCADE_DEMO) {
+      this.stateMachine.currentState = GAME_STATES.EXPLORE;
+    }
+    if (!inner) this.neutralRoomSystem.onEnter(this);
   }
 
   /**
@@ -1674,85 +1653,6 @@ class Game {
     this.updateUI();
   }
 
-  enterNeutralState() {
-
-    // Player velocity reset already handled in transitionToNeutralRoom
-    // Just mark background dirty for initial render
-    this.renderer.markBackgroundDirty();
-
-    // Mute layer 2 (bassline) in NEUTRAL state (peaceful encounters)
-    this.audioSystem.setLayer2Enabled(false);
-
-    // The Three Room takes the music over; no-ops in every other neutral room.
-    this.threeRoomSystem.onRoomEnter(this);
-  }
-
-  updateNeutralState(deltaTime) {
-    if (!this.currentRoom) return;
-
-    // Update shared player mechanics
-    const playerMechanicsResult = this.updatePlayerMechanics(deltaTime);
-    const dotKilledPlayer = playerMechanicsResult?.dotKilledPlayer || false;
-
-    // The pre-world pieces of the EXPLORE frame a neutral room shares:
-    // equipment projection (Flippers, timed buffs), gem-wand / charge-hammer
-    // lifecycles, and Push Rock / Barricade ticking.
-    this.applyEquipmentEffects();
-    this.magicSystem.update(deltaTime);
-    this.barricadeSystem.update(deltaTime);
-    if (this.dodgeBlockedFeedbackTimer > 0) this.dodgeBlockedFeedbackTimer -= deltaTime;
-
-    // Update neutral room system script
-    this.neutralRoomSystem.update(deltaTime, this.currentRoom, this.player);
-    this.sunkenShipSystem.update(deltaTime); // no-op outside the Sunken Ship
-    this.seaSerpentSystem.update(deltaTime); // no-op outside the Sunken Hold
-
-    // Three Room runtime — Death homing once its door is open (no-ops
-    // everywhere else via the room's isThreeRoom flag). Its touch ends the
-    // run on the spot, so nothing else runs this frame once it has.
-    this.threeRoomSystem.update(deltaTime, this);
-    if (this.stateMachine.getCurrentState() !== GAME_STATES.NEUTRAL) return;
-
-    // The Undead shamble in both non-combat states; nothing is risen on an
-    // uncursed run, so this is inert until a slot cracks.
-    this.undeadSystem.update(deltaTime, this);
-
-    // Limited Explore: the same world tick as EXPLORE — liquids and drowning,
-    // enemies, combat, the death catch-all, world effects and companions.
-    if (this._updateRoomWorld(deltaTime, dotKilledPlayer)) return;
-    // The status bar follows the world tick's damage and heals, as in EXPLORE.
-    this.updateUI();
-
-    // An Inner Room's way in, or — from inside one — the way back out.
-    if (this.neutralRoomSystem.tryInnerRoomExit(this)) return;
-
-    // Standing in — or having just stepped into — the return exit's warp band.
-    if (!this.animationSystem.isAnimating(this.player) &&
-        this.neutralRoomSystem.isInReturnExit(this.currentRoom, this.player)) {
-
-      // Call neutral room exit hook
-      const leavingNeutralRoom = this.currentRoom;
-      this.neutralRoomSystem.onExit(this.currentRoom, this.player);
-
-      // A Cursed run is not given its room back (ThreeRoomSystem).
-      if (this.threeRoomSystem.takeCursedRetreat(this, leavingNeutralRoom)) return;
-
-      // Back out into the room saved on the way in — its contents, its
-      // collision, and which state that room belongs to.
-      this.neutralRoomSystem.returnToSavedRoom(this);
-
-      // Hand the zone its music back after the Three Room's mono-track
-      // override. Runs after the restore above so the zone read is the room
-      // being returned to; no-op for every other neutral room.
-      this.threeRoomSystem.onRoomExit(this, leavingNeutralRoom);
-      this.cursedRunSystem.onRoomExit(this, leavingNeutralRoom);
-    }
-
-    // Store previous position for next frame
-    this.previousPlayerPosition.x = this.player.position.x;
-    this.previousPlayerPosition.y = this.player.position.y;
-  }
-
   enterGameOverState() {
     this.cleanseWave = null;
     this.screenFlash = null;
@@ -1869,16 +1769,14 @@ class Game {
       this.updateRestState(deltaTime);
     } else if (state === GAME_STATES.EXPLORE) {
       this.updateExploreState(deltaTime);
-    } else if (state === GAME_STATES.NEUTRAL) {
-      this.updateNeutralState(deltaTime);
     } else if (state === GAME_STATES.GAME_OVER) {
       this.updateGameOverState(deltaTime);
     } else if (state === GAME_STATES.ARCADE_DEMO) {
       this.updateDemoState(deltaTime);
     }
 
-    // Track player inactivity for WASD blinking (REST, EXPLORE, and NEUTRAL states)
-    if ((state === GAME_STATES.REST || state === GAME_STATES.EXPLORE || state === GAME_STATES.NEUTRAL) && this.player) {
+    // Track player inactivity for WASD blinking (REST and EXPLORE states)
+    if ((state === GAME_STATES.REST || state === GAME_STATES.EXPLORE) && this.player) {
       const isPlayerMoving = Math.abs(this.player.velocity.vx) > 1 || Math.abs(this.player.velocity.vy) > 1;
 
       if (isPlayerMoving) {
@@ -2035,7 +1933,7 @@ class Game {
 
     // Frog form (hop/swim movement, tongue attacks, cure Rusalka contact, Lake
     // room spawn). State-shared because the curse follows the player home:
-    // EXPLORE-only dispatch left a frog frozen in REST and NEUTRAL ([rest-parity]).
+    // EXPLORE-only dispatch left a frog frozen in REST ([rest-parity]).
     this.polymorphSystem.update(deltaTime, this);
 
     return { dotKilledPlayer };
@@ -2054,7 +1952,7 @@ class Game {
     // Update all shared player mechanics
     this.updatePlayerMechanics(deltaTime);
 
-    // Same Undead tick as NEUTRAL — REST is the second place the curse puts
+    // Same Undead tick as the Graveyard — REST is the second place the curse puts
     // them, once it has run far enough. The system above walks them; the one
     // below is what keeps letting more of them in through the south door.
     this.undeadSystem.update(deltaTime, this);
@@ -2193,17 +2091,12 @@ class Game {
     return false;
   }
 
-  // ── Room world tick (Limited Explore) ─────────────────────────────────────
+  // ── Room world tick ───────────────────────────────────────────────────────
   // The world half of a room frame — physics + liquids, enemies, traps and
-  // elements, combat, the death catch-all, world effects and companions —
-  // shared by EXPLORE and NEUTRAL. A NEUTRAL room is Limited Explore: the same
-  // world, minus the EXPLORE-only features gated on `explore` below, with its
-  // breakable objects declared by its script (neutralRoomSystem.combatObjects).
+  // elements, combat, the death catch-all, world effects and companions.
   // Returns true when the frame must stop here (the player died and the state
   // already changed).
   _updateRoomWorld(deltaTime, dotKilledPlayer) {
-    const explore = this.stateMachine.getCurrentState() !== GAME_STATES.NEUTRAL;
-
     // Update physics — collision source follows activeRoom (interior takes priority)
     const waterResults = this.physicsSystem.update(deltaTime, this._activeBackgroundObjects(), this.activeRoom, this.combatSystem);
 
@@ -2225,10 +2118,8 @@ class Game {
 
     // The Rusalka's call: her voice before she surfaces, and the Lake's
     // water triggers for it (RusalkaCall).
-    if (explore) {
-      const playerInWater = !!waterResults.find(r => r.entity === this.player)?.inLiquid;
-      updateRusalkaCall(this, deltaTime, playerInWater);
-    }
+    const playerInWater = !!waterResults.find(r => r.entity === this.player)?.inLiquid;
+    updateRusalkaCall(this, deltaTime, playerInWater);
 
     // Slime contact, puddle contact, slow timers, trails — delegated to systems
     this.enemyUpdateSystem.update(deltaTime);
@@ -2263,7 +2154,7 @@ class Game {
     this.sandstormSystem.bindToRoom(this.currentRoom);
     this.sandstormSystem.update(deltaTime);
     this.sunkenGlintSystem.update(deltaTime);
-    if (explore) this.grayZoneSystem.update(deltaTime);
+    this.grayZoneSystem.update(deltaTime);
     this.electricitySystem.update(deltaTime);
     this.fireSystem.update(deltaTime);
 
@@ -2271,19 +2162,15 @@ class Game {
     this.captiveSystem.update(deltaTime);
 
     // Close errand confirm popup when player walks out of interaction range
-    if (explore && this.errandSystem.isMenuOpen() && this.errandSystem.isOutOfRange(this.player, this.interiorManager.activeNpcs())) {
+    if (this.errandSystem.isMenuOpen() && this.errandSystem.isOutOfRange(this.player, this.interiorManager.activeNpcs())) {
       this.errandSystem.closeMenu();
     }
 
     this.interactionSystem.updateNeutralCharacters(deltaTime);
 
     // Update combat — redirect to interior enemies/objects when inside a hut or maze.
-    // A NEUTRAL room's decorations are not breakable: only the objects its
-    // script declares (the Three Room's Death) take hits.
     const activeEnemies = this._activeEnemies();
-    const activeBackgroundObjects = explore
-      ? this._activeBackgroundObjects()
-      : this.neutralRoomSystem.combatObjects(this.currentRoom);
+    const activeBackgroundObjects = this._activeBackgroundObjects();
     // FIGHT swings before combat resolves, so a swing it starts lands this frame.
     // rest-parity: absent because REST has no enemies to fight or Punch, and an
     // unarmed SPACE there makes the idle echo instead.
@@ -2301,7 +2188,7 @@ class Game {
     );
 
     this.worldEffectsSystem.checkGooBlobHits();
-    if (explore) this.fishingSystem.checkRewardObjectHits(this, this.combatSystem.meleeAttacks);
+    this.fishingSystem.checkRewardObjectHits(this, this.combatSystem.meleeAttacks);
 
     // Spawn drops from objects destroyed this frame (by melee or bullets)
     if (combatResult.objectEffects) {
@@ -2360,38 +2247,33 @@ class Game {
     this.armorEffectsSystem.updateRobeAura(deltaTime, this.player, this.currentRoom, this.particles);
 
     // Update hut/dungeon/maze systems (door entry/exit and interior entity logic)
-    // and the EXPLORE room features — none of them exist in a NEUTRAL room.
-    if (explore) {
-      this.interiorManager.update(deltaTime);
-      this.aquiferSystem.update(deltaTime); // Quagmire Whirlpool + Aquifer Current ride
-      this.sinkholeSystem.update(deltaTime); // Sinkhole cave: river-exit → cross-zone transition
-      this.alchemySystem.update(deltaTime);
-      // rest-parity: absent because the Dragon Forge exists only in the green boss room
-      this.forgeSystem.update(); // Dragon Forge: walking away hands slotted items back
-      this.fireplaceSystem.update(); // Torch in a quick slot auto-lights an unlit fireplace on approach
-      // rest-parity: absent because Tinder is a field campfire; REST already has its crafting station
-      this.tinderSystem.update(); // blade splits a ground Stick into Tinder; burning Tinder becomes a campfire
-    }
+    // and the EXPLORE room features
+    this.interiorManager.update(deltaTime);
+    this.aquiferSystem.update(deltaTime); // Quagmire Whirlpool + Aquifer Current ride
+    this.sinkholeSystem.update(deltaTime); // Sinkhole cave: river-exit → cross-zone transition
+    this.alchemySystem.update(deltaTime);
+    // rest-parity: absent because the Dragon Forge exists only in the green boss room
+    this.forgeSystem.update(); // Dragon Forge: walking away hands slotted items back
+    this.fireplaceSystem.update(); // Torch in a quick slot auto-lights an unlit fireplace on approach
+    // rest-parity: absent because Tinder is a field campfire; REST already has its crafting station
+    this.tinderSystem.update(); // blade splits a ground Stick into Tinder; burning Tinder becomes a campfire
 
     // Lava adjacent to water → solidify to rock
     this.interactionSystem.update(deltaTime, this._activeBackgroundObjects());
 
-    let trineCaught = false;
-    if (explore) {
-      // Update boss system (phase transitions, reflect checks, grab escape)
-      this.bossSystem.update(deltaTime);
+    // Update boss system (phase transitions, reflect checks, grab escape)
+    this.bossSystem.update(deltaTime);
 
-      // Update boulder system (red zone rolling boulder hazard)
-      this.boulderSystem.update(deltaTime);
-      this.caveInSystem.update(deltaTime);   // rest-parity: absent because REST has no Underground
-      this.centipedeSystem.update(deltaTime);
+    // Update boulder system (red zone rolling boulder hazard)
+    this.boulderSystem.update(deltaTime);
+    this.caveInSystem.update(deltaTime);   // rest-parity: absent because REST has no Underground
+    this.centipedeSystem.update(deltaTime);
 
-      // Update fishing system before death check so Rusalka kills are caught this frame
-      this.fishingSystem.update(deltaTime, this);
+    // Update fishing system before death check so Rusalka kills are caught this frame
+    this.fishingSystem.update(deltaTime, this);
 
-      this.dragonSpiritSystem.update(deltaTime); // the Echo fires and is hit (see its rest-parity note)
-      trineCaught = this.mistBattleSystem.resolveCombat(); // Grasp contact; a fallen Primary hands off
-    }
+    this.dragonSpiritSystem.update(deltaTime); // the Echo fires and is hit (see its rest-parity note)
+    const trineCaught = this.mistBattleSystem.resolveCombat(); // Grasp contact; a fallen Primary hands off
 
     // If a heal consumable fired and restored HP, treat the player as alive
     // hp <= 0 catch-all covers Rusalka, burn-through-invuln, and any direct hp writes
@@ -2481,9 +2363,7 @@ class Game {
           // resuming the exact room (enemies, items) the previous character
           // died in. Skipped only when this was the last character (else
           // branch below) since that path fully resets the run anyway.
-          // A death in a NEUTRAL room resumes the room it was entered from.
-          if (explore) captureExploreRoomForRest(this);
-          else captureNeutralEntryRoomForRest(this);
+          captureExploreRoomForRest(this);
 
           // Clear combat system before transitioning
           this.combatSystem.clear();
@@ -2539,7 +2419,7 @@ class Game {
     // (Only ingredients magnetize in all game states)
 
     // Update idle crows (first explore room only — array is empty otherwise)
-    if (explore) this.companionSystem.updateCrows(deltaTime);
+    this.companionSystem.updateCrows(deltaTime);
 
     this.companionSystem.updateCompanions(deltaTime);
 
@@ -2678,6 +2558,9 @@ class Game {
       this.previousPlayerPosition.y = this.player.position.y;
     }
 
+    // A scripted room's own content; Death's touch in the Three Room ends the frame.
+    if (!this.neutralRoomSystem.updateScriptedRoom(this, deltaTime)) return;
+
     if (this._updateRoomWorld(deltaTime, dotKilledPlayer)) return;
 
     // (fishing system updated earlier, before death check)
@@ -2698,6 +2581,12 @@ class Game {
     // animation system; the player crossing back across the entry edge
     // during the inbound tween must not re-trigger detection.
     if (this.animationSystem.isAnimating(this.player)) {
+      this.updateUI();
+      return;
+    }
+
+    // A scripted room's exits lead back where it was entered from, not deeper.
+    if (this.neutralRoomSystem.handleExits(this)) {
       this.updateUI();
       return;
     }
@@ -2987,6 +2876,9 @@ class Game {
       // tier as ground-item pickup above.
       if (this.fishingSystem.trySpacePickup(this)) return;
 
+      // A scripted room's own objects (Leshy grass, the Three Room's door and slots).
+      if (this.neutralRoomSystem.handleSpacePress(this)) return;
+
       // Interior systems (dungeon/hut/maze entry, exit, staircase, item-slot,
       // maze-object hit) via the InteriorManager registry (ADR-0001).
       if (this.interiorManager.handleSpacePress()) return;
@@ -3215,47 +3107,6 @@ class Game {
         this.interactionSystem.touchNearbyObject();
         if (!armed) this.punchSystem.handleEmptyHandedPress();
       }
-    } else if (state === GAME_STATES.NEUTRAL) {
-      // Item pickup has priority over grass interaction (same as EXPLORE)
-      const hasNearbyItem = this.inventorySystem.hasNearbyGroundItem(this.items, this.player, this.physicsSystem);
-      if (hasNearbyItem) {
-        this.tryPickupItem();
-        return;
-      }
-
-      // NEUTRAL state: Interact with Leshy grass or other neutral room objects
-      const nearbyObject = this.findNearbyBackgroundObject();
-
-      if (nearbyObject && nearbyObject.leshyGrass && nearbyObject.char === '|') {
-        this.neutralRoomSystem.cutLeshyGrass(this, nearbyObject);
-      }
-      else if (nearbyObject?.threeDoor) {
-        // The shut way north — ThreeRoomSystem owns the opening and what it
-        // releases; a second press on an already-open door falls through here
-        // and is refused inside the system. Refused too while any slot is
-        // still empty.
-        this.threeRoomSystem.handleDoorPress(this);
-      }
-      else if (typeof nearbyObject?.threeSlot === 'number') {
-        // An empty slot opens the globe of offerings; a filled one is refused
-        // inside the system, since placement is one-shot.
-        this.threeRoomSystem.handleSlotPress(this, nearbyObject);
-      }
-      // Limited Explore: nothing of the room's own in reach — SPACE does what
-      // it does in EXPLORE. A room with interactionsOff keeps only the swing.
-      else if (!this.currentRoom.interactionsOff && this.sunkenGlintSystem.handleSpacePress()) {
-        return;
-      }
-      // A held wire or trap deploys as in EXPLORE (release throws it).
-      else if (this.wireSystem?.handleSpacePress()) {
-        return;
-      }
-      else if (this.trapSystem.canUseTrap()) {
-        this.trapSystem.startTrapCharge('deploy');
-      }
-      else if (this.player.heldItem && this.player.canAttack()) {
-        this.combatSystem.tryUseHeldWeapon();
-      }
     }
   }
 
@@ -3319,7 +3170,7 @@ class Game {
       }
     }
 
-    if (state === GAME_STATES.EXPLORE || state === GAME_STATES.ARCADE_DEMO || state === GAME_STATES.REST || state === GAME_STATES.NEUTRAL) {
+    if (state === GAME_STATES.EXPLORE || state === GAME_STATES.ARCADE_DEMO || state === GAME_STATES.REST) {
       // Close errand confirm popup on SHIFT (no trade) — delegated to ErrandSystem.
       if (this.errandSystem.isMenuOpen()) {
         this.errandSystem.closeMenu();
@@ -3391,7 +3242,7 @@ class Game {
 
   handleSelectSlot(index) {
     const state = this.stateMachine.getCurrentState();
-    if (state !== GAME_STATES.EXPLORE && state !== GAME_STATES.REST && state !== GAME_STATES.NEUTRAL) return;
+    if (state !== GAME_STATES.EXPLORE && state !== GAME_STATES.REST) return;
     if (this.player.destroyedSlots?.[index]) return; // can't select a destroyed slot
 
     if (index !== this.player.activeSlotIndex) {
@@ -3517,7 +3368,7 @@ class Game {
 
   // Rebuild physics and clear combat for the room now in currentRoom: the
   // player, the room's enemies, the floor items and ingredients, the camp NPC
-  // and the companions. Shared by applyRoomSwap and both edges of a NEUTRAL room
+  // and the companions. Shared by applyRoomSwap and both edges of a neutral room
   // (transitionToNeutralRoom, NeutralRoomSystem.returnToSavedRoom) — the
   // world tick runs in both states, so whatever room it ticks must be the
   // one registered.
@@ -3638,8 +3489,6 @@ class Game {
       this.renderController.renderRestState(this);
     } else if (state === GAME_STATES.EXPLORE) {
       this.renderController.renderExploreState(this);
-    } else if (state === GAME_STATES.NEUTRAL) {
-      this.renderController.renderNeutralState(this);
     } else if (state === GAME_STATES.GAME_OVER) {
       this.renderController.renderGameOverState(this);
     } else if (state === GAME_STATES.ARCADE_DEMO) {
