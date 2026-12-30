@@ -43,9 +43,8 @@ Repeat one run with each roll type that differs (Green Ranger's slide has no i-f
 
 Most likely to need a change, worst first:
 
-1. **Black Holes that always cancel.** Any ball more than about 7 cells away interrupts the attack.
-   Late in the fight, with balls everywhere, that may be nearly every Black Hole. Count them.
-   Levers: `SWALLOW_SPEED`, or one lesson per fight.
+1. **Black Holes that cancel too often.** Tuned 2026-12-30, see the figures below. Levers:
+   `SWALLOW_SPEED`, or one lesson per fight.
 2. **Interrupt loop.** An interrupt opens the calm, the damage window. Check whether a player with a
    ball at hand can keep the eye from ever finishing an attack. Levers: `KNOCK_LAUNCH`,
    `BOSS_DAMAGE`, a cooldown on interrupts.
@@ -70,9 +69,11 @@ gear straight back and dodges crudely, so compare its columns with each other, n
 | Sword, knocks balls | 117 s | 17 of 40 | 3.0 of 15 attacks | 3.8 |
 | Bow, then fists | 206 s (1 of 12 not done at 300 s) | 61 of 90 | 0 | 7.1 |
 
-1. **Confirmed.** With a ball in the room, about 8 in 10 Black Holes cancel if the player leaves balls
-   alone, on average 1.3 s into a 4 s attack. Balls arrive at 150 px/s at most, so `SWALLOW_SPEED`
-   only has room between 120 (76% cancel) and 150 (none): 130 gives 62%, 140 gives 34%, 145 gives 19%.
+1. **Tuned.** The table is from `SWALLOW_SPEED` 120, where about 8 in 10 Black Holes with a ball in
+   the room cancelled if the player left balls alone. The user wants it seen often enough to learn from
+   but not common, so it is now 140: 69 of 256 cancel (27%) for players who leave balls alone, 26 of
+   151 (17%) for players who knock them (24 fights per loadout). Balls top out at 150 px/s, so small changes matter.
+   Still to confirm by hand: that it teaches, and that the Black Hole now feels like a threat.
 2. **Not seen.** The script broke about one attack in five. A better player may do more.
 3. **No runaway.** Ends at 3 to 7 balls, 13 at worst.
 4. **Bow.** It has 10 arrows a room, so it runs dry with the eye near 64 of 90 HP. The rest is

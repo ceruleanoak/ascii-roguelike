@@ -130,7 +130,7 @@ ambient Sandstorm off (`room.calmWind`).
 ignoring armor. Every form acts on them: the winds blow them about, a bolt charges one and throws
 it at the player, a Black Hole reels them in. A ball the player knocks into the eye breaks its
 windup or attack and deals 3 (6 charged). A Black Hole shows the player this: a ball arriving at
-120 px/s or more (from about 7 cells out) breaks the storm without damage, and a slower one stays
+140 px/s or more (from about 12 cells out) breaks the storm without damage, and a slower one stays
 against the eye for the player to hit.
  All tuning constants are untested starting values.
 
