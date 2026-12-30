@@ -201,9 +201,9 @@ Section D lists the other borrowed sounds. The complaints from the 2026-12-24 an
 - [ ] Enemy frozen; Frozen enemy breaks
 
 **Bosses**
-- [ ] Goo Dragon: burst, spray, heads (Green)
-- [ ] Rockwarden: roll, flame stream, shell (Red)
-- [ ] Frosted Maw: slam, breach, ice stream, hammer (Cyan)
+- [ ] Goo Dragon: burst, spray, heads lunge, grab, tear loose and spit (Green)
+- [ ] Ancient Shell: roll, bounce, head, flame stream, flip (Red)
+- [ ] Frosted Maw: surface, ice stream, leap, hammer, freeze-over, breach warning, breach (Cyan)
 - [ ] Sea Serpents: surface, strike, death
 - [ ] Centipede: segment splits, turns to rock
 - [ ] Mist Battle: King arrives, act change, a hero falls (`MistBattleSystem`)
@@ -262,7 +262,7 @@ Works today, and the user hasn't objected to any of these. Replace when a better
 
 ## F. Made, but not heard in the game
 
-- [x] SFX candidates (`tools/sfx-editor/templates/candidates/`): eleven rounds judged, and the approved ones are in the game (2026-12-30). To hear new ones: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`
+- [x] SFX candidates (`tools/sfx-editor/templates/candidates/`): eleven rounds judged, and the approved ones are in the game (2026-12-30). **Waiting for the user's ear since 2026-12-30:** the Goo Dragon, Ancient Shell and Frosted Maw, two takes each of 18 moments (`goo_dragon/`, `ancient_shell/`, `frosted_maw/`). To hear new ones: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`
 - [ ] Of the user's own deaths, `death-0` and `death-16` are approved but have no enemy
 - [ ] Kept for another use: `heal-d` "for achievement/success sounds" · `water_zap-c` liked, "but not for this use case" · `fish_bite-f` "interesting but not fishing adjacent" · `hit-d` a different kind of hit · `pyramid_solve-d` liked, but not for the pyramid · `sea_snake-a`, `looter-b`, `voltaic_golem-b`, liked, but not for those enemies
 - [ ] Four enemy Motifs: rat, frog, bumper, skeleton. The files are in the game, but enemy music was switched off on 2026-11-16 (`MOTIFS_ENABLED` in `EnemyMotifSystem.js`). Nothing to make; only whether 1.0 wants them

@@ -75,9 +75,20 @@ const PLAYS = {
   tree_chop: 'An axe strikes a Tree', rock_mine: 'A pickaxe or hammer strikes a Rock', grass_cut: 'Tall Grass is cut, often several blades at once',
   wood_break: 'A Crate or Barrel breaks', crystal_break: 'A Crystal breaks', enemy_strike: 'An enemy without a weapon attacks, after its windup',
   charge_wall: 'A charging enemy runs into a wall or Tree and is stunned', thief_steal: 'A Rat takes coins, a Monkey raids the satchel',
+  // Boss durations here are real seconds; the bosses' own are written in double-seconds.
+  goo_dragon_burst: 'The middle head belches a cone of five shots, no windup, every 1.75 s', goo_dragon_spray: 'Phase 2: three goo blobs shot fast at the player',
+  goo_head_lunge: 'A side head lunges, half a second at most', goo_head_grab: 'A side head catches the player and holds on for a second',
+  goo_heads_free: 'Phase 3: both side heads tear loose, once', goo_head_spit: 'A loose head spits, each of the two every 1.5 s',
+  ancient_shell_roll: 'One turn of the rolling shell, repeated while it rolls', ancient_shell_bounce: 'The rolling shell strikes a wall; in phase 2 rocks fly off',
+  ancient_shell_head: 'The shell has stopped: the head comes out and draws breath, 0.5 s before the flame', ancient_shell_flame: 'One gust of the flame stream, repeated: 1 s in phase 1, 2.5 s in phase 2',
+  ancient_shell_flip: 'Phase 2, at half HP: the shell is thrown onto its back, once',
+  frosted_maw_ice_shot: 'One shot of the ice stream: five of them, 0.8 s apart', frosted_maw_leap: 'It leaves the water and comes down, 0.6 s: the hammer lands as this ends',
+  frosted_maw_hammer: 'The hammer lands and the wave crosses the lake, breaking the ice', frosted_maw_freeze_over: 'Phase 2 begins: the hammer lands and the whole lake freezes, once',
+  frosted_maw_breach_warning: 'It waits under the ice beneath the player, 1.2 s: the Breach comes as this ends', frosted_maw_breach: 'It crashes up through the ice',
+  frosted_maw_surface: 'Phase 1: it rises out of the water',
 };
 // Sounds the game loops, repeated here so the seam can be heard.
-const LOOPS = { chi_buzz: 3 };
+const LOOPS = { chi_buzz: 3, ancient_shell_roll: 6, ancient_shell_flame: 3 };
 // The part of full volume a sound would play at in the game. Rendered files all
 // peak at the same level, so a quiet sound is quiet here, not in its template.
 const VOLUMES = { miniboss_fanfare: 0.8, catch_fire: 0.35, enemy_escape: 0.35, shore_wave: 0.3, tidal_wave_crash: 0.9, thunder: 0.7, water_zap: 0.4, enemy_windup: 0.5, charon_toll: 0.4, menu_open: 0.35, menu_move: 0.5, menu_choose: 0.5, menu_close: 0.5,
@@ -88,15 +99,18 @@ const VOLUMES = { miniboss_fanfare: 0.8, catch_fire: 0.35, enemy_escape: 0.35, s
   boss_hit: 0.6, scale_ricochet: 0.45, puzzle_pulse: 0.5, compass_beep: 0.4, chi_buzz: 0.35, barricade_lift: 0.7, zenith_gather: 0.3, mist_take: 0.6, bone_rise: 0.5,
   jeweler_drink: 0.5, bandage: 0.4, attuned_phrase: 0.35, ricochet: 0.4, enemy_hit: 0.6,
   punch_swing: 0.35, punch_hit: 0.6, spear_thrust: 0.5, axe_swing: 0.55, hammer_impact: 0.8, hammer_swing: 0.5, hit_blocked: 0.6, shot_wall: 0.3, heal: 0.5, heal_tick: 0.25, low_hp: 0.6, mana_empty: 0.45,
-  room_exit: 0.35, tree_chop: 0.55, rock_mine: 0.55, grass_cut: 0.25, wood_break: 0.6, crystal_break: 0.5, enemy_strike: 0.45, charge_wall: 0.7, thief_steal: 0.6 };
+  room_exit: 0.35, tree_chop: 0.55, rock_mine: 0.55, grass_cut: 0.25, wood_break: 0.6, crystal_break: 0.5, enemy_strike: 0.45, charge_wall: 0.7, thief_steal: 0.6,
+  goo_dragon_burst: 0.7, goo_dragon_spray: 0.65, goo_head_lunge: 0.55, goo_head_grab: 0.7, goo_heads_free: 0.9, goo_head_spit: 0.4,
+  ancient_shell_roll: 0.3, ancient_shell_bounce: 0.6, ancient_shell_head: 0.7, ancient_shell_flame: 0.45, ancient_shell_flip: 0.9,
+  frosted_maw_ice_shot: 0.45, frosted_maw_leap: 0.65, frosted_maw_hammer: 0.9, frosted_maw_freeze_over: 0.9, frosted_maw_breach_warning: 0.6, frosted_maw_breach: 1, frosted_maw_surface: 0.6 };
 // The noise files made in the same session as the deaths.
 const WAVE_SOURCES = new Set(['death-26', 'death-27', 'death-28', 'death-29']);
 // The death made of two sounds (AudioSystem.loadGameplaySFX).
 const DEATH_FILES = { death_phalanx: ['death_12', 'death_21'] };
 // The volume an enemy's hit plays at (hitSound.js), under its death's.
 const HIT_VOLUME = 0.6;
-const GROUPS = ['hoardmaw', 'wayfinding', 'enemies', 'hits', 'waves', 'broken', 'player', 'weapons', 'world', 'interface', 'dungeon', 'storm'];
-const TITLES = { hits: 'Enemy hits', enemies: 'Enemy deaths', deaths: 'Enemy deaths: pick the enemies each one suits', waves: 'Waves: your four, then iterations on them', broken: 'Broken names (section B)', player: 'Player', weapons: 'Weapons', world: 'World', interface: 'Interface', dungeon: 'Dungeon and Vault', storm: 'Storm Eye and Spike Balls', hoardmaw: 'Hoardmaw (Green Dungeon Boss)', wayfinding: 'Puzzles, maze and wayfinding' };
+const GROUPS = ['goo_dragon', 'ancient_shell', 'frosted_maw', 'hoardmaw', 'wayfinding', 'enemies', 'hits', 'waves', 'broken', 'player', 'weapons', 'world', 'interface', 'dungeon', 'storm'];
+const TITLES = { hits: 'Enemy hits', enemies: 'Enemy deaths', deaths: 'Enemy deaths: pick the enemies each one suits', waves: 'Waves: your four, then iterations on them', broken: 'Broken names (section B)', player: 'Player', weapons: 'Weapons', world: 'World', interface: 'Interface', dungeon: 'Dungeon and Vault', storm: 'Storm Eye and Spike Balls', hoardmaw: 'Hoardmaw (Green Dungeon Boss)', goo_dragon: 'Goo Dragon (Green boss)', ancient_shell: 'Ancient Shell (Red boss)', frosted_maw: 'Frosted Maw (Cyan boss)', wayfinding: 'Puzzles, maze and wayfinding' };
 
 const sounds = [];
 const add = (group, file, extra = {}) => {
