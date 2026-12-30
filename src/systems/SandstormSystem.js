@@ -11,7 +11,7 @@
  * particles when leaving yellow zone or entering an interior.
  */
 
-import { GRID } from '../game/GameConfig.js';
+import { GRID, ROOM_TYPES } from '../game/GameConfig.js';
 import { isInteriorActive } from './PlaneSystem.js';
 import { hazardStep } from './ZoneSystem.js';
 
@@ -78,6 +78,11 @@ export class SandstormSystem {
     if (this.activeRoom === room) return;
     this.activeRoom = room;
     if (!room || (room.zone !== 'yellow' && !room.windThemed)) {
+      this.deactivate();
+      return;
+    }
+    // The Fairy Fountain is sheltered: no wind, and so no storm.
+    if (room.type === ROOM_TYPES.FOUNTAIN) {
       this.deactivate();
       return;
     }
