@@ -78,7 +78,7 @@ const PLAYS = {
   // Boss durations here are real seconds; the bosses' own are written in double-seconds.
   goo_dragon_burst: 'The middle head belches a cone of five shots, no windup, every 1.75 s', goo_dragon_spray: 'Phase 2: three goo blobs shot fast at the player',
   goo_head_lunge: 'A side head lunges, half a second at most', goo_head_grab: 'A side head catches the player and holds on for a second',
-  goo_heads_free: 'Phase 3: both side heads tear loose, once', goo_head_spit: 'A loose head spits, each of the two every 1.5 s',
+  goo_head_free: 'Phase 3: a side head tears loose. One roar for each head still alive, one after the other', goo_head_spit: 'A loose head spits, each of the two every 1.5 s',
   ancient_shell_roll: 'One turn of the rolling shell, repeated while it rolls', ancient_shell_bounce: 'The rolling shell strikes a wall; in phase 2 rocks fly off',
   ancient_shell_head: 'The shell has stopped: the head comes out and draws breath, 0.5 s before the flame', ancient_shell_flame: 'One gust of the flame stream, repeated: 1 s in phase 1, 2.5 s in phase 2',
   ancient_shell_flip: 'Phase 2, at half HP: the shell is thrown onto its back, once',
@@ -86,7 +86,7 @@ const PLAYS = {
   frosted_maw_hammer: 'The hammer lands and the wave crosses the lake, breaking the ice', frosted_maw_freeze_over: 'Phase 2 begins: the hammer lands and the whole lake freezes, once',
   frosted_maw_breach_warning: 'It waits under the ice beneath the player, 1.2 s: the Breach comes as this ends', frosted_maw_breach: 'It crashes up through the ice',
   frosted_maw_surface: 'Phase 1: it rises out of the water',
-  ice_tinkle: 'One turn, repeated under an ice shot for as long as it flies',
+  ice_tinkle: 'One turn, repeated under an ice shot for as long as it flies. A name ending in 2 is the same take with three shots in the air',
 };
 // Sounds the game loops, repeated here so the seam can be heard.
 const LOOPS = { chi_buzz: 3, ancient_shell_roll: 6, ancient_shell_flame: 3, ice_tinkle: 4 };
@@ -101,9 +101,9 @@ const VOLUMES = { miniboss_fanfare: 0.8, catch_fire: 0.35, enemy_escape: 0.35, s
   jeweler_drink: 0.5, bandage: 0.4, attuned_phrase: 0.35, ricochet: 0.4, enemy_hit: 0.6,
   punch_swing: 0.35, punch_hit: 0.6, spear_thrust: 0.5, axe_swing: 0.55, hammer_impact: 0.8, hammer_swing: 0.5, hit_blocked: 0.6, shot_wall: 0.3, heal: 0.5, heal_tick: 0.25, low_hp: 0.6, mana_empty: 0.45,
   room_exit: 0.35, tree_chop: 0.55, rock_mine: 0.55, grass_cut: 0.25, wood_break: 0.6, crystal_break: 0.5, enemy_strike: 0.45, charge_wall: 0.7, thief_steal: 0.6,
-  goo_dragon_burst: 0.7, goo_dragon_spray: 0.65, goo_head_lunge: 0.55, goo_head_grab: 0.7, goo_heads_free: 0.9, goo_head_spit: 0.4,
+  goo_dragon_burst: 0.7, goo_dragon_spray: 0.65, goo_head_lunge: 0.55, goo_head_grab: 0.7, goo_head_free: 0.9, goo_head_spit: 0.4,
   ancient_shell_roll: 0.3, ancient_shell_bounce: 0.6, ancient_shell_head: 0.7, ancient_shell_flame: 0.45, ancient_shell_flip: 0.9,
-  frosted_maw_ice_shot: 0.45, frosted_maw_leap: 0.65, frosted_maw_hammer: 0.9, frosted_maw_freeze_over: 0.9, frosted_maw_breach_warning: 0.6, frosted_maw_breach: 1, frosted_maw_surface: 0.6, ice_tinkle: 0.12 };
+  frosted_maw_ice_shot: 0.45, frosted_maw_leap: 0.65, frosted_maw_hammer: 0.9, frosted_maw_freeze_over: 0.9, frosted_maw_breach_warning: 0.6, frosted_maw_breach: 1, frosted_maw_surface: 0.6, ice_tinkle: 0.1 };
 // The noise files made in the same session as the deaths.
 const WAVE_SOURCES = new Set(['death-26', 'death-27', 'death-28', 'death-29']);
 // The death made of two sounds (AudioSystem.loadGameplaySFX).
