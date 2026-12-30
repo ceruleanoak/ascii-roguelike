@@ -186,7 +186,7 @@ export class MenuSystem {
   /**
    * The center crafting slot is interactive only when there's something to do
    * with it: a finished item to claim, or — with both ingredient slots empty —
-   * at least one crafted item or crafted ingredient in inventory to place
+   * at least one item or ingredient in inventory that Dismantles, to place
    * there. Otherwise it offers no action and should not highlight or show a hint.
    */
   isCenterCraftingSlotInteractive() {
@@ -195,12 +195,16 @@ export class MenuSystem {
     if (cs.hasCenterContent()) return true;
     if (cs.leftSlot || cs.rightSlot) return false;
 
+    // The same sources the centre menu lists, under the same test, so the slot
+    // never offers a menu with nothing in it.
     const inv = game.inventorySystem;
-    const hasWeapon = game.player.quickSlots.some(i => i) || inv.itemChest.length > 0;
-    const hasArmor = !!inv.equippedArmor || inv.armorInventory.length > 0;
-    const hasConsumable = inv.equippedConsumables.some(i => i) || inv.allUnequippedConsumables().length > 0;
-    const hasDismantlableIngredient = game.getIngredients().some(char => findDismantlePair(char));
-    return hasWeapon || hasArmor || hasConsumable || hasDismantlableIngredient;
+    const items = [
+      ...game.player.quickSlots, ...inv.pendingChestDeposits, ...inv.itemChest,
+      inv.equippedArmor, ...inv.armorInventory,
+      ...inv.equippedConsumables, ...inv.allUnequippedConsumables()
+    ];
+    return items.some(item => item && findDismantlePair(item.char)) ||
+      game.getIngredients().some(char => findDismantlePair(char));
   }
 
   getNearestInteractiveSlot() {
@@ -812,13 +816,20 @@ export class MenuSystem {
     }
 
     if (slotType === 'center') {
-      // The centre Dismantles: ingredients join it only when they have a pair
-      // to break into — crafted ingredients, and raw ones with a Raw Dismantle.
-      // Read from the pile itself — meter Mana and wallet coins listed above
-      // are not pile ingredients a Dismantle could take.
+      // The centre Dismantles: only what has a pair to break into is listed —
+      // crafted items and ingredients, and raw ones with a Raw Dismantle. An
+      // item no recipe makes (the Pickaxe) is left out.
+      // Ingredients are read from the pile itself — meter Mana and wallet coins
+      // listed above are not pile ingredients a Dismantle could take.
+      const dismantles = (item) => !!findDismantlePair(item.char);
       const dismantlableIngredients = [...new Set(game.getIngredients())].filter(char => findDismantlePair(char));
-      game.menuColumns = [weaponsList, armorList, dismantlableIngredients, consumableList];
-      game.selectedColumn = 1;
+      game.menuColumns = [
+        weaponsList.filter(dismantles), armorList.filter(dismantles),
+        dismantlableIngredients, consumableList.filter(dismantles)
+      ];
+      // Open on armor, or the first column holding something when there is none.
+      const firstFilled = game.menuColumns.findIndex(list => list.length > 0);
+      game.selectedColumn = game.menuColumns[1].length > 0 || firstFilled === -1 ? 1 : firstFilled;
     } else {
       game.menuColumns = [weaponsList, armorList, ingredientList, consumableList];
       game.selectedColumn = 2;
