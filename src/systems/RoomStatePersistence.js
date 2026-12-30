@@ -102,11 +102,12 @@ export function captureExploreRoomForRest(game) {
  * entered from, held in game.savedExploreState. That snapshot is handed to the
  * same REST capture, so the next hero walks back into the room the last one
  * left. A one-way arrival (`returnTo`) or a neutral room entered from REST has
- * no generated room to resume; either way the saved state is spent.
+ * no generated room to resume. The snapshot stays on game until the next hero
+ * takes over (CharacterSystem.respawnNextCharacter): a wish-revive undoes the
+ * swap, and the revived hero still walks out through it.
  */
 function captureEntryRoomForRest(game) {
   const saved = game.savedExploreState;
-  game.savedExploreState = null;
   if (!saved || saved.returnTo || saved.returnState === GAME_STATES.REST) return;
   saveExploreRoomState(
     game.inventorySystem,

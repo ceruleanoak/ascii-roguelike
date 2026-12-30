@@ -30,6 +30,9 @@ export class CharacterSystem {
     const next = game.pendingNextCharacter;
     game.pendingNextCharacter = null;
     game.characterDeathName = '';
+    // The room a scripted room was entered from now belongs to the REST capture
+    // (RoomStatePersistence.captureEntryRoomForRest); no revive can want it.
+    game.savedExploreState = null;
     this.switchToCharacterAtRest(next);
   }
 
