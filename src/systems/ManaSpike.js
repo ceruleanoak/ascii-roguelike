@@ -1,6 +1,8 @@
 // ManaSpike — a Lightning Rod with Mana (𝑚) in it. Placed, it is a Lightning
 // Spire like any other (LightningSpire.js: it catches strikes, charges when
-// struck, and calls its own), drawn in Mana's violet. Each strike it takes
+// struck), drawn in Mana's violet. In the yellow zone it calls its own strikes
+// the way a Lightning Rod does; elsewhere it only catches lightning that comes
+// from something else (LightningSpire.placedSpireCallsLightning). Each strike it takes
 // wakes a Mana Aura on the floor around it, and the player's meter fills while
 // they stand in the aura. It never drops Mana.
 //

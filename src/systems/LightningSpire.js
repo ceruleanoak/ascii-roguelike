@@ -14,6 +14,8 @@
  *     Spike's aura wakes with it (ManaSpike.js).
  *   - Call: a Lightning Rod the player placed also calls a strike on itself
  *     every few seconds, with no storm needed (armPlacedRod / tickPlacedRods).
+ *     A Mana Spike does so only in the yellow zone; anywhere else it waits for
+ *     lightning from another source (placedSpireCallsLightning).
  */
 
 import { GRID, LIGHTNING_SPIRE_CHAR } from '../game/GameConfig.js';
@@ -56,6 +58,12 @@ const ROD_CALL_MAX = 9;
 const ROD_CALL_DELAY = 0.8;
 
 const nextRodCall = () => ROD_CALL_MIN + Math.random() * (ROD_CALL_MAX - ROD_CALL_MIN);
+
+// Whether a spire the player placed in `room` calls its own lightning: a
+// Lightning Rod does everywhere, a Mana Spike only where storms belong.
+export function placedSpireCallsLightning(spire, room) {
+  return !spire.manaSpike || room?.zone === 'yellow';
+}
 
 // Mark a freshly placed Lightning Rod as one that calls its own lightning.
 export function armPlacedRod(spire) {

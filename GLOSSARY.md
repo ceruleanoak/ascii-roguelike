@@ -3950,7 +3950,8 @@ identity, not standard programming terms.
 
 ### Mana Spike
 - **Definition:** A Lightning Rod with Mana (𝑚) in it (⟒, Lightning Rod + Mana), drawn in Mana's
-  violet once placed. It is a Lightning Spire in every way; when lightning strikes it, a **Mana
+  violet once placed. It is a Lightning Spire that calls its own lightning only in the
+  yellow zone; elsewhere it waits for a strike from another source. When lightning strikes it, a **Mana
   Aura** reaching three cells lights the floor around it for four seconds and fills the player's meter
   by one mana a second while they stand in it. It gives no Mana to pick up.
 - **In code:** `src/systems/ManaSpike.js`; `manaSpike` on the ITEMS entry and on the placed spire,

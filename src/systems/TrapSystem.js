@@ -8,7 +8,7 @@ import { freezeExpiredTrailTile } from './IceTrail.js';
 import { MAX_PIPS } from './StatusEffects.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
 import { isInteriorActive, tagInteriorPlane, planeOf, objectOnPlane } from './PlaneSystem.js';
-import { createLightningSpire, armPlacedRod } from './LightningSpire.js';
+import { createLightningSpire, armPlacedRod, placedSpireCallsLightning } from './LightningSpire.js';
 import { fillSpireWithMana } from './ManaSpike.js';
 import { createExplosionAftermath, createGooBurst } from './WorldEffectsSystem.js';
 import { applyExtraOnHitEffects } from './ExtraOnHitEffects.js';
@@ -929,8 +929,8 @@ export class TrapSystem {
     if (t.trapData.placesLightningSpire) {
       const spire = createLightningSpire(t.x - C / 2, t.y - C / 2);
       spire.plane = t.plane;
-      armPlacedRod(spire);
       if (t.trapData.manaSpike) fillSpireWithMana(spire);
+      if (placedSpireCallsLightning(spire, game.currentRoom)) armPlacedRod(spire);
       game._activeBackgroundObjects().push(spire);
       game.renderer?.markBackgroundDirty();
       for (const p of createActivationBurst(t.x, t.y, t.trapData.color || '#ffffff')) game.particles.push(tagInteriorPlane(game, p));
