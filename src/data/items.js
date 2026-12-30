@@ -1840,7 +1840,7 @@ export const ITEMS = {
   //   flavor         ARMOR_FLAVORS.x  Armor Flavor — word floated on equip (see ARMOR_FLAVORS)
   //   splinterChance 0–1  Splinter: chance a landed melee hit destroys the armor (bone)
   //   punchDamage    N    the Punch's damage while worn (base 1; PunchSystem)
-  //   punchKnockback px/s the Punch's knockback while worn (base 0; PunchSystem)
+  //   punchKnockback px/s the Punch's knockback while worn (base 200; PunchSystem)
 
   // ── Tier 1: common drops / basic crafts ───────────────────────────────────
   '𐤀': {

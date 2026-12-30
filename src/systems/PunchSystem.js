@@ -6,6 +6,13 @@ const CELL = GRID.CELL_SIZE;
 
 const PUNCH_DAMAGE = 1;
 
+// The jab shoves what it hits straight along the thrower's facing (px/s), so
+// the player aims an enemy at a wall by where they stand. Enough to slam an
+// enemy into a wall within about half a cell of it (friction drops it below
+// HIGH_SPEED_COLLISION_THRESHOLD past that), and well short of the Dragon
+// Gauntlets' 280.
+const PUNCH_KNOCKBACK = 200;
+
 // The Punch is a short jab: no windup, thrown the instant SPACE lands, and
 // ready again 0.3 real seconds later. Its clock is the enemy-melee clock
 // (ENEMY_TIMER_RATE = 2), so the cooldown is written in double-seconds.
@@ -27,7 +34,7 @@ const PUNCH_LUNGE_SPEED = 50;
 
 /**
  * PunchSystem — SPACE with no weapon held (or a spent one, Item.isSpent): a
- * 1-damage jab in yellow that never misses. No windup: the blow lands on the
+ * 1-damage jab in yellow that never misses and shoves what it hits. No windup: the blow lands on the
  * press, the thrower steps into it, and the next jab is ready 0.3 seconds
  * later. The hand then returns to any slot that can still fight.
  *
@@ -167,7 +174,7 @@ export class PunchSystem {
   _land(punch, armor) {
     const player = punch.owner;
     // Dragon Gauntlets (or any armor authoring punchDamage/punchKnockback)
-    // harden the blow; bare skin is a 1-damage, no-knockback hit.
+    // harden the blow; bare skin is PUNCH_DAMAGE and PUNCH_KNOCKBACK.
     const fist = PUNCH_SHAPE.width * CELL;
     const center = entityCenter(player);
     const position = {
@@ -189,7 +196,8 @@ export class PunchSystem {
         vy: Math.sin(punch.facing) * PUNCH_LUNGE_SPEED,
       },
       damage: armor?.punchDamage ?? PUNCH_DAMAGE,
-      knockback: armor?.punchKnockback ?? 0,
+      knockback: armor?.punchKnockback ?? PUNCH_KNOCKBACK,
+      facing: { x: Math.cos(punch.facing), y: Math.sin(punch.facing) },
       color: punch.color,
       duration: 0.15,          // real seconds: one test frame, then the flash finishes here
       owner: player,

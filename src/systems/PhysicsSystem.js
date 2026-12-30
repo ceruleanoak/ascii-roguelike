@@ -70,6 +70,17 @@ const IMPACT_HIT_ID = 'impact';
 // A slam that hurts also adds a dizzy pip.
 const SLAM_DIZZY_SECONDS = 4.0;
 
+// What a wall or solid object costs an enemy that slams into it. A Dungeon's
+// walls are its hazard: an enemy knocked into one there takes DUNGEON_SLAM_DAMAGE,
+// so a hero with nothing but a Punch has a real weapon in the layout. An
+// enemy's own dash into a wall is not a knock, and costs it 1 everywhere.
+const SLAM_DAMAGE = 1;
+const DUNGEON_SLAM_DAMAGE = 3;
+
+function slamDamage(entity, room) {
+  return room?.type === 'DUNGEON_FLOOR' && entity.isKnockedBack?.() ? DUNGEON_SLAM_DAMAGE : SLAM_DAMAGE;
+}
+
 // True when an enemy is moving fast enough for a speed collision (wall
 // ricochet or enemy-enemy bump) to hurt it. A jumper's own leap is excluded:
 // a Frog's water jump (190) clears the threshold, so every swim into a rock
@@ -819,7 +830,7 @@ export class PhysicsSystem {
       const intendedVx = entity.velocity.vx;
       const intendedVy = entity.velocity.vy;
       // Speed-collision ricochet: a fast enemy hitting a wall bounces off
-      // (reflect + halve) instead of just stopping, and takes 1 damage.
+      // (reflect + halve) instead of just stopping, and is hurt (slamDamage).
       const speedSq = entity.velocity.vx ** 2 + entity.velocity.vy ** 2;
       const highSpeed = entity.isEnemy && isSlamSpeed(entity, speedSq);
       if (!collision.x) {
@@ -851,9 +862,10 @@ export class PhysicsSystem {
         // damage right now), so only show the number when the damage actually
         // landed, matching the dodge-roll wall-slam's own guard at
         // CombatSystem.js's `if (result)`.
-        const damaged = entity.takeDamage(1, null, { impact: IMPACT_HIT_ID });
+        const slam = slamDamage(entity, room);
+        const damaged = entity.takeDamage(slam, null, { impact: IMPACT_HIT_ID });
         if (damaged !== false) {
-          combatSystem?.createDamageNumber(1, entity.position.x, entity.position.y, '#ff4444');
+          combatSystem?.createDamageNumber(slam, entity.position.x, entity.position.y, '#ff4444');
           if (entity.shouldApplyStatusEffect('dizzy')) entity.applyStatusEffect('dizzy', SLAM_DIZZY_SECONDS);
         }
       }

@@ -53,6 +53,9 @@ const DOORWAY_OPEN_FRAMES = 10;
 const STAIRS_CLEARANCE = 3;
 
 const DAMAGE = 1;
+// Enemies fare worse than the hero, so knocking one into closing jaws pays the
+// same as slamming it into a Dungeon wall (PhysicsSystem's DUNGEON_SLAM_DAMAGE).
+const ENEMY_DAMAGE = 3;
 const DIZZY_SECONDS = 1.5;
 // The jaws' hit box is the cell less this inset (px) on each side, so a body
 // brushing the tunnel mouth isn't caught.
@@ -271,9 +274,11 @@ export function updateCrusherLanes(game, floor, dt) {
       for (const enemy of floor.enemies ?? []) {
         if (enemy.hp <= 0 || struck.has(enemy) || !inJaws(obj, enemy)) continue;
         struck.add(enemy);
-        const hit = enemy.takeDamage(DAMAGE, `crusher:${i}:${lane.slams[i]}`);
+        // Tagged as an impact (its own id, so a wall slam doesn't block it) to
+        // land through the iframes of the blow that knocked the enemy in.
+        const hit = enemy.takeDamage(ENEMY_DAMAGE, null, { impact: `crusher:${i}:${lane.slams[i]}` });
         if (hit !== false) {
-          game.combatSystem?.createDamageNumber(DAMAGE, enemy.position.x, enemy.position.y, '#ff4444');
+          game.combatSystem?.createDamageNumber(ENEMY_DAMAGE, enemy.position.x, enemy.position.y, '#ff4444');
           if (enemy.shouldApplyStatusEffect('dizzy')) enemy.applyStatusEffect('dizzy', DIZZY_SECONDS);
         }
       }

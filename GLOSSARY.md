@@ -2802,13 +2802,15 @@ identity, not standard programming terms.
   sub-cell box just ahead (it reaches what is pressed against the player, not an area), with a
   small forward step of the thrower into it, and ready again 0.3 seconds later. It holds a weapon's priority on SPACE: a Background Object in reach is
   touched by the same press but never takes the Punch's place (only a Maze cover object still
-  recovering from a hit swallows the press). Its hit skips Background Objects and a Maze's cover
+  recovering from a hit swallows the press). It shoves what it hits straight along the thrower's
+  facing, so an enemy with its back near a wall is knocked into it: 1 damage and dizzy, and 3 damage
+  on a Dungeon floor, where the walls are the bare hand's real weapon. Its hit skips Background Objects and a Maze's cover
   objects, except a Brick Wall and a dead Centipede segment's husk, which it always brings down. An empty slot may be selected while another slot can fight, but the first SPACE there
   Punches once and returns the hand to that slot, a weapon first. So the Punch stays the attack
   only when no slot can fight. Not thrown at REST. Armor can harden it:
-  the Dragon Gauntlets (𐤕, Scale + Scale at the Dragon Forge) raise its damage and give it knockback.
+  the Dragon Gauntlets (𐤕, Scale + Scale at the Dragon Forge) raise its damage and its knockback.
 - **In code:** `src/systems/PunchSystem.js` — `handleEmptyHandedPress()` (the SPACE entry), `tryPunch()` (spent check: `Item.isSpent()`), `update(dt)` (the cooldown and
-  the jab's flash on the enemy-melee clock: `PUNCH_COOLDOWN`, `PUNCH_SHAPE`; the step is the attack's
+  the jab's flash on the enemy-melee clock: `PUNCH_COOLDOWN`, `PUNCH_SHAPE`; the shove `PUNCH_KNOCKBACK`; the step is the attack's
   `lunge`, `PUNCH_LUNGE_SPEED`), `reset()` (Reset Registry, room scope).
   The landed blow is a player melee hitbox via `CombatSystem.createAttack` with no `accuracy`
   (so no miss roll), `telegraphDrawn` and `isPunch` (MazeSystem's cover-object
@@ -4248,8 +4250,9 @@ identity, not standard programming terms.
   or a lone Crusher in a doorway. Its beat
   is played in frames, never eased: open (the jaws back in the walls) for most of it, ready (the
   jaws out, the tell), then two crush frames, which are the whole damage window, and straight
-  back to open. Whatever stands in it as it closes, player or enemy, takes 1 damage and is left
-  dizzy. A close is escaped only by not being in it: no roll, hide or after-hit window covers it.
+  back to open. Whatever stands in it as it closes is left dizzy; the
+  player takes 1 damage and an enemy 3, even one that was just knocked in. A close is escaped only
+  by not being in it: no roll, hide or after-hit window covers it.
 - **In code:** the `crusher` BackgroundObject variant (`GameConfig.js`, walkable), drawn by the
   `crusher` custom sprite (`src/rendering/sprites/crusherSprite.js`) from the instance's
   `crusherFrame` (`open`/`ready`/`crush1`/`crush2`) and `crusherAxis`. Its hit to the player
