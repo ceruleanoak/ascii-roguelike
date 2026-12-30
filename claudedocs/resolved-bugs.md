@@ -4,6 +4,7 @@ Archive of fixed bugs from `known-bugs.md`. Migrated here on resolution so the a
 
 ---
 
+| 640 | **Storm Staff bolts stopped at scenery** — the bolt took the same Background Object handling as a bullet, so any tree, rock or crate ate it. | user-reported 2026-12-29 (bug-inbox) | ✅ fixed — 2026-12-29 — the staff's bolt data carries `boltPassesObjects` and `boltPassage.js` decides what it flies through: scenery is left untouched; walls, puzzle signals, Barricade Targets, buttons and Crystals still answer. Sliding along walls is unchanged. The Magic Sword's bolt is the same bolt and gains it too |
 | 639 | **Melee opened the Sealed Alcove's Chests through the cave wall** — a swing tests plain box overlap against Background Objects, so a long blade in the next pocket reached the Chests behind the U room's rock and seal, and their contents came out. | user-reported 2026-12-29 (bug-inbox) | ✅ fixed — 2026-12-29 — `alcoveWallBlocksReach` (`undergroundAlcove.js`), checked beside the Vault's own reach gate: no melee into the Alcove through rock or a standing seal; the seal itself can still be struck |
 | 638 | **A Barricade could stand in the Fairy Fountain** — `raiseForRoom` had no rule for the room. | user-reported 2026-12-29 (bug-inbox) | ✅ fixed — 2026-12-29 — it raises nothing there |
 | 637 | **Wind and lightning reached the yellow Fairy Fountain** — `SandstormSystem.bindToRoom` rolled a storm for every yellow room. | user-reported 2026-12-29 (bug-inbox) | ✅ fixed — 2026-12-29 — the Fountain never gets one |

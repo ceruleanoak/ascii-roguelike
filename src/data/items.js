@@ -1186,6 +1186,7 @@ export const ITEMS = {
     bulletChar: 'ϟ',
     bulletSpeed: 280,
     bulletRange: 600,
+    boltPassesObjects: true,     // flies through scenery, not walls (boltPassage.js)
     manaCost: 1,                 // per bolt; an empty meter fizzles the bolt to a harmless spark (fizzleToSpark)
     color: '#ffcc00'
   },
