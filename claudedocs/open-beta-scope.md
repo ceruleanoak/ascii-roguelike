@@ -22,7 +22,7 @@ Bug numbers point to `known-bugs.md`. Those rows were read, not reproduced again
 
 ## 2. Sound
 
-The full catalogue is `sound-backlog.md`: 43 placeholders, 6 names with no sound behind them, and the silent events that have no placeholder yet. The user makes and picks the sounds over time.
+The full catalogue is `sound-backlog.md`: the sounds to replace, the placeholders, and the silent events that have no placeholder yet. The user makes and picks the sounds over time.
 
 Possible files in `~/Downloads`: `death.wav` and `death-2` to `death-29.wav` (29 different sounds, dated 2026-12-19) for enemy deaths, and the Pure Rogue Yellow A/B and Gray Test bounces for music. The four `motif-*.mp3` files ship but are switched off on purpose (`MOTIFS_ENABLED`). The Zelda, Mother 3 and commercial tracks in that folder are other people's recordings and can't ship.
 

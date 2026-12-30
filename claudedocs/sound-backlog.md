@@ -1,8 +1,8 @@
 # Sound Backlog
 
-Every event in the game that has no sound of its own. The user picks and makes the sounds; this file only says where they are needed. Made 2026-12-24 by reading the code for `playSFX` calls, not by listening, so **section C needs an ear before a sound is made for it**.
+Every sound the game still needs: **to replace** (the next section), **placeholders** (A) and **missing** (C). The user picks and makes the sounds; this file only says where they are needed. Made 2026-12-24 by reading the code for `playSFX` calls, not by listening, so **section C needs an ear before a sound is made for it**. Placeholders and borrowings rechecked against the code 2026-12-30.
 
-**To fill a line:** put the file in `public/assets/audio/`, register it with `loadSFX('name', 'file')` in `AudioSystem.js`, and tick it here. Section A already has its call sites, so it needs only the file. Section B needs registering too. Section C needs a name and a call.
+**To fill a line:** put the file in `public/assets/audio/`, register it with `loadSFX('name', 'file')` in `AudioSystem.js`, and tick it here. Section A already has its call sites, so it needs only the file. Section B is finished. Section C needs a name and a call.
 
 **The palette (user, 2026-12-24):** square wave and noise only, the same restriction as the soundtrack. The aim is hardware nostalgia: the onboard sound of an early-80s computer, **not** the NES and not layered console voices. The candidates read that as three square voices at 50% width, one noise channel at three fixed rates, stepped volume, nothing below 110 Hz, and no FM, wavetables, triangle, sine or samples. **A low-pass on noise is allowed** (the user asked for it on fire and on thunder's tail, 2026-12-24), but not so much that an impact goes dull.
 
@@ -22,7 +22,22 @@ Every event in the game that has no sound of its own. The user picks and makes t
 
 What the first review taught: no little tunes or rising arpeggios (none of 12 survived); a single unchanging beep or bare noise is too generic; dark, tense and minor work; a sound that repeats or overlaps in play (fire, thunder, crushers) must stay short and quiet.
 
-## A. Has a placeholder (29 left of 43): only the file is missing
+## To replace
+
+A sound plays today, but it isn't the one wanted.
+
+**The user has said so**
+- [ ] `catch_fire`, take `catch_fire-i`: "Unsure but tentatively approved". The other take, `-h`, was approved outright. Decide by ear in play, where fires overlap
+
+**The code says so**
+- [ ] `ricochet`: a stand-in "until a dedicated asset exists"; it plays the coin plink file. Heard for ricocheting shots, the Boomerang and boulders
+
+**Found by checking the files; no complaint from the user yet**
+- [ ] `enemy_hit` and `frog` are the same recording, so any enemy without a hit of its own sounds like a Frog, as do a struck companion and a skeleton about to rise again
+
+Section D lists the other borrowed sounds. The complaints from the 2026-12-24 and 12-25 playtests (enemy windup, menu open, water and lightning, hits and deaths, the delay on the animal hit) all have new sounds in the game. Add a line here if one still grates.
+
+## A. Has a placeholder (36 left): only the file is missing
 
 **Hoardmaw (Green Dungeon Boss)**
 - [ ] `boss_roar` — it wakes
@@ -38,6 +53,7 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 - [ ] `storm_eye_hit` — it takes damage
 - [ ] `storm_eye_strip` — its hit scatters the player's gear
 - [ ] `storm_eye_catch` — it catches the player and flings them
+- [ ] `spike_ball_spit` `spike_ball_land` `spike_ball_knock` `spike_ball_charge` `spike_ball_boss_hit` — spat out, bounces, struck by the player, electrified, knocked into the eye (the feature was still uncommitted on 2026-12-30)
 
 **Dungeon and Vault**
 - [x] `dungeon_key_pickup` — Simple Key and Skull Key
@@ -71,6 +87,8 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 - [ ] `armor_splinter` — worn armor breaks
 - [ ] `divider_shatter` — a slot divider breaks on a Cursed Run
 - [ ] `jeweler_drink` — the Jeweler drinks
+- [ ] `bandage` — wrapping a Bandage
+- [ ] `attuned_phrase` — the Attuned plays a phrase
 - [x] `shop_error` — can't afford it
 
 **Registered but never played (3):** `puzzle_fizzle`, `plank_place`, `sword_draw`. Bridge planks and blade draws are real moments (section C); `puzzle_fizzle` has no obvious one left.
@@ -204,6 +222,7 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 - [ ] Dialogue closes; perhaps a voice blip per speaker
 - [x] A miniboss is beaten — `miniboss_fanfare`
 - [x] A freed Captive joins — `character_join`
+- [ ] The Smith forges the Cinder Hammer (`SmithSystem`). Only the refusal has a sound
 - [ ] Companion recruited; companion hurt or killed
 - [ ] Errand accepted and paid (`ErrandSystem`)
 - [ ] Witch: curse lands (`polymorph` covers the change), errand given, heart handed in (rework)
@@ -218,15 +237,15 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 
 ## D. Borrowed: sounds, but with something else's voice
 
-Works today. Replace when a better one turns up.
+Works today, and the user hasn't objected to any of these. Replace when a better one turns up. `ricochet` and `enemy_hit` are under To replace.
 
-- [ ] `ricochet` plays the coin plink file
-- [ ] `coin_plink` for shopkeepers, goblins, the Weapons Master, Fisherman and parry lessons
+- [ ] `coin_plink` for shopkeepers, goblins, the Weapons Master, Fisherman, parry lessons, Fairies, and coins tossed in a Well or Fountain
 - [ ] `boss_defeat` for Well and Fountain blessings
-- [ ] `dungeon_key_use` for Hero Caches and four Dungeon puzzle beats
+- [ ] `dungeon_key_use` for Hero Caches and six Dungeon puzzle beats, one of them a hidden descent opening
 - [ ] `player_death` in the Three Room
 - [ ] `weapon_pickup` for shop purchases
-- [ ] `goo_hit` for traps
+- [ ] `goo_hit` for the slime trap's burst, and for goo being spat or landing
+- [ ] `hit` for maze walls, maze traps and ghosts
 - [ ] `crow_drop` for the Hoardmaw swallowing bread, `crow_attack_1` for companions biting it
 - [ ] `polymorph` for every change of shape
 - [ ] `enemy_hit` for every companion being hit
@@ -240,14 +259,14 @@ Works today. Replace when a better one turns up.
 
 ## F. Made, but not heard in the game
 
-- [ ] SFX candidates (`tools/sfx-editor/templates/candidates/`). To judge them by ear: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`. Three rounds are judged and the approved ones are in the game (2026-12-24). Not yet judged: the enemy deaths and `fish_cast-h`; and, already in the game to be heard there, `thunder-i` `-j`, `menu_open-g` `-h`, `enemy_windup-g` `-h` `-i`, `tongue`, `water_zap-e` `-f`, `cage_slam`, `cage_break`, `charon_toll` and the enemy hits
+- [x] SFX candidates (`tools/sfx-editor/templates/candidates/`): six rounds judged, none waiting, and the approved ones are in the game (2026-12-24). To hear new ones: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`
 - [ ] Of the user's own deaths, `death-0` and `death-16` are approved but have no enemy
-- [ ] Kept for another use: `hit-d` a different kind of hit · `pyramid_solve-d` liked, but not for the pyramid · `sea_snake-a`, `looter-b`, `voltaic_golem-b`, liked, but not for those enemies
+- [ ] Kept for another use: `heal-d` "for achievement/success sounds" · `water_zap-c` liked, "but not for this use case" · `fish_bite-f` "interesting but not fishing adjacent" · `hit-d` a different kind of hit · `pyramid_solve-d` liked, but not for the pyramid · `sea_snake-a`, `looter-b`, `voltaic_golem-b`, liked, but not for those enemies
 - [ ] Four enemy Motifs: rat, frog, bumper, skeleton. The files are in the game, but enemy music was switched off on 2026-11-16 (`MOTIFS_ENABLED` in `EnemyMotifSystem.js`). Nothing to make; only whether 1.0 wants them
 
 ## G. Sounds the 1.0 design will need
 
-Only the Diamond's is built. Listed so they are chosen with the rest, not before their design settles.
+Only the Diamond's is built. The Attuned's phrase moved to A. Listed so they are chosen with the rest, not before their design settles.
 
 - [ ] Redemption picked up; the curse lifts; a slot mends
 - [ ] The second curse: the gray power obliterates the player
@@ -259,4 +278,3 @@ Only the Diamond's is built. Listed so they are chosen with the rest, not before
 - [ ] Maze purified
 - [ ] Hoardmaw offers coins; escapes with them
 - [ ] South of REST opens
-- [ ] The Attuned plays a phrase (`attuned_phrase`, wired and silent)
