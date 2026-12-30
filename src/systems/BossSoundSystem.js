@@ -17,6 +17,7 @@
 const ROLL_TURN         = 0.32;
 const ROLL_TURN_SLOWEST = 0.8;   // the gap at the last of the slowing
 const FLAME_TURN        = 0.5;
+const HEAD_FREE_GAP     = 0.68;  // the second head roars as the first one's roar ends
 const TURN_ROUNDING     = 1e-6;  // frame times don't add up to a whole turn exactly
 
 // Mirrored in VOLUMES in tools/sfx-editor/make-review.mjs.
@@ -37,13 +38,14 @@ export class BossSoundSystem {
     }
     this.watched    = null;   // the Boss `last` was read from
     this.last       = null;   // what it was doing a frame ago
+    this.heardShots = new WeakSet();   // ice shots already in the air
     this.turnsLeft  = { ancient_shell_roll: 0, ancient_shell_flame: 0 };
   }
 
-  update(deltaTime, { dragon, turtleShell, turtleHead, lakeBoss }) {
+  update(deltaTime, { dragon, heads, turtleShell, turtleHead, lakeBoss }) {
     if (lakeBoss) this._watchFrostedMaw(lakeBoss);
     else if (turtleShell) this._watchAncientShell(turtleShell, turtleHead, deltaTime);
-    else if (dragon) this._watchGooDragon(dragon);
+    else if (dragon) this._watchGooDragon(dragon, heads);
   }
 
   // What the Boss was doing last frame. A Boss seen for the first time (the
@@ -55,15 +57,36 @@ export class BossSoundSystem {
     return previous;
   }
 
-  _watchGooDragon(dragon) {
+  _watchGooDragon(dragon, heads) {
     // The spray is made of goo blobs; everything else it queues is the burst.
     if (dragon.pendingBossAttacks.some(attack => attack.type === 'projectile')) {
       this._play('goo_dragon_burst', 0.7);
     }
+    if (dragon.pendingBossAttacks.some(attack => attack.type === 'gooBlob')) {
+      this._play('goo_dragon_spray', 0.65);
+    }
+
+    // A dead head stays in the list, and says nothing.
+    const alive = heads.filter(head => head.hp > 0);
+    const was = this._previous(dragon, new Map(alive.map(head => [head,
+      { lunging: head.isLunging, grabbing: head.isGrabbing, detached: head.detached }])));
+    let headsFreed = 0;
+    for (const head of alive) {
+      const before = was.get(head);
+      if (!before) continue;
+      if (head.isLunging && !before.lunging) this._play('goo_head_lunge', 0.55);
+      if (head.isGrabbing && !before.grabbing) this._play('goo_head_grab', 0.7);
+      // One roar for each head, one after the other.
+      if (head.detached && !before.detached) {
+        this._play('goo_head_free', 0.9, HEAD_FREE_GAP * headsFreed++);
+      }
+      if (head.pendingBossAttacks.length > 0) this._play('goo_head_spit', 0.4);
+    }
   }
 
   _watchAncientShell(shell, head, deltaTime) {
-    const was = this._previous(shell, { flipped: shell.flipped });
+    const was = this._previous(shell, { flipped: shell.flipped, bounces: shell.wallBounces });
+    if (shell.wallBounces > was.bounces) this._play('ancient_shell_bounce', 0.6);
     if (shell.flipped && !was.flipped) this._play('ancient_shell_flip', 0.9);
     if (shell.headRevealPending) this._play('ancient_shell_head', 0.7);
 
@@ -79,14 +102,29 @@ export class BossSoundSystem {
   }
 
   _watchFrostedMaw(boss) {
-    const was = this._previous(boss, { state: boss.state, phase: boss.phase });
-    if (boss.phase === 2 && was.phase === 1) this._play('frosted_maw_freeze_over', 0.9);
+    const was = this._previous(boss, {
+      state: boss.state, phase: boss.phase, hammerLanded: boss.pendingIceBreak,
+    });
+    // BossSystem decides after this whether a hammer freezes the lake, so the
+    // sound waits a frame to learn which one it was.
+    if (was.hammerLanded) {
+      this._play(boss.phase !== was.phase ? 'frosted_maw_freeze_over' : 'frosted_maw_hammer', 0.9);
+    }
     if (boss.state !== was.state) {
       // Phase 2 comes up through the ice instead: that is the Breach's sound.
       if (was.state === 'underwater' && boss.state === 'surfaced') this._play('frosted_maw_surface', 0.6);
+      if (boss.state === 'slamming') this._play('frosted_maw_leap', 0.65);
       if (boss.state === 'breaching') this._play('frosted_maw_breach_warning', 0.6);
     }
     if (boss.pendingLead) this._play('frosted_maw_breach', 1);
+
+    // Heard as each shot leaves and not when the stream is queued: a slam
+    // cancels the ones still waiting.
+    for (const shot of this.game.combatSystem.getEnemyProjectiles()) {
+      if (shot.owner !== boss || !shot.freezesWater || this.heardShots.has(shot)) continue;
+      this.heardShots.add(shot);
+      this._play('frosted_maw_ice_shot', 0.45);
+    }
   }
 
   // Plays `name` again each `period` for as long as `on` holds. What is left is
@@ -101,8 +139,8 @@ export class BossSoundSystem {
     this._play(name, volume);
   }
 
-  _play(name, volume) {
-    this.game.audioSystem?.playSFX?.(name, volume);
+  _play(name, volume, delay = 0) {
+    this.game.audioSystem?.playSFX?.(name, volume, delay);
   }
 
   _hush(name) {

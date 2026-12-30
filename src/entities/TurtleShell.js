@@ -98,6 +98,7 @@ export class TurtleShell extends Enemy {
     this.headRevealPending   = false;  // BossSystem: trigger boulder rain + extend head
     this.justFired           = false;  // BossSystem: retract head after cone fires
     this.boulderRainPending  = false;  // kept for head-reveal path, cleared immediately
+    this.wallBounces         = 0;      // walls struck so far, both phases (BossSoundSystem)
     this.ricochetPending     = null;   // BossSystem (phase 2): { x, y, nx, ny } wall bounce
 
     // ── Flamethrower stream timer (phase 1 charge) ────────────────────────────
@@ -160,6 +161,7 @@ export class TurtleShell extends Enemy {
     if (this.position.x >= maxX) { this.position.x = maxX; this.ricochetVx = -Math.abs(this.ricochetVx); bounced = true; }
     if (this.position.y <= minY) { this.position.y = minY; this.ricochetVy =  Math.abs(this.ricochetVy); bounced = true; }
     if (this.position.y >= maxY) { this.position.y = maxY; this.ricochetVy = -Math.abs(this.ricochetVy); bounced = true; }
+    if (bounced) this.wallBounces++;
     // Phase 2: post-bounce velocity already points into the room — use it directly
     if (bounced && this.bossPhase >= 2) {
       this.ricochetPending = { x: this.position.x, y: this.position.y, vx: this.ricochetVx, vy: this.ricochetVy };

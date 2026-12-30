@@ -1704,14 +1704,23 @@ export class AudioSystem {
     this.loadSFX('spike_ball_boss_hit', `${base}assets/audio/sfx-spike-ball-boss-hit.wav`);  // knocked into the eye, storm broken
     // The other zone Bosses (BossSoundSystem).
     this.loadSFX('goo_dragon_burst', `${base}assets/audio/sfx-goo-dragon-burst.wav`);  // Goo Dragon: a fan of shots
+    this.loadSFX('goo_dragon_spray', [`${base}assets/audio/sfx-goo-dragon-spray-1.wav`, `${base}assets/audio/sfx-goo-dragon-spray-2.wav`]);  // three goo blobs
+    this.loadSFX('goo_head_lunge', `${base}assets/audio/sfx-goo-head-lunge.wav`);  // a side head lunges
+    this.loadSFX('goo_head_grab', [`${base}assets/audio/sfx-goo-head-grab-1.wav`, `${base}assets/audio/sfx-goo-head-grab-2.wav`]);  // and catches the player
+    this.loadSFX('goo_head_free', [`${base}assets/audio/sfx-goo-head-free-1.wav`, `${base}assets/audio/sfx-goo-head-free-2.wav`]);  // a head tears loose: one roar each
+    this.loadSFX('goo_head_spit', [`${base}assets/audio/sfx-goo-head-spit-1.wav`, `${base}assets/audio/sfx-goo-head-spit-2.wav`]);  // a loose head spits
     this.loadSFX('ancient_shell_roll', `${base}assets/audio/sfx-ancient-shell-roll.wav`);  // Ancient Shell: one turn, played again for as long as it rolls
+    this.loadSFX('ancient_shell_bounce', [`${base}assets/audio/sfx-ancient-shell-bounce-1.wav`, `${base}assets/audio/sfx-ancient-shell-bounce-2.wav`, `${base}assets/audio/sfx-ancient-shell-bounce-3.wav`]);  // it strikes a wall
     this.loadSFX('ancient_shell_head', [`${base}assets/audio/sfx-ancient-shell-head-1.wav`, `${base}assets/audio/sfx-ancient-shell-head-2.wav`]);  // the head comes out and draws breath
     this.loadSFX('ancient_shell_flame', `${base}assets/audio/sfx-ancient-shell-flame.wav`);  // one gust, played again for as long as the flame runs
     this.loadSFX('ancient_shell_flip', `${base}assets/audio/sfx-ancient-shell-flip.wav`);  // thrown onto its back: Boss Phase 2
     this.loadSFX('frosted_maw_surface', `${base}assets/audio/sfx-frosted-maw-surface.wav`);  // Frosted Maw: up out of open water
     this.loadSFX('frosted_maw_freeze_over', `${base}assets/audio/sfx-frosted-maw-freeze-over.wav`);  // the slam that turns the lake to ice
     this.loadSFX('frosted_maw_breach_warning', `${base}assets/audio/sfx-frosted-maw-breach-warning.wav`);  // held under the ice, as long as the telegraph
-    this.loadSFX('frosted_maw_breach', `${base}assets/audio/sfx-frosted-maw-breach.wav`);  // up through the ice
+    this.loadSFX('frosted_maw_breach', [`${base}assets/audio/sfx-frosted-maw-breach-1.wav`, `${base}assets/audio/sfx-frosted-maw-breach-2.wav`, `${base}assets/audio/sfx-frosted-maw-breach-3.wav`, `${base}assets/audio/sfx-frosted-maw-breach-4.wav`]);  // up through the ice
+    this.loadSFX('frosted_maw_ice_shot', [`${base}assets/audio/sfx-frosted-maw-ice-shot-1.wav`, `${base}assets/audio/sfx-frosted-maw-ice-shot-2.wav`]);  // one shot of the ice stream
+    this.loadSFX('frosted_maw_leap', `${base}assets/audio/sfx-frosted-maw-leap.wav`);  // up out of the water, down on its hammer
+    this.loadSFX('frosted_maw_hammer', `${base}assets/audio/sfx-frosted-maw-hammer.wav`);  // the hammer lands and its wave crosses the lake
     // Dungeon keys.
     this.loadSFX('dungeon_key_pickup', `${base}assets/audio/sfx-dungeon-key-pickup.wav`); // Simple Key or Skull Key taken
     this.loadSFX('dungeon_key_use', `${base}assets/audio/sfx-dungeon-key-use.wav`);    // Key consumed at the Vault door
