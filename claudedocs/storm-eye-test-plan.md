@@ -93,7 +93,7 @@ up in 1 yellow room in 10 (5000 rooms), none in other zones.
 
 ## 4. Sound
 
-Made and wired 2026-12-30. The eye's voice was remade and approved the same day, but for the Gale windup (`sound-backlog.md`, To replace). Check that a knock, a landing and a hit on the eye
+Made and wired 2026-12-30. The eye's voice was remade and approved the same day. Check that a knock, a landing and a hit on the eye
 can be told apart mid-fight, that each windup names its Storm Form, and that the wind doesn't tire over
 a whole fight (`WIND_SOUNDS` in `StormEye.js` sets its volume).
 

@@ -29,9 +29,6 @@ A sound plays today, but it isn't the one wanted.
 **The user has said so**
 - [ ] `catch_fire`, take `catch_fire-i`: "Unsure but tentatively approved". The other take, `-h`, was approved outright. Decide by ear in play, where fires overlap
 
-**Judged 2026-12-30: right voice, needs an edit**
-- [ ] `storm_eye_mood_gale`: the Storm Eye's new voice is in the game except this windup. Take `-c` has the right voice but needs "more buildup". The first version plays until a new one is approved
-
 Section D lists the other borrowed sounds. The complaints from the 2026-12-24 and 12-25 playtests (enemy windup, menu open, water and lightning, hits and deaths, the delay on the animal hit) all have new sounds in the game. Add a line here if one still grates.
 
 ## A. Has a placeholder (0 left): only the file is missing
@@ -44,7 +41,7 @@ Section D lists the other borrowed sounds. The complaints from the 2026-12-24 an
 - [x] `armor_break` — its shell gives way
 - [x] `scale_ricochet` — a shot glances off the shell
 
-**Storm Eye (Yellow zone boss)**: all in the game since 2026-12-30. The wind, the catch and the Spike Balls are approved; so is the eye's own voice, but for the Gale windup (above)
+**Storm Eye (Yellow zone boss)**: all in the game since 2026-12-30. The wind, the catch and the Spike Balls are approved; so is the eye's own voice, remade the same day
 - [x] `storm_eye_mood_cyclone` `_gale` `_thundercloud` `_blackHole` — windup, one sound per Storm Form
 - [x] `storm_eye_channel` `storm_eye_calm` — the attack begins, the wind dies
 - [x] `storm_eye_phase` — next phase
@@ -259,7 +256,7 @@ Works today, and the user hasn't objected to any of these. Replace when a better
 
 ## F. Made, but not heard in the game
 
-- [x] SFX candidates (`tools/sfx-editor/templates/candidates/`): eight rounds judged, and the approved ones are in the game (2026-12-30). **Waiting for the user's ear since 2026-12-30:** two takes of `storm_eye_mood_gale` with more buildup. To hear new ones: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`
+- [x] SFX candidates (`tools/sfx-editor/templates/candidates/`): nine rounds judged, and the approved ones are in the game (2026-12-30). To hear new ones: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`
 - [ ] Of the user's own deaths, `death-0` and `death-16` are approved but have no enemy
 - [ ] Kept for another use: `heal-d` "for achievement/success sounds" · `water_zap-c` liked, "but not for this use case" · `fish_bite-f` "interesting but not fishing adjacent" · `hit-d` a different kind of hit · `pyramid_solve-d` liked, but not for the pyramid · `sea_snake-a`, `looter-b`, `voltaic_golem-b`, liked, but not for those enemies
 - [ ] Four enemy Motifs: rat, frog, bumper, skeleton. The files are in the game, but enemy music was switched off on 2026-11-16 (`MOTIFS_ENABLED` in `EnemyMotifSystem.js`). Nothing to make; only whether 1.0 wants them
