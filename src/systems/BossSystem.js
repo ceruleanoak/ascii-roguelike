@@ -26,6 +26,7 @@ import { tagInteriorPlane } from './PlaneSystem.js';
 import { MawShadowSystem } from './MawShadowSystem.js';
 import { WindFieldSystem } from './WindFieldSystem.js';
 import { SpikeBallSystem } from './SpikeBallSystem.js';
+import { scatterArenaManaRocks } from './ManaRock.js';
 import { stampStormEyeArena, stampStormPool } from './roomFeatures.js';
 
 const GOO_DRAGON_SCALE_DROPS = 3;
@@ -133,6 +134,7 @@ export class BossSystem {
     // Yellow zone: the Storm Eye, in its open, water-cornered arena
     if (zone === 'yellow') {
       stampStormEyeArena(room);
+      scatterArenaManaRocks(room);
       room.spikeBalls = [];
       const cs = GRID.CELL_SIZE;
       // Centre the eye's cell on the room centre (position is the cell's top-left).

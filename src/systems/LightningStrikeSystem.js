@@ -26,6 +26,7 @@ import { planeOf, inSamePlane, isInteriorActive } from './PlaneSystem.js';
 import { MAX_PIPS } from './StatusEffects.js';
 import { absorbsZap } from './ImbuePoolSystem.js';
 import { immuneToCurrent } from './ElectricConduction.js';
+import { chargeManaRocks } from './ManaRock.js';
 import { findStrikeSpire, spireStruck } from './LightningSpire.js';
 import { enemyInRadius, enemyNearestPoint, enemyVisualAnchor, enemyEffectSource } from './enemyHitTest.js';
 
@@ -161,6 +162,7 @@ export class LightningStrikeSystem {
     game.electricitySystem?.seedNear(s.x, s.y, s.radius, { initialCharge: s.electricityCharge, hutPlane: s.hutPlane });
     game.trapSystem?.triggerElectricAt(s.x, s.y, s.radius, 0);
     game.bossSystem?.spikeBallSystem.onLightning(s);
+    chargeManaRocks(game, s);
 
     // Spark burst — simple particles with gravity, parabolic arc
     const sparks = createLightningSparks(s.x, s.y);

@@ -123,7 +123,8 @@ window). Forms are random with no immediate repeat.
 
 **Boss Phases:** 66% / 33% HP; step timers ×1.0 / 0.8 / 0.6, spin ×1.0 / 1.3 / 1.6. HP 90.
 **Arena:** open floor, four two-cell obsidian pillars, quarter-circle water in each corner, plus the
-pools the Black Holes leave;
+pools the Black Holes leave, and seven Mana Rocks (`ManaRock.js`): 2 Mana each, 4 if broken while a
+bolt's charge is in them;
 ambient Sandstorm off (`room.calmWind`).
 **Spike Balls** (`SpikeBallSystem`): each finished Gale leaves one for good. 1 HP on contact,
 ignoring armor. Every form acts on them: the winds blow them about, a bolt charges one and throws

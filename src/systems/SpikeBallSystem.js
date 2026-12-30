@@ -29,6 +29,8 @@ const SETTLE_FALL      = 40;     // px/s: a slower fall stays on the ground
 const GROUND_FRICTION  = 160;    // px/s²
 const WIND_DRAG        = 1.5;    // per second, so a steady wind has a top speed
 const WALL_BOUNCE      = 0.5;
+const ROCK_HEIGHT      = 6;     // px: a ball flying higher clears a Mana Rock
+const ROCK_CLEARANCE   = CS * 0.6;
 
 // What sends one flying: ground speed and upward speed, px/s
 const SPIT_LAUNCH      = { speed: 230, lift: 90 };
@@ -146,12 +148,18 @@ export class SpikeBallSystem {
   }
 
   _move(ball, dt) {
-    const { fx, fy } = this.game.bossSystem.windFieldSystem.forceAt(ball.x, ball.y);
-    const drag = Math.max(0, 1 - WIND_DRAG * dt);
-    ball.vx = (ball.vx + fx * dt) * drag;
-    ball.vy = (ball.vy + fy * dt) * drag;
-
     const airborne = ball.z > 0 || ball.vz > 0;
+    // In the air the player's knock beats the wind, so a ball sent into the
+    // Gale still reaches the eye. Once it rolls, the wind has it again.
+    if (!(airborne && ball.knockedByPlayer)) {
+      const { fx, fy } = this.game.bossSystem.windFieldSystem.forceAt(ball.x, ball.y);
+      ball.vx += fx * dt;
+      ball.vy += fy * dt;
+    }
+    const drag = Math.max(0, 1 - WIND_DRAG * dt);
+    ball.vx *= drag;
+    ball.vy *= drag;
+
     if (airborne) {
       ball.vz -= GRAVITY * dt;
       ball.z += ball.vz * dt;
@@ -167,9 +175,9 @@ export class SpikeBallSystem {
 
     // One axis at a time, so a wall turns back only the speed that ran into it.
     const nx = ball.x + ball.vx * dt;
-    if (this._solidAt(nx, ball.y)) ball.vx *= -WALL_BOUNCE; else ball.x = nx;
+    if (this._solidAt(nx, ball.y) || this._rockTurns(ball, nx, ball.y)) ball.vx *= -WALL_BOUNCE; else ball.x = nx;
     const ny = ball.y + ball.vy * dt;
-    if (this._solidAt(ball.x, ny)) ball.vy *= -WALL_BOUNCE; else ball.y = ny;
+    if (this._solidAt(ball.x, ny) || this._rockTurns(ball, ball.x, ny)) ball.vy *= -WALL_BOUNCE; else ball.y = ny;
   }
 
   _land(ball) {
@@ -182,6 +190,20 @@ export class SpikeBallSystem {
     } else {
       ball.vz = 0;
     }
+  }
+
+  /**
+   * Whether a standing Mana Rock turns a low ball back from (x, y). One flying
+   * higher clears it, and one that came down on it may always roll off.
+   */
+  _rockTurns(ball, x, y) {
+    if (ball.z > ROCK_HEIGHT) return false;
+    return this.game._activeBackgroundObjects().some(o => {
+      if (!o.manaRock || o.destroyed) return false;
+      const ox = o.position.x + CS / 2, oy = o.position.y + CS / 2;
+      const next = Math.hypot(x - ox, y - oy);
+      return next < ROCK_CLEARANCE && next < Math.hypot(ball.x - ox, ball.y - oy);
+    });
   }
 
   _solidAt(x, y) {

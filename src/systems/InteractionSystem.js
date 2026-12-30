@@ -9,6 +9,7 @@ import { pickQuagmireIngredient } from '../data/alchemy.js';
 import { getZoneRandomEnemy, ENEMIES } from '../data/enemies.js';
 import { ZONE_MINERALS } from '../data/zones.js';
 import { shedMoss, isMoss } from './MossyRock.js';
+import { dropRockMana } from './ManaRock.js';
 import { createIceBurst, Particle } from '../entities/Particle.js';
 import { INTERACTION_RANGE, OBJECT_ANIMATIONS, GRID, GAME_STATES } from '../game/GameConfig.js';
 import { inSamePlane, planeOf, objectOnPlane, tagInteriorPlane, tagLootLayer } from './PlaneSystem.js';
@@ -957,6 +958,8 @@ export class InteractionSystem {
     if (effect === 'destroyObject:rockHarvest') {
       obj.destroyAfterAnimation = true;
       game.renderer.markBackgroundDirty();
+      // A Mana Rock gives its Mana instead of a Rock's rolls.
+      if (dropRockMana(game, obj)) return;
       // Guaranteed Rock + a ~15% Ore + a ~7% zone mineral (each zone's rocks
       // hide a different rare: knowledge of WHERE to smash rocks is the gate)
       // + 3% Artifact. Red zone runs the richer vein everywhere (it owns

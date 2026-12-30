@@ -3924,6 +3924,18 @@ identity, not standard programming terms.
 - **Not:** a zone mineral roll (green's `ZONE_MINERALS` Moss is skipped by the poke and harvest
   rolls); "moss rock", "mossy boulder".
 
+### Mana Rock
+- **Definition:** A Rock with Mana (𝑚) in it, drawn in Mana's violet. It breaks to whatever breaks a
+  Rock and gives 2 Mana; broken while lightning's charge is still in it, 4. The charge blinks, lasts
+  a few seconds and shocks whoever touches the rock. Very rare in yellow rooms (about one in
+  twelve); seven are scattered through the Storm Eye's arena.
+- **In code:** `src/systems/ManaRock.js`; `BackgroundObject.manaRock`, set by `seedManaRocks(room)`
+  (end of `RoomGenerator.generateRoom`) and `scatterArenaManaRocks(room)` (`BossSystem`).
+  `chargeManaRocks` is called from `LightningStrikeSystem`, `dropRockMana` from the `rockHarvest`
+  break in `InteractionSystem`.
+- **Not:** a Mana Gem (the indestructible gems of the boss room), and not the yellow U room's
+  Charged Rock.
+
 ### Rolling rock
 - **Definition:** A rock rolling along one cardinal axis. It hurts whatever it hits, players
   and enemies alike, and it is spent on anything a bomb breaks (a Bombable Rock or Bombable

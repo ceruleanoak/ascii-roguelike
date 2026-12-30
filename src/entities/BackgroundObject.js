@@ -122,6 +122,9 @@ export class BackgroundObject {
     // any touch knocks loose (MossyRock.js).
     this.mossy = false;
 
+    // Mana Rock: a yellow-zone Rock that breaks into Mana (ManaRock.js).
+    this.manaRock = false;
+
     // Mana gem instance fields (set at placement for boss room gems)
     this.manaGemColor = options.manaGemColor || this.data.manaGemColor || null;
     this.pulseTimer = 0;

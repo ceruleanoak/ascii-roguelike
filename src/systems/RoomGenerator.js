@@ -21,6 +21,7 @@ import { maybeSpawnPeacefulFishingRoom, maybeSpawnRoamingAlchemist, buildVaultIn
 import { seedRiverGlint } from './SunkenGlintSystem.js';
 import { stampDryBed, rollHutRoomKind } from './roomFeatures.js';
 import { seedMossyRocks } from './MossyRock.js';
+import { seedManaRocks } from './ManaRock.js';
 import { pickUnspawnedItem, markItemSpawned } from './spawnedItems.js';
 import { placeVaultPushRock } from './PushRockSystem.js';
 import { attachVault } from './vaultWalls.js';
@@ -353,6 +354,9 @@ export class RoomGenerator {
     // Moss grows on some of a green room's Rocks, after every pass that
     // places one — MossyRock.js.
     seedMossyRocks(room);
+
+    // A very few of a yellow room's Rocks hold Mana — ManaRock.js.
+    seedManaRocks(room);
 
     return room;
   }
