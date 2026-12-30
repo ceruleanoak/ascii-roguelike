@@ -41,7 +41,7 @@ const PLAYS = {
   tongue: 'A tongue shoots out: Frog, Mire Toad, Mimic, Hoardmaw, the player as a frog', charon_toll: 'Charon takes one ingredient',
   cage_slam: "A Captive's cage lands", cage_break: "A Captive's cage breaks",
   gun_single: 'A single-shot gun', whip_fire: 'Ruby Whip', whip_ice: 'Sapphire Whip', whip_lightning: 'Topaz Whip', whip_poison: 'Emerald Whip',
-  exits_unlock: 'The room is cleared', catch_fire: 'Something catches fire', spell_cast: 'Any spell',
+  exits_unlock: 'The room is cleared', catch_fire: 'Something catches fire; in burning grass they overlap at uneven gaps', spell_cast: 'Any spell',
   fish_cast: 'The line is cast', fish_bite: 'A fish bites', shop_error: "Can't afford it",
   rock_explode: 'A boulder bursts', dialogue_open: 'Dialogue opens', dialogue_advance: 'Next line',
   menu_open: 'A menu opens (box stages at 0, 0.125, 0.25 s)', menu_close: 'A menu closes', menu_move: 'The cursor moves',

@@ -27,6 +27,7 @@ What the first review taught: no little tunes or rising arpeggios (none of 12 su
 A sound plays today, but it isn't the one wanted.
 
 **The user has said so**
+- [ ] `catch_fire`, burning grass: "a steady march, but it should be chaotic and sizzling, wary" (2026-12-30). The gaps are uneven now; four sizzling takes, `catch_fire-j` to `-m`, wait for the user's ear, to replace the two in the game
 - [ ] `catch_fire`, take `catch_fire-i`: "Unsure but tentatively approved". The other take, `-h`, was approved outright. Decide by ear in play, where fires overlap
 
 Section D lists the other borrowed sounds. The complaints from the 2026-12-24 and 12-25 playtests (enemy windup, menu open, water and lightning, hits and deaths, the delay on the animal hit) all have new sounds in the game. Add a line here if one still grates.
