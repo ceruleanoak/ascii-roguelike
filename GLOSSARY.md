@@ -2024,6 +2024,17 @@ identity, not standard programming terms.
 - **Not:** Pandora's Box (the affinity-rotating yellow boss it replaced, 2026-10-08), and not
   the ambient Sandstorm.
 
+### Spike Ball
+- **Definition:** The iron ball (✸) that ends every Gale and stays in the Storm Eye's arena for
+  good. Touching one costs exactly 1 HP, armor or not; a dodge avoids it. Wind Fields blow it
+  about, lightning or live water charges it (a bolt also throws it once at the player), and any
+  melee blow knocks it a few cells in a low arc. Knocked into the Storm Eye it breaks the windup
+  or attack and hurts the eye. A Black Hole that sucks one in fast enough breaks itself,
+  unhurt; a slower one is held against the eye, ready to be struck.
+- **In code:** `src/systems/SpikeBallSystem.js`, owned by `BossSystem.spikeBallSystem`; the balls
+  are `room.spikeBalls`; `StormEye.interrupt()`; drawn by the `spikeBalls` Frame Pass.
+- **Not:** the Gale's debris (ordinary projectiles), and not a rolling rock (BoulderSystem).
+
 ### Storm Form
 - **Definition:** One of the Storm Eye's four attack identities, drawn at random with no
   immediate repeat: **Cyclone** (swirl; core contact strips all equipped gear and the wind

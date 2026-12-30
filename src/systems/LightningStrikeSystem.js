@@ -160,6 +160,7 @@ export class LightningStrikeSystem {
     // its blast radius (TrapSystem electric trigger).
     game.electricitySystem?.seedNear(s.x, s.y, s.radius, { initialCharge: s.electricityCharge, hutPlane: s.hutPlane });
     game.trapSystem?.triggerElectricAt(s.x, s.y, s.radius, 0);
+    game.bossSystem?.spikeBallSystem.onLightning(s);
 
     // Spark burst — simple particles with gravity, parabolic arc
     const sparks = createLightningSparks(s.x, s.y);

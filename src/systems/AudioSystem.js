@@ -1683,6 +1683,11 @@ export class AudioSystem {
     this.loadSFX('storm_eye_hit', null);      // struck during the calm
     this.loadSFX('storm_eye_strip', null);    // Cyclone core tears the gear loose
     this.loadSFX('storm_eye_catch', null);    // Black Hole core catch + fling
+    this.loadSFX('spike_ball_spit', null);    // the Gale's last shot leaves the eye
+    this.loadSFX('spike_ball_knock', null);   // struck by a melee blow
+    this.loadSFX('spike_ball_land', null);    // iron bouncing on the floor
+    this.loadSFX('spike_ball_charge', null);  // current takes hold of it
+    this.loadSFX('spike_ball_boss_hit', null); // knocked into the eye, storm broken
     // Dungeon keys.
     this.loadSFX('dungeon_key_pickup', `${base}assets/audio/sfx-dungeon-key-pickup.wav`); // Simple Key or Skull Key taken
     this.loadSFX('dungeon_key_use', `${base}assets/audio/sfx-dungeon-key-use.wav`);    // Key consumed at the Vault door

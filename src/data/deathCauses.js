@@ -66,5 +66,11 @@ export const DEATH_CAUSES = {
     char: '~',
     color: '#e8f4ff',
     description: 'Pulls back first, then comes in all at once.'
+  },
+  spikeBall: {
+    name: 'Spike Ball',
+    char: '✸',
+    color: '#c4c9d4',
+    description: 'Goes where the storm sends it, or where you do.'
   }
 };

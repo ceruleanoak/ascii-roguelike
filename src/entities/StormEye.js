@@ -264,8 +264,21 @@ export class StormEye extends Enemy {
 
   _advance() {
     if (this.cycleStep === 'windup') this._enterStep('attack');
-    else if (this.cycleStep === 'attack') this._enterStep('calm');
+    else if (this.cycleStep === 'attack') {
+      // A Gale that runs its course ends on a Spike Ball.
+      if (this.form === 'gale') {
+        this.pendingStormEvents.push({ type: 'spikeBall', x: this.root.x, y: this.root.y, angle: this.galeAngle });
+      }
+      this._enterStep('calm');
+    }
     else { this._pickForm(); this._enterStep('windup'); }
+  }
+
+  /** A Spike Ball knocked into the eye breaks its storm: straight to the calm. */
+  interrupt() {
+    if (this.cycleStep === 'calm') return;
+    this.catchPending = null;
+    this._enterStep('calm');
   }
 
   _pickForm() {

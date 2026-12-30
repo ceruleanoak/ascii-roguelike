@@ -25,6 +25,7 @@ import { StormEye } from '../entities/StormEye.js';
 import { tagInteriorPlane } from './PlaneSystem.js';
 import { MawShadowSystem } from './MawShadowSystem.js';
 import { WindFieldSystem } from './WindFieldSystem.js';
+import { SpikeBallSystem } from './SpikeBallSystem.js';
 import { stampStormEyeArena, stampStormPool } from './roomFeatures.js';
 
 const GOO_DRAGON_SCALE_DROPS = 3;
@@ -61,6 +62,8 @@ export class BossSystem {
     // The Storm Eye's local Wind Fields. Always constructed (CombatSystem bends
     // projectiles through it every frame); idle with no fields set.
     this.windFieldSystem = new WindFieldSystem(game);
+    // The iron balls each Gale leaves in the arena.
+    this.spikeBallSystem = new SpikeBallSystem(game);
 
     // Collision damage cooldown per head (prevents damage spam)
   }
@@ -130,6 +133,7 @@ export class BossSystem {
     // Yellow zone: the Storm Eye, in its open, water-cornered arena
     if (zone === 'yellow') {
       stampStormEyeArena(room);
+      room.spikeBalls = [];
       const cs = GRID.CELL_SIZE;
       // Centre the eye's cell on the room centre (position is the cell's top-left).
       this.stormEye = new StormEye(GRID.WIDTH / 2 - cs / 2, GRID.HEIGHT / 2 - cs / 2);
@@ -247,6 +251,9 @@ export class BossSystem {
   // ── Per-frame update ───────────────────────────────────────────────────────
 
   update(deltaTime) {
+    // Before the active check: the balls outlast the Storm Eye.
+    // rest-parity: absent because Spike Balls exist only in the EXPLORE boss arena.
+    this.spikeBallSystem.update(deltaTime);
     if (!this.active) { this.mawShadowSystem.update(deltaTime); return; }
     if (this.lakeBoss)    { this._updateLakeBoss(deltaTime); this._trackBossDamage(); return; }
     if (this.turtleShell) { this._updateRedBoss(deltaTime);  this._trackBossDamage(); return; }
@@ -1044,6 +1051,8 @@ export class BossSystem {
         game.physicsSystem.applyDamageKnockback(game.player, result, ev.x, ev.y);
         this._scatterEquippedGear(ev.x, ev.y);
         game.audioSystem?.playSFX?.('storm_eye_strip');
+      } else if (ev.type === 'spikeBall') {
+        this.spikeBallSystem.spit(game.currentRoom, ev.x, ev.y, ev.angle);
       } else if (ev.type === 'stormPool') {
         stampStormPool(game.currentRoom, ev.x, ev.y, STORM_EYE_POOL_CELLS);
         game.renderer.markBackgroundDirty();

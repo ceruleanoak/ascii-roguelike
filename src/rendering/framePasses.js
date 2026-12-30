@@ -64,6 +64,7 @@ import { drawPunches } from './effects/MeleeAttackDraw.js';
 import { drawShockwaveFloor } from './effects/ShockwaveFloorDraw.js';
 import { drawCurseMark, drawConsumePulls } from './effects/CurseMarkDraw.js';
 import { drawTidalWave } from './effects/TidalWaveDraw.js';
+import { drawSpikeBalls } from './effects/SpikeBallDraw.js';
 
 export const FRAME_OWNERS = ['surface', 'floor', 'maze', 'rest'];
 export const FRAME_LAYERS = ['ground', 'combat', 'player', 'indicators'];
@@ -108,6 +109,7 @@ const TRINE_ONLY = 'the Trine fights only in the Mist Battle, on a surface Room'
 const RUSALKA_ONLY = 'the cure Rusalka surfaces only in Lake Rooms (surface)';
 const NO_DARK = 'nothing here is dark enough for a torch to cut';
 const SHORE_FISHERMAN_ONLY = 'the shore Fisherman stands only on a surface Lake or Ocean bank';
+const SPIKE_BALL_ONLY = 'Spike Balls stay in the Storm Eye arena, a surface Room';
 const STORM_EYE_ONLY = 'Wind Fields blow only in the Storm Eye arena, a surface Room';
 const NO_PUNCH = 'an unarmed SPACE at REST makes the idle echo, not a Punch (PunchSystem rest-parity)';
 const ISLAND_ONLY = 'the Metal Platform crosses only the lava lake of an Island Room (surface)';
@@ -182,6 +184,8 @@ export const FRAME_PASSES = {
     // Dodge trails and weapon-preview bursts happen in REST as well as combat.
     { id: 'particles', on: everywhere, draw: (rc, game, owner) => er(rc).drawParticles(game, isInterior(owner)) },
     { id: 'steamClouds', on: everywhere, draw: (rc, game, owner) => er(rc).drawSteamClouds(game, isInterior(owner)) },
+    // The iron balls the Storm Eye spits, at rest or in their low arc.
+    { id: 'spikeBalls', on: surfaceOnly(SPIKE_BALL_ONLY), draw: (rc, game) => drawSpikeBalls(rc.renderer, game) },
     // Wind Field motes (Storm Eye): swirl, gust streaks, suction spirals.
     // Shore Fisherman's pay — the arc from player to him on the bank.
     { id: 'shoreFishermanCoin', on: surfaceOnly(SHORE_FISHERMAN_ONLY), draw: (rc, game) => drawShoreFishermanCoin(rc.renderer, game) },
