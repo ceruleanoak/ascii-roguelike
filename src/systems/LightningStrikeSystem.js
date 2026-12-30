@@ -127,6 +127,7 @@ export class LightningStrikeSystem {
 
     // Enemy damage — plane-gated, circle test on enemy center
     for (const enemy of enemies) {
+      if (enemy === s.attacker) continue;   // nobody is hurt by their own lightning
       if (planeOf(enemy) !== s.plane) continue;
       if (enemyInRadius(enemy, s.x, s.y, s.radius, 'center')) {
         // An Imbue-capable enemy takes the bolt as its electric Imbue instead.

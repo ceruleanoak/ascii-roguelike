@@ -2018,7 +2018,9 @@ identity, not standard programming terms.
   around its root, a mood windup per form, and ⛭ (pupil turned white) while it channels.
 - **In code:** `src/entities/StormEye.js` (Enemy subclass, `state = 'boss'`, `isBossEntity`);
   `BossSystem.stormEye`; arena from `roomFeatures.stampStormEyeArena` (`room.calmWind`).
-  Cycle step is `cycleStep` = `'windup' | 'attack' | 'calm'`.
+  Cycle step is `cycleStep` = `'windup' | 'attack' | 'calm'`. It flies (`data.float`: water,
+  electrified or not, never touches it) and its own lightning passes it by; other electricity
+  hurts it as usual.
 - **Not:** Pandora's Box (the affinity-rotating yellow boss it replaced, 2026-10-08), and not
   the ambient Sandstorm.
 
@@ -2027,7 +2029,8 @@ identity, not standard programming terms.
   immediate repeat: **Cyclone** (swirl; core contact strips all equipped gear and the wind
   carries it), **Gale** (sweeping gust cone; pillars cast a wind shadow), **Thundercloud** (the
   eye rises, trails the player, and strikes underneath), **Black Hole** (suction a dodge roll
-  doesn't escape; core contact hits and flings).
+  doesn't escape, at one steady speed anywhere in the arena; core contact hits and flings; each
+  one leaves a permanent pool of shallow water, `roomFeatures.stampStormPool`).
 - **In code:** `stormEye.form` = `'cyclone' | 'gale' | 'thundercloud' | 'blackHole'`
   (`StormEye._pickForm`).
 - **Not:** a Boss Phase — every form appears in every phase.
@@ -2045,7 +2048,8 @@ identity, not standard programming terms.
   Simplified analytic forces, not a fluid sim.
 - **In code:** `src/systems/WindFieldSystem.js`, owned by `BossSystem.windFieldSystem`
   (`setField(id, spec)` / `forceAt` / `pushProjectile`); motes drawn by the `windField` Frame
-  Pass. A `rollProof` field still pushes a rolling player. Entities flagged `aloft` (the
+  Pass. A `rollProof` field still pushes a rolling player. A field with `carrySpeed` moves the
+  player at that fixed speed (`player.windCarry`) instead of forcing them. Entities flagged `aloft` (the
   Thundercloud) are over shots and swings.
 - **Not:** the Sandstorm (`SandstormSystem` — one room-global direction, pushes only player and
   enemies); a `calmWind` room switches the Sandstorm off.

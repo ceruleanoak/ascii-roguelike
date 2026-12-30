@@ -6,13 +6,18 @@
  * Eye, the yellow zone Boss) moves and reshapes every frame:
  *
  *   swirl    tangential spin around the centre plus a mild inward draw
- *   suction  pull toward the centre, growing stronger near the core
+ *   suction  pull toward the centre, equally strong at every distance
  *   gust     a cone of straight wind out of the centre; solid cells cast a
  *            wind shadow (anything behind collision is sheltered)
  *
  * The forces are analytic and deliberately simple — `forceAt()` is the one
  * definition, sampled by the player, enemies, loose items and projectiles
- * alike. The motes are cosmetic: each one is choreographed per field kind
+ * alike. The one exception is a field with `carrySpeed`, which moves the
+ * player at that fixed speed (`player.windCarry`, integrated by PhysicsSystem
+ * the way the Aquifer Current is) instead of forcing them: friction, the
+ * walking speed cap and water would each bend a force into a different speed.
+ *
+ * The motes are cosmetic: each one is choreographed per field kind
  * (orbiting, spiralling, streaking) at the field's live strength, so what the
  * player sees revolves the same way the push they feel does without the motes
  * having to be a physical simulation.
@@ -43,7 +48,10 @@ const MOTE_FONT = `${Math.round(CS * 0.7)}px 'Unifont', monospace`;
  *   kind           'swirl' | 'suction' | 'gust'
  *   x, y           centre (px, canvas space — not cell top-left)
  *   radius         reach (px)
+ *   moteRadius     reach of the motes, when the field reaches past the screen (null → radius)
  *   power          px/s² at full strength
+ *   carrySpeed     suction: px/s the player is carried toward the centre at full
+ *                  strength, in place of the force
  *   strength       0..1 live multiplier (the owner ramps it up and down)
  *   spin           swirl: +1 clockwise, -1 counter-clockwise
  *   inward         swirl: fraction of power drawn toward the centre
@@ -56,7 +64,7 @@ const MOTE_FONT = `${Math.round(CS * 0.7)}px 'Unifont', monospace`;
  *   moteColors     colour pool for the motes
  */
 const FIELD_DEFAULTS = {
-  x: 0, y: 0, radius: CS * 6, power: 0, strength: 0,
+  x: 0, y: 0, radius: CS * 6, moteRadius: null, power: 0, carrySpeed: 0, strength: 0,
   spin: 1, inward: 0, spinRate: 0.5,
   dirX: 1, dirY: 0, coneHalfAngle: Math.PI / 6,
   rollProof: false,
@@ -64,6 +72,8 @@ const FIELD_DEFAULTS = {
   moteChars: ['·', '.', '`', "'"],
   moteColors: ['#d9c98a', '#e0d8a8'],
 };
+
+const moteReach = (f) => f.moteRadius ?? f.radius;
 
 export class WindFieldSystem {
   constructor(game) {
@@ -96,6 +106,7 @@ export class WindFieldSystem {
   reset() {
     this.fields.clear();
     this.motes.clear();
+    if (this.game.player) this.game.player.windCarry = null;
   }
 
   get active() {
@@ -106,13 +117,15 @@ export class WindFieldSystem {
 
   /**
    * Summed wind force (px/s²) at a canvas point. `opts.rolling` drops fields
-   * a dodge roll escapes (every kind but `rollProof` ones).
+   * a dodge roll escapes (every kind but `rollProof` ones); `opts.carried`
+   * drops fields that carry the player at a fixed speed instead.
    */
   forceAt(x, y, opts = {}) {
     let fx = 0, fy = 0;
     for (const f of this.fields.values()) {
       if (f.strength <= 0 || f.power <= 0) continue;
       if (opts.rolling && !f.rollProof) continue;
+      if (opts.carried && f.carrySpeed > 0) continue;
       const v = this._fieldForce(f, x, y);
       fx += v.fx;
       fy += v.fy;
@@ -136,8 +149,7 @@ export class WindFieldSystem {
       return { fx: k * (tx - nx * f.inward), fy: k * (ty - ny * f.inward) };
     }
     if (f.kind === 'suction') {
-      const k = mag * (0.3 + 0.7 * near * near + 0.4 * near);
-      return { fx: -nx * k, fy: -ny * k };
+      return { fx: -nx * mag, fy: -ny * mag };
     }
     if (f.kind === 'gust') {
       const cos = nx * f.dirX + ny * f.dirY;
@@ -169,8 +181,9 @@ export class WindFieldSystem {
   // ── Per-frame application ──────────────────────────────────────────────────
 
   update(dt) {
-    if (!this.active) return;
     const game = this.game;
+    if (game.player) game.player.windCarry = null;
+    if (!this.active) return;
 
     // Surface-only, like the Sandstorm: interiors and the Aquifer plane are
     // out of the wind.
@@ -178,8 +191,9 @@ export class WindFieldSystem {
       const p = game.player;
       if (p?.velocity && !p.inLiquid) {
         const rolling = !!p.dodgeRoll?.active;
-        this._push(p, this._center(p), dt, { rolling });
+        this._push(p, this._center(p), dt, { rolling, carried: true });
       }
+      if (p) p.windCarry = this._carryAt(this._center(p), !!p.dodgeRoll?.active);
       for (const e of game._activeEnemies?.() ?? []) {
         if (!e?.velocity || e.isDying || e.isBossEntity) continue;
         if (e._isOnWater?.() || e.inLiquid) continue;
@@ -192,6 +206,21 @@ export class WindFieldSystem {
     }
 
     this._updateMotes(dt);
+  }
+
+  /** Summed fixed-speed pull (px/s) on a player at `c`, or null in still air. */
+  _carryAt(c, rolling) {
+    let x = 0, y = 0;
+    for (const f of this.fields.values()) {
+      if (f.carrySpeed <= 0 || f.strength <= 0) continue;
+      if (rolling && !f.rollProof) continue;
+      const dx = f.x - c.x, dy = f.y - c.y;
+      const d = Math.hypot(dx, dy);
+      if (d > f.radius || d < CORE_DEADZONE) continue;
+      x += dx / d * f.carrySpeed * f.strength;
+      y += dy / d * f.carrySpeed * f.strength;
+    }
+    return x !== 0 || y !== 0 ? { x, y } : null;
   }
 
   /** Bend a projectile in flight (CombatSystem, before it integrates position). */
@@ -233,8 +262,8 @@ export class WindFieldSystem {
   _spawnMote(f, initial) {
     const m = {
       angle: Math.random() * Math.PI * 2,
-      r: f.radius * (initial ? 0.15 + Math.random() * 0.85 : 0.85 + Math.random() * 0.15),
-      along: initial ? Math.random() * f.radius : Math.random() * CS * 1.5,
+      r: moteReach(f) * (initial ? 0.15 + Math.random() * 0.85 : 0.85 + Math.random() * 0.15),
+      along: initial ? Math.random() * moteReach(f) : Math.random() * CS * 1.5,
       lateral: (Math.random() - 0.5) * 2,     // gust: -1..1 across the cone
       speedJitter: 0.7 + Math.random() * 0.6,
       char: f.moteChars[Math.floor(Math.random() * f.moteChars.length)],
@@ -250,19 +279,19 @@ export class WindFieldSystem {
     const s = f.strength;
     if (f.kind === 'swirl') {
       // Faster in close, like a real vortex; radius breathes a little.
-      const near = 1 - m.r / f.radius;
+      const near = 1 - m.r / moteReach(f);
       m.angle += f.spin * Math.PI * 2 * f.spinRate * (0.6 + 1.4 * near) * m.speedJitter * s * dt;
       m.r += Math.sin(m.angle * 3) * CS * 0.4 * dt - f.inward * CS * 0.8 * s * dt;
-      if (m.r < CS * 0.6) m.r = f.radius * (0.7 + Math.random() * 0.3);
+      if (m.r < CS * 0.6) m.r = moteReach(f) * (0.7 + Math.random() * 0.3);
     } else if (f.kind === 'suction') {
       // Spiral in, accelerating toward the core; reborn at the rim.
-      const near = 1 - m.r / f.radius;
+      const near = 1 - m.r / moteReach(f);
       m.angle += Math.PI * 2 * f.spinRate * (0.4 + 2.2 * near) * m.speedJitter * s * dt;
       m.r -= CS * (1.5 + 9 * near * near) * m.speedJitter * s * dt;
-      if (m.r < CS * 0.4) { m.r = f.radius * (0.85 + Math.random() * 0.15); m.angle = Math.random() * Math.PI * 2; }
+      if (m.r < CS * 0.4) { m.r = moteReach(f) * (0.85 + Math.random() * 0.15); m.angle = Math.random() * Math.PI * 2; }
     } else if (f.kind === 'gust') {
       m.along += CS * 14 * m.speedJitter * s * dt;
-      if (m.along > f.radius) { m.along = Math.random() * CS * 1.5; m.lateral = (Math.random() - 0.5) * 2; }
+      if (m.along > moteReach(f)) { m.along = Math.random() * CS * 1.5; m.lateral = (Math.random() - 0.5) * 2; }
     }
     this._placeMote(f, m);
     // Strength thins the pool so the ramp-up and die-down are visible; gust

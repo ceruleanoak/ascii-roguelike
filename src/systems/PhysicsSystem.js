@@ -804,6 +804,12 @@ export class PhysicsSystem {
       newX += entity.aquiferCurrent.x * deltaTime;
       newY += entity.aquiferCurrent.y * deltaTime;
     }
+    // A Wind Field that carries at a fixed speed (the Storm Eye's Black Hole),
+    // for the same reason: the pull is the same wherever the player stands.
+    if (entity.windCarry) {
+      newX += entity.windCarry.x * deltaTime;
+      newY += entity.windCarry.y * deltaTime;
+    }
 
     // Collision detection (if entity has collision)
     if (entity.hasCollision) {

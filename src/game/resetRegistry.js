@@ -208,6 +208,7 @@ export const RESET_REGISTRY = [
     path: 'bossSystem.deactivate',
     scope: 'run',
     call: (game) => game.bossSystem.deactivate(),
+    covers: ['player.windCarry'],
     why: 'Clean up any active boss fight.',
   },
   {

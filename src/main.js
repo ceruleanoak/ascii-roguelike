@@ -159,6 +159,7 @@ import { menuIntent } from './systems/MenuInput.js';
 import { PlayerInputSystem } from './systems/PlayerInputSystem.js';
 import { CAMP_NPC_STATE } from './entities/CampNPC.js';
 import { Player } from './entities/Player.js';
+import { arrowRollDirection } from './systems/PlayerDodgeRollSystem.js';
 import { Ingredient } from './entities/Ingredient.js';
 import { Item } from './entities/Item.js';
 import { BackgroundObject } from './entities/BackgroundObject.js';
@@ -729,7 +730,7 @@ class Game {
   // Get current dodge roll direction from arrow key state
   getDodgeRollDirection() {
     // FIGHT rolls between ranged shots through the same path the arrows drive.
-    return this.fightSystem.rollDirection() ?? Player.getDodgeRollDirection(this.arrowKeys);
+    return this.fightSystem.rollDirection() ?? arrowRollDirection(this.arrowKeys);
   }
 
   setupStateMachine() {

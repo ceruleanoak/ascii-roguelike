@@ -25,7 +25,7 @@ import { StormEye } from '../entities/StormEye.js';
 import { tagInteriorPlane } from './PlaneSystem.js';
 import { MawShadowSystem } from './MawShadowSystem.js';
 import { WindFieldSystem } from './WindFieldSystem.js';
-import { stampStormEyeArena } from './roomFeatures.js';
+import { stampStormEyeArena, stampStormPool } from './roomFeatures.js';
 
 const GOO_DRAGON_SCALE_DROPS = 3;
 // Max HP every zone Boss adds to the character who defeats it.
@@ -35,6 +35,7 @@ const BOSS_MAX_HP_REWARD = 3;
 
 // Storm Eye resolution (BossSystem applies what the eye requests)
 const STORM_EYE_CATCH_DAMAGE         = 4;     // Black Hole core
+const STORM_EYE_POOL_CELLS           = 9;     // water cells each Black Hole leaves behind
 const STORM_EYE_CATCH_FLING          = 520;   // knockback force — roughly six cells clear
 const STORM_EYE_GEAR_TOSS_SPEED      = 260;   // px/s outward kick for stripped gear
 const STORM_EYE_GEAR_PICKUP_DELAY_MS = 1200;  // the swirl gets them before you do
@@ -1043,6 +1044,9 @@ export class BossSystem {
         game.physicsSystem.applyDamageKnockback(game.player, result, ev.x, ev.y);
         this._scatterEquippedGear(ev.x, ev.y);
         game.audioSystem?.playSFX?.('storm_eye_strip');
+      } else if (ev.type === 'stormPool') {
+        stampStormPool(game.currentRoom, ev.x, ev.y, STORM_EYE_POOL_CELLS);
+        game.renderer.markBackgroundDirty();
       } else if (ev.type === 'blackHoleCatch') {
         // Black Hole core: heavy damage and a fling clear of the core; the
         // eye's calm follows at once (StormEye.catchPending).

@@ -116,13 +116,14 @@ window). Forms are random with no immediate repeat.
 
 | Storm Form | Attack | Correct avoidance | The opening |
 |---|---|---|---|
-| Cyclone | swirl field; core contact damages and strips every quick-slot weapon, armor and equipped consumable, which the wind carries | stay outside the radius, or roll through (rolls skip the push) | cyclone collapses; tossed gear settles |
-| Gale | sweeping gust cone toward the player, debris rides it, shoves toward corner water | shelter behind a pillar (wind shadow) | the gust stops |
+| Cyclone | a tight swirl field that chases fast (3.2 cells/s); core contact damages and strips every quick-slot weapon, armor and equipped consumable, which the wind carries | stay outside the radius, or roll through (rolls skip the push) | cyclone collapses; tossed gear settles |
+| Gale | sweeping gust cone toward the player, bright debris rides it, shoves toward corner water | shelter behind a pillar (wind shadow) | the gust stops |
 | Thundercloud | eye goes aloft (untargetable), trails the player in a Y-squashed orbit, strikes underneath | keep moving | the cloud sinks back down |
-| Black Hole | roll-proof suction that swallows projectiles; core contact hits and flings | run outward — rolling doesn't help | the suction stops, eye is close |
+| Black Hole | roll-proof suction that swallows projectiles, pulling the player at the same speed anywhere in the arena; core contact hits and flings; leaves a permanent shallow pool (9 cells) for the Thundercloud's lightning | run outward — rolling doesn't help | the suction stops, eye is close |
 
 **Boss Phases:** 66% / 33% HP; step timers ×1.0 / 0.8 / 0.6, spin ×1.0 / 1.3 / 1.6. HP 90.
-**Arena:** open floor, four two-cell obsidian pillars, quarter-circle water in each corner;
+**Arena:** open floor, four two-cell obsidian pillars, quarter-circle water in each corner, plus the
+pools the Black Holes leave;
 ambient Sandstorm off (`room.calmWind`). All tuning constants are untested starting values.
 
 #### Superseded (2026-08-23 concept)

@@ -129,6 +129,7 @@ export class Player {
     this.slipsCorners = true; // PhysicsSystem corner slip into one-cell gaps, in every mode
     this.plane = 0; // 0=normal plane, 1=tunnel plane
     this.aquiferCurrent = null; // {x,y} px/s carrier push, set per frame by AquiferSystem
+    this.windCarry = null;      // {x,y} px/s carrier pull, set per frame by WindFieldSystem
     // Interior membership (ADR-0001); accessors on prototype (InteriorManager.js).
     this._activeInteriorKind = null; // null | 'hut' | 'dungeon' | 'maze' | 'aquifer' | 'warren'
     this.hutExitPosition = null; // saved exterior position when entering a hut
@@ -806,6 +807,7 @@ export class Player {
     // Reset plane and interior state
     this.plane = 0;
     this.aquiferCurrent = null;
+    this.windCarry = null;
     this._activeInteriorKind = null;
     this.hutExitPosition = null;
     this.mazeExitPosition = null;
@@ -826,22 +828,5 @@ export class Player {
 
     // Restore display char (may have been overwritten by bat form or frog form)
     this.char = '@';
-  }
-
-  static getDodgeRollDirection(arrowKeys) {
-    let dx = 0, dy = 0;
-
-    if (arrowKeys.ArrowUp) dy -= 1;
-    if (arrowKeys.ArrowDown) dy += 1;
-    if (arrowKeys.ArrowLeft) dx -= 1;
-    if (arrowKeys.ArrowRight) dx += 1;
-
-    const length = Math.sqrt(dx * dx + dy * dy);
-    if (length > 0) {
-      dx /= length;
-      dy /= length;
-    }
-
-    return { x: dx, y: dy };
   }
 }

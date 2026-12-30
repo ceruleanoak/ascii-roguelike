@@ -20,8 +20,13 @@ import { GRID, PHYSICS } from '../game/GameConfig.js';
  *                Shelter behind a pillar (wind shadow).
  *   thundercloud the eye rises aloft (untargetable), trails the player in a
  *                lazy squashed ellipse and drops lightning underneath. Keep moving.
- *   blackHole    suction toward the core that a dodge roll does NOT escape;
- *                reaching the core is heavy damage + a fling. Run outward.
+ *   blackHole    suction toward the core at one steady speed anywhere in the
+ *                arena, which a dodge roll does NOT escape; reaching the core
+ *                is heavy damage + a fling. Run outward. Each one leaves a
+ *                permanent pool behind, more water for lightning to run through.
+ *
+ * It flies: water, electrified or not, never touches it (`data.float`), and its
+ * own lightning passes it by. Any other electricity hurts it as usual.
  *
  * Boss Phases (66% / 33% HP) replay the same patterns faster: every step's
  * timer scales down and the storm revolves quicker.
@@ -29,7 +34,8 @@ import { GRID, PHYSICS } from '../game/GameConfig.js';
  * Like every zone Boss it runs its own cycle (`state = 'boss'`) outside the
  * Enemy State spine. Outputs, drained by BossSystem each frame:
  *   pendingBossAttacks  lightning strikes + gale debris (existing drain)
- *   pendingStormEvents  { type: 'stripGear' | 'blackHoleCatch' | 'sfx' }
+ *   pendingStormEvents  { type: 'stripGear' | 'blackHoleCatch' |
+ *                                'stormPool' | 'sfx' }
  *   windFields          Wind Field specs keyed by id, applied via WindFieldSystem
  *
  * Timing constants below are REAL seconds; update() receives the doubled
@@ -58,10 +64,10 @@ export const STORM_FORMS = ['cyclone', 'gale', 'thundercloud', 'blackHole'];
 
 // Root motion (px/s)
 const HOME_RETURN_SPEED = CS * 2.5;   // windup: ease back toward the arena centre
-const CYCLONE_DRIFT     = CS * 1.6;   // cyclone attack: walk toward the player
+const CYCLONE_DRIFT     = CS * 3.2;   // cyclone attack: walk toward the player
 
 // Cyclone
-const CYCLONE_RADIUS       = CS * 6;
+const CYCLONE_RADIUS       = CS * 3.75;
 const CYCLONE_POWER        = 620;
 const CYCLONE_INWARD       = 0.35;
 const CYCLONE_CORE_RADIUS  = CS * 1.6;
@@ -75,6 +81,7 @@ const GALE_TURN_RATE    = 0.55;         // rad/s the cone sweeps after the playe
 const GALE_DEBRIS_EVERY = 0.55;
 const GALE_DEBRIS_SPEED = 150;
 const GALE_DEBRIS_CHARS = [',', '`', '*', "'"];
+const GALE_DEBRIS_COLOR = '#ff4a1c';    // hot against the pale wind: this is the part that hurts
 
 // Thundercloud
 const CLOUD_LIFT          = CS * 1.4;   // px the eye floats above its shadow
@@ -88,8 +95,10 @@ const CLOUD_STRIKE_DAMAGE = 3;
 const CLOUD_STRIKE_RADIUS = CS * 1.2;
 
 // Black Hole
-const BLACK_HOLE_RADIUS       = CS * 13;
-const BLACK_HOLE_POWER        = 600;
+const BLACK_HOLE_RADIUS       = GRID.WIDTH * 1.5;   // past every corner from any root
+const BLACK_HOLE_MOTE_RADIUS  = CS * 18;
+const BLACK_HOLE_POWER        = 400;                // loose items, projectiles
+const BLACK_HOLE_PULL         = CS * 4;             // px/s on the player, wherever they stand
 const BLACK_HOLE_CORE_RADIUS  = CS * 1.2;
 
 const COLORS = {
@@ -105,7 +114,7 @@ const MOTE_STYLES = {
   cyclone:      { chars: ['·', '.', '`', ',', '~'], colors: ['#e8dca0', '#d9c98a', '#fff4c8'], count: 70 },
   gale:         { chars: ['-', '~', '=', '·'],      colors: ['#cfe0ee', '#e6eef4'],            count: 55 },
   thundercloud: { chars: ['░', '▒', '░', '·'],      colors: ['#8a86a8', '#a8a4c8', '#6e6a8c'], count: 26 },
-  blackHole:    { chars: ['·', '.', '°', '*'],      colors: ['#9a7ce0', '#c8b0ff', '#5a3ca8'], count: 60 },
+  blackHole:    { chars: ['·', '.', '°', '*'],      colors: ['#9a7ce0', '#c8b0ff', '#5a3ca8'], count: 90 },
 };
 
 const BOSS_DATA = {
@@ -123,6 +132,7 @@ const BOSS_DATA = {
   color: COLORS.base,
   drops: [],
   affinities: ['storm'],
+  float: true,
   sfx: { hit: 'storm_eye_hit', death: ['boss_defeat'] }
 };
 
@@ -287,6 +297,9 @@ export class StormEye extends Enemy {
     } else {
       // The calm: the storm drops, the eye sinks to the ground where it is.
       this.aloft = false;
+      if (this.form === 'blackHole') {
+        this.pendingStormEvents.push({ type: 'stormPool', x: this.root.x, y: this.root.y });
+      }
       this._sfx('storm_eye_calm');
     }
   }
@@ -400,7 +413,7 @@ export class StormEye extends Enemy {
       velocity: { vx: Math.cos(a) * GALE_DEBRIS_SPEED, vy: Math.sin(a) * GALE_DEBRIS_SPEED },
       damage: 1,
       char: GALE_DEBRIS_CHARS[Math.floor(Math.random() * GALE_DEBRIS_CHARS.length)],
-      color: '#c8b88a',
+      color: GALE_DEBRIS_COLOR,
       reflectable: false,
       reflected: false,
       owner: this,
@@ -457,7 +470,7 @@ export class StormEye extends Enemy {
         y: this.root.y - this.lift });
     } else if (this.form === 'blackHole') {
       this.windFields.set('stormEye', { ...base, kind: 'suction', radius: BLACK_HOLE_RADIUS,
-        power: BLACK_HOLE_POWER, spinRate: 0.4 * this.revolution, rollProof: true });
+        moteRadius: BLACK_HOLE_MOTE_RADIUS, power: BLACK_HOLE_POWER, carrySpeed: BLACK_HOLE_PULL, spinRate: 0.4 * this.revolution, rollProof: true });
     }
   }
 

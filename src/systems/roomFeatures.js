@@ -2256,6 +2256,28 @@ export function stampStormEyeArena(room) {
   room.calmWind = true;
 }
 
+/**
+ * The pool a Black Hole leaves (Storm Eye): shallow water on the `count` dry,
+ * open cells nearest to (x, y). A Black Hole over an older pool therefore
+ * widens it, so the arena keeps getting wetter as the fight goes on.
+ */
+export function stampStormPool(room, x, y, count) {
+  const CS = GRID.CELL_SIZE;
+  const taken = new Set(room.backgroundObjects.filter(o => !o.destroyed)
+    .map(o => `${Math.floor(o.position.x / CS)},${Math.floor(o.position.y / CS)}`));
+  const open = [];
+  for (let row = 1; row <= GRID.ROWS - 2; row++) {
+    for (let col = 1; col <= GRID.COLS - 2; col++) {
+      if (room.collisionMap?.[row]?.[col] || taken.has(`${col},${row}`)) continue;
+      open.push({ col, row, d: Math.hypot((col + 0.5) * CS - x, (row + 0.5) * CS - y) });
+    }
+  }
+  open.sort((a, b) => a.d - b.d);
+  for (const { col, row } of open.slice(0, count)) {
+    room.backgroundObjects.push(BackgroundObject.createVariant('water', col * CS, row * CS));
+  }
+}
+
 // Fallback arms for the unarmed safety net in zones that author no
 // l1WeaponPool of their own (gray, blue) — the baseline tier-1 spread.
 const BASELINE_T1_WEAPONS = ['†', '/', '↾', ')', '⊥']; // sword, staff, dagger, bow, hammer

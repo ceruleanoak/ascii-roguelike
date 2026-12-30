@@ -36,6 +36,14 @@ function isAdjacentDirection(a, b) {
   return cos < Math.cos(Math.PI / 6) && cos > Math.cos(Math.PI / 3);
 }
 
+/** The roll direction the held arrow keys point in, as a unit vector (0,0 with none held). */
+export function arrowRollDirection(arrowKeys) {
+  const x = (arrowKeys.ArrowRight ? 1 : 0) - (arrowKeys.ArrowLeft ? 1 : 0);
+  const y = (arrowKeys.ArrowDown ? 1 : 0) - (arrowKeys.ArrowUp ? 1 : 0);
+  const length = Math.hypot(x, y) || 1;
+  return { x: x / length, y: y / length };
+}
+
 // Seconds of invulnerability a roll of this type grants as it starts. Shared
 // by start() and chain() so a chained roll protects exactly like a fresh one.
 // A Cyan 'hide' roll's longer invisible window is start()'s alone: a chain
