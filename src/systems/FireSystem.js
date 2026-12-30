@@ -41,8 +41,14 @@ import { revealRodChest } from './rodChest.js';
 const IGNITE_INTERVAL = 0.4;  // seconds per spread step
 const SPREAD_CHANCE = 0.5;    // per-neighbor ignition chance each spread step
 const SCAN_INTERVAL = 0.25;   // burning-entity contact scan cadence
-const CATCH_FIRE_GAP = 0.4;   // least time between two catching-fire sounds
-const CATCH_FIRE_VOLUME = 0.35;
+// The catching-fire sound crackles: no two gaps alike, some nearly on top of
+// each other, and never in step with IGNITE_INTERVAL, which made it march.
+// Fixed lists rather than Math.random, which a demo replay seeds and a sound
+// must not move; their lengths share no factor, so the pairing takes 77 sounds
+// to come round.
+const CATCH_FIRE_GAPS = [0.09, 0.47, 0.17, 0.06, 0.71, 0.13, 0.31, 0.07, 0.58, 0.22, 0.11]; // seconds
+const CATCH_FIRE_VOLUMES = [0.35, 0.16, 0.27, 0.12, 0.31, 0.2, 0.14];
+const CATCH_FIRE_CRACKLES = 3; // sounds owed after the latest thing to catch
 const PARTICLE_BUDGET = 200;  // shared particle cap (same as the old main.js code)
 
 // Player direct-contact ember stacking (moved from main.js unchanged):
@@ -59,8 +65,9 @@ export class FireSystem {
     this.scanTimer = 0;
     this._burning = new Set(); // objects seen onFire last frame (transition tracking)
     this._room = null;         // room the tracking set belongs to
-    this._caughtFire = false;  // something caught since the last sound check
-    this._catchFireCooldown = 0;
+    this._cracklesOwed = 0;    // catching-fire sounds still to play
+    this._crackleCount = 0;    // sounds played, the place in both crackle lists
+    this._crackleCooldown = 0;
   }
 
   reset() {
@@ -68,8 +75,9 @@ export class FireSystem {
     this.scanTimer = 0;
     this._burning.clear();
     this._room = null;
-    this._caughtFire = false;
-    this._catchFireCooldown = 0;
+    this._cracklesOwed = 0;
+    this._crackleCount = 0;
+    this._crackleCooldown = 0;
   }
 
   // ── Ignition (single entry point) ────────────────────────────────────────
@@ -96,7 +104,7 @@ export class FireSystem {
     const ignited = obj.registerSpark(duration);
     if (ignited && !wasBurning) {
       this._burning.add(obj);
-      this._caughtFire = true;
+      this._cracklesOwed = CATCH_FIRE_CRACKLES;
       this.game.renderer?.markBackgroundDirty?.();
     }
     return ignited;
@@ -125,16 +133,19 @@ export class FireSystem {
     this._playCatchFire(deltaTime, enteredRoom);
   }
 
-  // A fire front lights a ring of cells at a time and keeps going, so the sound
-  // is spaced out: one for however many caught since the last. What was already
-  // burning when the room was entered didn't just catch.
+  // Something catching is heard at once, then crackles on for a few sounds at
+  // uneven gaps. A front that keeps spreading keeps topping them up, so it
+  // sizzles without a beat. What was already burning when the room was entered
+  // didn't just catch.
   _playCatchFire(deltaTime, enteredRoom) {
-    this._catchFireCooldown -= deltaTime;
-    if (this._caughtFire && !enteredRoom && this._catchFireCooldown <= 0) {
-      this.game.audioSystem?.playSFX?.('catch_fire', CATCH_FIRE_VOLUME);
-      this._catchFireCooldown = CATCH_FIRE_GAP;
-    }
-    this._caughtFire = false;
+    this._crackleCooldown -= deltaTime;
+    if (enteredRoom) this._cracklesOwed = 0;
+    if (this._cracklesOwed <= 0 || this._crackleCooldown > 0) return;
+    const volume = CATCH_FIRE_VOLUMES[this._crackleCount % CATCH_FIRE_VOLUMES.length];
+    this.game.audioSystem?.playSFX?.('catch_fire', volume);
+    this._crackleCooldown = CATCH_FIRE_GAPS[this._crackleCount % CATCH_FIRE_GAPS.length];
+    this._crackleCount++;
+    this._cracklesOwed--;
   }
 
   // Detect fire state transitions regardless of entry point (lava contact in
@@ -173,7 +184,7 @@ export class FireSystem {
       }
       if (obj.onFire && !obj.destroyed && !this._burning.has(obj)) {
         this._burning.add(obj);
-        this._caughtFire = true;
+        this._cracklesOwed = CATCH_FIRE_CRACKLES;
         dirty = true;
       }
     }
