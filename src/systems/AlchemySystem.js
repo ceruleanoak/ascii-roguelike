@@ -54,10 +54,9 @@ import {
  */
 
 const INTERACT_RADIUS = GRID.CELL_SIZE * 1.2;
-// Bottle-filling sources (trough, hot spring) use a tighter "one cell" radius —
-// filling is now an armed-slot action (see tryFillArmedBottle) rather than a
-// bare SPACE press, so the looser station radius isn't needed here.
-const LIQUID_SOURCE_RADIUS = GRID.CELL_SIZE;
+// Bottle-filling sources reach every neighbouring cell, diagonals included: the
+// centre of a diagonal neighbour is 1.41 cells away.
+const LIQUID_SOURCE_RADIUS = GRID.CELL_SIZE * 1.5;
 // Base / Purified / Unstable (plain water) and Charged / Burning / Primal
 // (electrified water, magma, mud) — every BREW result INFUSE can finish.
 const STARTER_POTION_CHARS = new Set(['🜄', '🜅', '🜆', '!', '«', '¿']);
@@ -189,7 +188,7 @@ export class AlchemySystem {
 
   /**
    * SPACE with an Empty Bottle armed (a slot via number key, or a Bottle from
-   * the Bottles column) and the player within one cell of a liquid source.
+   * the Bottles column) and the player beside a liquid source.
    * Must be checked BEFORE ConsumableTriggerSystem.fireSelected() — an armed
    * Empty Bottle has no consumable effect of its own, so the generic fire
    * path would just silently swallow the SPACE press and clear the selection.
@@ -237,23 +236,29 @@ export class AlchemySystem {
     return null;
   }
 
-  /** Nearest in-world liquid tile within one cell — returns the bottle char to fill, or null. */
+  /**
+   * The bottle char the nearest in-world liquid tile in reach fills, or null.
+   * Where that is plain water, a tile of electrified, heated or poisoned water
+   * also in reach is taken instead: a current crosses a pool tile by tile and
+   * lasts seconds, so the exact nearest tile is not one the player can pick.
+   */
   _nearWorldLiquid() {
     const game = this.game;
-    const C = GRID.CELL_SIZE;
-    const px = game.player.position.x + C / 2;
-    const py = game.player.position.y + C / 2;
+    const { x: px, y: py } = game.player.position;
+    let nearest = null;
+    let nearestChanged = null;
     for (const obj of game._activeBackgroundObjects()) {
       // A cave's water fills a Bottle only from the cave (the U room's pool).
       if (!canInteractWithObject(game.player, obj)) continue;
       const state = this._liquidStateOf(obj);
       if (!state) continue;
-      const cx = obj.position.x + C / 2;
-      const cy = obj.position.y + C / 2;
-      const dx = px - cx, dy = py - cy;
-      if (Math.sqrt(dx * dx + dy * dy) < LIQUID_SOURCE_RADIUS) return LIQUID_TILE_TO_BOTTLE[state];
+      const dist = Math.hypot(obj.position.x - px, obj.position.y - py);
+      if (dist >= LIQUID_SOURCE_RADIUS) continue;
+      if (!nearest || dist < nearest.dist) nearest = { state, dist };
+      if (BOTTLED_WATER_STATES.has(state) && (!nearestChanged || dist < nearestChanged.dist)) nearestChanged = { state, dist };
     }
-    return null;
+    const taken = nearest?.state === 'normal' && nearestChanged ? nearestChanged : nearest;
+    return taken && LIQUID_TILE_TO_BOTTLE[taken.state];
   }
 
   // The fill helpers below each take a Bottle Ref (BottlesSystem) naming the
@@ -290,7 +295,7 @@ export class AlchemySystem {
 
   // ─── Goo Blob ────────────────────────────────────────────────────────────
 
-  // Scoop the nearest goo blob within one cell into the bottle; the blob is gone.
+  // Scoop the nearest goo blob in reach into the bottle; the blob is gone.
   fillSlimeBottle(ref) {
     const game = this.game;
     const C = GRID.CELL_SIZE;

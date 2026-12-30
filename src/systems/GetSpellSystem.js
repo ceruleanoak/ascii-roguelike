@@ -10,9 +10,9 @@ const CELL = GRID.CELL_SIZE;
 const EMPTY_BOTTLE_CHAR = 'B';
 
 // A source counts as reached when the player could stand on its cell or on
-// one beside it (left, right, above, below): the one-cell reach of the
-// armed-bottle gesture (AlchemySystem's LIQUID_SOURCE_RADIUS).
-const BESIDE = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
+// one beside it, diagonals included: the reach of the armed-bottle gesture
+// (AlchemySystem's LIQUID_SOURCE_RADIUS).
+const BESIDE = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 
 /**
  * GETLAVA / GETWATER / GETMUD / GETFAIRY Spells — take a liquid or a fairy
