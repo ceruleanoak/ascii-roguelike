@@ -23,6 +23,17 @@ export class MenuOverlay {
     return 'Chest is empty';
   }
 
+  // A consumable slot's menu lists each kind once, so its row carries how many
+  // of it aren't in a slot, in the grey ×N the crafting menu's ingredients use.
+  // One alone shows no number.
+  slotRowCount(game, item) {
+    if (!game.currentMenuSlot?.startsWith('consumable')) return '';
+    const count = game.inventorySystem.allUnequippedConsumables()
+      .filter(it => it.char === item.char)
+      .reduce((n, it) => n + (it.count || 1), 0);
+    return count > 1 ? `<span style="color: #888;">x${count}</span>` : '';
+  }
+
   render(game) {
     if (!game.menuOpen) return;
 
@@ -67,7 +78,7 @@ export class MenuOverlay {
       } else {
         // Equipment item (has char and data.name)
         const displayName = item.getDisplayName?.() ?? item.data.name;
-        html += `<div class="menu-item ${selected}">${item.char} - ${displayName}</div>`;
+        html += `<div class="menu-item ${selected}" style="display: flex; justify-content: space-between; gap: 16px;"><span>${item.char} - ${displayName}</span>${this.slotRowCount(game, item)}</div>`;
       }
     }
 
