@@ -80,13 +80,21 @@ export const ShellFormMechanic = {
   },
 
   // Called from Enemy.takeDamage on a non-lethal hit: retreat into the shell
-  // (which arms the shell launch on the next update). A hammer-flipped enemy
-  // (HammerFlipMechanic) stays on its back — the punish window holds.
+  // (which arms the shell launch on the next update). A body that can't act
+  // can't duck in, so its punish window holds for every hit: one tipped out by
+  // ramming a wall (ChargeMechanic's stun), flipped by a hammer
+  // (HammerFlipMechanic, a stun), stunned, zapped, frozen or asleep.
   // Ducking in ends any dash in progress, like every other interrupt: a
   // Tortoise struck mid-charge stops, and only the shell launch rolls it out.
+  // The same goes for a swing (its fire breath): nothing attacks from inside.
   onDamaged(enemy) {
-    if (!this.isEnabled(enemy) || enemy.flipped) return;
+    if (!this.isEnabled(enemy) || enemy.chargeState === 'stunned') return;
+    if (enemy.isStunned() || enemy.isZapped() || enemy.isFrozen() || enemy.isFullyAsleep()) return;
     interruptDashes(enemy);
+    if (enemy.stateMachine?.current === 'strike') {
+      enemy.windupTimer = 0;
+      enemy.stateMachine.transition(enemy, null, 'approach', 'ducked into its shell');
+    }
     enemy.inShellForm = true;
     enemy.hasBeenActivated = true; // struck: the player knows it's no rock
     enemy.shellFormTimer = 2.5;

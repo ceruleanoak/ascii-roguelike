@@ -945,7 +945,8 @@ export class Enemy {
       // `strikesOnlyInLava` (Tortoise): out of lava its body is the whole hit
       // (charge contact), so it never opens a native swing there.
       // A snapping bow also waits until the target is on one of its eighths.
-      canStrike: (!this.data.strikesOnlyInLava || this.inLava)
+      // Nothing swings from inside its shell (ShellFormMechanic).
+      canStrike: !this.inShellForm && (!this.data.strikesOnlyInLava || this.inLava)
         && onFiringLine(this, this.target.position)
         && this.hasVision(this.position, this.target.position, effectiveVisionLength, { ignoreCone: true }),
       // True on exactly one frame per `decisionInterval` (ticked at the top of

@@ -1457,7 +1457,7 @@ export const ENEMIES = {
     },
     hammerFlip: { duration: 3.0 }, // A hammer blow tips it onto its back: stunned, shell-less, open to every hit (HammerFlipMechanic)
     elementalAffinity: {
-      resistance: { 'physical': 0.4 },
+      // No physical resistance: the shell already stops every blow, and out of it the body is soft.
       weakness: { 'freeze': 1.5, 'wet': 1.5 }
     },
     affinities: ['beast', 'fire'],
