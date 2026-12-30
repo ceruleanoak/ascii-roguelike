@@ -1217,8 +1217,8 @@ export class TrapSystem {
       for (const enemy of targets) {
         if (!enemyInRadius(enemy, cx, cy, r, GRID.CELL_SIZE / 2)) continue;
         if (!this._applyTrapHit(enemy, trapData, freezeDmg, '#aaffff')) continue;
-        const isIceWeak = enemy.getElementalModifier('freeze') > 1.0 && enemy.data.tier !== 'boss';
-        const duration = (enemy.data.freezePermanent || isIceWeak) ? Infinity : trapData.effectDuration;
+        const isIceWeak = enemy.getElementalModifier('freeze') > 1.0 && enemy.data?.tier !== 'boss';
+        const duration = (enemy.data?.freezePermanent || isIceWeak) ? Infinity : trapData.effectDuration;
         enemy.applyStatusEffect('freeze', duration, 3); // straight to Frozen
       }
 

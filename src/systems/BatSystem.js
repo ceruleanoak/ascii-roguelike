@@ -146,7 +146,8 @@ export class BatSystem {
   // Heavy = mass ≥ 2 or boss — they take the hit but hold their ground
   // (consistent with the ≥50% mass-based knockback resistance at that mass).
   applyLaunch(enemy, attack) {
-    const isHeavy = (enemy.data.mass ?? 1) >= 2 || countsAsBoss(enemy);
+    // The Frosted Maw is no Enemy and has no `data`, so the read is guarded.
+    const isHeavy = countsAsBoss(enemy) || (enemy.data?.mass ?? 1) >= 2;
     if (isHeavy) return;
     const dir = this._steerLaunch(enemy, Math.cos(attack.launchAngle), Math.sin(attack.launchAngle));
     this.game.physicsSystem.applyKnockbackDir(enemy, dir.x, dir.y, attack.launchForce, 0.45);
