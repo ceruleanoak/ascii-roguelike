@@ -1384,7 +1384,8 @@ export class TrapSystem {
       const effectDmg = trapData.damage || 1;
       const dmgColor = trapData.color || '#ffffff';
 
-      // The Stun Trap's burst is an electric source: it sets off other traps in its radius.
+      // The Stun Trap's burst is an electric source: it sets off other traps in
+      // its radius.
       if (trapData.effect === 'zap') this.triggerElectricAt(cx, cy, r, item.plane ?? 0);
 
       // Fire Trap also ignites flammable bg objects in radius — environmental, not per-enemy.
@@ -1405,10 +1406,18 @@ export class TrapSystem {
       for (const enemy of targets) {
         if (!enemyInRadius(enemy, tx, ty, r)) continue;
         if (!this._applyTrapHit(enemy, trapData, effectDmg, dmgColor)) continue;
-        // The Stun Trap's burst is an all-at-once hit: straight to zap pip 3
-        // (lock + disarm), the way the Freeze Trap goes straight to Frozen.
-        const pips = trapData.effect === 'zap' ? MAX_PIPS : null;
-        enemy.applyStatusEffect(trapData.effect, trapData.effectDuration, pips);
+        // The Stun Trap's and Sleep Bomb's bursts are all-at-once hits: straight
+        // to pip 3 (zap's lock + disarm, sleep's full sleep), the way the
+        // Freeze Trap goes straight to Frozen. One pip of sleep is only drowsy.
+        if (trapData.effect === 'zap') {
+          enemy.applyStatusEffect('zap', trapData.effectDuration, MAX_PIPS);
+        } else if (trapData.effect === 'sleep') {
+          // Sleep's applied duration is multiplied by its pips (durationPerStack);
+          // effectDuration is the whole sleep.
+          enemy.applyStatusEffect('sleep', trapData.effectDuration / MAX_PIPS, MAX_PIPS);
+        } else {
+          enemy.applyStatusEffect(trapData.effect, trapData.effectDuration);
+        }
       }
       if (game.player) {
         const pdx = (game.player.position.x + GRID.CELL_SIZE / 2) - cx;
