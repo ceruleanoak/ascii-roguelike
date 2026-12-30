@@ -18,7 +18,7 @@ Every sound the game still needs: **to replace** (the next section), **placehold
 
 **Rule (user, 2026-12-24): a sound the user passes over without a verdict is a no.** Cozy, passive things (fishing) stay low in energy.
 
-**Rule (user, 2026-12-30): every elemental projectile carries a very light, passive sound of its element while it flies.** Ice tinkles (`ice_tinkle`, made for the Frosted Maw's ice shots first).
+**Rule (user, 2026-12-30): every elemental projectile carries a very light, passive sound of its element while it flies.** Several in the air share one voice (`ProjectileSoundSystem`): one sound for a lone shot, another for more than one. Ice is the measure of how light: "more whitespace, assume multiple projectiles have to overlap". What is left is under "Elemental projectiles in flight".
 
 **Electricity in water is noise**, a sizzle. Alternating square tones sound like a telephone.
 
@@ -203,12 +203,19 @@ Section D lists the other borrowed sounds. The complaints from the 2026-12-24 an
 - [ ] Bat flock takes off
 - [ ] Enemy frozen; Frozen enemy breaks
 
+**Elemental projectiles in flight**
+
+Each needs two takes, one shot in the air and several (see the rule at the top).
+- [x] Ice, the player's and enemies': the Frosted Maw's shots, the Maw Shadow's volley, the Ice Wraith's Frost Lunge lines, freezing death explosions, shots under Frost Oil — `ice_tinkle`, `ice_tinkle_many`
+- [ ] Fire: the Magma Slug's and Fire Elemental's breath, the Tortoise's when it stands in lava, the Sea Snake's bolt, the Magma Slug's death explosion, the Ancient Shell's flame shots (its stream already has `ancient_shell_flame`, so these may stay silent), shots under Fire Oil, and the Fire Elemental golem's Fire Bolts (kept on the golem, not in CombatSystem)
+- [ ] Lightning: Stun Gun, Chain Bow. The Thunder Hawk's bolt too, but it carries no element in the data yet, so it would need one to be heard
+- [ ] Poison: Plague Gun, shots under Poison Tips and Venom Vial
+- [ ] Undecided: the potions the Alchemist and the Hag throw, and magic missiles (Wizard, Cryomancer), which carry no element
+
 **Bosses**
 - [x] Goo Dragon: burst, spray, heads lunge, grab, tear loose and spit (Green) — `goo_dragon_burst`, `goo_dragon_spray`, `goo_head_lunge`, `_grab`, `_free`, `_spit`. Tearing loose is one roar for each head still alive
 - [x] Ancient Shell: roll, bounce, head, flame stream, flip (Red) — `ancient_shell_roll`, `_bounce`, `_head`, `_flame`, `_flip`
 - [x] Frosted Maw: surface, ice stream, leap, hammer, freeze-over, breach warning, breach (Cyan) — `frosted_maw_surface`, `_ice_shot`, `_leap`, `_hammer`, `_freeze_over`, `_breach_warning`, `_breach`
-- [ ] Ice shots' tinkle in flight, `ice_tinkle`: "close, but too noisy, more whitespace, assume multiple projectiles have to overlap". Remade, `-c` to `-e`
-- [ ] The passive sound of the other elemental projectiles in flight: fire, lightning, poison, and the player's own ice
 - [ ] Sea Serpents: surface, strike, death
 - [ ] Centipede: segment splits, turns to rock
 - [ ] Mist Battle: King arrives, act change, a hero falls (`MistBattleSystem`)
@@ -267,7 +274,7 @@ Works today, and the user hasn't objected to any of these. Replace when a better
 
 ## F. Made, but not heard in the game
 
-- [x] SFX candidates (`tools/sfx-editor/templates/candidates/`): twelve rounds judged, and the approved ones are in the game (2026-12-30). **Waiting for the user's ear since 2026-12-30:** the ice tinkle, three takes, each also with three shots in the air at once. To hear new ones: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`
+- [x] SFX candidates (`tools/sfx-editor/templates/candidates/`): thirteen rounds judged, and the approved ones are in the game (2026-12-30). Nothing is waiting for the user's ear. To hear new ones: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`
 - [ ] Of the user's own deaths, `death-0` and `death-16` are approved but have no enemy
 - [ ] Kept for another use: `heal-d` "for achievement/success sounds" · `water_zap-c` liked, "but not for this use case" · `fish_bite-f` "interesting but not fishing adjacent" · `hit-d` a different kind of hit · `pyramid_solve-d` liked, but not for the pyramid · `sea_snake-a`, `looter-b`, `voltaic_golem-b`, liked, but not for those enemies
 - [ ] Four enemy Motifs: rat, frog, bumper, skeleton. The files are in the game, but enemy music was switched off on 2026-11-16 (`MOTIFS_ENABLED` in `EnemyMotifSystem.js`). Nothing to make; only whether 1.0 wants them
