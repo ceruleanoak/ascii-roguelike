@@ -113,6 +113,12 @@ export class CombatSystem {
     // Update pending enemy projectiles (for delayed spawning like boss slam rings)
     for (let i = this.pendingEnemyProjectiles.length - 1; i >= 0; i--) {
       const pending = this.pendingEnemyProjectiles[i];
+      // A shot still waiting dies with its shooter (a volley's later shots
+      // used to keep firing out of a defeated Frosted Maw, bug #641).
+      if (pending.owner?.hp <= 0) {
+        this.pendingEnemyProjectiles.splice(i, 1);
+        continue;
+      }
       pending.delay -= deltaTime;
       if (pending.delay <= 0) {
         // Launched now, so its height is fixed now (pits.js)
