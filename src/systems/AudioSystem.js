@@ -855,7 +855,7 @@ export class AudioSystem {
    * Set SFX master volume
    * @param {number} volume - Volume 0.0 to 1.0
    */
-  setSFXVolume(volume) {
+  setSFXMasterVolume(volume) {
     this.sfxVolume = Math.max(0, Math.min(1, volume));
     if (this.sfxGain) {
       this.sfxGain.gain.value = this.sfxVolume;
