@@ -68,6 +68,10 @@ export function getSavedExploreRoomState(inv) {
  * So the south exit captures inside the warp's callback, as the player leaves.
  */
 export function captureExploreRoomForRest(game) {
+  if (game.currentRoom.scriptName) {
+    captureEntryRoomForRest(game);
+    return;
+  }
   // A death inside an interior leaves with the surface still frozen: its real
   // enemies are in the freezeSurfaceRoom stash and the live list is empty
   // (#466). The snapshot takes over the stash, so the restored room must not
@@ -90,17 +94,17 @@ export function captureExploreRoomForRest(game) {
 }
 
 /**
- * captureNeutralEntryRoomForRest(game)
+ * captureEntryRoomForRest(game)
  *
- * The NEUTRAL counterpart of captureExploreRoomForRest, for a character-swap
- * death inside a neutral room (Limited Explore). The room to resume is not
- * the neutral room — those regenerate on entry — but the EXPLORE room it was
+ * captureExploreRoomForRest's branch for a character-swap death inside a
+ * scripted room (`room.scriptName`). The room to resume is not the
+ * scripted room — those regenerate on entry — but the generated room it was
  * entered from, held in game.savedExploreState. That snapshot is handed to the
  * same REST capture, so the next hero walks back into the room the last one
  * left. A one-way arrival (`returnTo`) or a neutral room entered from REST has
- * no EXPLORE room to resume; either way the neutral handshake is spent.
+ * no generated room to resume; either way the saved state is spent.
  */
-export function captureNeutralEntryRoomForRest(game) {
+function captureEntryRoomForRest(game) {
   const saved = game.savedExploreState;
   game.savedExploreState = null;
   if (!saved || saved.returnTo || saved.returnState === GAME_STATES.REST) return;

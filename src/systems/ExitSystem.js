@@ -1116,7 +1116,7 @@ export class ExitSystem {
     // Spell first, so walking out stays the player's choice.
     if (this.game.fightSystem?.isActive() || this.game.harvestSystem?.isActive()) return false;
     if (direction === 'south') {
-      if (this.game.cursedRunSystem.isRestSealed(this.game)) return false;
+      if (!room.scriptName && this.game.cursedRunSystem.isRestSealed(this.game)) return false;
       return !room.exitsLocked || this.game.playerHasNoItems() || !!player.polymorphCursed;
     }
     return !room.exitsLocked || !!player.polymorphCursed;
@@ -1151,7 +1151,8 @@ export class ExitSystem {
       room.collisionMap[GRID.ROWS - 1][centerX] = false;
     }
     // Charon's farewell shut the way back to REST for the run — no escape route.
-    if (room.exits.south && this.game?.cursedRunSystem.isRestSealed(this.game)) {
+    // A scripted room's south leads to the room it was entered from instead.
+    if (room.exits.south && !room.scriptName && this.game?.cursedRunSystem.isRestSealed(this.game)) {
       room.collisionMap[GRID.ROWS - 1][centerX] = true;
     }
 
@@ -1185,6 +1186,8 @@ export class ExitSystem {
   updateRoomClearState() {
     const game = this.game;
     const room = game.currentRoom;
+    // A scripted room never holds its exits shut, whatever its script lets in.
+    if (room.scriptName) return;
     // Ask the Ascent hazard whether it is mid-flood rather than re-listing its
     // phase names here — `PhasedHazardSystem.isHazardActive()` reads the same
     // FILL_PHASES the system itself schedules against, so renaming or adding a

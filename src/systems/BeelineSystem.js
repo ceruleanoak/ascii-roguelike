@@ -209,7 +209,7 @@ export class BeelineSystem {
     const player = game.player;
     const state = game.stateMachine?.getCurrentState();
     if (!player || !game.currentRoom || game.animationSystem.isAnimating(player)) return '...NOTHING.';
-    if (state !== GAME_STATES.EXPLORE && state !== GAME_STATES.REST && state !== GAME_STATES.NEUTRAL) return '...NOTHING.';
+    if (state !== GAME_STATES.EXPLORE && state !== GAME_STATES.REST) return '...NOTHING.';
 
     const speakers = game.interiorManager.activeNpcs()
       .filter(npc => typeof npc.getDialogueLines === 'function' && inSamePlane(npc, player));

@@ -164,11 +164,7 @@ export class WishSystem {
     game.renderer.markBackgroundDirty();
 
     // Return without regenerating the room (bypass the state handler).
-    // A wish-revived death inside the Three Room resumes NEUTRAL, not
-    // EXPLORE — the room you cheated Death in is still around you.
-    game.stateMachine.currentState = game.currentRoom?.isThreeRoom
-      ? GAME_STATES.NEUTRAL
-      : GAME_STATES.EXPLORE;
+    game.stateMachine.currentState = GAME_STATES.EXPLORE;
 
     game.renderController.screenShake.trigger();
     game.updateUI();

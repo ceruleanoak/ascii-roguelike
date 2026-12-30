@@ -49,7 +49,7 @@ export class TakeAllSystem {
   cast({ nearestOnly = false } = {}) {
     const game = this.game;
     const state = game.stateMachine?.getCurrentState();
-    if (state !== GAME_STATES.REST && state !== GAME_STATES.EXPLORE && state !== GAME_STATES.NEUTRAL) return '...NOTHING.';
+    if (state !== GAME_STATES.REST && state !== GAME_STATES.EXPLORE) return '...NOTHING.';
     const room = game.currentRoom;
     if (!game.player || !room) return '...NOTHING.';
     if (room.exitsLocked || game._countedEnemies(room.enemies ?? []).length > 0) return 'NOT YET.';

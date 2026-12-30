@@ -579,10 +579,10 @@ export class InteractionSystem {
   //
   // Only fires while the fairy is in 'flutter' state. Fleeing/dusting/
   // delivering fairies don't react to touch.
-  // Shared by Game.updateExploreState and Game.updateNeutralState — handles
+  // Called from Game.updateExploreState — handles
   // Leshy (chase-start on reaching an exit) and Fairy (bottle-catch via
   // checkFairyTouch) neutral characters. The Leshy branch is a no-op in
-  // NEUTRAL state since no Leshy is ever pushed into neutralCharacters there.
+  // scripted rooms: no Leshy is ever pushed into neutralCharacters there.
   updateNeutralCharacters(deltaTime) {
     const game = this.game;
     for (let i = game.neutralCharacters.length - 1; i >= 0; i--) {

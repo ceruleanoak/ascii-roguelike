@@ -22,7 +22,7 @@
 //   hittable.
 //
 // rest-parity: absent in REST because REST is where a broken Echo returns and
-// there is nothing there to fight. NEUTRAL is non-combat.
+// there is nothing there to fight.
 import { GRID, GAME_STATES } from '../game/GameConfig.js';
 import { Item } from '../entities/Item.js';
 import { ITEM_TYPES } from '../data/items.js';

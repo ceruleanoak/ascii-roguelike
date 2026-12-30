@@ -71,7 +71,7 @@ function _lookHere(game) {
 function _lookRoom(game) {
   const state = game.stateMachine?.getCurrentState();
   if (state === GAME_STATES.REST) return 'HOME. FOR NOW.';
-  if (state === GAME_STATES.NEUTRAL) {
+  if (game.currentRoom?.scriptName) {
     return game.neutralRoomSystem?.currentScript?.spellDescription || 'A QUIET PLACE.';
   }
   const letter = game.currentRoom?.exitLetter;

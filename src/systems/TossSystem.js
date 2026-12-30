@@ -48,8 +48,7 @@ export class TossSystem {
     const game = this.game;
     const player = game.player;
     const state = game.stateMachine.getCurrentState();
-    if (state !== GAME_STATES.EXPLORE && state !== GAME_STATES.REST
-      && state !== GAME_STATES.NEUTRAL && state !== GAME_STATES.ARCADE_DEMO) return false;
+    if (state !== GAME_STATES.EXPLORE && state !== GAME_STATES.REST && state !== GAME_STATES.ARCADE_DEMO) return false;
     const ref = game.consumableTriggerSystem.armed();
     if (!ref) return false;
     game.trapSystem.startTrapCharge('drop', { kind: 'consumable', ref });

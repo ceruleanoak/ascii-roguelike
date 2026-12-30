@@ -33,7 +33,7 @@ const BESIDE = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
  * "Could walk to" is a flood over the player's steering terrain
  * (buildTerrainGrid): walls, solid objects, lava and deep water stop it, so a
  * source behind them (an islet, the far side of a lava moat) is out of reach.
- * REST, EXPLORE or NEUTRAL.
+ * REST or EXPLORE.
  */
 export class GetSpellSystem {
   constructor(game) {
@@ -47,7 +47,7 @@ export class GetSpellSystem {
   cast(kind) {
     const game = this.game;
     const state = game.stateMachine?.getCurrentState();
-    if (state !== GAME_STATES.REST && state !== GAME_STATES.EXPLORE && state !== GAME_STATES.NEUTRAL) return '...NOTHING.';
+    if (state !== GAME_STATES.REST && state !== GAME_STATES.EXPLORE) return '...NOTHING.';
     if (!game.player) return '...NOTHING.';
 
     const bottle = game.bottlesSystem.emptyBottleRef();

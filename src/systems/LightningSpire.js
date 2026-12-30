@@ -60,7 +60,7 @@ export function armPlacedRod(spire) {
 /**
  * Every placed Lightning Rod on the active layer counts down to its next
  * strike and calls it on itself (the spire catch puts the bolt on the rod).
- * Runs in every EXPLORE/NEUTRAL room via StormAscentSystem.update; strikes
+ * Runs in every EXPLORE room via StormAscentSystem.update; strikes
  * stay inert underground (LightningStrikeSystem.scheduleStrike).
  */
 export function tickPlacedRods(game, dt) {

@@ -77,7 +77,7 @@ export const FRAME_LAYERS = ['ground', 'combat', 'player', 'indicators'];
 export function resolveFrameOwner(game) {
   const state = game.stateMachine?.currentState;
   if (state === GAME_STATES.REST) return 'rest';
-  if (state === GAME_STATES.NEUTRAL) return 'neutral';
+  if (game.currentRoom?.scriptName) return 'neutral';
   if (!isInteriorActive(game)) return 'surface';
   return game.player._activeInteriorKind === 'maze' ? 'maze' : 'floor';
 }
@@ -113,13 +113,13 @@ const NO_DARK = 'nothing here is dark enough for a torch to cut';
 const SHORE_FISHERMAN_ONLY = 'the shore Fisherman stands only on a surface Lake or Ocean bank';
 const STORM_EYE_ONLY = 'Wind Fields blow only in the Storm Eye arena, a surface Room';
 const NO_PUNCH = 'an unarmed SPACE at REST makes the idle echo, not a Punch (PunchSystem rest-parity)';
-const NO_PUNCH_NEUTRAL = 'SPACE in a NEUTRAL room interacts and never attacks, armed or not';
+const NO_PUNCH_NEUTRAL = 'a scripted room draws no punch yet';
 const ISLAND_ONLY = 'the Metal Platform crosses only the lava lake of an Island Room (surface)';
 const ZENITH_ONLY = 'the Zenith Platforms stand only in the Z Room (surface)';
 const ATTUNED_DUNGEON_ONLY = "the Attuned can't leave Red's Dungeon: outside it is seen only beside the door, on the surface";
 const OCEAN_ONLY = 'the Tidal Wave breaks only across a surface Ocean Room';
 
-// NEUTRAL included: it runs the EXPLORE world tick (Limited Explore).
+// Scripted rooms included: they run on EXPLORE like any other.
 const everywhere = { surface: true, floor: true, maze: true, rest: true, neutral: true };
 const enemySide = { ...everywhere, rest: NO_ENEMIES };
 const surfaceOnly = (reason) => ({ surface: true, floor: reason, maze: reason, rest: reason, neutral: reason });

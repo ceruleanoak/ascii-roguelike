@@ -202,7 +202,7 @@ export class ThreeRoomSystem {
   }
 
   /**
-   * SPACE near a slot (dispatched from main.js's NEUTRAL branch). Hands off to
+   * SPACE near a slot (dispatched by NeutralRoomSystem.handleSpacePress). Hands off to
    * the globe, which owns the choosing; placement comes back to placeOffering.
    * @returns {boolean} true when the press was consumed
    */
@@ -349,7 +349,7 @@ export class ThreeRoomSystem {
    * Entering the room takes the music over. Mono track filling both dual-layer
    * slots with the bassline muted — the same override MazeSystem uses, which
    * keeps the zone-music graph intact so leaving can hand it straight back.
-   * Called from enterNeutralState; no-ops in every other room.
+   * Called from NeutralRoomSystem.onEnter; no-ops in every other room.
    */
   onRoomEnter(game) {
     const room = game.currentRoom;
@@ -382,7 +382,7 @@ export class ThreeRoomSystem {
     if (!room?.isThreeRoom) return;
 
     // The cinematic seals this room, so leaving mid-scene is not reachable
-    // from inside it — but a wish-revive lands the player back in NEUTRAL and
+    // from inside it — but a wish-revive lands the player back in it and
     // can walk them out. Left set, a stale cinematic would black out the next
     // Three Room this run finds (N×3 can summon it again) before its door was
     // ever touched.
@@ -416,7 +416,7 @@ export class ThreeRoomSystem {
    * and it costs the depth it was bought at. Only that depth progress is
    * forfeited: the run's quick-slot loadout is not part of the cost and is
    * saved same as any other REST entry (bug #276).
-   * Dispatched from main.js's NEUTRAL exit; true when it took the exit.
+   * Dispatched from NeutralRoomSystem.handleExits; true when it took the exit.
    */
   takeCursedRetreat(game, room) {
     if (!this.retreatsToRest(game, room)) return false;
@@ -430,7 +430,7 @@ export class ThreeRoomSystem {
   // ── The door ────────────────────────────────────────────────────────────────
 
   /**
-   * SPACE near the shut door (dispatched from main.js's NEUTRAL branch).
+   * SPACE near the shut door (dispatched by NeutralRoomSystem.handleSpacePress).
    * The door opens only on three offerings rightly placed — a power trio or
    * the true 3. A cracked set never opens it, so the Death Fight behind it is
    * always met by an uncursed run. Returns true when the press was consumed.
@@ -480,7 +480,7 @@ export class ThreeRoomSystem {
   /**
    * Close the entry edge behind the player. Clearing the exit flag is what
    * does the work in three places at once — the border draws solid over the
-   * gap, the return warp zone stops being painted, and updateNeutralState's
+   * gap, the return warp zone stops being painted, and handleExits'
    * return branch reads the same flag and refuses to fire. The collision cell
    * is set by hand because ExitSystem.updateExitCollisions only writes cells
    * for exits that still exist, so a cleared flag would otherwise leave the
@@ -605,7 +605,7 @@ export class ThreeRoomSystem {
    * Per-frame tick while the player is inside the Three Room. Drives the
    * cinematic and, once Death is walking, homes it at the player — straight
    * line, through walls, no leash, no ceiling on how long it follows. Called
-   * from updateNeutralState; inert in every other room.
+   * from NeutralRoomSystem.updateScriptedRoom; inert in every other room.
    */
   update(dt, game) {
     const room = game.currentRoom;
@@ -638,10 +638,9 @@ export class ThreeRoomSystem {
     const death = room.backgroundObjects.find(o => o.isDeath);
     if (!death) return;
 
-    // Blows are the shared world tick's: SPACE swings through the NEUTRAL
-    // branch's fall-through to attack, and combat resolves against the
-    // script's combatObjects — Death — and the fight's enemies. How Death
-    // moves, and what the fight brings, is the Death Fight's.
+    // Blows are the shared world tick's, against Death and the fight's
+    // enemies alike. How Death moves, and what the fight brings, is the
+    // Death Fight's.
     game.deathFightSystem.update(dt, death);
 
     const dist = Math.hypot(p.position.x - death.position.x, p.position.y - death.position.y);
@@ -660,7 +659,7 @@ export class ThreeRoomSystem {
    * hp<=0 catch-all, because it is the end outright: no Fairy in a Bottle,
    * no Phoenix Feather. Same audio, same ledger, same
    * transition into GAME_OVER. Keeps
-   * REVIVE/CONTINUE live; the wish-revive routes back to NEUTRAL when the
+   * REVIVE/CONTINUE live; the wish-revive lands back in this room when the
    * death happened here (WishSystem.executeRevive).
    */
   _resolveContactDeath(game) {

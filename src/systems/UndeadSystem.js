@@ -11,7 +11,7 @@ import { getEnemyData } from '../data/enemies.js';
  * the world the longer the curse runs — around a cracked slot first, then the
  * graveyard south of REST, and finally inside REST itself.
  *
- * Deliberately NOT `Enemy` instances. NEUTRAL and REST have no enemy update or
+ * Deliberately NOT `Enemy` instances. The Graveyard and REST have no enemy update or
  * render path at all (`NeutralRenderer` says so on line 6, and REST's combat
  * tick passes empty lists), so making these Enemies would mean building a
  * combat pipeline into two non-combat states to host something that never
@@ -23,7 +23,7 @@ import { getEnemyData } from '../data/enemies.js';
  * into a cached canvas layer, and something that moves every frame would
  * invalidate that cache every frame. They are drawn on the foreground instead,
  * by `drawUndead` (`src/rendering/ui/UndeadRenderer.js`) — one helper shared by
- * the NEUTRAL and REST render passes, per the both-passes-same-commit rule.
+ * the scripted-room and REST render passes, per the both-passes-same-commit rule.
  *
  * Movement is `steerToward()` per the standing NPC rule; position integration
  * lives here because PhysicsSystem never sees these. The plan's
@@ -180,7 +180,7 @@ export class UndeadSystem {
   // ── Runtime ─────────────────────────────────────────────────────────────────
 
   /**
-   * Per-frame shamble. Called from the NEUTRAL and REST update paths; inert
+   * Per-frame shamble. Called from the scripted-room and REST update paths; inert
    * with nothing risen, which is every room on an uncursed run.
    */
   update(dt, game) {

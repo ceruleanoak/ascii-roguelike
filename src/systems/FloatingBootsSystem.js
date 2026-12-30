@@ -11,7 +11,7 @@
 //   - at zero the slot reverts to the boots' `spentChar` (plain Boots ꙍ).
 //
 // Runs from Game.updatePlayerMechanics, so it ticks in every state that moves
-// the player (REST / EXPLORE / NEUTRAL) — no per-state wiring needed.
+// the player (REST / EXPLORE) — no per-state wiring needed.
 const CHARGED_BOOTS = [
   { charge: 'floatCharge', playerField: 'floatCharge',        drains: player => player.overLiquid },
 ];

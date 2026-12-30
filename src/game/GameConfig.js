@@ -31,7 +31,7 @@ export const PHYSICS = {
   // tick at 2× frame time. Historical: EXPLORE accidentally ticked the held
   // item twice per frame from day one (resolved bug #88), so every weapon's
   // timing data was tuned against double-rate ticking. The duplicate call is
-  // gone; this constant preserves the tuned feel and gives REST/NEUTRAL the
+  // gone; this constant preserves the tuned feel and gives REST the
   // same rate (they used to tick at 1×). Effective seconds = data value / 2.
   // Do NOT remove without halving every cooldown/windup/recovery/reloadTime/
   // chargeTime in items.js AND the code-level fallbacks that feed cooldownTimer.
@@ -87,7 +87,6 @@ export const GAME_STATES = {
   REST: 'REST',
   EXPLORE: 'EXPLORE',
   COMBAT: 'COMBAT',
-  NEUTRAL: 'NEUTRAL',
   GAME_OVER: 'GAME_OVER',
   ARCADE_DEMO: 'ARCADE_DEMO',
   CLI: 'CLI' // Path to Canon: the game closed, the player authoring its canon
