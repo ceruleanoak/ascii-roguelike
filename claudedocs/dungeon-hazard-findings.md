@@ -29,6 +29,8 @@ enemies of band 3, and two of band 6. None of them aims at walls.
 here by about 3 points, so only the beginner's gain is clearly real.
 
 - Slams help the weakest player most.
+- These runs predate the player's own cost (added the same day): walking into a Spiked Wall does 1
+  damage and knocks the player back.
 - Spiked Walls add nothing measurable by accident: about one spiked slam in ten fights. They are
   for a player who chooses to use them.
 - The bots can't show what choosing is worth. Told to line up shoves, the handicapped ones lost

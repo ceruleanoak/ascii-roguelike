@@ -10,6 +10,7 @@ import { tickTriggers, overlapsCell, setTriggerVisual } from './triggerMachine.j
 import { updateHidingPlaces } from './dungeonHidingPlaces.js';
 import { updateHeroCaches } from './dungeonHeroCaches.js';
 import { updateCrusherLanes } from './dungeonCrusherLanes.js';
+import { updateSpikedWalls } from './dungeonSpikedWalls.js';
 import { collectArrowBundles } from './QuiverRefill.js';
 import { tagInteriorPlane } from './PlaneSystem.js';
 import { Item } from '../entities/Item.js';
@@ -102,6 +103,9 @@ export class DungeonPuzzleSystem {
     // The floor's Crusher Lanes (dungeonCrusherLanes.js): their beat, and the
     // close that hurts whatever stands in the jaws.
     updateCrusherLanes(this.game, floor, dt);
+    // The floor's Spiked Walls (dungeonSpikedWalls.js), if the player's last
+    // move ran into one.
+    updateSpikedWalls(this.game, floor);
   }
 
   /**

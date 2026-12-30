@@ -72,5 +72,11 @@ export const DEATH_CAUSES = {
     char: '✸',
     color: '#c4c9d4',
     description: 'Goes where the storm sends it, or where you do.'
+  },
+  spikedWall: {
+    name: 'Spiked Wall',
+    char: '#',
+    color: '#c4c9d4',
+    description: 'Hurts whoever is driven into it, or walks into it.'
   }
 };

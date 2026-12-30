@@ -4268,16 +4268,19 @@ identity, not standard programming terms.
 ### Spiked Wall
 - **Definition:** A block of a Dungeon floor's own wall with iron spikes on every side that looks
   onto open floor. An enemy knocked into one takes 3 damage and is dizzy, where the plain wall
-  beside it does 2. It is still wall: it blocks like any other, and touching it costs nothing, to
-  the player or to an enemy that wasn't knocked. Found in short runs on Entrance and corridor
-  floors in every zone.
+  beside it does 2. The player who walks into one takes 1 damage and is knocked back off it; a
+  dodge roll rides it out, a corner that only clips it is let off, and an enemy that wasn't
+  knocked isn't hurt. It is still wall, and blocks like any other. Found in short runs on Entrance
+  and corridor floors in every zone.
 - **In code:** the recipe's `spikedWall` (`{ chance, runs: [min, max], length: [min, max] }`);
   `placeSpikedWalls` (`src/systems/dungeonSpikedWalls.js`) from
   `DungeonFloorGenerator._placeSpikedWalls`, kept in `floor.spikedWalls` (a Set of "row,col"). The
-  damage is `SPIKED_SLAM_DAMAGE` (`PhysicsSystem.js`), read through `touchesSpikedWall`. Drawn by
+  damage is `SPIKED_SLAM_DAMAGE` (`PhysicsSystem.js`), read through `touchesSpikedWall`. The
+  player's prick is `noteSpikedWallContact` (from `PhysicsSystem`, on a refused move) and
+  `updateSpikedWalls` (from `DungeonPuzzleSystem`). Drawn by
   `drawSpikedWall` (`src/rendering/sprites/spikedWallSprite.js`) from `HutInteriorOverlay`, which
   tells it which neighbours are open.
-- **Not:** a Crusher (it moves, and hurts the player too); a Trap; a Background Object.
+- **Not:** a Crusher (it moves, and no roll gets the player out of its jaws); a Trap; a Background Object.
 
 ### Sentry Eye
 - **Definition:** An eye that guards a Hero Cache's prize. It sees the player within a few cells,

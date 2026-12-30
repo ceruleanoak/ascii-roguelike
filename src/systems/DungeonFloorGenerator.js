@@ -804,7 +804,7 @@ export class DungeonFloorGenerator {
       descents, hidingPlaces,
       heroCache: heroCache?.entry ?? null,
       sealedRegions: heroCache?.sealedRegion ? [heroCache.sealedRegion] : [],
-      crusherLanes, spikedWalls,
+      crusherLanes, spikedWalls, spikedWallContact: null,
       ...fixtures,
     };
   }
@@ -846,7 +846,7 @@ export class DungeonFloorGenerator {
       descents, hidingPlaces,
       heroCache: heroCache?.entry ?? null,
       sealedRegions: heroCache?.sealedRegion ? [heroCache.sealedRegion] : [],
-      crusherLanes, spikedWalls,
+      crusherLanes, spikedWalls, spikedWallContact: null,
       ...fixtures,
     };
   }

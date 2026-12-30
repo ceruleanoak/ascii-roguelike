@@ -20,7 +20,7 @@ import { DEEP_LAVA_SPEED } from './DeepLava.js';
 import { isMireTile } from './MireLake.js';
 import { playHealTick } from './combatSounds.js';
 import { BackgroundObjectIndex } from './backgroundObjectIndex.js';
-import { touchesSpikedWall } from './dungeonSpikedWalls.js';
+import { noteSpikedWallContact, touchesSpikedWall } from './dungeonSpikedWalls.js';
 
 // Re-exported so existing imports (e.g. Enemy.js) keep working.
 // New code should import directly from PlaneSystem.
@@ -878,6 +878,10 @@ export class PhysicsSystem {
           combatSystem?.createDamageNumber(slam, entity.position.x, entity.position.y, '#ff4444');
           if (entity.shouldApplyStatusEffect('dizzy')) entity.applyStatusEffect('dizzy', SLAM_DIZZY_SECONDS);
         }
+      }
+      // Only player bodies carry a dodge roll.
+      if (entity.dodgeRoll && !entity.isEnemy && (collision.x || collision.y)) {
+        noteSpikedWallContact(room, entity, collision, newX, newY);
       }
       if (entity.pinOnWallContact && (collision.x || collision.y)) {
         entity.pinnedDuration = 2.0;
