@@ -79,7 +79,7 @@ const VOLUMES = { miniboss_fanfare: 0.8, catch_fire: 0.35, enemy_escape: 0.35, s
   storm_eye_channel: 0.7, storm_eye_calm: 0.6, storm_eye_ward: 0.35,
   storm_wind_cyclone: 0.2, storm_wind_gale: 0.25, storm_wind_thundercloud: 0.3, storm_wind_blackHole: 0.25,
   spike_ball_spit: 0.6, spike_ball_knock: 0.8, spike_ball_land: 0.35, spike_ball_charge: 0.5,
-  boss_hit: 0.6, scale_ricochet: 0.45, puzzle_pulse: 0.5, compass_beep: 0.4, chi_buzz: 0.3, barricade_lift: 0.7, zenith_gather: 0.3, mist_take: 0.6, bone_rise: 0.5,
+  boss_hit: 0.6, scale_ricochet: 0.45, puzzle_pulse: 0.5, compass_beep: 0.4, chi_buzz: 0.35, barricade_lift: 0.7, zenith_gather: 0.3, mist_take: 0.6, bone_rise: 0.5,
   jeweler_drink: 0.5, bandage: 0.4, attuned_phrase: 0.35, ricochet: 0.4, enemy_hit: 0.6 };
 // The noise files made in the same session as the deaths.
 const WAVE_SOURCES = new Set(['death-26', 'death-27', 'death-28', 'death-29']);
