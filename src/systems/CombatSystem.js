@@ -28,7 +28,7 @@ import { rollCrit } from './CritRoll.js';
 import { projectileSailsOver, tagLaunchPit } from './pits.js';
 import { vaultWallBlocksReach } from './vaultWalls.js';
 import { alcoveWallBlocksReach } from './undergroundAlcove.js';
-import { boltPassesThrough } from './boltPassage.js';
+import { magicPassesThrough } from './magicPassage.js';
 import { strikeWatcherEye } from './WatcherEye.js';
 import { knockbackTakenScale } from '../entities/knockbackTaken.js';
 import { enemyOverlapsBox, enemyNearestPoint, enemyVisualAnchor, enemyEffectSource } from './enemyHitTest.js';
@@ -374,7 +374,7 @@ export class CombatSystem {
         if (this.checkProjectileCollisionWithObject(proj, obj)) {
           // Deflectors are routed above; skip the generic bullet-interaction path.
           if (obj.data?.boulderDeflector) continue;
-          if (boltPassesThrough(proj, obj)) continue;
+          if (magicPassesThrough(proj, obj)) continue;
           const result = obj.handleBulletCollision(proj);
 
           // Handle bullet behavior
@@ -1320,6 +1320,7 @@ export class CombatSystem {
         if (this.checkProjectileCollisionWithObject(proj, obj)) {
           // Deflectors are routed above; skip the generic bullet-interaction path.
           if (obj.data?.boulderDeflector) continue;
+          if (magicPassesThrough(proj, obj)) continue;
           const result = obj.handleBulletCollision(proj);
           if (result.shouldDestroyBullet) {
             this.enemyProjectiles.splice(i, 1);

@@ -207,7 +207,7 @@ export class WeaponEffectsSystem {
       damage: bolt.boltDamage,
       color: bolt.color,
       bulletRange: bolt.bulletRange,
-      passesObjects: bolt.boltPassesObjects,
+      magic: true,
       owner: player,
       shooterPlane: player.plane
     };

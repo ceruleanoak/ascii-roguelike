@@ -30,6 +30,7 @@ export function createMagicMissiles(enemy) {
 
     const missile = {
       type: 'enemy_projectile',
+      magic: true,
       char: '*',
       position: {
         x: enemy.position.x + enemy.width / 2,

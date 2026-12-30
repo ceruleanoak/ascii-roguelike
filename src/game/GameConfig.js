@@ -1865,9 +1865,9 @@ export const BACKGROUND_OBJECT_VARIANTS = {
   // 1-3 cells of the cave wall past the deepest pocket's far wall. It keeps the
   // wall's glyph, a shade lighter, and answers to the pickaxe alone (a
   // glittering rock with no minHammerLevel, InteractionSystem.
-  // resolveGlitteringRockDamage). An explosive shot or spell breaks it as it
-  // breaks any glittering rock (CombatSystem.createExplosion); a Bomb's blast
-  // opens Bombable rocks only.
+  // resolveGlitteringRockDamage). An explosive shot breaks it as it breaks any
+  // glittering rock (CombatSystem.createExplosion), and so does the Ruby
+  // Staff's blast (magicPassage.js); a Bomb's blast opens Bombable rocks only.
   'alcove_seal': {
     char: '}',
     name: 'Alcove Seal',

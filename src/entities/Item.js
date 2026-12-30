@@ -1673,6 +1673,7 @@ export class Item {
 
     return {
       type: 'transmutation_bolt',
+      magic: true,
       char: '>',
       wandChar: this.char,
       wandName: this.data.name,

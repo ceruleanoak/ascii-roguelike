@@ -15,6 +15,7 @@ import { Particle } from '../entities/Particle.js';
 import { GRID } from '../game/GameConfig.js';
 import { tagInteriorPlane, planeOf } from './PlaneSystem.js';
 import { MAX_PIPS } from './StatusEffects.js';
+import { objectsMagicStrikes } from './magicPassage.js';
 import { enemyDistance, enemyNearestPoint, enemyVisualAnchor } from './enemyHitTest.js';
 
 // Mana yield per ingredient char. Phase 1 only Goo is exposed in the UI;
@@ -554,6 +555,7 @@ export class MagicSystem {
     const spawnOffset = 6;
     this.game.combatSystem.createAttack({
       type: 'bullet',
+      magic: true,
       char: '∘',
       drawAngle: angle,
       weaponChar: weapon.char,
@@ -585,9 +587,10 @@ export class MagicSystem {
   }
 
   // Ruby Staff — fire blast at player location. Burn applied across radius.
+  // Scenery in it is left alone, as by every Magic Attack (magicPassage.js).
   _castFireAOE(attack) {
     const enemies = this._activeEnemies();
-    const objs = this._activeBackgroundObjects();
+    const objs = objectsMagicStrikes(this._activeBackgroundObjects());
     const { radius } = SPELL_AREAS.fire_aoe;
     const damage = 6;
     const burnDuration = 3.0;

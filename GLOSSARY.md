@@ -2531,6 +2531,16 @@ identity, not standard programming terms.
 - **Not:** a player or enemy projectile (`CombatSystem` attacks). It never passes through
   `createAttack`, so it gets no crit, lifesteal or Green penalty.
 
+### Magic Attack
+- **Definition:** An attack made of magic: a staff's missile or bolt, a gem staff's spell, a
+  caster Enemy's magic missile. Whoever casts it, it passes through scenery (trees, rocks,
+  crates, furniture) and leaves it untouched. Walls stop it, and things built to be struck by a
+  shot still answer it: puzzle signals, Barricade Targets, Race Buttons, Spawn Vents, Crystals.
+- **In code:** `magic: true` on the projectile, set where it is built; `magicPassesThrough()`
+  and `objectsMagicStrikes()` (`src/systems/magicPassage.js`).
+- **Not:** elemental breath, fire arrows, thrown potions or death explosions, which meet scenery
+  as any shot does; not a typed Spell.
+
 ### Steering
 - **Definition:** How a Companion, an NPC or a Spell-driven player (FIGHT, CHOP/MINE/HARVEST) moves toward a point. It
   walks straight while the line there crosses only open ground. Otherwise it takes the
