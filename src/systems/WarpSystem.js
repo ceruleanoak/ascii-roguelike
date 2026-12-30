@@ -73,12 +73,15 @@ export class WarpSystem {
     return false;
   }
 
-  // Yellow mage blink: find the furthest valid position along the blink direction, emit trail particles, then move.
-  // The path may cross walls (that's the ability), but the landing spot must be
+  // Yellow mage blink: find the landing spot along the blink direction, emit trail particles, then move.
+  // In the open that is the full distance. The path may cross a wall (that's
+  // the ability), and then it lands on the nearest clear spot on the far side,
+  // never beyond: in the Maze that is always the next corridor over, not the
+  // second or third. The landing spot must be
   // clear of collisionMap walls and solid objects: landing inside one left the
   // physics eject pass to shove the mage out over the next frames, drawn in the
-  // wall the whole time. A blocked far end falls back to the furthest clear
-  // spot before it; no clear spot at all means the blink stays put.
+  // wall the whole time. With nothing clear past the wall the blink falls back
+  // to the last clear spot before it; no clear spot at all means it stays put.
   resolveBlinkTeleport({ direction, distance }, player = this.game.player) {
     const C = GRID.CELL_SIZE;
     const step = C / 4; // 4px steps for fine collision resolution
@@ -88,19 +91,25 @@ export class WarpSystem {
     const backgroundObjects = this.game._activeBackgroundObjects?.() ?? [];
     const room = this.game.activeRoom ?? this.game.currentRoom ?? null;
 
-    // Walk forward until the grid edge / a sealed structure, keep the last
-    // clear spot. Walls, solid objects and exit lanes are stepped over.
+    // Walk forward until the grid edge / a sealed structure, keeping the last
+    // clear spot. Exit lanes are stepped over; past a wall or solid object the
+    // first clear spot ends the walk.
     let bestX = originX;
     let bestY = originY;
+    let crossedSolid = false;
     for (let d = step; d <= distance; d += step) {
       const testX = originX + direction.x * d;
       const testY = originY + direction.y * d;
       const rejection = this.blinkRejection(testX, testY, player);
       if (rejection && BLINK_STOPS_WALK.has(rejection)) break;
       if (rejection) continue;
-      if (this.game.physicsSystem.overlapsSolid(player, testX, testY, backgroundObjects, room)) continue;
+      if (this.game.physicsSystem.overlapsSolid(player, testX, testY, backgroundObjects, room)) {
+        crossedSolid = true;
+        continue;
+      }
       bestX = testX;
       bestY = testY;
+      if (crossedSolid) break;
     }
 
     // Center points for trail calculations
