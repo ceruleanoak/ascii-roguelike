@@ -33,7 +33,7 @@ const PLAYS = {
   craft: 'Fireplace, Press, Alchemy, Forge, Wizard', pickup: 'Alchemy, camp, Fountain, Pearl, Fairy',
   hit: 'Maze walls and traps', water_zap: 'Current through water', thunder: 'A lightning strike lands',
   craft_cycle: 'Cycling a crafting slot', player_hurt: 'The player takes damage',
-  status_taken: 'Burn, poison, freeze, stun lands', heal: 'HP restored without a drink', drink: 'Drinking a potion (c heals, d buffs)',
+  status_taken: 'Burn, poison, freeze, stun lands', heal: 'HP restored without a drink', heal_tick: 'HP coming back bit by bit: regen, a hot spring, healing grass. One tick; it repeats while the healing lasts', drink: 'Drinking a potion (c heals, d buffs)',
   eat: 'Eating food', melee_charge: 'Heavy melee windup', armor_break: "Hoardmaw's shell gives way",
   gun_shot: 'A gun fires', bow_release: 'An arrow is loosed', bomb_blast: 'A bomb explodes',
   shore_wave: 'Ocean: a wave comes in', tidal_wave_crash: 'Red Ocean: the Tidal Wave hits the west wall',
@@ -70,8 +70,8 @@ const PLAYS = {
   attuned_phrase: 'The Attuned plays to an enemy, every 3 s in a fight', ricochet: 'A shot, Boomerang or boulder bounces',
   enemy_hit: 'Any enemy without a hit of its own, and every companion',
   punch_swing: 'A Punch that meets nothing', punch_hit: 'A Punch lands', spear_thrust: 'A spear is thrust', axe_swing: 'An axe or pickaxe is swung',
-  hammer_impact: 'A hammer lands', hit_blocked: 'A shield, armor or a staff stops a blow or shot', shot_wall: 'An arrow or bullet ends in a wall',
-  low_hp: 'Once, as HP drops low', mana_empty: 'A gem wand fired without the mana for it', room_exit: 'Walking through an exit',
+  hammer_impact: 'The Crystal Maul\'s charged blow', hammer_swing: 'An ordinary hammer swing coming down, every time', hit_blocked: 'A shield, armor or a staff stops a blow or shot', shot_wall: 'An arrow or bullet ends in a wall',
+  low_hp: 'Once, as HP drops low', mana_empty: 'A gem wand fired without the mana for it', room_exit: 'Walking through an exit: three steps',
   tree_chop: 'An axe strikes a Tree', rock_mine: 'A pickaxe or hammer strikes a Rock', grass_cut: 'Tall Grass is cut, often several blades at once',
   wood_break: 'A Crate or Barrel breaks', crystal_break: 'A Crystal breaks', enemy_strike: 'An enemy without a weapon attacks, after its windup',
   charge_wall: 'A charging enemy runs into a wall or Tree and is stunned', thief_steal: 'A Rat takes coins, a Monkey raids the satchel',
@@ -87,7 +87,7 @@ const VOLUMES = { miniboss_fanfare: 0.8, catch_fire: 0.35, enemy_escape: 0.35, s
   spike_ball_spit: 0.6, spike_ball_knock: 0.8, spike_ball_land: 0.35, spike_ball_charge: 0.5,
   boss_hit: 0.6, scale_ricochet: 0.45, puzzle_pulse: 0.5, compass_beep: 0.4, chi_buzz: 0.35, barricade_lift: 0.7, zenith_gather: 0.3, mist_take: 0.6, bone_rise: 0.5,
   jeweler_drink: 0.5, bandage: 0.4, attuned_phrase: 0.35, ricochet: 0.4, enemy_hit: 0.6,
-  punch_swing: 0.35, punch_hit: 0.6, spear_thrust: 0.5, axe_swing: 0.55, hammer_impact: 0.8, hit_blocked: 0.6, shot_wall: 0.3, heal: 0.5, low_hp: 0.6, mana_empty: 0.45,
+  punch_swing: 0.35, punch_hit: 0.6, spear_thrust: 0.5, axe_swing: 0.55, hammer_impact: 0.8, hammer_swing: 0.5, hit_blocked: 0.6, shot_wall: 0.3, heal: 0.5, heal_tick: 0.25, low_hp: 0.6, mana_empty: 0.45,
   room_exit: 0.35, tree_chop: 0.55, rock_mine: 0.55, grass_cut: 0.25, wood_break: 0.6, crystal_break: 0.5, enemy_strike: 0.45, charge_wall: 0.7, thief_steal: 0.6 };
 // The noise files made in the same session as the deaths.
 const WAVE_SOURCES = new Set(['death-26', 'death-27', 'death-28', 'death-29']);
