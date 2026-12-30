@@ -70,6 +70,8 @@ const { GRAY_KING } = modules['/src/data/enemies.js'];
 const { PHYSICS, GRID } = modules['/src/game/GameConfig.js'];
 const { ZONES } = modules['/src/data/zones.js'];
 const CS = GRID.CELL_SIZE;
+// Rise speeds (rows/s) for the shadow mist in the Fingers stage.
+const SHADOW_MIST_SPEEDS = [0.25, 0.5, 1, 2];
 const RATE = PHYSICS.ENEMY_TIMER_RATE;
 
 // ── timings ───────────────────────────────────────────────────────────────
@@ -501,6 +503,23 @@ function runOne(seed, fight, policy, picks, maxTime, trace = null, revive = null
         if (g.fingers.some(f => f.tipY >= floor - 0.5) && game.player?.position) {
           (cur.primaryRows ??= []).push(Math.max(0, (floor - game.player.position.y) / CS));
         }
+        // Shadow mist (probe only; the game has no such mist): Thomas's
+        // rising-mist spec, measured without acting on the fight. It rises
+        // from the bottom edge at each speed in SHADOW_MIST_SPEEDS (rows/s)
+        // while a tip is at the floor, up to half the screen, and holds for
+        // the rest of the stage. A body is enveloped when its top edge is
+        // inside the mist; the first enveloped is taken (marked here, the
+        // body stays in play), then 10 s of immunity. Dormant bodies count.
+        const tipDown = g.fingers.some(f => f.tipY >= floor - 0.5);
+        cur.shadow ??= SHADOW_MIST_SPEEDS.map(v => ({ v, h: 0, immune: 0, taken: new Set(), first: null }));
+        for (const sm of cur.shadow) {
+          if (tipDown) sm.h = Math.min(GRID.ROWS / 2, sm.h + sm.v * DT);
+          sm.immune = Math.max(0, sm.immune - DT);
+          if (sm.immune > 0 || sm.h <= 0) continue;
+          const top = (GRID.ROWS - sm.h) * CS;
+          const hit = m.presentBodies().find(b => !sm.taken.has(b) && b.position.y >= top);
+          if (hit) { sm.taken.add(hit); sm.immune = 10; sm.first ??= t - cur.start; }
+        }
       }
     }
     // The King's windups: started, and how many ran out into a swing
@@ -590,7 +609,7 @@ function fight() {
       results.push(r);
       const kingNote = which === 'king' ? `, King windups ${r.king.windups} (${r.king.swings} swung, ${r.king.cut} cut short)` : '';
       const f = r.stages.fingers;
-      const fingersNote = f ? ` | fingers ${f.endedIn} in ${(f.end - f.start).toFixed(1)} s, arrive ${f.arrive.awake} awake ${Math.round(f.arrive.hpShare * 100)}%, dmg ${f.damage}, pool left ${f.poolLeft}, ${(f.floorTime ?? 0).toFixed(1)} s with a tip at the floor, ${(f.pastTrapTime ?? 0).toFixed(1)} s past the Trap Line, ${f.arrivals ?? 0} floor arrivals, first at ${f.firstArrival === undefined ? '—' : f.firstArrival.toFixed(1) + ' s'}, Primary median ${f.primaryRows?.length ? f.primaryRows.slice().sort((a, b) => a - b)[f.primaryRows.length >> 1].toFixed(1) : '—'} rows above the floor while a tip is down` : '';
+      const fingersNote = f ? ` | fingers ${f.endedIn} in ${(f.end - f.start).toFixed(1)} s, arrive ${f.arrive.awake} awake ${Math.round(f.arrive.hpShare * 100)}%, dmg ${f.damage}, pool left ${f.poolLeft}, ${(f.floorTime ?? 0).toFixed(1)} s with a tip at the floor, ${(f.pastTrapTime ?? 0).toFixed(1)} s past the Trap Line, ${f.arrivals ?? 0} floor arrivals, first at ${f.firstArrival === undefined ? '—' : f.firstArrival.toFixed(1) + ' s'}, Primary median ${f.primaryRows?.length ? f.primaryRows.slice().sort((a, b) => a - b)[f.primaryRows.length >> 1].toFixed(1) : '—'} rows above the floor while a tip is down${(f.shadow ?? []).map(sm => `, mist@${sm.v} takes ${sm.taken.size}${sm.first === null ? '' : ` (first ${sm.first.toFixed(1)} s)`}`).join('')}` : '';
       if (verbose) console.log(`  ${policy} seed ${r.seed}: ${r.outcome} ${r.time.toFixed(1)} s, ${r.damage} dmg in ${r.hits} hits, ${r.handoffs} hand-offs, ${r.rolls} rolls, ${r.prompts} pickup prompts${kingNote}${fingersNote} — ${r.trine}`);
     }
     const clear = results.filter(r => r.outcome === 'cleared');
