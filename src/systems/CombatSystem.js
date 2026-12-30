@@ -36,6 +36,7 @@ import { countsAsBoss } from '../entities/bossTest.js';
 import { hasDetectedPlayer } from '../entities/enemyVision.js';
 import { shedMoss } from './MossyRock.js';
 import { markMining } from './miningMark.js';
+import { drinkLife, playGuardSound, playHarvestBlow, playObjectEffectSounds, playShotWallSound } from './combatSounds.js';
 
 // Default maximum travel distance (in pixels) for gun bullets. Roughly 2/3 of a
 // room — keeps cross-room sniping in check while still feeling powerful.
@@ -343,6 +344,7 @@ export class CombatSystem {
           continue;
         }
         if (proj.bombBlast) { detonateBombArrow(this.game, proj, enemies); this.projectiles.splice(i, 1); continue; }
+        playShotWallSound(this.audioSystem, proj);
         // Arrows stick to walls on every layer — interiors included, where
         // _tagCombatHutPlane gives the stuck arrow its hutPlane so the
         // interior pass draws it.
@@ -748,7 +750,7 @@ export class CombatSystem {
             // Apply lifesteal to player (a 'lifesteal' immunity — bloodless
             // Skeletons — lets the hit land but heals nothing)
             if (proj.lifesteal && proj.owner === this.game.player && enemy.shouldApplyStatusEffect('lifesteal')) {
-              proj.owner.hp = Math.min(proj.owner.hp + Math.round(proj.damage * proj.lifesteal), Math.max(proj.owner.hp, proj.owner.maxHp)); // never below standing Overheal
+              drinkLife(this.audioSystem, proj.owner, proj.damage, proj.lifesteal);
             }
 
             // Chain lightning effect
@@ -855,6 +857,7 @@ export class CombatSystem {
                 this.createDamageNumber('!', obj.position.x, obj.position.y, '#aaaaaa');
                 continue;
               }
+              playHarvestBlow(this.audioSystem, obj);
               const result = obj.takeDamage(damage);
               if (result.effect) {
                 this.objectDestroyEvents.push({ obj, effect: result.effect });
@@ -906,6 +909,7 @@ export class CombatSystem {
             // swing through — without this the payload below would eat it.
             if (!attack.isBlunt || obj.data.kind === 'brush' || obj.char === '0' || obj.allWeaponsDamage) {
               const smashDamage = this.game.interactionSystem.resolveSmashDamage(attack, obj);
+              playHarvestBlow(this.audioSystem, obj);
               const result = obj.takeDamage(smashDamage, attack.isBlade);
 
               // Queue any effect (destructive or not — non-destructive effects like
@@ -1212,7 +1216,7 @@ export class CombatSystem {
 
               // Apply lifesteal ('lifesteal' immunity: the hit lands, nothing to drink)
               if (attack.lifesteal && attack.owner && enemy.shouldApplyStatusEffect('lifesteal')) {
-                attack.owner.hp = Math.min(attack.owner.hp + Math.round(attack.damage * attack.lifesteal), Math.max(attack.owner.hp, attack.owner.maxHp)); // never below standing Overheal
+                drinkLife(this.audioSystem, attack.owner, attack.damage, attack.lifesteal);
               }
 
               // Dagger: a confirmed hit refreshes the dodge-roll cooldown, and
@@ -1611,6 +1615,7 @@ export class CombatSystem {
     if (tongueResult) return tongueResult;
 
     const objectEffects = this.objectDestroyEvents.splice(0);
+    playObjectEffectSounds(this.audioSystem, objectEffects);
     const impactEffects = this.impactEffects.splice(0);
     const newSteamClouds = this.newSteamClouds.splice(0);
     const polymorphEvents = this.polymorphEvents.splice(0);
@@ -1947,6 +1952,7 @@ export class CombatSystem {
   // `motion` is optional: driftX (px/s sideways, beside the rise) and growTo
   // (the scale it reaches as it fades) — a sleeper's Z (enemyStates/dormant.js).
   createDamageNumber(damage, x, y, color, scale = 1, duration = 1.0, { driftX = 0, growTo = null } = {}) {
+    playGuardSound(this.audioSystem, damage);
     this.damageNumbers.push(tagInteriorPlane(this.game, {
       value: damage,
       x: x + GRID.CELL_SIZE / 2,

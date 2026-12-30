@@ -17,6 +17,7 @@ import { RipenMechanic } from '../entities/enemyMechanics/RipenMechanic.js';
 import { glyphsTouch } from '../entities/enemyMechanics/glyphContact.js';
 import { beginVisionFrame } from '../entities/enemyVision.js';
 import { detonateDeathExplosion } from './DeathExplosion.js';
+import { playPassiveHeal } from './combatSounds.js';
 
 const MAX_GOO_BLOBS = 20;
 const SLIME_COLLISION_DISTANCE = 16;
@@ -687,6 +688,7 @@ export class EnemyUpdateSystem {
 
         // Blood Robe: blade kill heals 1HP
         if (enemy.killedByBlade && game.player?.bladeKillHeal) {
+          playPassiveHeal(game.audioSystem, game.player);
           game.player.heal(1);
         }
 

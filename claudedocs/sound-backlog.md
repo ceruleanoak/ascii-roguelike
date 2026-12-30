@@ -105,12 +105,13 @@ Section D lists the other borrowed sounds. The complaints from the 2026-12-24 an
 
 **Player**
 - [x] ★ Player takes damage (`PlayerDamageSystem`). Only death has a sound — `player_hurt`
-- [ ] Shielded or blocked hit, staff block (`CharacterSystem`)
+- [x] Shielded or blocked hit, staff block — `hit_blocked`, wherever BLOCK floats
 - [x] ★ Status taken: burn, poison, freeze pip, Frozen, stun (`StatusEffectSystem`) — `status_taken`
 - [ ] Struggling free of a hold
-- [ ] Healing; max HP up
-- [ ] Low HP
-- [ ] Punch swing and punch landing (`PunchSystem`)
+- [x] Healing — `heal`, only when a passive gives HP back in one go (the Blood Robe, lifesteal). "If it will be a tick, it's too noisy": regen, a hot spring and healing grass stay silent
+- [ ] Max HP up
+- [x] Low HP — `low_hp`, once, as HP falls to a quarter
+- [x] Punch swing and punch landing (`PunchSystem`) — `punch_swing`, `punch_hit`
 - [ ] Footsteps, or only on water, ice and tall grass
 - [ ] Character swap, and the next hero taking over after a death
 
@@ -119,15 +120,18 @@ Section D lists the other borrowed sounds. The complaints from the 2026-12-24 an
 - [x] Gem whips — `whip_magic` under `whip_fire`, `whip_ice`, `whip_poison`
 - [x] Topaz Whip's lightning — `whip_lightning`
 - [x] ★ Bow release. Only the draw has a sound — `bow_release`; a thrown Boomerang or Chakram stays silent
-- [ ] Spear, axe, pickaxe and other non-blade swings
-- [ ] Hammer impact and shockwave (`WeaponEffectsSystem`)
+- [x] Spear, axe and pickaxe swings — `spear_thrust`, `axe_swing`
+- [ ] Staff and bat swings
+- [x] Charged hammer impact, the Crystal Maul's — `hammer_impact`: "good for a charged impact, not for frequent hammer swings"
+- [ ] A hammer's ordinary impact: shorter and lighter
 - [ ] Bat launch, and launched enemies hitting each other (`BatSystem`)
 - [ ] Staff missile
 - [ ] Gem wand casts: fire area, Blizzard, chain stun, blinding cone, grass circle, charm, force blast (`MagicSystem`)
-- [ ] Out of mana, or trying to fire empty
+- [x] Out of mana — `mana_empty`, a gem wand without the mana for it
+- [ ] Trying to fire an empty gun
 - [ ] Boomerang and thrown weapon in flight and on return
 - [ ] Weapon shatters
-- [ ] Arrow or bullet hits a wall
+- [x] Arrow or bullet hits a wall — `shot_wall`
 
 **Consumables and traps**
 - [x] ★ Drink a potion (`ConsumableTriggerSystem`) — `drink_heal`, `drink_buff`
@@ -143,14 +147,15 @@ Section D lists the other borrowed sounds. The complaints from the 2026-12-24 an
 **Rooms and exits**
 - [x] ★ Exits unlock when a room is cleared (`ExitSystem`) — `exits_unlock`
 - [ ] ★ Exit-letter warp, B-O-S-S (new in 1.0; its indicator isn't designed yet)
-- [ ] Walking through an exit
+- [ ] Walking through an exit: sent back, "3 steps convention"
 - [ ] Hut: door in and out. Lowering the raised hut has a sound
 - [ ] Stairs down and up (`DungeonSystem`); entering a cave or maze
 - [ ] Dungeon Reveal: a hidden descent opens. Borrows `dungeon_key_use`
 - [ ] Push Rock slides; reaches its place (`PushRockSystem`)
-- [ ] Destructible objects by material: crate and barrel, metal box, crystal, bush, bone
-- [ ] Grass cut
-- [ ] Chop a tree, mine a rock (`HarvestSystem`)
+- [x] Crystal breaks — `crystal_break`
+- [ ] Other destructible objects by material: crate and barrel (sent back, "lighter"), metal box, bush, bone
+- [x] Grass cut — `grass_cut`, once however many cells a swing takes
+- [x] Chop a tree, mine a rock — `tree_chop`, `rock_mine`
 - [ ] Bridge planks laid (`RidgeSystem`; `plank_place` exists for this)
 - [ ] Sinkhole opens; diving into deep water (`SinkholeSystem`, `DrownedWarrenSystem`)
 - [ ] Whirlpool and Current in the Aquifer (`AquiferSystem`)
@@ -180,9 +185,9 @@ Section D lists the other borrowed sounds. The complaints from the 2026-12-24 an
 - [x] ★ Melee windup and charge — `enemy_windup`
 - [x] Enemies taking damage — `hit_…`, paired with their deaths, or shared by kind
 - [ ] Enemy bow and wand windups (silent)
-- [ ] Attack strike, for enemies without a weapon
-- [ ] Charge attack, and hitting the wall (`ChargeMechanic`)
-- [ ] Thief takes something (`ThiefMechanic`)
+- [x] Attack strike, for enemies without a weapon — `enemy_strike`
+- [x] Charge attack hitting a wall, a tree or a Deflect (`ChargeMechanic`) — `charge_wall`
+- [x] Thief takes something (`ThiefMechanic`) — `thief_steal`
 - [ ] Sniper beam aiming and firing (`SniperMechanic`)
 - [ ] Phalanx forms
 - [ ] Mimic wakes
@@ -256,7 +261,7 @@ Works today, and the user hasn't objected to any of these. Replace when a better
 
 ## F. Made, but not heard in the game
 
-- [x] SFX candidates (`tools/sfx-editor/templates/candidates/`): nine rounds judged, and the approved ones are in the game (2026-12-30). **Waiting for the user's ear since 2026-12-30:** two takes each for 19 silent events from section C, not wired yet: `punch_swing` `punch_hit` `spear_thrust` `axe_swing` `hammer_impact` `hit_blocked` `shot_wall` `heal` `low_hp` `mana_empty` `room_exit` `tree_chop` `rock_mine` `grass_cut` `wood_break` `crystal_break` `enemy_strike` `charge_wall` `thief_steal`. To hear new ones: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`
+- [x] SFX candidates (`tools/sfx-editor/templates/candidates/`): ten rounds judged, and the approved ones are in the game (2026-12-30). To hear new ones: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`
 - [ ] Of the user's own deaths, `death-0` and `death-16` are approved but have no enemy
 - [ ] Kept for another use: `heal-d` "for achievement/success sounds" · `water_zap-c` liked, "but not for this use case" · `fish_bite-f` "interesting but not fishing adjacent" · `hit-d` a different kind of hit · `pyramid_solve-d` liked, but not for the pyramid · `sea_snake-a`, `looter-b`, `voltaic_golem-b`, liked, but not for those enemies
 - [ ] Four enemy Motifs: rat, frog, bumper, skeleton. The files are in the game, but enemy music was switched off on 2026-11-16 (`MOTIFS_ENABLED` in `EnemyMotifSystem.js`). Nothing to make; only whether 1.0 wants them

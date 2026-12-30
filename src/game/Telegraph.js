@@ -72,6 +72,7 @@ import { GRID } from './GameConfig.js';
 import {
   resolveTelegraph, strikeGeometry, strikeMarks, spreadMarks, shapeCenter, halfWidthAt,
 } from './TelegraphAnimation.js';
+import { playStrikeSound } from '../entities/enemyMechanics/windupSound.js';
 
 const CELL = GRID.CELL_SIZE;
 
@@ -434,6 +435,7 @@ function syncWindupVisual(enemy, attackList) {
     // Windup ended - convert visual to real attack or remove it
     if (enemy.canAttack()) {
       activateWindupVisual(enemy.windupAttackVisual);
+      playStrikeSound(enemy);
       // The windup became a real swing. What that costs the enemy — the
       // cooldown, and leaving the attack state — is the enemy's own business;
       // this module owns the shape on screen and nothing else. Setting both

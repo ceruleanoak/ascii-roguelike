@@ -1,5 +1,5 @@
-// PlayerSoundSystem — the sounds of what happens to the player: hurt, and a
-// harmful status effect landing.
+// PlayerSoundSystem — the sounds of what happens to the player: hurt, HP
+// running low, and a harmful status effect landing.
 //
 // Damage and statuses reach the player from dozens of places, through modules
 // with no game or audio access (PlayerDamageSystem, StatusEffects). So this
@@ -13,6 +13,12 @@ const HARMFUL_STATUSES = ['burn', 'poison', 'freeze', 'zap', 'stun', 'sleep', 'c
 
 const HURT_VOLUME = 0.8;
 const STATUS_VOLUME = 0.6;
+const LOW_HP_VOLUME = 0.6;
+
+// Low HP is a quarter of max, where a Smoke Bomb also goes off by itself. Heard
+// once on the way down, just after the hit that did it.
+const LOW_HP_FRACTION = 0.25;
+const LOW_HP_DELAY = 0.2;
 
 function pipsOf(player, status) {
   const slot = player.statusEffects?.[status];
@@ -35,6 +41,8 @@ export class PlayerSoundSystem {
     // Death has a sound of its own (player_death).
     if (samePlayer && player.hp > 0) {
       if (player.hp < this.hp) audioSystem?.playSFX?.('player_hurt', HURT_VOLUME);
+      const low = player.maxHp * LOW_HP_FRACTION;
+      if (player.hp <= low && this.hp > low) audioSystem?.playSFX?.('low_hp', LOW_HP_VOLUME, LOW_HP_DELAY);
       // A pip gained, not a refresh: standing in fire doesn't retrigger it.
       if (HARMFUL_STATUSES.some(status => pipsOf(player, status) > this.pips[status])) {
         audioSystem?.playSFX?.('status_taken', STATUS_VOLUME);

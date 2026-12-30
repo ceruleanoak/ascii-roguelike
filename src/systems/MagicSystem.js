@@ -43,6 +43,8 @@ export const INGREDIENT_MANA_VALUES = {
 // two slots hold twice the mana of one — rather than a fixed total split
 // across however many slots are active.
 const PER_SLOT_MANA_MAX = 10;
+const MANA_EMPTY_VOLUME = 0.45;
+const CHARGED_IMPACT_VOLUME = 0.8;
 
 // The ground each gem wand spell covers, centered on the caster at release.
 // Read by the casts below and by the charge preview (WeaponPreviewDraw
@@ -347,11 +349,17 @@ export class MagicSystem {
     if (!wand?.data?.gemWand) return false;
     if (wand.isCharging) return false;
     if (!this.hasMana(player, wand.data.manaCost)) {
-      this.game.menuSystem?.showPickupMessage?.('NOT ENOUGH MANA');
+      this._refuseCast();
       return false;
     }
     // Item.use() handles the isCharging state — caller invokes it.
     return true;
+  }
+
+  // A gem wand asked for without the mana to pay for it.
+  _refuseCast() {
+    this.game.audioSystem?.playSFX?.('mana_empty', MANA_EMPTY_VOLUME);
+    this.game.menuSystem?.showPickupMessage?.('NOT ENOUGH MANA');
   }
 
   // Called when player releases the attack key. Cancels in-progress charges
@@ -442,7 +450,7 @@ export class MagicSystem {
     if (!this.hasMana(player, wand.data.manaCost)) {
       wand.cancelGemWandCharge();
       this.game.audioSystem?.stopSFXByName('wand_charge');
-      this.game.menuSystem?.showPickupMessage?.('NOT ENOUGH MANA');
+      this._refuseCast();
       return;
     }
 
@@ -468,6 +476,9 @@ export class MagicSystem {
 
     game.combatSystem.createAttack(game.applyGreenDamageModifier(attacks), game._activeEnemies());
     game._emitSoundEvent();
+    // Only the charged blow: a hammer's ordinary swing comes too often for this
+    // much weight.
+    game.audioSystem?.playSFX?.('hammer_impact', CHARGED_IMPACT_VOLUME);
     game.weaponEffectsSystem.startShockwave(attacks);
   }
 

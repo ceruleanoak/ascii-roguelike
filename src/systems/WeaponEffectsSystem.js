@@ -47,6 +47,7 @@ import { tagInteriorPlane, tagLootLayer } from './PlaneSystem.js';
 import { fizzleToSpark } from './MagicSystem.js';
 import { enemyVisualAnchor, enemyEffectSource } from './enemyHitTest.js';
 import { countsAsBoss } from '../entities/bossTest.js';
+import { playPassiveHeal, playPunchHit } from './combatSounds.js';
 
 const C = GRID.CELL_SIZE;
 const DUST_BURST_RADIUS = C * 2.5;
@@ -141,8 +142,10 @@ export class WeaponEffectsSystem {
   // Called for every landed melee hit (after damage, knockback and onHit).
   // `wasFrozen` is the enemy's Frozen state before this hit landed.
   onMeleeHit(attack, enemy, wasFrozen) {
+    if (attack.isPunch) playPunchHit(this.game.audioSystem);
     if (attack.shattersFrozen && wasFrozen) this._shatter(attack, enemy);
     if (attack.healOnKill && enemy.hp <= 0 && attack.owner) {
+      playPassiveHeal(this.game.audioSystem, attack.owner);
       attack.owner.hp = Math.min(attack.owner.hp + attack.healOnKill, Math.max(attack.owner.hp, attack.owner.maxHp)); // never below standing Overheal
       this.game.combatSystem.createDamageNumber('+' + attack.healOnKill, attack.owner.position.x, attack.owner.position.y - 12, '#88ff88');
     }

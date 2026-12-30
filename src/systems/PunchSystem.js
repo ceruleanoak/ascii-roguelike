@@ -1,5 +1,6 @@
 import { GRID, PHYSICS, COLORS } from '../game/GameConfig.js';
 import { entityCenter, updateEnemyMeleeAttack, activateWindupVisual } from '../game/Telegraph.js';
+import { playPunchSwing } from './combatSounds.js';
 
 const CELL = GRID.CELL_SIZE;
 
@@ -101,6 +102,7 @@ export class PunchSystem {
     };
     activateWindupVisual(punch);
     this.punches.push(punch);
+    playPunchSwing(this.game.audioSystem);
     // Read now, while the thrower's armor is the one worn (an Act 2 body's
     // gear is only loaded while it acts): Dragon Gauntlets harden the blow.
     this._land(punch, this.game.inventorySystem?.equippedArmor?.data ?? null);

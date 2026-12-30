@@ -41,6 +41,8 @@ import { INGREDIENTS } from '../../data/items.js';
 import { disarmPlayer } from '../../systems/StatusEffectSystem.js';
 import { enterCowardice, leaveCowardice } from './cowardice.js';
 
+const STEAL_VOLUME = 0.6;
+
 export const ThiefMechanic = {
   isEnabled(enemy) {
     return enemy.data.thiefMechanic?.enabled === true;
@@ -68,6 +70,7 @@ export const ThiefMechanic = {
   // successful grab is just as final as taking a hit.
   onTheftSuccess(enemy) {
     if (!ThiefMechanic.isEnabled(enemy) || enemy.thiefFlipped) return;
+    enemy.game?.audioSystem?.playSFX?.('thief_steal', STEAL_VOLUME);
     enemy.thiefFlipPending = true;
   },
 

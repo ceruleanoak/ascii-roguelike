@@ -1760,6 +1760,23 @@ export class AudioSystem {
     this.loadSFX('miniboss_fanfare', [`${base}assets/audio/sfx-miniboss-fanfare-1.wav`, `${base}assets/audio/sfx-miniboss-fanfare-2.wav`]);  // a miniboss room is cleared (ExitSystem)
     // Enemies: a melee windup or charge begins (windupSound.js); a tongue shoots out.
     this.loadSFX('enemy_windup', [`${base}assets/audio/sfx-enemy-windup-1.wav`, `${base}assets/audio/sfx-enemy-windup-2.wav`, `${base}assets/audio/sfx-enemy-windup-3.wav`]);
+    this.loadSFX('punch_swing', [`${base}assets/audio/sfx-punch-swing-1.wav`, `${base}assets/audio/sfx-punch-swing-2.wav`]);  // combatSounds.js, down to heal
+    this.loadSFX('punch_hit', [`${base}assets/audio/sfx-punch-hit-1.wav`, `${base}assets/audio/sfx-punch-hit-2.wav`]);
+    this.loadSFX('hit_blocked', `${base}assets/audio/sfx-hit-blocked.wav`);
+    this.loadSFX('shot_wall', `${base}assets/audio/sfx-shot-wall.wav`);
+    this.loadSFX('tree_chop', `${base}assets/audio/sfx-tree-chop.wav`);
+    this.loadSFX('rock_mine', [`${base}assets/audio/sfx-rock-mine-1.wav`, `${base}assets/audio/sfx-rock-mine-2.wav`]);
+    this.loadSFX('grass_cut', `${base}assets/audio/sfx-grass-cut.wav`);
+    this.loadSFX('crystal_break', `${base}assets/audio/sfx-crystal-break.wav`);
+    this.loadSFX('heal', `${base}assets/audio/sfx-heal.wav`);  // a passive gives HP back; never a tick
+    this.loadSFX('spear_thrust', [`${base}assets/audio/sfx-spear-thrust-1.wav`, `${base}assets/audio/sfx-spear-thrust-2.wav`]);  // weaponSounds.js, with axe_swing
+    this.loadSFX('axe_swing', `${base}assets/audio/sfx-axe-swing.wav`);
+    this.loadSFX('hammer_impact', `${base}assets/audio/sfx-hammer-impact.wav`);  // the charged blow only (MagicSystem)
+    this.loadSFX('enemy_strike', [`${base}assets/audio/sfx-enemy-strike-1.wav`, `${base}assets/audio/sfx-enemy-strike-2.wav`]);  // windupSound.js, with charge_wall
+    this.loadSFX('charge_wall', `${base}assets/audio/sfx-charge-wall.wav`);
+    this.loadSFX('thief_steal', [`${base}assets/audio/sfx-thief-steal-1.wav`, `${base}assets/audio/sfx-thief-steal-2.wav`]);  // ThiefMechanic
+    this.loadSFX('low_hp', `${base}assets/audio/sfx-low-hp.wav`);  // PlayerSoundSystem
+    this.loadSFX('mana_empty', `${base}assets/audio/sfx-mana-empty.wav`);  // a gem wand without the mana for it (MagicSystem)
     this.loadSFX('tongue', [`${base}assets/audio/sfx-tongue-1.wav`, `${base}assets/audio/sfx-tongue-2.wav`]);  // an enemy's, or the player's as a frog
     // World.
     this.loadSFX('rusalka_appear', `${base}assets/audio/sfx-rusalka-appear.wav`);  // (FishingSystem.spawnRusalkaAt)
