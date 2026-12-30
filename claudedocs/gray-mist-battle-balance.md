@@ -10,7 +10,7 @@ Nothing in this file decides anything. Where a measurement raises a tuning or de
 
 - **CheatMenu > TRINE** picks each body's character, three weapons, armor and consumable for the BOSSES Mist Battle and Grasp entries; anything not picked stays random. **TRINE > SET > LAST LOST** pins the run's last three mist-out snapshots (the death loadouts). **LAST BATTLE** pins the Trine of the last battle started, so a random roll can be fought again. The console line `[CHEAT] ✓ Mist Battle:` prints each body's character, slots, armor and consumable.
 - **`node tools/mist-battle-probe.mjs timings`** prints every tell, window and pressure timer from live data, in seconds and beats.
-- **`node tools/mist-battle-probe.mjs fight --fight king|grip|clutch|fingers|warmup|act1|act1-hands`** runs a scripted Primary through the real Game over N seeds. Input goes through the real keydown path, and the Flanks mirror the Primary as in play. Policies: `idle` (no input), `press` (walk at the nearest open target and attack), `roll` (press, plus a roll away from every visible tell). `--trine` pins a loadout, `--verbose` prints one line per run and `--trace` prints the run's state every 5 s. `act1` chains the warm-up through the Fingers and `act1-hands` starts at the Hands. `--revive 5,15,...` sets the Dormant time per run, and `--tune KEY=V,...` sets GRASP_TUNING values, both inside the probe process only. A "By stage" line shows how worn the Trine arrives at each stage. With `--verbose`, each run's line also gives the Fingers' time, arrival HP, damage, pool left, seconds with a tip at the floor or past the Trap Line, floor arrivals, the first one's time, and the Primary's height while a tip is down. Each fight also reports damage taken by source (attacker glyph, and melee, shot or other) and the enemies met.
+- **`node tools/mist-battle-probe.mjs fight --fight king|grip|clutch|fingers|warmup|act1|act1-hands`** runs a scripted Primary through the real Game over N seeds. Input goes through the real keydown path, and the Flanks mirror the Primary as in play. Policies: `idle` (no input), `press` (walk at the nearest open target and attack), `roll` (press, plus a roll away from every visible tell). `--trine` pins a loadout, `--verbose` prints one line per run and `--trace` prints the run's state every 5 s. `act1` chains the warm-up through the Fingers and `act1-hands` starts at the Hands. `--revive 5,15,...` sets the Dormant time per run, and `--tune KEY=V,...` sets GRASP_TUNING values, both inside the probe process only. A "By stage" line shows how worn the Trine arrives at each stage. With `--verbose`, each run's line also gives the Fingers' time, arrival HP, damage, pool left, seconds with a tip at the floor or past the Trap Line, floor arrivals, the first one's time, the Primary's height while a tip is down, and the shadow mist's takes at four rise speeds. Each fight also reports damage taken by source (attacker glyph, and melee, shot or other) and the enemies met.
 
 The bot walks a breadth-first path over walls, solid objects, climb rock and the Fingers. It answers a full-slot pickup prompt by keeping its loadout. It never Rotates, never swaps weapons, ignores the mist, and treats a bow as a tap weapon (a bow needs a held charge). Read its numbers as one policy against another, not as what a player will see.
 
@@ -272,6 +272,50 @@ The probe now counts, per run, how many times a tip newly reaches the floor, whe
 4. **Which member:** the first body enveloped, the Primary, or a Flank? Taking a Flank would be the first Act 1 harm to one.
 5. **How many:** one per arrival, or one per Fingers stage? Today's winning fights see a median of two arrivals.
 6. **Telling the player:** what tells the player the mist is rising, under rules 2 and 4 (the warning is the hit, a beat before every window)?
+
+#### Thomas's answers on the mist (2026-12-29)
+
+1. **What sets it off:** a tip at the floor.
+2. **How high:** up to halfway. It moves back down off the screen if the phase passes.
+3. **What "takes" means:** gone gone.
+4. **Which member:** whichever one is enveloped first, with 10 seconds of immunity afterward.
+5. **How many:** it's a perpetual menace.
+6. **Telling the player:** it moves in slow enough to anticipate and avoid.
+
+#### The spec, measured with a shadow mist
+
+The probe now runs a shadow mist through every Fingers stage. It exists only in the probe; the game has no such mist. It follows the answers above:
+- It rises from the bottom edge while a tip is at the floor, up to half the screen (15 of 30 rows), and holds there for the rest of the stage.
+- The first body whose top edge is inside it is taken, then 10 s of immunity follow. Dormant bodies count.
+
+The shadow mist only marks takes. Taken bodies stay in the fight, and the bot neither sees the mist nor avoids it. So the numbers show how often today's play stands where the mist would reach, not how often a player who watches it would lose a body. The rise speed isn't set, so four were tried: 0.25, 0.5, 1 and 2 rows a second (half the screen in 60, 30, 15 and 7.5 s of a tip being down).
+
+Counts are runs where the mist would take at least one body.
+
+| Run | 0.25 rows/s | 0.5 | 1 | 2 | Bodies taken in the worst run |
+|---|---|---|---|---|---|
+| Worn (Hands start), attacking, 14 cleared runs | 2 | 3 | 5 | 5 | 3 |
+| Fresh, attacking, 23 cleared runs | 5 | 6 | 6 | 6 | 3 |
+| Fresh, idle, 24 runs | 24, all 3 bodies every time | 24, all 3 | 24, all 3 | 24, all 3 | 3 |
+
+The first take lands a median 27–35 s into the stage for worn Trines, and 24–31 s for idle ones, depending on speed.
+
+- **Fight or die holds against standing still.** An idle Trine loses all three bodies in every seed at every speed. Today it never wipes.
+- **The bot's usual winning play is mostly out of reach.** It fights a median 27 rows above the floor, so a mist capped at half the screen never touches it in 9 to 12 of 14 worn wins. The takes it does see come from runs where the bot dropped low, with its Primary's median height at 1 to 17 rows. One worn win and one fresh win stood low enough to lose all three bodies, so with a real mist those would have been wipes.
+- **Speed matters less than height.** Going from 1 to 2 rows a second changed nothing for the attacking bot, and 0.25 roughly halved its takes. The half-screen cap decides who is reachable.
+- **For a player who watches the mist, these counts are upper bounds,** since it moves slowly enough to avoid (answer 6) and the bot never retreats upward. A player who chases the Fingers' tips down toward the floor would stand lower than the bot and could lose more.
+
+#### What the answers leave for build time
+
+These came up while modelling. None changes the answers above.
+
+- **Rise rule:** does the mist rise only while a tip is at the floor and hold otherwise (as modelled), or keep rising once any tip has touched?
+- **"Enveloped":** the body's top edge inside the mist (as modelled), its centre, or the whole cell?
+- **Dormant bodies:** can the mist take a Dormant body lying low? It was counted in the model.
+- **"Gone gone" past Act 1:** `startAct2()` rebuilds a body for every snapshot, so a taken body would need skipping there. That leaves Act 2 with two bodies, or one. One body would be crowned at once, since `_isOver()` ends the fight with a single living wearer.
+- **All three taken:** the run ends, but through which path? `_extinguishOthers` and the existing wipe go through the Primary falling. The mist taking the last body would need its own route to the same end.
+- **The Primary taken:** needs the hand-off `_catchPrimaryDeath()` does, so `game.player` never points at a removed body.
+- **The 10 s immunity:** whether it covers the whole Trine or only the other bodies (modelled: the whole Trine, since it's one take, then 10 s).
 
 #### For Thomas to play
 
