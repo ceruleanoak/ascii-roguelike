@@ -132,6 +132,7 @@ import { CampNPCSystem } from './systems/CampNPCSystem.js';
 import { DialogueSystem } from './systems/DialogueSystem.js';
 import { playWeaponSound } from './systems/weaponSounds.js';
 import { PlayerSoundSystem } from './systems/PlayerSoundSystem.js';
+import { ProjectileSoundSystem } from './systems/ProjectileSoundSystem.js';
 import { FishermanDemoSystem } from './systems/FishermanDemoSystem.js';
 import { ScriptedEventSystem } from './systems/ScriptedEventSystem.js';
 import { ShoreFishermanSystem } from './systems/ShoreFishermanSystem.js';
@@ -349,6 +350,7 @@ class Game {
     this.enemyUpdateSystem = new EnemyUpdateSystem(this);
     this.dialogueSystem = new DialogueSystem(this);
     this.playerSoundSystem = new PlayerSoundSystem(this);
+    this.projectileSoundSystem = new ProjectileSoundSystem(this);
     this.fishermanDemoSystem = new FishermanDemoSystem(this);
     this.scriptedEventSystem = new ScriptedEventSystem(this);
     this.shoreFishermanSystem = new ShoreFishermanSystem(this);
@@ -1832,6 +1834,7 @@ class Game {
   updatePlayerMechanics(deltaTime) {
     if (!this.player) return null;
     this.playerSoundSystem.update();
+    this.projectileSoundSystem.update(deltaTime);
 
     // Gray-zone Ascent bone slope lock + plateau shrink. Dispatched from the
     // state-shared path rather than EXPLORE's list because the lock it ticks is

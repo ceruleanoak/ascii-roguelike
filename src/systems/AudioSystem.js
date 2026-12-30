@@ -1702,12 +1702,15 @@ export class AudioSystem {
     this.loadSFX('spike_ball_land', [`${base}assets/audio/sfx-spike-ball-land-1.wav`, `${base}assets/audio/sfx-spike-ball-land-2.wav`]);  // iron bouncing on the floor
     this.loadSFX('spike_ball_charge', `${base}assets/audio/sfx-spike-ball-charge.wav`);  // current takes hold of it
     this.loadSFX('spike_ball_boss_hit', `${base}assets/audio/sfx-spike-ball-boss-hit.wav`);  // knocked into the eye, storm broken
+    // Elemental projectiles in flight (ProjectileSoundSystem).
+    this.loadSFX('ice_tinkle', `${base}assets/audio/sfx-ice-tinkle.wav`);  // one shot in the air
+    this.loadSFX('ice_tinkle_many', `${base}assets/audio/sfx-ice-tinkle-many.wav`);  // more than one
     // The other zone Bosses (BossSoundSystem).
     this.loadSFX('goo_dragon_burst', `${base}assets/audio/sfx-goo-dragon-burst.wav`);  // Goo Dragon: a fan of shots
     this.loadSFX('goo_dragon_spray', [`${base}assets/audio/sfx-goo-dragon-spray-1.wav`, `${base}assets/audio/sfx-goo-dragon-spray-2.wav`]);  // three goo blobs
     this.loadSFX('goo_head_lunge', `${base}assets/audio/sfx-goo-head-lunge.wav`);  // a side head lunges
     this.loadSFX('goo_head_grab', [`${base}assets/audio/sfx-goo-head-grab-1.wav`, `${base}assets/audio/sfx-goo-head-grab-2.wav`]);  // and catches the player
-    this.loadSFX('goo_head_free', [`${base}assets/audio/sfx-goo-head-free-1.wav`, `${base}assets/audio/sfx-goo-head-free-2.wav`]);  // a head tears loose: one roar each
+    this.loadSFX('goo_head_free', `${base}assets/audio/sfx-goo-head-free.wav`);  // a head tears loose: one roar each
     this.loadSFX('goo_head_spit', [`${base}assets/audio/sfx-goo-head-spit-1.wav`, `${base}assets/audio/sfx-goo-head-spit-2.wav`]);  // a loose head spits
     this.loadSFX('ancient_shell_roll', `${base}assets/audio/sfx-ancient-shell-roll.wav`);  // Ancient Shell: one turn, played again for as long as it rolls
     this.loadSFX('ancient_shell_bounce', [`${base}assets/audio/sfx-ancient-shell-bounce-1.wav`, `${base}assets/audio/sfx-ancient-shell-bounce-2.wav`, `${base}assets/audio/sfx-ancient-shell-bounce-3.wav`]);  // it strikes a wall
