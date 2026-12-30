@@ -25,6 +25,7 @@ import { GRID } from '../game/GameConfig.js';
 import { planeOf, inSamePlane, isInteriorActive } from './PlaneSystem.js';
 import { MAX_PIPS } from './StatusEffects.js';
 import { absorbsZap } from './ImbuePoolSystem.js';
+import { immuneToCurrent } from './ElectricConduction.js';
 import { findStrikeSpire, spireStruck } from './LightningSpire.js';
 import { enemyInRadius, enemyNearestPoint, enemyVisualAnchor, enemyEffectSource } from './enemyHitTest.js';
 
@@ -130,6 +131,7 @@ export class LightningStrikeSystem {
       if (enemyInRadius(enemy, s.x, s.y, s.radius, 'center')) {
         // An Imbue-capable enemy takes the bolt as its electric Imbue instead.
         if (absorbsZap(enemy)) continue;
+        if (immuneToCurrent(enemy)) continue;
         enemy.takeDamage(s.damage);
         const at = enemyVisualAnchor(enemy);
         game.combatSystem.createDamageNumber(s.damage, at.x, at.y, '#ffff88');

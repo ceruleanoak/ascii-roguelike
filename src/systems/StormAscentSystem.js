@@ -25,6 +25,7 @@ import { DEATH_CAUSES } from '../data/deathCauses.js';
 import { GRID } from '../game/GameConfig.js';
 import { MAX_PIPS } from './StatusEffects.js';
 import { absorbsZap } from './ImbuePoolSystem.js';
+import { immuneToCurrent } from './ElectricConduction.js';
 import { tickPlacedRods } from './LightningSpire.js';
 import { planeOf } from './PlaneSystem.js';
 
@@ -200,6 +201,8 @@ export class StormAscentSystem {
           // number per frame for damage it wasn't taking ([damage-number-desync]).
           // An Imbue-capable enemy takes the current as its electric Imbue.
           if (absorbsZap(enemy)) break;
+          // A Spark charges the objects beside the water it electrifies.
+          if (immuneToCurrent(enemy)) break;
           const hit = enemy.takeDamage(CHARGE_DAMAGE);
           if (hit !== false) {
             // Contact with a charged object is full-strength current: pip 3.

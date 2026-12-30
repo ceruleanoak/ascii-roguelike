@@ -4,6 +4,7 @@ Archive of fixed bugs from `known-bugs.md`. Migrated here on resolution so the a
 
 ---
 
+| 632 | **Sparks killed themselves with their own water** — the zap status was refused but damage was not: wet conduction, charged-object contact (objects beside electrified water charge) and lightning strikes all hurt an electric-affinity enemy. | user-reported 2026-12-29 (bug-inbox) | ✅ fixed — 2026-12-29 — one `immuneToCurrent(enemy)` (`ElectricConduction.js`), asked by conduction, water contact, charged objects and strikes |
 | 631 | **The Sleep Bomb only made enemies drowsy** — `_fireOneShotTrap` applied `sleep` with no pip count, so one pip, and `isFullyAsleep` needs three. | user-reported 2026-12-29 (bug-inbox) | ✅ fixed — 2026-12-29 — it goes straight to pip 3, asleep for its authored `effectDuration` |
 | 630 | **Completing an errand left the traveler reciting the old one** — `DialogueSystem` keeps a speaker's untold lines, and nothing dropped them when the errand moved on. | user-reported 2026-12-29 (bug-inbox) | ✅ fixed — 2026-12-29 — new `DialogueSystem.forget(npc)`, called by `ErrandCharacter.update` when the requested item changes |
 | 629 | **The errand trade panel was cut off at the hut's top** — `HutInteriorOverlay` drew it in the NPC pass, inside the interior's clip and under every later pass, though it floats 5.7 cells above the traveler. | user-reported 2026-12-29 (bug-inbox) | ✅ fixed — 2026-12-29 — the panel draws after the interior's last pass, outside the clip |

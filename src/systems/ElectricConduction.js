@@ -3,6 +3,16 @@ import { inSamePlane } from './PlaneSystem.js';
 import { MAX_PIPS } from './StatusEffects.js';
 import { enemyInRadius, enemyVisualAnchor } from './enemyHitTest.js';
 
+/**
+ * Whether electricity does nothing at all to `enemy`, damage included: the
+ * electric-affinity enemies (the Spark), who generate it. Asked by every source
+ * of current that isn't a weapon's own hit: electrified water and slime, a
+ * charged object, a lightning strike, conduction.
+ */
+export function immuneToCurrent(enemy) {
+  return !!enemy.shouldApplyStatusEffect && !enemy.shouldApplyStatusEffect('zap');
+}
+
 // Wet-enemy/player electrical conduction — extracted from CombatSystem so a
 // projectile/melee electric hit on a conductive object can chain into anyone
 // standing in water nearby. See CombatSystem.conductElectricity for the call sites.
@@ -21,6 +31,7 @@ export function conductElectricity(combatSystem, sourceObj, damage, enemies, pla
   for (const enemy of enemies) {
     if (!enemy.isWet || !enemy.isWet()) continue;
     if (!inSamePlane(sourceObj, enemy)) continue;
+    if (immuneToCurrent(enemy)) continue;
 
     if (enemyInRadius(enemy, sourceObj.position.x, sourceObj.position.y, WET_RANGE)) {
       const dmg = Math.ceil(damage * WET_MULT);
