@@ -18,6 +18,8 @@ Every sound the game still needs: **to replace** (the next section), **placehold
 
 **Rule (user, 2026-12-24): a sound the user passes over without a verdict is a no.** Cozy, passive things (fishing) stay low in energy.
 
+**Rule (user, 2026-12-30): every elemental projectile carries a very light, passive sound of its element while it flies.** Ice tinkles (`ice_tinkle`, made for the Frosted Maw's ice shots first).
+
 **Electricity in water is noise**, a sizzle. Alternating square tones sound like a telephone.
 
 What the first review taught: no little tunes or rising arpeggios (none of 12 survived); a single unchanging beep or bare noise is too generic; dark, tense and minor work; a sound that repeats or overlaps in play (fire, thunder, crushers) must stay short and quiet. A boss's voice is mostly noise and low squares, surging and ebbing; a high voice only for weakness or fear. A passive sound stays level.
@@ -203,11 +205,12 @@ Section D lists the other borrowed sounds. The complaints from the 2026-12-24 an
 
 **Bosses**
 - [x] Goo Dragon: burst (Green) — `goo_dragon_burst`
-- [ ] Goo Dragon: spray, heads lunge, grab, tear loose and spit
+- [ ] Goo Dragon: spray ("an arpeggiated trill"), heads lunge ("low squarewave"), grab ("faster, snatching"), tear loose ("not growling enough") and spit ("no personality"). It needs more groaning roars overall. Remade, `-c` and `-d`
 - [x] Ancient Shell: roll, head, flame stream, flip (Red) — `ancient_shell_roll`, `_head`, `_flame`, `_flip`
-- [ ] Ancient Shell: bounce
+- [ ] Ancient Shell: bounce ("reminiscent of metal on metal but more grounded"). Remade, `-c` to `-e`
 - [x] Frosted Maw: surface, freeze-over, breach warning, breach (Cyan) — `frosted_maw_surface`, `_freeze_over`, `_breach_warning`, `_breach`. More takes wanted of the breach
-- [ ] Frosted Maw: ice stream, leap, hammer
+- [ ] Frosted Maw: ice stream ("should burble then freeze"), leap ("a clear leap up, fall down contrast"), hammer (more like `-a`, ending on `-b`'s wave). Remade, with the ice shots' tinkle in flight, `ice_tinkle`
+- [ ] The passive sound of the other elemental projectiles in flight: fire, lightning, poison, and the player's own ice
 - [ ] Sea Serpents: surface, strike, death
 - [ ] Centipede: segment splits, turns to rock
 - [ ] Mist Battle: King arrives, act change, a hero falls (`MistBattleSystem`)
@@ -266,7 +269,7 @@ Works today, and the user hasn't objected to any of these. Replace when a better
 
 ## F. Made, but not heard in the game
 
-- [x] SFX candidates (`tools/sfx-editor/templates/candidates/`): eleven rounds judged, and the approved ones are in the game (2026-12-30). **Waiting for the user's ear since 2026-12-30:** the Goo Dragon, Ancient Shell and Frosted Maw, two takes each of 18 moments (`goo_dragon/`, `ancient_shell/`, `frosted_maw/`). To hear new ones: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`
+- [x] SFX candidates (`tools/sfx-editor/templates/candidates/`): eleven rounds judged, and the approved ones are in the game (2026-12-30). **Waiting for the user's ear since 2026-12-30:** 25 takes that answer round 11: ten for the Goo Dragon, three for the Ancient Shell, twelve for the Frosted Maw. To hear new ones: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`
 - [ ] Of the user's own deaths, `death-0` and `death-16` are approved but have no enemy
 - [ ] Kept for another use: `heal-d` "for achievement/success sounds" · `water_zap-c` liked, "but not for this use case" · `fish_bite-f` "interesting but not fishing adjacent" · `hit-d` a different kind of hit · `pyramid_solve-d` liked, but not for the pyramid · `sea_snake-a`, `looter-b`, `voltaic_golem-b`, liked, but not for those enemies
 - [ ] Four enemy Motifs: rat, frog, bumper, skeleton. The files are in the game, but enemy music was switched off on 2026-11-16 (`MOTIFS_ENABLED` in `EnemyMotifSystem.js`). Nothing to make; only whether 1.0 wants them

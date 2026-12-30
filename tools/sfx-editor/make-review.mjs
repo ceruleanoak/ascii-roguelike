@@ -86,9 +86,10 @@ const PLAYS = {
   frosted_maw_hammer: 'The hammer lands and the wave crosses the lake, breaking the ice', frosted_maw_freeze_over: 'Phase 2 begins: the hammer lands and the whole lake freezes, once',
   frosted_maw_breach_warning: 'It waits under the ice beneath the player, 1.2 s: the Breach comes as this ends', frosted_maw_breach: 'It crashes up through the ice',
   frosted_maw_surface: 'Phase 1: it rises out of the water',
+  ice_tinkle: 'One turn, repeated under an ice shot for as long as it flies',
 };
 // Sounds the game loops, repeated here so the seam can be heard.
-const LOOPS = { chi_buzz: 3, ancient_shell_roll: 6, ancient_shell_flame: 3 };
+const LOOPS = { chi_buzz: 3, ancient_shell_roll: 6, ancient_shell_flame: 3, ice_tinkle: 4 };
 // The part of full volume a sound would play at in the game. Rendered files all
 // peak at the same level, so a quiet sound is quiet here, not in its template.
 const VOLUMES = { miniboss_fanfare: 0.8, catch_fire: 0.35, enemy_escape: 0.35, shore_wave: 0.3, tidal_wave_crash: 0.9, thunder: 0.7, water_zap: 0.4, enemy_windup: 0.5, charon_toll: 0.4, menu_open: 0.35, menu_move: 0.5, menu_choose: 0.5, menu_close: 0.5,
@@ -102,7 +103,7 @@ const VOLUMES = { miniboss_fanfare: 0.8, catch_fire: 0.35, enemy_escape: 0.35, s
   room_exit: 0.35, tree_chop: 0.55, rock_mine: 0.55, grass_cut: 0.25, wood_break: 0.6, crystal_break: 0.5, enemy_strike: 0.45, charge_wall: 0.7, thief_steal: 0.6,
   goo_dragon_burst: 0.7, goo_dragon_spray: 0.65, goo_head_lunge: 0.55, goo_head_grab: 0.7, goo_heads_free: 0.9, goo_head_spit: 0.4,
   ancient_shell_roll: 0.3, ancient_shell_bounce: 0.6, ancient_shell_head: 0.7, ancient_shell_flame: 0.45, ancient_shell_flip: 0.9,
-  frosted_maw_ice_shot: 0.45, frosted_maw_leap: 0.65, frosted_maw_hammer: 0.9, frosted_maw_freeze_over: 0.9, frosted_maw_breach_warning: 0.6, frosted_maw_breach: 1, frosted_maw_surface: 0.6 };
+  frosted_maw_ice_shot: 0.45, frosted_maw_leap: 0.65, frosted_maw_hammer: 0.9, frosted_maw_freeze_over: 0.9, frosted_maw_breach_warning: 0.6, frosted_maw_breach: 1, frosted_maw_surface: 0.6, ice_tinkle: 0.12 };
 // The noise files made in the same session as the deaths.
 const WAVE_SOURCES = new Set(['death-26', 'death-27', 'death-28', 'death-29']);
 // The death made of two sounds (AudioSystem.loadGameplaySFX).
