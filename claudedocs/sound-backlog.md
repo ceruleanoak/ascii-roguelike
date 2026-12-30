@@ -261,7 +261,7 @@ Works today, and the user hasn't objected to any of these. Replace when a better
 
 ## F. Made, but not heard in the game
 
-- [x] SFX candidates (`tools/sfx-editor/templates/candidates/`): six rounds judged, none waiting, and the approved ones are in the game (2026-12-24). To hear new ones: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`
+- [x] SFX candidates (`tools/sfx-editor/templates/candidates/`): six rounds judged, and the approved ones are in the game (2026-12-24). **Waiting for the user's ear since 2026-12-30:** two takes each for the 24 placeholders in section A, `ricochet` and `enemy_hit`, plus the Storm Eye and Spike Ball sounds, which are already in the game. To hear new ones: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`
 - [ ] Of the user's own deaths, `death-0` and `death-16` are approved but have no enemy
 - [ ] Kept for another use: `heal-d` "for achievement/success sounds" · `water_zap-c` liked, "but not for this use case" · `fish_bite-f` "interesting but not fishing adjacent" · `hit-d` a different kind of hit · `pyramid_solve-d` liked, but not for the pyramid · `sea_snake-a`, `looter-b`, `voltaic_golem-b`, liked, but not for those enemies
 - [ ] Four enemy Motifs: rat, frog, bumper, skeleton. The files are in the game, but enemy music was switched off on 2026-11-16 (`MOTIFS_ENABLED` in `EnemyMotifSystem.js`). Nothing to make; only whether 1.0 wants them

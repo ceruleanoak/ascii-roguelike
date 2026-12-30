@@ -1,0 +1,132 @@
+{
+  "name": "candidates/wayfinding/compass_beep-a",
+  "totalDuration": 0.2,
+  "bpm": 120,
+  "snapMode": "none",
+  "notes": [
+    {
+      "id": "n1",
+      "time": 0,
+      "duration": 0.2,
+      "frequency": 587.33,
+      "volume": 1,
+      "muted": false
+    }
+  ],
+  "echo": {
+    "enabled": false,
+    "delay": 0.12,
+    "scale": 0.55,
+    "count": 4
+  },
+  "layers": [
+    {
+      "instrument": {
+        "type": "square",
+        "duty": 0.5,
+        "noiseType": "lfsr",
+        "noiseFilterFreq": 0,
+        "masterGain": 0.6,
+        "filterFreq": 0,
+        "filterQ": 0.7,
+        "crushBits": 0
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0,
+          "v": 1
+        },
+        {
+          "t": 0.245,
+          "v": 1
+        },
+        {
+          "t": 0.25,
+          "v": 0
+        },
+        {
+          "t": 0.37,
+          "v": 0
+        },
+        {
+          "t": 0.375,
+          "v": 1
+        },
+        {
+          "t": 0.6,
+          "v": 1
+        },
+        {
+          "t": 0.605,
+          "v": 0.63
+        },
+        {
+          "t": 0.68,
+          "v": 0.63
+        },
+        {
+          "t": 0.685,
+          "v": 0.4
+        },
+        {
+          "t": 0.76,
+          "v": 0.4
+        },
+        {
+          "t": 0.765,
+          "v": 0.25
+        },
+        {
+          "t": 0.84,
+          "v": 0.25
+        },
+        {
+          "t": 0.845,
+          "v": 0.13
+        },
+        {
+          "t": 0.92,
+          "v": 0.13
+        },
+        {
+          "t": 0.925,
+          "v": 0
+        },
+        {
+          "t": 0.995,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0,
+          "semitones": 11
+        },
+        {
+          "t": 0.245,
+          "semitones": 11
+        },
+        {
+          "t": 0.375,
+          "semitones": 14
+        },
+        {
+          "t": 0.92,
+          "semitones": 14
+        },
+        {
+          "t": 1,
+          "semitones": 14
+        }
+      ],
+      "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    }
+  ]
+}

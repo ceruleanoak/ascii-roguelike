@@ -57,25 +57,52 @@ const PLAYS = {
   storm_wind_thundercloud: 'One roll of the cloud, repeated all through a Thundercloud', storm_wind_blackHole: 'One pull, repeated all through a Black Hole',
   spike_ball_spit: 'The Gale ends with a Spike Ball', spike_ball_knock: 'A melee blow knocks a Spike Ball', spike_ball_land: 'A Spike Ball bounces',
   spike_ball_charge: 'Lightning or live water charges a Spike Ball', spike_ball_boss_hit: 'A Spike Ball breaks the storm',
+  boss_roar: 'The Hoardmaw wakes', boss_slam: 'Jaw slam, ambush snap, spitting the player out, its knockback', boss_breath: 'The Gold Breath curse lands, once, as phase 2 begins',
+  boss_hit: 'The Hoardmaw takes damage, or its pile is struck', scale_ricochet: 'A shot glances off its shell; a coin knocked back ends Endurance',
+  vault_key_pickup: 'Vault Key taken', vault_key_use: 'The Vault opens',
+  puzzle_pulse: 'Compass Rose: a ring settles after a turn', puzzle_solve: 'Compass Rose solved: the Compass appears', compass_beep: 'The Compass finds something, with its ! overhead',
+  maze_flood_panel: 'Maze: a Flood Panel is stepped on, the water starts or quickens', maze_rat_nest: 'Maze: a Rat Nest releases its rats',
+  chi_buzz: 'X room: loops, louder as the player nears the hidden χ (played three times over here)',
+  cavern_reveal: 'A bomb uncovers a hidden cavern door', cave_in: 'Red U room: the roof comes down', barricade_lift: 'A Barricade gives way',
+  zenith_gather: 'Zenith: five motes fly to the center, 1.4 s', mist_take: 'The Gray mist closes in on the player, 5 s',
+  bone_rise: 'Skeletons get back up, the dead rise', divider_shatter: 'Cursed Run: the Graveyard Divider breaks as REST gives way',
+  armor_splinter: 'Worn Bone armor breaks (SPLINTER)', jeweler_drink: 'The parched Jeweler drinks', bandage: 'Wrapping a Bandage',
+  attuned_phrase: 'The Attuned plays to an enemy, every 3 s in a fight', ricochet: 'A shot, Boomerang or boulder bounces. Today: the coin plink',
+  enemy_hit: 'Any enemy without a hit of its own, and every companion. Today: the Frog',
 };
+// Sounds the game loops, repeated here so the seam can be heard.
+const LOOPS = { chi_buzz: 3 };
 // The part of full volume a sound would play at in the game. Rendered files all
 // peak at the same level, so a quiet sound is quiet here, not in its template.
 const VOLUMES = { miniboss_fanfare: 0.8, catch_fire: 0.35, enemy_escape: 0.35, shore_wave: 0.3, tidal_wave_crash: 0.9, thunder: 0.7, water_zap: 0.4, enemy_windup: 0.5, charon_toll: 0.4, menu_open: 0.35, menu_move: 0.5, menu_choose: 0.5, menu_close: 0.5,
   storm_eye_mood_cyclone: 0.6, storm_eye_mood_gale: 0.6, storm_eye_mood_thundercloud: 0.6, storm_eye_mood_blackHole: 0.6,
   storm_eye_channel: 0.7, storm_eye_calm: 0.6, storm_eye_ward: 0.35,
   storm_wind_cyclone: 0.2, storm_wind_gale: 0.25, storm_wind_thundercloud: 0.3, storm_wind_blackHole: 0.25,
-  spike_ball_spit: 0.6, spike_ball_knock: 0.8, spike_ball_land: 0.35, spike_ball_charge: 0.5 };
+  spike_ball_spit: 0.6, spike_ball_knock: 0.8, spike_ball_land: 0.35, spike_ball_charge: 0.5,
+  boss_hit: 0.6, scale_ricochet: 0.45, puzzle_pulse: 0.5, compass_beep: 0.4, chi_buzz: 0.3, barricade_lift: 0.7, zenith_gather: 0.5, mist_take: 0.6, bone_rise: 0.5,
+  jeweler_drink: 0.5, bandage: 0.4, attuned_phrase: 0.35, ricochet: 0.4, enemy_hit: 0.6 };
 // The noise files made in the same session as the deaths.
 const WAVE_SOURCES = new Set(['death-26', 'death-27', 'death-28', 'death-29']);
 // The death made of two sounds (AudioSystem.loadGameplaySFX).
 const DEATH_FILES = { death_phalanx: ['death_12', 'death_21'] };
 // The volume an enemy's hit plays at (hitSound.js), under its death's.
 const HIT_VOLUME = 0.6;
-const GROUPS = ['enemies', 'hits', 'waves', 'broken', 'player', 'weapons', 'world', 'interface', 'dungeon', 'storm'];
-const TITLES = { hits: 'Enemy hits', enemies: 'Enemy deaths', deaths: 'Enemy deaths: pick the enemies each one suits', waves: 'Waves: your four, then iterations on them', broken: 'Broken names (section B)', player: 'Player', weapons: 'Weapons', world: 'World', interface: 'Interface', dungeon: 'Dungeon and Vault', storm: 'Storm Eye and Spike Balls' };
+const GROUPS = ['hoardmaw', 'wayfinding', 'enemies', 'hits', 'waves', 'broken', 'player', 'weapons', 'world', 'interface', 'dungeon', 'storm'];
+const TITLES = { hits: 'Enemy hits', enemies: 'Enemy deaths', deaths: 'Enemy deaths: pick the enemies each one suits', waves: 'Waves: your four, then iterations on them', broken: 'Broken names (section B)', player: 'Player', weapons: 'Weapons', world: 'World', interface: 'Interface', dungeon: 'Dungeon and Vault', storm: 'Storm Eye and Spike Balls', hoardmaw: 'Hoardmaw (Green Dungeon Boss)', wayfinding: 'Puzzles, maze and wayfinding' };
 
 const sounds = [];
-const add = (group, file, extra = {}) => addWav(group, basename(file, '.wav'), readFileSync(file), extra);
+const add = (group, file, extra = {}) => {
+  const name = basename(file, '.wav');
+  addWav(group, name, repeated(readFileSync(file), LOOPS[name.replace(/-[a-z]\d*$/, '')] ?? 1), extra);
+};
+// A WAV (44-byte header) with its samples played several times over.
+const repeated = (wav, times) => {
+  if (times === 1) return wav;
+  const out = Buffer.concat([wav.subarray(0, 44), ...Array(times).fill(wav.subarray(44))]);
+  out.writeUInt32LE(out.length - 8, 4);
+  out.writeUInt32LE(out.length - 44, 40);
+  return out;
+};
 const addWav = (group, name, wav, extra) => {
   const event = name.replace(/-[a-z]\d*$/, '');
   sounds.push({ group, name, event, plays: PLAYS[event] || '', volume: VOLUMES[event] ?? (event.startsWith('hit_') ? HIT_VOLUME : 1), id: name + ':' + createHash('sha1').update(wav).digest('hex').slice(0, 10), wav: wav.toString('base64'), ...extra });
