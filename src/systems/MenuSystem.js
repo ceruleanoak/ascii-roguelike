@@ -334,7 +334,7 @@ export class MenuSystem {
     const named = !game.announcedItemChars.has(char);
     game.announcedItemChars.add(char);
     const text = named ? `${data?.name ?? char} ×${count}`.toUpperCase() : `×${count}`;
-    this._showAlert({ glyph: char, text, color: data?.color ?? null, duration: null });
+    this._showAlert({ glyph: char, text, count, color: data?.color ?? null, duration: null });
   }
 
   /**
@@ -364,12 +364,14 @@ export class MenuSystem {
 
   // The newest alert always takes the box at once: whatever was showing is
   // replaced, and nothing waits its turn. An alert is about what the player
-  // just did, so one shown late reads as an answer to the wrong action.
+  // just did, so one shown late reads as an answer to the wrong action. The
+  // Log keeps the ones that were replaced (LogSystem).
   _showAlert(entry) {
     const game = this.game;
     game.pickupMessage = entry;
     game.pickupMessageTimer = entry.duration ?? game.PICKUP_MESSAGE_DURATION;
     entry.shownFor = game.pickupMessageTimer;
+    game.logSystem.record(entry);
   }
 
   // Clears the pickup box: when its alert has run its time (main.js), and on

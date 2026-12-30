@@ -2309,6 +2309,18 @@ identity, not standard programming terms.
   cursor only); drawn by `InventoryOverlay._renderBottlesColumn`.
 - **Not:** the slot equip menu; not a Frame Pass (HUD on the UI layer).
 
+### Log
+- **Definition:** The last 10 alerts the pickup box showed this run, newest first. The pickup box
+  shows only the newest alert, replacing the one before it; the Log is where a replaced one can
+  still be read. While TAB is held, the left arrow opens it over the inventory (from the second
+  Bottles column, left steps back to the first instead) and the right arrow closes it. An item's
+  line always carries its name, even where the box showed a bare glyph or `×N`; an alert identical
+  to the newest line isn't written twice.
+- **In code:** `src/systems/LogSystem.js` (`record`, called by `MenuSystem._showAlert`; `isOpen`);
+  arrows in `BottlesColumnSystem.stepArrow`; drawn by `InventoryOverlay._renderLog`.
+- **Not:** floating words over the player, NPC speech or the narrator's text, none of which it
+  records; not saved between runs.
+
 ### Armed Consumable
 - **Definition:** What SPACE uses next instead of the weapon: a consumable slot armed with keys
   4–8, or a Bottle armed from Bottles. Arming one disarms the other; a weapon key disarms both.

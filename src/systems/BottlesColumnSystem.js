@@ -11,6 +11,11 @@
  * armed straight from Bottles (ConsumableTriggerSystem.armBottle). No equip
  * menu.
  *
+ * The arrows here also turn to the Log (LogSystem): left opens it, except from
+ * the second Bottles column, where left steps back to the first; right closes
+ * it. Opening it drops the highlight, so releasing TAB from the Log arms
+ * nothing.
+ *
  * A plain TAB peek arms nothing: the release only commits when an arrow moved
  * the cursor during that hold.
  *
@@ -73,11 +78,13 @@ export class BottlesColumnSystem {
   begin() {
     this.cursor = -1;
     this.moved = false;
+    this.game.logSystem.close();
   }
 
   /**
    * Arrow while TAB is held. Up/down walk the stacks (up past the top clears
-   * the highlight); left/right jump between the two columns.
+   * the highlight); left/right jump between the two columns. Left from
+   * anywhere else never gets here: it opens the Log (stepArrow).
    */
   step(dx, dy) {
     const count = this.rows().length;
@@ -101,6 +108,16 @@ export class BottlesColumnSystem {
 
   /** An arrow key's keydown while TAB is held. */
   stepArrow(key) {
+    const log = this.game.logSystem;
+    if (log.isOpen) {
+      if (key === 'ArrowRight') log.close();
+      return;
+    }
+    if (key === 'ArrowLeft' && this.cursor < BOTTLES_COLUMN_ROWS) {
+      this.begin();
+      log.open();
+      return;
+    }
     const [dx, dy] = ARROW_STEP[key];
     this.step(dx, dy);
   }

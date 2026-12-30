@@ -10,6 +10,8 @@
  * - Show the run timer (RunTimerSystem) in the top-right corner, and the
  *   Bottles column beneath it (BottlesColumnSystem — arrows walk it, TAB
  *   release arms the highlighted Bottle)
+ * - Show the Log (LogSystem) in place of all of that but the timer, while the
+ *   left arrow has it open
  * - Identical in EXPLORE and REST — always the combined pool
  *
  * Drawn on the zoom-exempt UI layer (renderer.uiCtx, see ASCIIRenderer.clearUI)
@@ -64,6 +66,12 @@ const BOTTLES_LABEL_LINES = 3;
 const BOTTLES_LABEL_LINE_HEIGHT = GRID.CELL_SIZE * 0.75;
 const BOTTLES_GLYPH_TOP = GRID.CELL_SIZE * 8.5;
 const BOTTLES_GLYPH_STEP = GRID.CELL_SIZE * 1.25;
+
+// ── The Log (LogSystem) ──────────────────────────────────────────────────
+const LOG_COLOR = '#888888';
+const LOG_GLYPH_X = GRID.CELL_SIZE * 4;
+const LOG_TEXT_X = GRID.CELL_SIZE * 5.5;
+const LOG_ROW_HEIGHT = GRID.CELL_SIZE * 2;
 
 export class InventoryOverlay {
   constructor(renderer) {
@@ -181,12 +189,13 @@ export class InventoryOverlay {
 
   // The Bottles column: BOTTLES ↕ title, the highlighted stack's name (×N when
   // more than one), then glyphs only — one per stack, the cursor boxed. Absent
-  // entirely until a Bottle is carried.
+  // entirely until a Bottle is carried. Returns the x its title starts at (the
+  // right edge when absent), which the Log hint sits left of.
   _renderBottlesColumn(game, startY) {
     const ctx = this.renderer.uiCtx;
     const column = game.bottlesColumnSystem;
     const rows = column.rows();
-    if (rows.length === 0) return;
+    if (rows.length === 0) return BOTTLES_RIGHT;
 
     ctx.textAlign = 'right';
     ctx.fillStyle = BOTTLES_COLOR;
@@ -195,6 +204,7 @@ export class InventoryOverlay {
     ctx.fillText(arrows, BOTTLES_RIGHT, startY);
     const titleRight = BOTTLES_RIGHT - ctx.measureText(arrows).width - GRID.CELL_SIZE * 0.4;
     ctx.fillText('BOTTLES', titleRight, startY);
+    const titleLeft = titleRight - ctx.measureText('BOTTLES').width;
 
     const selected = column.selectedRow();
     if (selected) {
@@ -214,6 +224,37 @@ export class InventoryOverlay {
         this.renderer.drawUIRect(x - GRID.CELL_SIZE * 0.6, y - GRID.CELL_SIZE * 0.6, GRID.CELL_SIZE * 1.2, GRID.CELL_SIZE * 1.2, COLORS.ITEM, false);
       }
     });
+    return titleLeft;
+  }
+
+  // ← LOG, beside the Bottles title and its ↕: the left arrow opens the Log
+  // (the user asked for this hint, 2026-12-30). `right` is its right edge.
+  _renderLogHint(right, y) {
+    const ctx = this.renderer.uiCtx;
+    ctx.textAlign = 'right';
+    ctx.fillStyle = LOG_COLOR;
+    ctx.fillText('← LOG', right, y);
+    ctx.textAlign = 'center';
+  }
+
+  // The Log: one alert per row, newest at the top, each as the pickup box
+  // showed it — a glyph in its own color and a line of text.
+  _renderLog(game, startY) {
+    const ctx = this.renderer.uiCtx;
+    ctx.textAlign = 'right';
+    ctx.fillStyle = LOG_COLOR;
+    ctx.fillText('→', BOTTLES_RIGHT, startY);
+    game.logSystem.entries.forEach(({ glyph, text, color }, i) => {
+      const y = startY + (i + 1) * LOG_ROW_HEIGHT;
+      if (glyph) {
+        ctx.textAlign = 'center';
+        this.renderer.drawUIEntity(LOG_GLYPH_X, y, glyph, color || COLORS.ITEM);
+      }
+      ctx.textAlign = 'left';
+      ctx.fillStyle = glyph ? COLORS.TEXT : (color || COLORS.ITEM);
+      ctx.fillText(this._fitText(text, BOTTLES_RIGHT - LOG_TEXT_X), LOG_TEXT_X, y);
+    });
+    ctx.textAlign = 'center';
   }
 
   render(game) {
@@ -244,7 +285,7 @@ export class InventoryOverlay {
     this.renderer.drawUIEntity(
       GRID.WIDTH / 2,
       GRID.CELL_SIZE * 3,
-      'INVENTORY',
+      game.logSystem.isOpen ? 'LOG' : 'INVENTORY',
       COLORS.TEXT
     );
 
@@ -270,7 +311,15 @@ export class InventoryOverlay {
     const lineHeight = GRID.CELL_SIZE * 1.5;
     let index = 0;
 
-    this._renderBottlesColumn(game, startY);
+    if (game.logSystem.isOpen) {
+      this._renderLog(game, startY);
+      this.renderer.uiCtx.restore();
+      return;
+    }
+
+    const bottlesLeft = this._renderBottlesColumn(game, startY);
+    const logHintRight = bottlesLeft === BOTTLES_RIGHT ? BOTTLES_RIGHT : bottlesLeft - GRID.CELL_SIZE;
+    this._renderLogHint(logHintRight, startY);
 
     // The whole ingredient pile — one array in every game state.
     const ingredients = game.getIngredients();

@@ -23,6 +23,7 @@ import { SlopeFlightSystem } from './systems/SlopeFlightSystem.js';
 import { FloatingBootsSystem } from './systems/FloatingBootsSystem.js';
 import { BottlesSystem } from './systems/BottlesSystem.js';
 import { BottlesColumnSystem } from './systems/BottlesColumnSystem.js';
+import { LogSystem } from './systems/LogSystem.js';
 import { ConsumableTriggerSystem } from './systems/ConsumableTriggerSystem.js';
 import { NeutralRoomSystem, applyBlessing as applyBlessingBuff } from './systems/NeutralRoomSystem.js';
 import { spawnRoomNeutralCharacters } from './systems/roomFeatures.js';
@@ -334,6 +335,7 @@ class Game {
     this.consumableTriggerSystem = new ConsumableTriggerSystem(this);
     this.bottlesSystem = new BottlesSystem(this);
     this.bottlesColumnSystem = new BottlesColumnSystem(this);
+    this.logSystem = new LogSystem(this);
     this.campNPCSystem = new CampNPCSystem(this);
     this.mistBattleSystem = new MistBattleSystem(this);
     this.graspSystem = new GraspSystem(this); // the Mist Battle's boss; driven by mistBattleSystem

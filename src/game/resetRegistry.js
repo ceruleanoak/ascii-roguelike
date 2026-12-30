@@ -328,6 +328,12 @@ export const RESET_REGISTRY = [
     why: 'Same transient-feedback clears as TITLE (bug #198 family).',
   },
   {
+    path: 'logSystem.clear',
+    scope: 'run',
+    call: (game) => game.logSystem.clear(),
+    why: 'The Log is what this run told the player; a new run has said nothing yet.',
+  },
+  {
     path: 'announcedItemChars',
     scope: 'run',
     fresh: () => new Set(),
