@@ -313,7 +313,7 @@ export class GolemCompanion {
     if (amount <= 0) return false;
     this.hp -= amount;
     this.invulnerabilityTimer = INVULNERABILITY_DURATION;
-    this.game?.audioSystem?.playSFX?.('enemy_hit');
+    this.game?.audioSystem?.playSFX?.('enemy_hit', 0.6);
     if (this.hp <= 0) {
       this.hp = 0;
       if (this.def.resurrect) {
@@ -549,7 +549,7 @@ export class GolemCompanion {
     this.baseColor = rockDef.color;
     this.maxHp = rockDef.maxHp;
     this.hp = Math.min(this.hp, rockDef.maxHp) || rockDef.maxHp;
-    this.game?.audioSystem?.playSFX?.('enemy_hit');
+    this.game?.audioSystem?.playSFX?.('enemy_hit', 0.6);
   }
 
   _driftTowardPlayer(deltaTime, player) {

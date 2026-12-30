@@ -322,7 +322,7 @@ export const BoomerangMechanic = {
     const tdist = Math.hypot(tx, ty) || 1;
     proj.velocity.vx = (tx / tdist) * spd;
     proj.velocity.vy = (ty / tdist) * spd;
-    combat.audioSystem?.playSFX?.('ricochet', 0.5);
+    combat.audioSystem?.playSFX?.('ricochet', 0.4);
     return true;
   },
 

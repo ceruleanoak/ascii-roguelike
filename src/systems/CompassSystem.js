@@ -54,7 +54,7 @@ export class CompassSystem {
   // floated over the player the way an Armor Flavor word floats.
   announceFind() {
     const game = this.game;
-    game.audioSystem?.playSFX?.('compass_beep');
+    game.audioSystem?.playSFX?.('compass_beep', 0.4);
     const player = game.player;
     if (!player) return;
     const data = ITEMS[COMPASS_CHAR];

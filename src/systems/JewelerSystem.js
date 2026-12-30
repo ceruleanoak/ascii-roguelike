@@ -95,7 +95,7 @@ export class JewelerSystem {
     if (!game.inventorySystem.removeItemChar(drink, game.player)) return;
     game.jewelerRefreshed = true;
     jeweler.refreshed = true;
-    game.audioSystem?.playSFX?.('jeweler_drink');
+    game.audioSystem?.playSFX?.('jeweler_drink', 0.5);
     game.updateUI();
     game.dialogueSystem.open(jeweler, ['AH... THANK YOU. NOW, WHAT FINE STONES YOU CARRY.']);
   }

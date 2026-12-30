@@ -15,6 +15,9 @@ import { EMPTY_BOTTLE_CHAR } from './BottlesSystem.js';
 // tuned windup/flight times.
 const THROW_DURATION = 0.45;
 
+// How loud a use sounds, where it isn't the usual 0.7 (_playUse).
+const USE_VOLUME = { bandage: 0.4 };
+
 // How far a manual Jolt Jar or Poison Jar flies along the player's facing
 // when there is no enemy to aim at (px).
 const JAR_FACING_THROW_DISTANCE = 100;
@@ -484,7 +487,7 @@ export class ConsumableTriggerSystem {
 
   // Food, a healing drink and a buff each have one sound.
   _playUse(name) {
-    this.game.audioSystem?.playSFX?.(name, 0.7);
+    this.game.audioSystem?.playSFX?.(name, USE_VOLUME[name] ?? 0.7);
   }
 
   // Applies a self/AoE-around-player consumable's effect once its throw

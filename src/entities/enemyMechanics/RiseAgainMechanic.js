@@ -57,7 +57,7 @@ export const RiseAgainMechanic = {
     enemy.velocity.vy = 0;
     enemy.targetVelocity.vx = 0;
     enemy.targetVelocity.vy = 0;
-    enemy.game?.audioSystem?.playSFX('enemy_hit');
+    enemy.game?.audioSystem?.playSFX('enemy_hit', 0.6);
     return true;
   },
 
@@ -97,7 +97,7 @@ export const RiseAgainMechanic = {
         enemy.damage *= cfg.frenzyDamageMultiplier ?? 2.0;
       }
 
-      enemy.game?.audioSystem?.playSFX('bone_rise');
+      enemy.game?.audioSystem?.playSFX('bone_rise', 0.5);
     }
 
     return { suspend: true, result: { dotDamage: dotDamageEvents } };

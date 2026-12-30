@@ -703,7 +703,7 @@ export class BarricadeSystem {
       );
     }
     barricade.cleared = true;
-    game.audioSystem?.playSFX?.('barricade_lift');
+    game.audioSystem?.playSFX?.('barricade_lift', 0.7);
     game.renderer?.markBackgroundDirty?.();
   }
 

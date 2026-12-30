@@ -188,7 +188,7 @@ export class AttunedSystem {
     // Behind a wall it keeps circling until it has a clear line.
     if (this.phraseRest > 0 || !canPlayTo(activeFloor.collisionMap, this.harp.position, this.audience)) return;
     this.phrases.push(playPhrase(this.harp.position, this.audience));
-    this.game.audioSystem?.playSFX?.('attuned_phrase');
+    this.game.audioSystem?.playSFX?.('attuned_phrase', 0.35);
     this.phraseRest = PHRASE_REST;
     this.audience = this._nextAudience(enemies);
   }

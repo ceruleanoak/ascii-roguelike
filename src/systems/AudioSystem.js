@@ -1610,7 +1610,7 @@ export class AudioSystem {
     this.loadSFX('thunder', [`${base}assets/audio/sfx-thunder-1.wav`, `${base}assets/audio/sfx-thunder-2.wav`]);  // a strike lands (LightningStrikeSystem)
     this.loadSFX('mag_reload', `${base}assets/audio/sfx-mag-reload.mp3`);
     this.loadSFX('energy_charge', `${base}assets/audio/sfx-energy-charge.wav`);
-    this.loadSFX('enemy_hit', `${base}assets/audio/sfx-enemy-hit.wav`);
+    this.loadSFX('enemy_hit', [`${base}assets/audio/sfx-enemy-hit-1.wav`, `${base}assets/audio/sfx-enemy-hit-2.wav`]);
     this.loadSFX('goo_hit', `${base}assets/audio/sfx-goo-hit.wav`);
     this.loadSFX('goo_death_1', `${base}assets/audio/sfx-goo-death-1.mp3`);
     this.loadSFX('goo_death_2', `${base}assets/audio/sfx-goo-death-2.mp3`);
@@ -1629,8 +1629,7 @@ export class AudioSystem {
     this.loadSFX('weapon_pickup', `${base}assets/audio/sfx-weapon-pickup.wav`);
     this.loadSFX('boss_defeat', `${base}assets/audio/sfx-boss-defeat.wav`);
     this.loadSFX('coin_plink', `${base}assets/audio/sfx-coin-plink.wav`);
-    // Placeholder ricochet SFX — reusing coin-plink until a dedicated asset exists.
-    this.loadSFX('ricochet', `${base}assets/audio/sfx-coin-plink.wav`);
+    this.loadSFX('ricochet', `${base}assets/audio/sfx-ricochet.wav`);
     this.loadSFX('lightning', `${base}assets/audio/sfx-lightning.wav`);
     this.loadSFX('chest_open', `${base}assets/audio/sfx-chest-open.wav`);
     this.loadSFX('crow_takeoff_1', `${base}assets/audio/sfx-crow-1.wav`);
@@ -1652,38 +1651,36 @@ export class AudioSystem {
     this.loadSFX('slot_swap', `${base}assets/audio/sfx-slot-swap.wav`);
     this.loadSFX('magic_hit', `${base}assets/audio/sfx-magic-hit.wav`);
     this.loadSFX('bomb_ripen', `${base}assets/audio/sfx-bomb-ripen.wav`);
-    // Gray zone — placeholder names, no assets yet (playSFX no-ops on null).
-    this.loadSFX('mist_take', null);   // depth-10 mist-out sequence
-    this.loadSFX('jeweler_drink', null); // the parched Jeweler drinks the water given
+    // Gray zone.
+    this.loadSFX('mist_take', [`${base}assets/audio/sfx-mist-take-1.wav`, `${base}assets/audio/sfx-mist-take-2.wav`]);   // depth-10 mist-out sequence
+    this.loadSFX('jeweler_drink', `${base}assets/audio/sfx-jeweler-drink.wav`); // the parched Jeweler drinks the water given
     this.loadSFX('zenith_gather', null); // the Zenith Gathering's five motes set off for the center
-    this.loadSFX('bone_rise', null);   // Risen reassembling from its bone pile
-    // P-room puzzles + key items — placeholder names, no assets yet.
-    this.loadSFX('puzzle_pulse', null);  // correct listening-stone strike
+    this.loadSFX('bone_rise', [`${base}assets/audio/sfx-bone-rise-1.wav`, `${base}assets/audio/sfx-bone-rise-2.wav`]);   // Risen reassembling from its bone pile
+    // P-room puzzles + key items. A null path is a placeholder: playSFX no-ops on it.
+    this.loadSFX('puzzle_pulse', [`${base}assets/audio/sfx-puzzle-pulse-1.wav`, `${base}assets/audio/sfx-puzzle-pulse-2.wav`]);  // correct listening-stone strike
     this.loadSFX('puzzle_fizzle', null); // wrong stone — sequence reset
     this.loadSFX('maze_flood_panel', null); // a Flood Panel fires (MazeTrapSystem)
-    this.loadSFX('maze_rat_nest', null);    // a Rat Nest releases its brood (MazeTrapSystem)
-    this.loadSFX('puzzle_solve', null);  // puzzle solved, spirit rises
-    this.loadSFX('barricade_lift', null); // a trigger Barricade's plug gives way
+    this.loadSFX('maze_rat_nest', [`${base}assets/audio/sfx-maze-rat-nest-1.wav`, `${base}assets/audio/sfx-maze-rat-nest-2.wav`]);    // a Rat Nest releases its brood (MazeTrapSystem)
+    this.loadSFX('puzzle_solve', [`${base}assets/audio/sfx-puzzle-solve-1.wav`, `${base}assets/audio/sfx-puzzle-solve-2.wav`]);  // puzzle solved, spirit rises
+    this.loadSFX('barricade_lift', [`${base}assets/audio/sfx-barricade-lift-1.wav`, `${base}assets/audio/sfx-barricade-lift-2.wav`]); // a trigger Barricade's plug gives way
     this.loadSFX('plank_place', null);   // Platform plank laid over deep water
     // AoE melee held windup (Item.holdsWindup).
     this.loadSFX('melee_charge', [`${base}assets/audio/sfx-melee-charge-1.wav`, `${base}assets/audio/sfx-melee-charge-2.wav`]);
     this.loadSFX('sword_draw', null);    // § drawn from the islet stone
-    this.loadSFX('cavern_reveal', null); // a bomb opens a Bombable Rock onto a Cavern door
+    this.loadSFX('cavern_reveal', [`${base}assets/audio/sfx-cavern-reveal-1.wav`, `${base}assets/audio/sfx-cavern-reveal-2.wav`]); // a bomb opens a Bombable Rock onto a Cavern door
     this.loadSFX('cage_slam', `${base}assets/audio/sfx-cage-slam.wav`);  // a Captive's cage lands (Cage Drop)
     this.loadSFX('tidal_wave_crash', [`${base}assets/audio/sfx-tidal-wave-crash-1.wav`, `${base}assets/audio/sfx-tidal-wave-crash-2.wav`, `${base}assets/audio/sfx-tidal-wave-crash-3.wav`, `${base}assets/audio/sfx-tidal-wave-crash-4.wav`]);  // the red Ocean's Tidal Wave hits the west wall (oceanTide.js)
     this.loadSFX('crusher_slam', [`${base}assets/audio/sfx-crusher-slam-1.wav`, `${base}assets/audio/sfx-crusher-slam-2.wav`]);  // a Crusher Lane's jaws close (dungeonCrusherLanes.js)
-    this.loadSFX('divider_shatter', null);  // the Graveyard Divider breaks as REST gives way
+    this.loadSFX('divider_shatter', [`${base}assets/audio/sfx-divider-shatter-1.wav`, `${base}assets/audio/sfx-divider-shatter-2.wav`]);  // the Graveyard Divider breaks as REST gives way
     this.loadSFX('cage_break', `${base}assets/audio/sfx-cage-break.wav`);  // a Captive's cage is broken apart
-    // Hoardmaw (green dungeon boss) — placeholder names, no assets yet. Every
-    // beat of the encounter is already wired to these, so authoring the audio
-    // later is a drop-in with no code change: grep loadSFX(.*null.
-    this.loadSFX('boss_roar', null);       // ambush wake / phase-3 pile heaved back out
-    this.loadSFX('boss_slam', null);       // lid slam impact, ambush snap, swallow spit
-    this.loadSFX('boss_breath', null);     // Gold Breath curse lands (phase-2 entry)
-    this.loadSFX('boss_hit', null);        // bribe refused / pile struck home
+    // Hoardmaw (green dungeon boss).
+    this.loadSFX('boss_roar', [`${base}assets/audio/sfx-boss-roar-1.wav`, `${base}assets/audio/sfx-boss-roar-2.wav`]);       // ambush wake / phase-3 pile heaved back out
+    this.loadSFX('boss_slam', [`${base}assets/audio/sfx-boss-slam-1.wav`, `${base}assets/audio/sfx-boss-slam-2.wav`]);       // lid slam impact, ambush snap, swallow spit
+    this.loadSFX('boss_breath', [`${base}assets/audio/sfx-boss-breath-1.wav`, `${base}assets/audio/sfx-boss-breath-2.wav`]);     // Gold Breath curse lands (phase-2 entry)
+    this.loadSFX('boss_hit', [`${base}assets/audio/sfx-boss-hit-1.wav`, `${base}assets/audio/sfx-boss-hit-2.wav`]);        // bribe refused / pile struck home
     this.loadSFX('armor_break', [`${base}assets/audio/sfx-armor-break-1.wav`, `${base}assets/audio/sfx-armor-break-2.wav`]);     // coin scale chipped loose, or re-absorbed
-    this.loadSFX('armor_splinter', null);  // Bone armor Splinters on a melee hit
-    this.loadSFX('scale_ricochet', null);  // a hit the armor turned away; grab broken
+    this.loadSFX('armor_splinter', `${base}assets/audio/sfx-armor-splinter.wav`);  // Bone armor Splinters on a melee hit
+    this.loadSFX('scale_ricochet', [`${base}assets/audio/sfx-scale-ricochet-1.wav`, `${base}assets/audio/sfx-scale-ricochet-2.wav`]);  // a hit the armor turned away; grab broken
     // Storm Eye (yellow zone Boss). Templates: tools/sfx-editor/templates/candidates/storm/.
     this.loadSFX('storm_eye_mood_cyclone', `${base}assets/audio/sfx-storm-eye-mood-cyclone.wav`);  // windup: one intake per Storm Form, so the ear can name what is coming
     this.loadSFX('storm_eye_mood_gale', `${base}assets/audio/sfx-storm-eye-mood-gale.wav`);
@@ -1710,20 +1707,20 @@ export class AudioSystem {
     this.loadSFX('dungeon_key_use', `${base}assets/audio/sfx-dungeon-key-use.wav`);    // Key consumed at the Vault door
     // Vault Key (green zone) — held, not equipped (same "held, not equipped"
     // pattern as the dungeon key above; see InteractionSystem.canUnlockVault).
-    this.loadSFX('vault_key_pickup', null);   // Key-dropping object destroyed
-    this.loadSFX('vault_key_use', null);      // Key consumed unlocking the vault door
+    this.loadSFX('vault_key_pickup', [`${base}assets/audio/sfx-vault-key-pickup-1.wav`, `${base}assets/audio/sfx-vault-key-pickup-2.wav`]);   // Key-dropping object destroyed
+    this.loadSFX('vault_key_use', [`${base}assets/audio/sfx-vault-key-use-1.wav`, `${base}assets/audio/sfx-vault-key-use-2.wav`]);      // Key consumed unlocking the vault door
     // Per-zone Vault unlock, non-key methods (K room retired 2026-09-20 —
     // see RoomGenerator's VAULT_UNLOCK_BY_ZONE).
     this.loadSFX('vault_wall_break', [`${base}assets/audio/sfx-vault-wall-break-1.wav`, `${base}assets/audio/sfx-vault-wall-break-2.wav`]);   // Red zone: boulder/bomb/roll breaks the wall
-    this.loadSFX('cave_in', null);            // The red U room's roof comes down (CaveInSystem._collapse)
+    this.loadSFX('cave_in', `${base}assets/audio/sfx-cave-in.wav`);            // The red U room's roof comes down (CaveInSystem._collapse)
     this.loadSFX('rock_explode', `${base}assets/audio/sfx-rock-explode.wav`);       // Rolling rock runs into another rock (BoulderSystem._burst)
     this.loadSFX('vault_switch', `${base}assets/audio/sfx-vault-switch.wav`);       // Cyan zone: buried switch activated
-    this.loadSFX('compass_beep', null);       // Compass ping (item present on floor)
+    this.loadSFX('compass_beep', `${base}assets/audio/sfx-compass-beep.wav`);       // Compass ping (item present on floor)
     this.loadSFX('pyramid_fill', [`${base}assets/audio/sfx-pyramid-fill-1.wav`, `${base}assets/audio/sfx-pyramid-fill-2.wav`, `${base}assets/audio/sfx-pyramid-fill-3.wav`]);       // Legend of Three slot filled
     this.loadSFX('pyramid_solve', [`${base}assets/audio/sfx-pyramid-solve-1.wav`, `${base}assets/audio/sfx-pyramid-solve-2.wav`]);      // All 3 slots filled
     // Shop. Purchase-confirm reuses 'coin_plink'.
     this.loadSFX('shop_error', `${base}assets/audio/sfx-shop-error.wav`);         // barter toggle rejected (can't afford/don't own)
-    this.loadSFX('attuned_phrase', null);     // the Attuned plays a phrase to an enemy (AttunedSystem)
+    this.loadSFX('attuned_phrase', [`${base}assets/audio/sfx-attuned-phrase-1.wav`, `${base}assets/audio/sfx-attuned-phrase-2.wav`]);     // the Attuned plays a phrase to an enemy (AttunedSystem)
     this.loadSFX('chi_buzz', null);           // proximity buzz — hidden χ in the X room
     // The player: hurt, and a harmful status landing (PlayerSoundSystem).
     this.loadSFX('player_hurt', [`${base}assets/audio/sfx-player-hurt-1.wav`, `${base}assets/audio/sfx-player-hurt-2.wav`]);
@@ -1777,7 +1774,7 @@ export class AudioSystem {
     this.loadSFX('eat', [`${base}assets/audio/sfx-eat-1.wav`, `${base}assets/audio/sfx-eat-2.wav`]);
     this.loadSFX('drink_heal', `${base}assets/audio/sfx-drink-heal.wav`);
     this.loadSFX('drink_buff', `${base}assets/audio/sfx-drink-buff.wav`);
-    this.loadSFX('bandage', null); // wrapping a Bandage — placeholder, no asset yet
+    this.loadSFX('bandage', `${base}assets/audio/sfx-bandage.wav`); // wrapping a Bandage
     // Dialogue box and menus.
     this.loadSFX('dialogue_open', `${base}assets/audio/sfx-dialogue-open.wav`);
     this.loadSFX('dialogue_advance', `${base}assets/audio/sfx-dialogue-advance.wav`);

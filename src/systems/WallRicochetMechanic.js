@@ -140,7 +140,7 @@ export const WallRicochetMechanic = {
     if (proj.drawAngle != null) {
       proj.drawAngle = Math.atan2(proj.velocity.vy, proj.velocity.vx);
     }
-    combat.audioSystem?.playSFX?.('ricochet', 0.6);
+    combat.audioSystem?.playSFX?.('ricochet', 0.4);
     return true;
   },
 

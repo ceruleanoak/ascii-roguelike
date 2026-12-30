@@ -29,25 +29,22 @@ A sound plays today, but it isn't the one wanted.
 **The user has said so**
 - [ ] `catch_fire`, take `catch_fire-i`: "Unsure but tentatively approved". The other take, `-h`, was approved outright. Decide by ear in play, where fires overlap
 
-**The code says so**
-- [ ] `ricochet`: a stand-in "until a dedicated asset exists"; it plays the coin plink file. Heard for ricocheting shots, the Boomerang and boulders
-
-**Found by checking the files; no complaint from the user yet**
-- [ ] `enemy_hit` and `frog` are the same recording, so any enemy without a hit of its own sounds like a Frog, as do a struck companion and a skeleton about to rise again
+**Judged 2026-12-30: right idea, wrong voice**
+- [ ] The Storm Eye's own voice: `storm_eye_mood_*`, `_channel`, `_calm`, `_phase`, `_hit`, `_ward`, `_strip`. "This sounds like a weak enemy, not a pulsing, furious storm that ebbs and flows. Needs to lean heavily on noise with lower register sounds, using high voice sparingly for weakness/fear"; `_strip` "needs more panic/chaos". The first versions play until new ones are approved
 
 Section D lists the other borrowed sounds. The complaints from the 2026-12-24 and 12-25 playtests (enemy windup, menu open, water and lightning, hits and deaths, the delay on the animal hit) all have new sounds in the game. Add a line here if one still grates.
 
-## A. Has a placeholder (24 left): only the file is missing
+## A. Has a placeholder (3 left): only the file is missing
 
 **Hoardmaw (Green Dungeon Boss)**
-- [ ] `boss_roar` — it wakes
-- [ ] `boss_slam` — jaw slam (4 moments share it)
-- [ ] `boss_breath` — breath attack
-- [ ] `boss_hit` — it takes damage
+- [x] `boss_roar` — it wakes
+- [x] `boss_slam` — jaw slam (4 moments share it)
+- [x] `boss_breath` — breath attack
+- [x] `boss_hit` — it takes damage
 - [x] `armor_break` — its shell gives way
-- [ ] `scale_ricochet` — a shot glances off the shell
+- [x] `scale_ricochet` — a shot glances off the shell
 
-**Storm Eye (Yellow zone boss)**: all in the game since 2026-12-30, none judged by ear yet (review page, "Storm Eye and Spike Balls")
+**Storm Eye (Yellow zone boss)**: all in the game since 2026-12-30. The wind, the catch and the Spike Balls are approved; the eye's own voice is to be replaced (above)
 - [x] `storm_eye_mood_cyclone` `_gale` `_thundercloud` `_blackHole` — windup, one sound per Storm Form
 - [x] `storm_eye_channel` `storm_eye_calm` — the attack begins, the wind dies
 - [x] `storm_eye_phase` — next phase
@@ -64,33 +61,34 @@ Section D lists the other borrowed sounds. The complaints from the 2026-12-24 an
 - [x] `pyramid_solve` — all three named
 - [x] `crusher_slam` — Crusher Lane lands
 - [x] `vault_switch`
-- [ ] `vault_key_pickup` `vault_key_use`
+- [x] `vault_key_pickup` `vault_key_use`
 - [x] `vault_wall_break` — also the hut shed
 
 **Puzzles, maze and wayfinding**
-- [ ] `puzzle_pulse` `puzzle_solve` — Compass Rose
-- [ ] `compass_beep` — the Compass finds something
-- [ ] `maze_flood_panel` `maze_rat_nest` — maze traps spring
+- [x] `puzzle_pulse` `puzzle_solve` — Compass Rose
+- [x] `compass_beep` — the Compass finds something
+- [ ] `maze_flood_panel` — "A click, then a slow trickle (water pours in slowly)"
+- [x] `maze_rat_nest` — a Rat Nest releases its rats
 - [ ] `chi_buzz` — loop; the main hint for the χ-blade secret (#478)
 
 **World**
 - [x] `cage_slam` `cage_break` — captive's cage
-- [ ] `cavern_reveal` — hidden cavern opens
-- [ ] `cave_in` — red U room
+- [x] `cavern_reveal` — hidden cavern opens
+- [x] `cave_in` — red U room
 - [x] `rock_explode` — boulder bursts
-- [ ] `barricade_lift`
+- [x] `barricade_lift`
 - [x] `tidal_wave_crash` — Ocean
-- [ ] `zenith_gather` — Zenith room
-- [ ] `mist_take` — the Gray mist takes the player
-- [ ] `bone_rise` — skeletons get back up
+- [ ] `zenith_gather` — Zenith room. "These are passive sounds, so they can't be too dynamic"
+- [x] `mist_take` — the Gray mist takes the player
+- [x] `bone_rise` — skeletons get back up
 
 **Player, items and trade**
 - [x] `melee_charge` — heavy melee windup
-- [ ] `armor_splinter` — worn armor breaks
-- [ ] `divider_shatter` — a slot divider breaks on a Cursed Run
-- [ ] `jeweler_drink` — the Jeweler drinks
-- [ ] `bandage` — wrapping a Bandage
-- [ ] `attuned_phrase` — the Attuned plays a phrase
+- [x] `armor_splinter` — worn armor breaks
+- [x] `divider_shatter` — a slot divider breaks on a Cursed Run
+- [x] `jeweler_drink` — the Jeweler drinks
+- [x] `bandage` — wrapping a Bandage
+- [x] `attuned_phrase` — the Attuned plays a phrase
 - [x] `shop_error` — can't afford it
 
 **Registered but never played (3):** `puzzle_fizzle`, `plank_place`, `sword_draw`. Bridge planks and blade draws are real moments (section C); `puzzle_fizzle` has no obvious one left.
@@ -239,7 +237,7 @@ Section D lists the other borrowed sounds. The complaints from the 2026-12-24 an
 
 ## D. Borrowed: sounds, but with something else's voice
 
-Works today, and the user hasn't objected to any of these. Replace when a better one turns up. `ricochet` and `enemy_hit` are under To replace.
+Works today, and the user hasn't objected to any of these. Replace when a better one turns up.
 
 - [ ] `coin_plink` for shopkeepers, goblins, the Weapons Master, Fisherman, parry lessons, Fairies, and coins tossed in a Well or Fountain
 - [ ] `boss_defeat` for Well and Fountain blessings
@@ -261,7 +259,7 @@ Works today, and the user hasn't objected to any of these. Replace when a better
 
 ## F. Made, but not heard in the game
 
-- [x] SFX candidates (`tools/sfx-editor/templates/candidates/`): six rounds judged, and the approved ones are in the game (2026-12-24). **Waiting for the user's ear since 2026-12-30:** two takes each for the 24 placeholders in section A, `ricochet` and `enemy_hit`, plus the Storm Eye and Spike Ball sounds, which are already in the game. To hear new ones: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`
+- [x] SFX candidates (`tools/sfx-editor/templates/candidates/`): seven rounds judged, and the approved ones are in the game (2026-12-30). To hear new ones: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`
 - [ ] Of the user's own deaths, `death-0` and `death-16` are approved but have no enemy
 - [ ] Kept for another use: `heal-d` "for achievement/success sounds" · `water_zap-c` liked, "but not for this use case" · `fish_bite-f` "interesting but not fishing adjacent" · `hit-d` a different kind of hit · `pyramid_solve-d` liked, but not for the pyramid · `sea_snake-a`, `looter-b`, `voltaic_golem-b`, liked, but not for those enemies
 - [ ] Four enemy Motifs: rat, frog, bumper, skeleton. The files are in the game, but enemy music was switched off on 2026-11-16 (`MOTIFS_ENABLED` in `EnemyMotifSystem.js`). Nothing to make; only whether 1.0 wants them

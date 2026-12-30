@@ -285,7 +285,7 @@ export class Crow {
     if (this.abandoning) return false;
     this.hp = Math.max(0, this.hp - amount);
     this.invulnerabilityTimer = INVULNERABILITY_DURATION;
-    this.game?.audioSystem?.playSFX?.('enemy_hit');
+    this.game?.audioSystem?.playSFX?.('enemy_hit', 0.6);
     if (this.hp <= 0) this._startAbandon();
     return { damaged: true };
   }

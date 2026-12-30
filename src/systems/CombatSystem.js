@@ -2093,7 +2093,7 @@ export class CombatSystem {
     bullet.reflected = true;
 
     // Placeholder ricochet SFX — wired via main.js; silently no-ops if unloaded.
-    this.audioSystem?.playSFX?.('ricochet', 0.6);
+    this.audioSystem?.playSFX?.('ricochet', 0.4);
   }
 
   conductElectricity(sourceObj, damage, enemies, player = null) {

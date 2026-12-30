@@ -12,6 +12,8 @@ const PAIRED_DEATH = /^death_/;
 
 // Under the death it announces, which plays at full volume.
 const PAIRED_HIT_VOLUME = 0.6;
+// Hits outside the pairs that sit at the same level.
+const QUIET_HITS = new Set(['enemy_hit', 'boss_hit']);
 
 export function resolveHitSfx(data) {
   if (data?.sfx?.hit) return data.sfx.hit;
@@ -24,5 +26,5 @@ export function resolveHitSfx(data) {
 
 export function playHitSound(enemy) {
   const name = resolveHitSfx(enemy.data);
-  enemy.game?.audioSystem?.playSFX(name, name.startsWith('hit_') ? PAIRED_HIT_VOLUME : 1);
+  enemy.game?.audioSystem?.playSFX(name, name.startsWith('hit_') || QUIET_HITS.has(name) ? PAIRED_HIT_VOLUME : 1);
 }

@@ -436,7 +436,7 @@ export class PuzzleSystem {
     ring.rot = ((turn.from + turn.dir) % 4 + 4) % 4;
     this._placeRing(ring, cfg, ring.rot);
     this._writeCompassExits(puzzle, room);
-    this.game.audioSystem?.playSFX?.('puzzle_pulse');
+    this.game.audioSystem?.playSFX?.('puzzle_pulse', 0.5);
 
     if (ring.rot === 0) {
       const north = ring.markers[0];

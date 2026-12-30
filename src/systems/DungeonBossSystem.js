@@ -277,7 +277,7 @@ export class DungeonBossSystem {
       const { px, py } = maw.ricochetAt;
       maw.ricochetAt = null;
       createSparkBurst(game, game.particles, px, py);
-      game.audioSystem?.playSFX?.('scale_ricochet');
+      game.audioSystem?.playSFX?.('scale_ricochet', 0.45);
     }
     if (maw.blockedAt) {
       const { px, py } = maw.blockedAt;
@@ -491,7 +491,7 @@ export class DungeonBossSystem {
       // window reopens immediately rather than waiting on arrival.
       maw.breakEndurance();
       createSparkBurst(game, game.particles, coin.x, coin.y);
-      game.audioSystem?.playSFX?.('scale_ricochet');
+      game.audioSystem?.playSFX?.('scale_ricochet', 0.45);
       break; // one redirect per tick is plenty — the window just reopened
     }
   }
@@ -544,7 +544,7 @@ export class DungeonBossSystem {
     }
     createDebris(player.position.x, player.position.y, 10, '#8a6a2e');
     createSparkBurst(game, game.particles, player.position.x, player.position.y);
-    game.audioSystem?.playSFX?.('boss_hit');
+    game.audioSystem?.playSFX?.('boss_hit', 0.6);
     this._clearTemptationPile();
   }
 

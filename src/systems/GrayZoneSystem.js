@@ -170,7 +170,7 @@ export class GrayZoneSystem {
       if (this.mistOutTimer <= 0) {
         this.mistOutPhase = 'shrink';
         this.mistOutTimer = SHRINK_DURATION;
-        game.audioSystem?.playSFX('mist_take');
+        game.audioSystem?.playSFX('mist_take', 0.6);
       }
       return;
     }
@@ -210,7 +210,7 @@ export class GrayZoneSystem {
     this.onMistClosed = onClosed;
     this.mistOutPhase = 'shrink';
     this.mistOutTimer = SHRINK_DURATION;
-    this.game.audioSystem?.playSFX('mist_take');
+    this.game.audioSystem?.playSFX('mist_take', 0.6);
   }
 
   _finalizeMistOut() {

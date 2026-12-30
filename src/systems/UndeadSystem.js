@@ -95,7 +95,7 @@ export class UndeadSystem {
       this.undead.push(this._make(chars[i % chars.length], x, y, map));
     }
 
-    game?.audioSystem?.playSFX('bone_rise');
+    game?.audioSystem?.playSFX('bone_rise', 0.5);
   }
 
   /**
@@ -119,7 +119,7 @@ export class UndeadSystem {
       this.undead.push(this._make(chars[Math.floor(Math.random() * chars.length)], x, y, map));
     }
 
-    if (!opts.silent) game?.audioSystem?.playSFX('bone_rise');
+    if (!opts.silent) game?.audioSystem?.playSFX('bone_rise', 0.5);
   }
 
   /**
@@ -147,7 +147,7 @@ export class UndeadSystem {
     u.pauseTimer = 0;   // steps off the moment it is solid
 
     this.undead.push(u);
-    game?.audioSystem?.playSFX('bone_rise');
+    game?.audioSystem?.playSFX('bone_rise', 0.5);
     return u;
   }
 

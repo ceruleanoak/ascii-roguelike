@@ -707,7 +707,7 @@ export class BoulderSystem {
     if (proj.drawAngle != null) proj.drawAngle = Math.atan2(out.vy, out.vx);
     proj._lastDeflectorObj = deflector;
     proj.reflected = true;
-    this.game.audioSystem?.playSFX?.('ricochet', 0.5);
+    this.game.audioSystem?.playSFX?.('ricochet', 0.4);
     return true;
   }
 

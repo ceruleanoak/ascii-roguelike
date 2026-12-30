@@ -67,8 +67,8 @@ const PLAYS = {
   zenith_gather: 'Zenith: five motes fly to the center, 1.4 s', mist_take: 'The Gray mist closes in on the player, 5 s',
   bone_rise: 'Skeletons get back up, the dead rise', divider_shatter: 'Cursed Run: the Graveyard Divider breaks as REST gives way',
   armor_splinter: 'Worn Bone armor breaks (SPLINTER)', jeweler_drink: 'The parched Jeweler drinks', bandage: 'Wrapping a Bandage',
-  attuned_phrase: 'The Attuned plays to an enemy, every 3 s in a fight', ricochet: 'A shot, Boomerang or boulder bounces. Today: the coin plink',
-  enemy_hit: 'Any enemy without a hit of its own, and every companion. Today: the Frog',
+  attuned_phrase: 'The Attuned plays to an enemy, every 3 s in a fight', ricochet: 'A shot, Boomerang or boulder bounces',
+  enemy_hit: 'Any enemy without a hit of its own, and every companion',
 };
 // Sounds the game loops, repeated here so the seam can be heard.
 const LOOPS = { chi_buzz: 3 };

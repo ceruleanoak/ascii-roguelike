@@ -287,7 +287,7 @@ export class NPCRat {
     const from = attacker?.position || this.target?.position || null;
     this.fleeFromPos = from ? { x: from.x, y: from.y } : null;
     this._clearDig();
-    this.game?.audioSystem?.playSFX?.('enemy_hit');
+    this.game?.audioSystem?.playSFX?.('enemy_hit', 0.6);
     if (this.hitsThisRoom >= PERMA_FLEE_HIT_THRESHOLD) {
       this._startPermaFlee();
     } else {
