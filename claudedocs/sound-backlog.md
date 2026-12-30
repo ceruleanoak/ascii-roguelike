@@ -37,7 +37,7 @@ A sound plays today, but it isn't the one wanted.
 
 Section D lists the other borrowed sounds. The complaints from the 2026-12-24 and 12-25 playtests (enemy windup, menu open, water and lightning, hits and deaths, the delay on the animal hit) all have new sounds in the game. Add a line here if one still grates.
 
-## A. Has a placeholder (36 left): only the file is missing
+## A. Has a placeholder (24 left): only the file is missing
 
 **Hoardmaw (Green Dungeon Boss)**
 - [ ] `boss_roar` — it wakes
@@ -47,13 +47,15 @@ Section D lists the other borrowed sounds. The complaints from the 2026-12-24 an
 - [x] `armor_break` — its shell gives way
 - [ ] `scale_ricochet` — a shot glances off the shell
 
-**Storm Eye (Yellow zone boss)**
-- [ ] `storm_eye_mood` `storm_eye_channel` `storm_eye_calm` — its three states changing
-- [ ] `storm_eye_phase` — next phase
-- [ ] `storm_eye_hit` — it takes damage
-- [ ] `storm_eye_strip` — its hit scatters the player's gear
-- [ ] `storm_eye_catch` — it catches the player and flings them
-- [ ] `spike_ball_spit` `spike_ball_land` `spike_ball_knock` `spike_ball_charge` `spike_ball_boss_hit` — spat out, bounces, struck by the player, electrified, knocked into the eye (the feature was still uncommitted on 2026-12-30)
+**Storm Eye (Yellow zone boss)**: all in the game since 2026-12-30, none judged by ear yet (review page, "Storm Eye and Spike Balls")
+- [x] `storm_eye_mood_cyclone` `_gale` `_thundercloud` `_blackHole` — windup, one sound per Storm Form
+- [x] `storm_eye_channel` `storm_eye_calm` — the attack begins, the wind dies
+- [x] `storm_eye_phase` — next phase
+- [x] `storm_eye_hit` `storm_eye_ward` — it takes damage; a blow on the closed eye does nothing
+- [x] `storm_eye_strip` — its hit scatters the player's gear
+- [x] `storm_eye_catch` — it catches the player and flings them
+- [x] `storm_wind_cyclone` `_gale` `_thundercloud` `_blackHole` — the wind, repeated for as long as it blows
+- [x] `spike_ball_spit` `spike_ball_land` `spike_ball_knock` `spike_ball_charge` `spike_ball_boss_hit` — spat out, bounces, struck by the player, electrified, knocked into the eye
 
 **Dungeon and Vault**
 - [x] `dungeon_key_pickup` — Simple Key and Skull Key
@@ -166,7 +168,7 @@ Section D lists the other borrowed sounds. The complaints from the 2026-12-24 an
 - [ ] Fire put out, Torch doused by deep water (`TorchDousing`)
 - [ ] Splash into water, swimming
 - [ ] Lava contact
-- [ ] Wind gust loop (`WindFieldSystem`)
+- [x] Wind (`WindFieldSystem`): `storm_wind_*`, section A
 - [ ] Sandstorm loop and strike (`SandstormSystem`)
 - [ ] Gray mist closing over
 

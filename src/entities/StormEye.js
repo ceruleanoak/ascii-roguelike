@@ -117,6 +117,20 @@ const MOTE_STYLES = {
   blackHole:    { chars: ['·', '.', '°', '*'],      colors: ['#9a7ce0', '#c8b0ff', '#5a3ca8'], count: 90 },
 };
 
+// The wind itself, one turn at a time (WindFieldSystem's `sound`). `period` is
+// the length of the sound file. Under every other sound of the fight: it runs
+// through all of them.
+const WIND_SOUNDS = {
+  cyclone:      { name: 'storm_wind_cyclone',      period: 0.5, volume: 0.2 },
+  gale:         { name: 'storm_wind_gale',         period: 0.9, volume: 0.25 },
+  thundercloud: { name: 'storm_wind_thundercloud', period: 1.1, volume: 0.3 },
+  blackHole:    { name: 'storm_wind_blackHole',    period: 0.7, volume: 0.25 },
+};
+
+// Seconds between two sounds of the closed eye being struck, so a fast weapon
+// or a spread shot doesn't chatter.
+const WARD_SOUND_GAP = 0.25;
+
 const BOSS_DATA = {
   char: '⛯',
   name: 'Storm Eye',
@@ -185,6 +199,7 @@ export class StormEye extends Enemy {
     this.cloudAngle    = 0;
     this.gearStripped  = false;   // one strip per Cyclone
     this.catchPending  = null;    // seconds until the calm after a Black Hole catch
+    this.wardSoundAt   = 0;       // clock time from which a blow on the closed eye sounds again
 
     // ── Outputs ─────────────────────────────────────────────────────────────
     this.pendingBossAttacks = [];
@@ -206,8 +221,16 @@ export class StormEye extends Enemy {
     return this.cycleStep === 'calm' && !this.aloft && this.invulnerabilityTimer <= 0;
   }
 
-  takeDamage(amount, attackId = null) {
-    if (!this.vulnerable) return false;
+  takeDamage(amount, attackId = null, opts = {}) {
+    if (!this.vulnerable) {
+      // A blow or a shot on the closed eye (`kind`, from CombatSystem) is heard
+      // to do nothing. The flinch after a hit isn't: that blow already sounded.
+      if (opts.kind && this.cycleStep !== 'calm' && this.clock >= this.wardSoundAt) {
+        this.wardSoundAt = this.clock + WARD_SOUND_GAP;
+        this._sfx('storm_eye_ward', 0.35);
+      }
+      return false;
+    }
     const result = super.takeDamage(amount, attackId);
     if (result !== false) { this.hitFlash = true; this.hasTakenDamage = true; }
     return result;
@@ -302,18 +325,18 @@ export class StormEye extends Enemy {
         this.cloudAnchor = { ...this.root };
         this.cloudAngle = Math.random() * Math.PI * 2;
       }
-      this._sfx('storm_eye_mood');
+      this._sfx(`storm_eye_mood_${this.form}`, 0.6);
     } else if (step === 'attack') {
       this.cadenceTimer = 0;
       if (this.form === 'thundercloud') this.aloft = true;
-      this._sfx('storm_eye_channel');
+      this._sfx('storm_eye_channel', 0.7);
     } else {
       // The calm: the storm drops, the eye sinks to the ground where it is.
       this.aloft = false;
       if (this.form === 'blackHole') {
         this.pendingStormEvents.push({ type: 'stormPool', x: this.root.x, y: this.root.y });
       }
-      this._sfx('storm_eye_calm');
+      this._sfx('storm_eye_calm', 0.6);
     }
   }
 
@@ -465,6 +488,7 @@ export class StormEye extends Enemy {
     const base = {
       x: this.root.x, y: this.root.y, strength,
       moteCount: style.count, moteChars: style.chars, moteColors: style.colors,
+      sound: WIND_SOUNDS[this.form],
     };
     this.windFields.clear();
     if (strength <= 0) return;
@@ -537,8 +561,8 @@ export class StormEye extends Enemy {
     if (this.velocity) { this.velocity.vx = 0; this.velocity.vy = 0; }
   }
 
-  _sfx(name) {
-    this.pendingStormEvents.push({ type: 'sfx', name });
+  _sfx(name, volume = 1) {
+    this.pendingStormEvents.push({ type: 'sfx', name, volume });
   }
 
   _mix(hexA, hexB, t) {

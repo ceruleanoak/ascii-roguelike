@@ -62,6 +62,8 @@ const MOTE_FONT = `${Math.round(CS * 0.7)}px 'Unifont', monospace`;
  *   moteCount      motes at full strength
  *   moteChars      glyph pool for the motes
  *   moteColors     colour pool for the motes
+ *   sound          { name, period, volume }: one turn of the wind, played every
+ *                  `period` seconds at `volume` × strength (null → silent)
  */
 const FIELD_DEFAULTS = {
   x: 0, y: 0, radius: CS * 6, moteRadius: null, power: 0, carrySpeed: 0, strength: 0,
@@ -71,6 +73,7 @@ const FIELD_DEFAULTS = {
   moteCount: 40,
   moteChars: ['·', '.', '`', "'"],
   moteColors: ['#d9c98a', '#e0d8a8'],
+  sound: null,
 };
 
 const moteReach = (f) => f.moteRadius ?? f.radius;
@@ -80,6 +83,7 @@ export class WindFieldSystem {
     this.game = game;
     this.fields = new Map();   // id → field
     this.motes = new Map();    // id → mote[]
+    this.turns = new Map();    // id → { name, left }: the turn of wind sounding now
   }
 
   // ── Field lifecycle ────────────────────────────────────────────────────────
@@ -101,11 +105,13 @@ export class WindFieldSystem {
   clearField(id) {
     this.fields.delete(id);
     this.motes.delete(id);
+    this._hush(id);
   }
 
   reset() {
     this.fields.clear();
     this.motes.clear();
+    for (const id of [...this.turns.keys()]) this._hush(id);
     if (this.game.player) this.game.player.windCarry = null;
   }
 
@@ -206,6 +212,37 @@ export class WindFieldSystem {
     }
 
     this._updateMotes(dt);
+    for (const field of this.fields.values()) this._updateSound(field, dt);
+  }
+
+  // ── Sound ──────────────────────────────────────────────────────────────────
+
+  /**
+   * The wind is a short sound played over and over, not a loop: a pause or a
+   * lost owner then ends it by itself. Its volume follows the strength within a
+   * turn too, so the wind is heard dying as the motes thin.
+   */
+  _updateSound(field, dt) {
+    const audio = this.game.audioSystem;
+    if (!field.sound || !audio) return;
+    const { name, period, volume } = field.sound;
+    const level = volume * field.strength;
+    const turn = this.turns.get(field.id);
+    if (turn?.name === name && turn.left > dt) {
+      turn.left -= dt;
+      audio.setSFXVolume?.(name, level);
+      return;
+    }
+    if (turn && turn.name !== name) this._hush(field.id);
+    this.turns.set(field.id, { name, left: period });
+    audio.playSFX?.(name, level);
+  }
+
+  _hush(id) {
+    const turn = this.turns.get(id);
+    if (!turn) return;
+    this.game.audioSystem?.setSFXVolume?.(turn.name, 0);
+    this.turns.delete(id);
   }
 
   /** Summed fixed-speed pull (px/s) on a player at `c`, or null in still air. */

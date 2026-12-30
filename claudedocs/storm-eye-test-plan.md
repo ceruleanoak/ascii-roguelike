@@ -93,8 +93,9 @@ up in 1 yellow room in 10 (5000 rooms), none in other zones.
 
 ## 4. Sound
 
-Five Spike Ball sounds are silent placeholders: `grep -n "spike_ball_" src/systems/AudioSystem.js`.
-Once made, check that a knock, a landing and a hit on the eye can be told apart mid-fight.
+Made and wired 2026-12-30, not yet judged by ear. Check that a knock, a landing and a hit on the eye
+can be told apart mid-fight, that each windup names its Storm Form, and that the wind doesn't tire over
+a whole fight (`WIND_SOUNDS` in `StormEye.js` sets its volume).
 
 ## Order
 

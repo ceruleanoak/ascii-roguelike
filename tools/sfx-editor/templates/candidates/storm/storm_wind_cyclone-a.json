@@ -1,0 +1,116 @@
+{
+  "name": "candidates/storm/storm_wind_cyclone-a",
+  "totalDuration": 0.5,
+  "bpm": 120,
+  "snapMode": "none",
+  "notes": [
+    {
+      "id": "n1",
+      "time": 0,
+      "duration": 0.5,
+      "frequency": 587.33,
+      "volume": 1,
+      "muted": false
+    }
+  ],
+  "echo": {
+    "enabled": false,
+    "delay": 0.12,
+    "scale": 0.55,
+    "count": 4
+  },
+  "layers": [
+    {
+      "instrument": {
+        "type": "noise",
+        "duty": 0.5,
+        "noiseType": "lfsr",
+        "noiseFilterFreq": 0,
+        "masterGain": 0.7,
+        "filterFreq": 2600,
+        "filterQ": 0.7,
+        "crushBits": 0
+      },
+      "volumeEnvelope": [
+        {
+          "t": 0.0,
+          "v": 0.15
+        },
+        {
+          "t": 0.118,
+          "v": 0.15
+        },
+        {
+          "t": 0.12,
+          "v": 0.35
+        },
+        {
+          "t": 0.238,
+          "v": 0.35
+        },
+        {
+          "t": 0.24,
+          "v": 0.65
+        },
+        {
+          "t": 0.398,
+          "v": 0.65
+        },
+        {
+          "t": 0.4,
+          "v": 1
+        },
+        {
+          "t": 0.558,
+          "v": 1
+        },
+        {
+          "t": 0.56,
+          "v": 0.65
+        },
+        {
+          "t": 0.718,
+          "v": 0.65
+        },
+        {
+          "t": 0.72,
+          "v": 0.35
+        },
+        {
+          "t": 0.858,
+          "v": 0.35
+        },
+        {
+          "t": 0.86,
+          "v": 0.15
+        },
+        {
+          "t": 0.978,
+          "v": 0.15
+        },
+        {
+          "t": 0.98,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 0
+        }
+      ],
+      "pitchEnvelope": [
+        {
+          "t": 0.0,
+          "semitones": 0
+        },
+        {
+          "t": 1,
+          "semitones": 0
+        }
+      ],
+      "octave": 0,
+      "detune": 0,
+      "mute": false,
+      "solo": false
+    }
+  ]
+}

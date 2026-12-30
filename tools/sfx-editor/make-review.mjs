@@ -48,18 +48,31 @@ const PLAYS = {
   menu_choose: 'A choice is made', dungeon_key_pickup: 'Simple Key taken',
   dungeon_key_use: 'Lock Block opens', pyramid_fill: 'One Slot named', pyramid_solve: 'All three named',
   crusher_slam: 'Crusher Lane lands', vault_switch: 'Vault switch', vault_wall_break: 'Vault wall breaks',
+  storm_eye_mood_cyclone: 'Windup: a Cyclone is coming', storm_eye_mood_gale: 'Windup: a Gale is coming',
+  storm_eye_mood_thundercloud: 'Windup: a Thundercloud is coming', storm_eye_mood_blackHole: 'Windup: a Black Hole is coming',
+  storm_eye_channel: 'The attack begins: the eye turns white', storm_eye_calm: 'The wind dies: the eye can be hurt',
+  storm_eye_phase: 'Next Boss Phase, at 66% and 33% HP', storm_eye_hit: 'The eye is hurt', storm_eye_ward: 'A blow or shot on the closed eye does nothing',
+  storm_eye_strip: "The Cyclone tears the player's gear loose", storm_eye_catch: 'The Black Hole catches the player, then flings them',
+  storm_wind_cyclone: 'One turn of the wind, repeated all through a Cyclone', storm_wind_gale: 'One gust, repeated all through a Gale',
+  storm_wind_thundercloud: 'One roll of the cloud, repeated all through a Thundercloud', storm_wind_blackHole: 'One pull, repeated all through a Black Hole',
+  spike_ball_spit: 'The Gale ends with a Spike Ball', spike_ball_knock: 'A melee blow knocks a Spike Ball', spike_ball_land: 'A Spike Ball bounces',
+  spike_ball_charge: 'Lightning or live water charges a Spike Ball', spike_ball_boss_hit: 'A Spike Ball breaks the storm',
 };
 // The part of full volume a sound would play at in the game. Rendered files all
 // peak at the same level, so a quiet sound is quiet here, not in its template.
-const VOLUMES = { miniboss_fanfare: 0.8, catch_fire: 0.35, enemy_escape: 0.35, shore_wave: 0.3, tidal_wave_crash: 0.9, thunder: 0.7, water_zap: 0.4, enemy_windup: 0.5, charon_toll: 0.4, menu_open: 0.35, menu_move: 0.5, menu_choose: 0.5, menu_close: 0.5 };
+const VOLUMES = { miniboss_fanfare: 0.8, catch_fire: 0.35, enemy_escape: 0.35, shore_wave: 0.3, tidal_wave_crash: 0.9, thunder: 0.7, water_zap: 0.4, enemy_windup: 0.5, charon_toll: 0.4, menu_open: 0.35, menu_move: 0.5, menu_choose: 0.5, menu_close: 0.5,
+  storm_eye_mood_cyclone: 0.6, storm_eye_mood_gale: 0.6, storm_eye_mood_thundercloud: 0.6, storm_eye_mood_blackHole: 0.6,
+  storm_eye_channel: 0.7, storm_eye_calm: 0.6, storm_eye_ward: 0.35,
+  storm_wind_cyclone: 0.2, storm_wind_gale: 0.25, storm_wind_thundercloud: 0.3, storm_wind_blackHole: 0.25,
+  spike_ball_spit: 0.6, spike_ball_knock: 0.8, spike_ball_land: 0.35, spike_ball_charge: 0.5 };
 // The noise files made in the same session as the deaths.
 const WAVE_SOURCES = new Set(['death-26', 'death-27', 'death-28', 'death-29']);
 // The death made of two sounds (AudioSystem.loadGameplaySFX).
 const DEATH_FILES = { death_phalanx: ['death_12', 'death_21'] };
 // The volume an enemy's hit plays at (hitSound.js), under its death's.
 const HIT_VOLUME = 0.6;
-const GROUPS = ['enemies', 'hits', 'waves', 'broken', 'player', 'weapons', 'world', 'interface', 'dungeon'];
-const TITLES = { hits: 'Enemy hits', enemies: 'Enemy deaths', deaths: 'Enemy deaths: pick the enemies each one suits', waves: 'Waves: your four, then iterations on them', broken: 'Broken names (section B)', player: 'Player', weapons: 'Weapons', world: 'World', interface: 'Interface', dungeon: 'Dungeon and Vault' };
+const GROUPS = ['enemies', 'hits', 'waves', 'broken', 'player', 'weapons', 'world', 'interface', 'dungeon', 'storm'];
+const TITLES = { hits: 'Enemy hits', enemies: 'Enemy deaths', deaths: 'Enemy deaths: pick the enemies each one suits', waves: 'Waves: your four, then iterations on them', broken: 'Broken names (section B)', player: 'Player', weapons: 'Weapons', world: 'World', interface: 'Interface', dungeon: 'Dungeon and Vault', storm: 'Storm Eye and Spike Balls' };
 
 const sounds = [];
 const add = (group, file, extra = {}) => addWav(group, basename(file, '.wav'), readFileSync(file), extra);

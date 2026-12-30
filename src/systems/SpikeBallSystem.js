@@ -53,6 +53,10 @@ const BOSS_DAMAGE_CHARGED = 6;
 const CHARGE_DURATION   = 4;
 const CHARGE_STUN       = 1.5;       // zap seconds on the player
 
+// Sound: balls pile up, so a landing stays well under a knock
+const LAND_VOLUME       = 0.35;
+const LAND_LOUD_FALL    = 90;        // px/s: this fall or a faster one is at full LAND_VOLUME
+
 const IRON_COLOR = '#c4c9d4';
 
 export class SpikeBallSystem {
@@ -80,7 +84,7 @@ export class SpikeBallSystem {
     };
     room.spikeBalls.push(ball);
     this._launch(ball, Math.cos(angle), Math.sin(angle), SPIT_LAUNCH);
-    this.game.audioSystem?.playSFX?.('spike_ball_spit');
+    this.game.audioSystem?.playSFX?.('spike_ball_spit', 0.6);
   }
 
   /** A bolt landed (LightningStrikeSystem): charge what it hit, and throw it at the player. */
@@ -103,7 +107,7 @@ export class SpikeBallSystem {
   }
 
   _charge(ball, seedsWater) {
-    if (ball.charge <= 0) this.game.audioSystem?.playSFX?.('spike_ball_charge');
+    if (ball.charge <= 0) this.game.audioSystem?.playSFX?.('spike_ball_charge', 0.5);
     ball.charge = CHARGE_DURATION;
     if (seedsWater) ball.seedsWater = true;
   }
@@ -142,7 +146,7 @@ export class SpikeBallSystem {
       ball.knockedByPlayer = striker === this.game.player;
       if (ball.knockedByPlayer) ball.playerCooldown = HIT_COOLDOWN;
       if (attack.electric) this._charge(ball, true);
-      this.game.audioSystem?.playSFX?.('spike_ball_knock');
+      this.game.audioSystem?.playSFX?.('spike_ball_knock', 0.8);
       return;
     }
   }
@@ -182,11 +186,12 @@ export class SpikeBallSystem {
 
   _land(ball) {
     ball.z = 0;
-    if (-ball.vz > SETTLE_FALL) {
+    const fall = -ball.vz;
+    if (fall > SETTLE_FALL) {
       ball.vz *= -BOUNCE;
       ball.vx *= BOUNCE_GRIP;
       ball.vy *= BOUNCE_GRIP;
-      this.game.audioSystem?.playSFX?.('spike_ball_land');
+      this.game.audioSystem?.playSFX?.('spike_ball_land', LAND_VOLUME * Math.min(1, fall / LAND_LOUD_FALL));
     } else {
       ball.vz = 0;
     }

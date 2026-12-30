@@ -1041,7 +1041,7 @@ export class BossSystem {
     const game = this.game;
     for (const ev of eye.pendingStormEvents) {
       if (ev.type === 'sfx') {
-        game.audioSystem?.playSFX?.(ev.name);
+        game.audioSystem?.playSFX?.(ev.name, ev.volume);
       } else if (ev.type === 'stripGear') {
         // Cyclone core: a hit, and every piece of equipped gear torn loose
         // into the swirl, which carries it off across the arena.

@@ -827,6 +827,15 @@ export class AudioSystem {
   }
 
   /**
+   * Change the volume of a one-shot SFX while it sounds. The next playSFX()
+   * sets its own.
+   */
+  setSFXVolume(name, volume) {
+    const gainNode = this.sfxNodeGains[name];
+    if (gainNode) gainNode.gain.value = volume;
+  }
+
+  /**
    * Stop a named stoppable SFX if it's currently playing.
    * @param {string} name - SFX identifier
    */
@@ -1675,19 +1684,27 @@ export class AudioSystem {
     this.loadSFX('armor_break', [`${base}assets/audio/sfx-armor-break-1.wav`, `${base}assets/audio/sfx-armor-break-2.wav`]);     // coin scale chipped loose, or re-absorbed
     this.loadSFX('armor_splinter', null);  // Bone armor Splinters on a melee hit
     this.loadSFX('scale_ricochet', null);  // a hit the armor turned away; grab broken
-    // Storm Eye (yellow zone Boss) — placeholder names, no assets yet.
-    this.loadSFX('storm_eye_mood', null);     // windup begins: the mood for the next Storm Form
-    this.loadSFX('storm_eye_channel', null);  // attack fires: the eye turns ⛭
-    this.loadSFX('storm_eye_calm', null);     // the wind dies — the opening
-    this.loadSFX('storm_eye_phase', null);    // Boss Phase escalation
-    this.loadSFX('storm_eye_hit', null);      // struck during the calm
-    this.loadSFX('storm_eye_strip', null);    // Cyclone core tears the gear loose
-    this.loadSFX('storm_eye_catch', null);    // Black Hole core catch + fling
-    this.loadSFX('spike_ball_spit', null);    // the Gale's last shot leaves the eye
-    this.loadSFX('spike_ball_knock', null);   // struck by a melee blow
-    this.loadSFX('spike_ball_land', null);    // iron bouncing on the floor
-    this.loadSFX('spike_ball_charge', null);  // current takes hold of it
-    this.loadSFX('spike_ball_boss_hit', null); // knocked into the eye, storm broken
+    // Storm Eye (yellow zone Boss). Templates: tools/sfx-editor/templates/candidates/storm/.
+    this.loadSFX('storm_eye_mood_cyclone', `${base}assets/audio/sfx-storm-eye-mood-cyclone.wav`);  // windup: one intake per Storm Form, so the ear can name what is coming
+    this.loadSFX('storm_eye_mood_gale', `${base}assets/audio/sfx-storm-eye-mood-gale.wav`);
+    this.loadSFX('storm_eye_mood_thundercloud', `${base}assets/audio/sfx-storm-eye-mood-thundercloud.wav`);
+    this.loadSFX('storm_eye_mood_blackHole', `${base}assets/audio/sfx-storm-eye-mood-black-hole.wav`);
+    this.loadSFX('storm_eye_channel', `${base}assets/audio/sfx-storm-eye-channel.wav`);  // attack fires: the eye turns ⛭
+    this.loadSFX('storm_eye_calm', `${base}assets/audio/sfx-storm-eye-calm.wav`);  // the wind dies — the opening
+    this.loadSFX('storm_eye_phase', `${base}assets/audio/sfx-storm-eye-phase.wav`);  // Boss Phase escalation
+    this.loadSFX('storm_eye_hit', [`${base}assets/audio/sfx-storm-eye-hit-1.wav`, `${base}assets/audio/sfx-storm-eye-hit-2.wav`]);  // struck during the calm
+    this.loadSFX('storm_eye_ward', `${base}assets/audio/sfx-storm-eye-ward.wav`);  // struck outside the calm: nothing
+    this.loadSFX('storm_eye_strip', `${base}assets/audio/sfx-storm-eye-strip.wav`);  // Cyclone core tears the gear loose
+    this.loadSFX('storm_eye_catch', `${base}assets/audio/sfx-storm-eye-catch.wav`);  // Black Hole core catch + fling
+    this.loadSFX('storm_wind_cyclone', `${base}assets/audio/sfx-storm-wind-cyclone.wav`);  // the wind itself, one turn at a time (WindFieldSystem)
+    this.loadSFX('storm_wind_gale', `${base}assets/audio/sfx-storm-wind-gale.wav`);
+    this.loadSFX('storm_wind_thundercloud', `${base}assets/audio/sfx-storm-wind-thundercloud.wav`);
+    this.loadSFX('storm_wind_blackHole', `${base}assets/audio/sfx-storm-wind-black-hole.wav`);
+    this.loadSFX('spike_ball_spit', `${base}assets/audio/sfx-spike-ball-spit.wav`);  // the Gale's last shot leaves the eye
+    this.loadSFX('spike_ball_knock', [`${base}assets/audio/sfx-spike-ball-knock-1.wav`, `${base}assets/audio/sfx-spike-ball-knock-2.wav`]);  // struck by a melee blow
+    this.loadSFX('spike_ball_land', [`${base}assets/audio/sfx-spike-ball-land-1.wav`, `${base}assets/audio/sfx-spike-ball-land-2.wav`]);  // iron bouncing on the floor
+    this.loadSFX('spike_ball_charge', `${base}assets/audio/sfx-spike-ball-charge.wav`);  // current takes hold of it
+    this.loadSFX('spike_ball_boss_hit', `${base}assets/audio/sfx-spike-ball-boss-hit.wav`);  // knocked into the eye, storm broken
     // Dungeon keys.
     this.loadSFX('dungeon_key_pickup', `${base}assets/audio/sfx-dungeon-key-pickup.wav`); // Simple Key or Skull Key taken
     this.loadSFX('dungeon_key_use', `${base}assets/audio/sfx-dungeon-key-use.wav`);    // Key consumed at the Vault door
