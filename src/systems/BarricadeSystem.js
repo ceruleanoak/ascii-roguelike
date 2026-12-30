@@ -115,6 +115,9 @@ export class BarricadeSystem {
     // the whole ask. Whatever the run is carrying, the bridge is the answer.
     if (room.type === ROOM_TYPES.RIDGE) return;
 
+    // The Fairy Fountain is a sanctuary: nothing stands in the way of leaving it.
+    if (room.type === ROOM_TYPES.FOUNTAIN) return;
+
     // A cave without Exit Clearings (the Bat Belfry, a Sinkhole cave) has no
     // surface floor mapped out for a plug to stand on. The U room has: there
     // _isStructureCell keeps a Barricade inside its clearings.
