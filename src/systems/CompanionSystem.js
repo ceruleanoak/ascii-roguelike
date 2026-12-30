@@ -440,6 +440,8 @@ export class CompanionSystem {
       }
       if (inBumpFlight(golem, deltaTime)) continue;
       const result = golem.update(deltaTime, enemies, game.player, siblings);
+      // A Mud Golem comes back at a random spot beside the player.
+      if (result?.revived) stepOutOfWalls(game, golem);
       if (result?.attacked) {
         const victim = result.attacked;
         const at = enemyVisualAnchor(victim);
