@@ -148,7 +148,7 @@ Section D lists the other borrowed sounds. The complaints from the 2026-12-24 an
 - [ ] Stairs down and up (`DungeonSystem`); entering a cave or maze
 - [ ] Dungeon Reveal: a hidden descent opens. Borrows `dungeon_key_use`
 - [ ] Push Rock slides; reaches its place (`PushRockSystem`)
-- [ ] Destructible objects by material: crate, pot, crystal, bush, bone
+- [ ] Destructible objects by material: crate and barrel, metal box, crystal, bush, bone
 - [ ] Grass cut
 - [ ] Chop a tree, mine a rock (`HarvestSystem`)
 - [ ] Bridge planks laid (`RidgeSystem`; `plank_place` exists for this)
@@ -256,7 +256,7 @@ Works today, and the user hasn't objected to any of these. Replace when a better
 
 ## F. Made, but not heard in the game
 
-- [x] SFX candidates (`tools/sfx-editor/templates/candidates/`): nine rounds judged, and the approved ones are in the game (2026-12-30). To hear new ones: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`
+- [x] SFX candidates (`tools/sfx-editor/templates/candidates/`): nine rounds judged, and the approved ones are in the game (2026-12-30). **Waiting for the user's ear since 2026-12-30:** two takes each for 19 silent events from section C, not wired yet: `punch_swing` `punch_hit` `spear_thrust` `axe_swing` `hammer_impact` `hit_blocked` `shot_wall` `heal` `low_hp` `mana_empty` `room_exit` `tree_chop` `rock_mine` `grass_cut` `wood_break` `crystal_break` `enemy_strike` `charge_wall` `thief_steal`. To hear new ones: `./sfx render <names> --out-dir renders/candidates` in `tools/sfx-editor/`, then `node tools/sfx-editor/make-review.mjs` and open `renders/review.html`
 - [ ] Of the user's own deaths, `death-0` and `death-16` are approved but have no enemy
 - [ ] Kept for another use: `heal-d` "for achievement/success sounds" · `water_zap-c` liked, "but not for this use case" · `fish_bite-f` "interesting but not fishing adjacent" · `hit-d` a different kind of hit · `pyramid_solve-d` liked, but not for the pyramid · `sea_snake-a`, `looter-b`, `voltaic_golem-b`, liked, but not for those enemies
 - [ ] Four enemy Motifs: rat, frog, bumper, skeleton. The files are in the game, but enemy music was switched off on 2026-11-16 (`MOTIFS_ENABLED` in `EnemyMotifSystem.js`). Nothing to make; only whether 1.0 wants them
