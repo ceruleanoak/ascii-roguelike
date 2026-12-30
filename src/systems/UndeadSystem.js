@@ -11,11 +11,10 @@ import { getEnemyData } from '../data/enemies.js';
  * the world the longer the curse runs — around a cracked slot first, then the
  * graveyard south of REST, and finally inside REST itself.
  *
- * Deliberately NOT `Enemy` instances. The Graveyard and REST have no enemy update or
- * render path at all (`NeutralRenderer` says so on line 6, and REST's combat
- * tick passes empty lists), so making these Enemies would mean building a
- * combat pipeline into two non-combat states to host something that never
- * fights. They borrow only the gray zone's alphabet — 'S' Skeleton, 'Z' Risen
+ * Deliberately NOT `Enemy` instances. REST has no enemy update or render path
+ * at all (its combat tick passes empty lists), and an Enemy in the Graveyard
+ * could be fought, so making these Enemies would mean combat rules for
+ * something that never fights. They borrow only the gray zone's alphabet — 'S' Skeleton, 'Z' Risen
  * and up — so a cursed run reads in the same letters as the zone it is bending
  * the world toward.
  *

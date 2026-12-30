@@ -42,7 +42,6 @@ const OWNER_FILES = {
   floor:   'src/rendering/ui/HutInteriorOverlay.js',
   maze:    'src/rendering/ui/MazeInteriorOverlay.js',
   rest:    'src/rendering/state/RestRenderer.js',
-  neutral: 'src/rendering/state/NeutralRenderer.js',
 };
 const REGISTRY_FILE = 'src/rendering/framePasses.js';
 

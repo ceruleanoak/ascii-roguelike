@@ -3488,8 +3488,7 @@ class Game {
     } else if (state === GAME_STATES.REST) {
       this.renderController.renderRestState(this);
     } else if (state === GAME_STATES.EXPLORE) {
-      if (this.currentRoom?.scriptName) this.renderController.renderNeutralState(this);
-      else this.renderController.renderExploreState(this);
+      this.renderController.renderExploreState(this);
     } else if (state === GAME_STATES.GAME_OVER) {
       this.renderController.renderGameOverState(this);
     } else if (state === GAME_STATES.ARCADE_DEMO) {

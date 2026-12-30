@@ -493,7 +493,7 @@ export const NEUTRAL_ROOMS = {
       // one row or the other no matter which row is anchored, and that
       // half-cell is exactly the lopsided triangle this replaces. Half-cells
       // cost nothing here: background objects render at their pixel position
-      // (NeutralRenderer) and the slots carry no collision.
+      // (ExploreRenderer) and the slots carry no collision.
       //
       // Centering it spawns nothing on top of the player: entry to the Three
       // Room always runs through animateExitWarp('north', ...), which

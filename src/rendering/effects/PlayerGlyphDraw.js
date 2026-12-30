@@ -4,20 +4,17 @@ import { whirlwindSpinAngle } from './WeaponPreviewDraw.js';
 import { curseMarkColor } from './CurseMarkDraw.js';
 
 // The player's own glyph — one draw for every Frame Owner (Frame Pass
-// `playerGlyph`). Before this lived in five hand-kept copies (surface, floor
-// PiP, maze PiP, REST, NEUTRAL) that had drifted apart: REST had no Moss
-// Cloak, the interiors had no Whirlwind spin, NEUTRAL ignored status colors.
+// `playerGlyph`). Before this lived in hand-kept copies (surface, floor PiP,
+// maze PiP, REST) that had drifted apart: REST had no Moss Cloak, the
+// interiors had no Whirlwind spin.
 //
 // `concealAlpha` is the surface tall-grass fade (ExploreRenderer
 // .playerConcealAlpha); every other owner has no tall grass and passes 1.
-export function drawPlayerGlyph(renderer, game, owner, concealAlpha = 1) {
+export function drawPlayerGlyph(renderer, game, concealAlpha = 1) {
   const player = game.player;
   if (concealAlpha <= 0.005) return;
 
-  // NEUTRAL room scripts drive their own pulse (spawn-in, celebration).
-  const alpha = owner === 'neutral'
-    ? (player.getPulseAlpha?.() ?? 1.0)
-    : (player.getVisibilityAlpha?.() ?? 1.0);
+  const alpha = player.getVisibilityAlpha?.() ?? 1.0;
   // Moss Cloak active: the player renders as a bush `%` in moss-green.
   const mossActive = player.mossCloakActive === true;
   const char = mossActive ? '%' : player.char;

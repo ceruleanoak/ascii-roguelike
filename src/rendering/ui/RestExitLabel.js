@@ -25,8 +25,9 @@ const FLASH_MS = 220;
  * (CursedRunSystem.isRestSealed) — the way back is shut for the run.
  */
 export function southExitShowsOpen(game, entering = false) {
-  if (game.cursedRunSystem.isRestSealed(game)) return false;
   const room = game.currentRoom;
+  // A scripted room's south leads back to the room before it, not to REST.
+  if (!room.scriptName && game.cursedRunSystem.isRestSealed(game)) return false;
   return !!(room.exits.south && (!room.exitsLocked || game.playerHasNoItems() || entering));
 }
 

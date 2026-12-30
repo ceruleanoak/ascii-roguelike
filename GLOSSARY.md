@@ -713,10 +713,10 @@ identity, not standard programming terms.
   per-frame guards (the layer-leak anti-pattern — bug #107).
 ### Frame Owner
 - **Definition:** The one space that owns the frame on a given tick, meaning the place the player
-  currently is: the surface Room, a Floor's PiP, the Maze's PiP, REST, or a scripted Room. There is exactly
-  one each frame. A Frame Owner tells you who draws the frame. A Plane tells you which layer of a
+  currently is: the surface Room, a Floor's PiP, the Maze's PiP, or REST. There is exactly
+  one each frame. A scripted Room is a surface Room like any other. A Frame Owner tells you who draws the frame. A Plane tells you which layer of a
   live Room an entity is on, and Planes can share one owner's frame.
-- **In code:** `FRAME_OWNERS` (`'surface' | 'floor' | 'maze' | 'rest' | 'neutral'`),
+- **In code:** `FRAME_OWNERS` (`'surface' | 'floor' | 'maze' | 'rest'`),
   `resolveFrameOwner(game)` and `ownsFrame(game, owner, reason)` in
   `src/rendering/framePasses.js`. The resolver mirrors InteriorOverlay's dispatch.
 - **Not:** a Plane; a Game State (EXPLORE has two to three owners); "scene"; the `!playerInInterior`

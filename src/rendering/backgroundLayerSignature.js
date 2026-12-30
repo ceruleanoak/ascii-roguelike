@@ -1,7 +1,7 @@
 /**
  * Background-cache invalidation by comparison.
  *
- * The cached background layer (ExploreRenderer / NeutralRenderer
+ * The cached background layer (ExploreRenderer
  * `renderBackground`) is repainted only when `renderer.backgroundDirty` is set.
  * Most systems that change what the cache shows mark it dirty themselves, but
  * for a long time the room world tick also marked it dirty on every frame, so
@@ -22,8 +22,7 @@
  */
 
 // The Background Object fields the cached layer reads. Keep in step with the
-// static-object loops in ExploreRenderer.renderBackground and
-// NeutralRenderer.renderBackground: a field drawn there but missing here leaves
+// static-object loop in ExploreRenderer.renderBackground: a field drawn there but missing here leaves
 // a stale copy in the cache until something else repaints it.
 const OBJECT_FIELDS = [
   obj => obj, // a different object in the same slot
@@ -42,8 +41,6 @@ const OBJECT_FIELDS = [
   obj => obj.crusherAxis,
   obj => obj.crusherFrame,
   obj => obj.coveredBy,
-  obj => obj.renderOffsetX,
-  obj => obj.renderOffsetY,
   obj => obj.data,
   obj => obj._variantData,
 ];

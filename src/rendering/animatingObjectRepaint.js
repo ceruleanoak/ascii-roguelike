@@ -1,7 +1,7 @@
 /**
  * Background-cache invalidation for animating Background Objects.
  *
- * The cached background layer (ExploreRenderer / NeutralRenderer
+ * The cached background layer (ExploreRenderer
  * `renderBackground`) leaves out any object with a `currentAnimation`; the
  * foreground draws that object live instead, offset by its `animationOffset`
  * (the hit shake). The cache is only repainted when `backgroundDirty` is set,

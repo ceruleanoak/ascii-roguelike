@@ -82,7 +82,7 @@ export class RestRenderer {
     // Drawn after the foreground clear: the shivering slot draws there.
     this.renderController.equipmentSlots.render(game, litSlotType, slotShiver);
 
-    // The Undead, same shared pass as NEUTRAL — REST is where the curse puts
+    // The Undead, same shared draw as the Graveyard — REST is where the curse puts
     // them last, streaming in from the south once it has run far enough.
     drawUndead(this.renderer, game);
 
