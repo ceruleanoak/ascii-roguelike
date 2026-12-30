@@ -53,7 +53,7 @@ import { DEATH_CAUSES } from '../data/deathCauses.js';
 import { GRID } from '../game/GameConfig.js';
 import { Puddle } from '../entities/Puddle.js';
 import { MAX_PIPS } from './StatusEffects.js';
-import { inSamePlane, planeOf, isInteriorActive } from './PlaneSystem.js';
+import { inSamePlane, planeOf, isInteriorActive, objectOnPlane } from './PlaneSystem.js';
 import { absorbsZap } from './ImbuePoolSystem.js';
 import { immuneToCurrent } from './ElectricConduction.js';
 
@@ -176,16 +176,16 @@ export class ElectricitySystem {
     // while a hut/dungeon/maze interior is active (#281, [layer-leak]).
     const bg = this.game._activeBackgroundObjects?.();
     if (!bg) return false;
+    const plane = opts.plane ?? 0;
     let best = null;
     let bestD = radius * radius;
     for (const obj of bg) {
-      if (obj.destroyed || !obj.isWater?.()) continue;
+      if (obj.destroyed || !obj.isWater?.() || !objectOnPlane(obj, plane)) continue;
       const ox = obj.position.x + GRID.CELL_SIZE / 2;
       const oy = obj.position.y + GRID.CELL_SIZE / 2;
       const d = (ox - x) * (ox - x) + (oy - y) * (oy - y);
       if (d <= bestD) { bestD = d; best = obj; }
     }
-    const plane = opts.plane ?? 0;
     for (const p of this._activeConductivePuddles()) {
       if ((p.plane ?? 0) !== plane) continue;
       const d = (p.position.x - x) * (p.position.x - x) + (p.position.y - y) * (p.position.y - y);
@@ -193,6 +193,26 @@ export class ElectricitySystem {
     }
     if (!best) return false;
     return best.isWater?.() ? this.seedFromObject(best, bg, opts) : this.seedFromPuddle(best, opts);
+  }
+
+  /**
+   * A burst of current at (x, y) (the Stun Trap's explosion): electrifies the
+   * nearest water or slime trail, charges every conductive object in `radius`,
+   * and reaches what answers to current there: an object that breaks to it, a
+   * circuit Barricade's dead pole.
+   */
+  discharge(x, y, radius, opts = {}) {
+    const plane = opts.plane ?? 0;
+    this.seedNear(x, y, radius, opts);
+    for (const obj of [...(this.game._activeBackgroundObjects?.() ?? [])]) {
+      if (obj.destroyed || obj.isWater?.() || !objectOnPlane(obj, plane)) continue;
+      const ox = obj.position.x + GRID.CELL_SIZE / 2;
+      const oy = obj.position.y + GRID.CELL_SIZE / 2;
+      if (Math.hypot(ox - x, oy - y) > radius) continue;
+      this.game.stormAscentSystem?.charge(obj);
+      this.game.barricadeSystem?.receiveCurrent(obj);
+      this.receiveCurrent(obj);
+    }
   }
 
   /**

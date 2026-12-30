@@ -1385,8 +1385,11 @@ export class TrapSystem {
       const dmgColor = trapData.color || '#ffffff';
 
       // The Stun Trap's burst is an electric source: it sets off other traps in
-      // its radius.
-      if (trapData.effect === 'zap') this.triggerElectricAt(cx, cy, r, item.plane ?? 0);
+      // its radius, and its current reaches every conductor there.
+      if (trapData.effect === 'zap') {
+        this.triggerElectricAt(cx, cy, r, item.plane ?? 0);
+        game.electricitySystem?.discharge(cx, cy, r, { plane: item.plane ?? 0, initialCharge: trapData.electricityCharge });
+      }
 
       // Fire Trap also ignites flammable bg objects in radius — environmental, not per-enemy.
       // Routed through FireSystem (owns spread + render dirty flag).

@@ -4,6 +4,7 @@ Archive of fixed bugs from `known-bugs.md`. Migrated here on resolution so the a
 
 ---
 
+| 633 | **A burst Stun Trap didn't electrify anything** — `_fireOneShotTrap` set off other traps but never touched `ElectricitySystem`. | user-reported 2026-12-29 (bug-inbox) | ✅ fixed — 2026-12-29 — new `ElectricitySystem.discharge`: seeds the nearest water or slime trail, charges conductive objects and reaches whatever answers to current in the burst; `seedNear` also respects the plane now |
 | 632 | **Sparks killed themselves with their own water** — the zap status was refused but damage was not: wet conduction, charged-object contact (objects beside electrified water charge) and lightning strikes all hurt an electric-affinity enemy. | user-reported 2026-12-29 (bug-inbox) | ✅ fixed — 2026-12-29 — one `immuneToCurrent(enemy)` (`ElectricConduction.js`), asked by conduction, water contact, charged objects and strikes |
 | 631 | **The Sleep Bomb only made enemies drowsy** — `_fireOneShotTrap` applied `sleep` with no pip count, so one pip, and `isFullyAsleep` needs three. | user-reported 2026-12-29 (bug-inbox) | ✅ fixed — 2026-12-29 — it goes straight to pip 3, asleep for its authored `effectDuration` |
 | 630 | **Completing an errand left the traveler reciting the old one** — `DialogueSystem` keeps a speaker's untold lines, and nothing dropped them when the errand moved on. | user-reported 2026-12-29 (bug-inbox) | ✅ fixed — 2026-12-29 — new `DialogueSystem.forget(npc)`, called by `ErrandCharacter.update` when the requested item changes |
