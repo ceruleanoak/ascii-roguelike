@@ -64,6 +64,13 @@ function aimLeap(enemy, target, dizzyOffset) {
   }
 }
 
+// Has something else taken over where this body is? A Trident carrying it owns
+// its position outright, whatever kind of leap it was in. A hop is light enough
+// that a pin or a knockback ends it too; a full leap is committed and lands.
+function isTakenFromAir(enemy, cfg) {
+  return enemy.carriedBySpear || (cfg.hop && (enemy.isPinned() || enemy.isKnockedBack()));
+}
+
 export const LeapAttackMechanic = {
   isEnabled(enemy) {
     return enemy.data.leapAttack?.enabled === true;
@@ -98,6 +105,18 @@ export const LeapAttackMechanic = {
 
     if (enemy.leapCooldown > 0) {
       enemy.leapCooldown = Math.max(0, enemy.leapCooldown - deltaTime);
+    }
+
+    // Left to run, the leap would keep writing its own path into position while
+    // the body was drawn elsewhere: a carried Bumper still shoved the player
+    // from the spot it was hopping to.
+    if (enemy.carriedBySpear) this.interrupt(enemy);
+    if (enemy.leapAirborneActive && isTakenFromAir(enemy, cfg)) {
+      enemy.leapAirborneActive = false;
+      enemy.leapArcLift = 0;
+      enemy.leapPool = null;
+      enemy.leapCooldown = cfg.cooldown;
+      return;
     }
 
     if (enemy.leapAirborneActive) {

@@ -37,6 +37,8 @@ export const BumpMechanic = {
     if (!this.isEnabled(enemy)) return;
     if (enemy.bumpCooldownTimer > 0) enemy.bumpCooldownTimer -= deltaTime;
     if (enemy.bumpCooldownTimer > 0 || enemy.commanded || enemy.isDying) return;
+    // On the end of a Trident or sent flying, it's the one being shoved.
+    if (enemy.carriedBySpear || enemy.isKnockedBack()) return;
 
     // Contact follows the rendered glyphs, not a circle. Bumpers are exempt
     // from PhysicsSystem.resolveEntityContacts' 1.2-cell soft separation so
