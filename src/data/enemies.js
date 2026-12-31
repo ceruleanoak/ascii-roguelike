@@ -1431,8 +1431,8 @@ export const ENEMIES = {
     lavaImmune: true,
     movementStyle: 'ambusher',
     movementConfig: {
-      wakeRadius: GRID.CELL_SIZE * 4,
-      burstSpeed: 120,  // Up from 100 — ~2.2× base, distinct from Living Rock
+      wakeRadius: GRID.CELL_SIZE * 3,
+      burstSpeed: 60,
       burstDuration: 0.6
     },
     idleBehavior: 'stationary',
