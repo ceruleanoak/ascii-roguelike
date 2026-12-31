@@ -1764,6 +1764,7 @@ class Game {
     // to 1.0 if the player leaves EXPLORE while zoomed in.
     this.cameraZoomSystem.update(deltaTime);
     this.enemyMotifSystem.update();
+    this.audioSystem.setZoneDepth(state === GAME_STATES.REST ? 0 : this.getCurrentZoneDepth());
 
     if (state === GAME_STATES.TITLE) {
       this.updateTitleState(deltaTime);

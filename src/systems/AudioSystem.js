@@ -6,6 +6,7 @@
  * - Dual-layer mode for gameplay (Web Audio API for perfect sync)
  * - Gapless looping using AudioBufferSourceNode
  * - Dynamic layer 2 muting based on game state
+ * - Layer 3 over the green pair, by zone depth
  * - Handles browser autoplay policies
  *
  * Both modes use Web Audio API exclusively — no HTML5 Audio elements.
@@ -61,7 +62,7 @@ function barsIn(duration) {
 // REST ↔ EXPLORE music swaps land on the music clock's next 2-bar line (see
 // switchMusicOnTwoBarLine): the outgoing music finishes its current 2-bar
 // segment and the incoming track starts on the downbeat after it. Every
-// bounce is a whole number of 2-bar segments (2, 4, 6 or 8 bars), so a
+// bounce is a whole number of 2-bar segments (2, 4, 6, 8 or 12 bars), so a
 // pass's end is always one of these lines.
 const SWAP_BARS = 2;
 
@@ -80,6 +81,17 @@ const MOTIF_DRIFT_TOLERANCE = 0.05;
 // zones doesn't layer the music (setLayer2Enabled holds it down).
 const MONO_ZONE_MUSIC = {
   gray: 'assets/audio/gray.mp3'
+};
+
+// Green's layer 3: a stem that plays over the green pair, in and out of
+// combat, while the zone depth is within minDepth..maxDepth. `over` names the
+// layer 1 it belongs to, so nothing else that fills the dual-layer slots
+// (REST, Maze, Dungeon, THREE room) ever picks it up.
+const LAYER3_MUSIC = {
+  over: 'assets/audio/layer1.mp3',
+  path: 'assets/audio/layer3.mp3',
+  minDepth: 6,
+  maxDepth: 14
 };
 
 const SEQUENCE_MUSIC = {
@@ -129,6 +141,15 @@ export class AudioSystem {
     this.layer2Muted = true;
     this.playbackStartTime = 0;
     this.pendingLayer2State = null;
+
+    // Layer 3 (see LAYER3_MUSIC). layer1Path says which pair is loaded;
+    // layer3Buffer is the bounce as decoded, layer3Fitted the same music laid
+    // out on layer 1's loop length (_fitLayer3); zoneDepth is set every frame.
+    this.layer1Path = null;
+    this.layer3Buffer = null;
+    this.layer3Fitted = null;
+    this.layer3Source = null;
+    this.zoneDepth = 0;
 
     // Sound effects
     this.sfxBuffers = {};
@@ -471,6 +492,8 @@ export class AudioSystem {
         this.audioContext.decodeAudioData(layer1Data),
         this.audioContext.decodeAudioData(layer2Data)
       ]);
+
+      this.layer1Path = layer1Path;
 
       this.layer1Gain = this.audioContext.createGain();
       this.layer2Gain = this.audioContext.createGain();
@@ -966,6 +989,94 @@ export class AudioSystem {
     this.playbackStartTime = t;
     this.isPlaying = true;
     this.autoplayBlocked = false;
+
+    if (this._layer3Wanted()) this._startLayer3At(t);
+  }
+
+  /**
+   * Record the current zone depth and bring layer 3 in or out to match.
+   * Called every frame; a change lands on the pair's next loop start, the
+   * same line layer 2 enters on, and layer 3 always enters from its top.
+   * @param {number} depth - zone depth, 0 outside EXPLORE
+   */
+  setZoneDepth(depth) {
+    this.zoneDepth = depth;
+    const wanted = this._layer3Wanted();
+    if (wanted === !!this.layer3Source) return;
+    if (wanted) {
+      this._startLayer3At(this._nextDualLoopStart());
+    } else {
+      this._releaseSourceAt('layer3Source', this._nextDualLoopStart());
+    }
+  }
+
+  /** True when the green pair is playing at a depth layer 3 covers. */
+  _layer3Wanted() {
+    return this.mode === 'dual' && !!this.layer1Source && !!this.layer3Buffer &&
+      !!this.layer1Path?.endsWith(LAYER3_MUSIC.over) &&
+      this.zoneDepth >= LAYER3_MUSIC.minDepth && this.zoneDepth <= LAYER3_MUSIC.maxDepth;
+  }
+
+  /**
+   * When the dual-layer pair next starts a loop: its first start if a
+   * scheduled swap hasn't sounded yet, else the end of the loop playing now.
+   */
+  _nextDualLoopStart() {
+    const now = this.audioContext.currentTime;
+    if (this.playbackStartTime >= now || !this.layer1Buffer) return Math.max(now, this.playbackStartTime);
+    const length = this.layer1Buffer.duration;
+    return this.playbackStartTime + Math.ceil((now - this.playbackStartTime) / length) * length;
+  }
+
+  /**
+   * Start layer 3 looping from its top at AudioContext time `t`, a loop start
+   * of the pair under it. Feeds layer 1's gain, so it follows music volume.
+   */
+  _startLayer3At(t) {
+    const source = this.audioContext.createBufferSource();
+    source.buffer = this._fitLayer3();
+    source.loop = true;
+    source.connect(this.layer1Gain);
+    source.start(t);
+    this.layer3Source = source;
+  }
+
+  /**
+   * Layer 3 laid out on layer 1's loop length. The bounce is 8 bars over a
+   * 4-bar pair, and each bounce ends in its own MP3 padding, so two loops of
+   * layer 1 outlast one of layer 3 by about 48ms: looped as decoded, it would
+   * slip that much further out of time on every pass. Here each 4-bar stretch
+   * starts exactly where a layer 1 loop does. A stretch that runs into the
+   * next one is cut on the bar line with a short fade, and the rest of the
+   * loop (the padding, silent in layer 1 too) stays empty.
+   * @returns {AudioBuffer}
+   */
+  _fitLayer3() {
+    const loopLength = this.layer1Buffer.length;
+    if (this.layer3Fitted?.loopLength === loopLength) return this.layer3Fitted.buffer;
+
+    const stem = this.layer3Buffer;
+    const barsPerLoop = barsIn(this.layer1Buffer.duration);
+    const loops = Math.max(1, Math.round(barsIn(stem.duration) / barsPerLoop));
+    const stretch = Math.round(barsPerLoop * BAR_DURATION * stem.sampleRate);
+    const fade = Math.round(0.005 * stem.sampleRate);
+    const buffer = this.audioContext.createBuffer(stem.numberOfChannels, loopLength * loops, stem.sampleRate);
+
+    for (let channel = 0; channel < stem.numberOfChannels; channel++) {
+      const from = stem.getChannelData(channel);
+      const to = buffer.getChannelData(channel);
+      for (let i = 0; i < loops; i++) {
+        const isLast = i === loops - 1;
+        const length = Math.min(isLast ? loopLength : stretch, loopLength);
+        const part = from.slice(i * stretch, i * stretch + length);
+        if (!isLast) {
+          for (let k = 1; k <= fade && k <= part.length; k++) part[part.length - k] *= (k - 1) / fade;
+        }
+        to.set(part, i * loopLength);
+      }
+    }
+    this.layer3Fitted = { loopLength, buffer };
+    return buffer;
   }
 
   /**
@@ -983,17 +1094,26 @@ export class AudioSystem {
         this._outgoingSources.set(source, t);
       }
     }
-    for (const prop of ['layer1Source', 'layer2Source', 'zoneSequenceSource']) {
-      const source = this[prop];
-      if (!source) continue;
-      source.onended = () => {
-        source.disconnect();
-        this._outgoingSources.delete(source);
-      };
-      try { source.stop(t); } catch (_) {}
-      this._outgoingSources.set(source, t);
-      this[prop] = null;
+    for (const prop of ['layer1Source', 'layer2Source', 'layer3Source', 'zoneSequenceSource']) {
+      this._releaseSourceAt(prop, t);
     }
+  }
+
+  /**
+   * Hand one playing source over to the outgoing set, stopping at `t`.
+   * @param {string} prop - the field holding the source; cleared here
+   * @param {number} t - AudioContext time it ends
+   */
+  _releaseSourceAt(prop, t) {
+    const source = this[prop];
+    if (!source) return;
+    source.onended = () => {
+      source.disconnect();
+      this._outgoingSources.delete(source);
+    };
+    try { source.stop(t); } catch (_) {}
+    this._outgoingSources.set(source, t);
+    this[prop] = null;
   }
 
   /**
@@ -1046,6 +1166,11 @@ export class AudioSystem {
         try { this.layer2Source.stop(); } catch (_) {}
         this.layer2Source.disconnect();
         this.layer2Source = null;
+      }
+      if (this.layer3Source) {
+        try { this.layer3Source.stop(); } catch (_) {}
+        this.layer3Source.disconnect();
+        this.layer3Source = null;
       }
     } else if (this.mode === 'sequence') {
       if (this.bossSequenceSource) {
@@ -1217,6 +1342,7 @@ export class AudioSystem {
 
       this.layer1Buffer = newLayer1Buffer;
       this.layer2Buffer = newLayer2Buffer;
+      this.layer1Path = layer1Path;
 
       this.startDualSources();
       if (wasLayer2Enabled) {
@@ -1400,6 +1526,7 @@ export class AudioSystem {
 
       this.layer1Buffer = newLayer1Buffer;
       this.layer2Buffer = newLayer2Buffer;
+      this.layer1Path = layer1Path;
       this._startDualSourcesAt(startAt);
       this._setLayer2At(startAt);
       this._swapAt = startAt;
@@ -1869,7 +1996,7 @@ export class AudioSystem {
     // …and music a scheduled swap left sounding until its line.
     this._cutOutgoingSources();
     // Stop current dual-layer sources
-    for (const prop of ['layer1Source', 'layer2Source']) {
+    for (const prop of ['layer1Source', 'layer2Source', 'layer3Source']) {
       if (this[prop]) {
         try { this[prop].stop(); } catch (_) {}
         this[prop].disconnect();
@@ -1927,7 +2054,7 @@ export class AudioSystem {
       ++this._musicLoadId;
       this._cutOutgoingSources();
       // Stop dual-layer playback and enter sequence mode
-      for (const prop of ['layer1Source', 'layer2Source']) {
+      for (const prop of ['layer1Source', 'layer2Source', 'layer3Source']) {
         if (this[prop]) {
           try { this[prop].stop(); } catch (_) {}
           this[prop].disconnect();
@@ -2043,13 +2170,18 @@ export class AudioSystem {
   }
 
   /**
-   * Load every sequential zone's tracks (see SEQUENCE_MUSIC) for playback.
+   * Load every sequential zone's tracks (see SEQUENCE_MUSIC) for playback,
+   * and green's layer 3 (see LAYER3_MUSIC).
    * Fire-and-forget — a zone whose files are missing is simply left unloaded
    * and falls back to the green dual-layer track via switchToZoneSequence.
    * @param {string} base - BASE_URL prefix
    */
   async loadZoneTracks(base) {
     if (!this.audioContext) return;
+    const layer3 = this.fetchAudioBuffer(`${base}${LAYER3_MUSIC.path}`)
+      .then(data => this.audioContext.decodeAudioData(data))
+      .then(buffer => { this.layer3Buffer = buffer; })
+      .catch(e => console.error('[Audio] Failed to load layer 3:', e));
     await Promise.all(Object.entries(SEQUENCE_MUSIC).map(async ([zone, spec]) => {
       try {
         const datas = await Promise.all(
@@ -2062,6 +2194,7 @@ export class AudioSystem {
         console.error(`[Audio] Failed to load ${zone} tracks:`, e);
       }
     }));
+    await layer3;
   }
 
   /**
@@ -2492,6 +2625,9 @@ export class AudioSystem {
     this.singleGain = null;
     this.layer1Buffer = null;
     this.layer2Buffer = null;
+    this.layer1Path = null;
+    this.layer3Buffer = null;
+    this.layer3Fitted = null;
     this.layer1Gain = null;
     this.layer2Gain = null;
     this.sfxGain = null;
