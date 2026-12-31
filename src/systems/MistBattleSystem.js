@@ -318,6 +318,7 @@ export class MistBattleSystem {
         brain: createBrain(),
         fallen: false,
         dormant: 0, // seconds left Dormant (Act 1); 0 = awake
+        taken: false, // taken by the Rising Mist: gone for Act 1 and Act 2
       });
     });
 
@@ -501,8 +502,10 @@ export class MistBattleSystem {
     this.ending = null;
     this.glide = null;
 
-    this.members = this.snapshots.map((snap, i) => {
-      const from = old[i].body;
+    // A body the Rising Mist took (takeByMist) stays gone: Act 2 rebuilds
+    // only the ones it left.
+    const kept = this.snapshots.map((snap, i) => ({ snap, from: old[i] })).filter(k => !k.from.taken);
+    this.members = kept.map(({ snap, from: { body: from } }) => {
       const body = new Player(from.position.x, from.position.y);
       body.setCollisionMap(collisionMap);
       game.physicsSystem.addEntity(body);
@@ -530,7 +533,8 @@ export class MistBattleSystem {
     game.activeCharacterType = this.members[0].characterType;
     for (const member of this.members) this._projectGear(member);
     this._loadGear(this.primary);
-    if (wearerIndex >= 0) this._crown(this.members[wearerIndex]);
+    const wearer = wearerIndex >= 0 ? kept.findIndex(k => k.from === old[wearerIndex]) : -1;
+    if (wearer >= 0) this._crown(this.members[wearer]);
     game.updateUI();
   }
 
@@ -1241,6 +1245,31 @@ export class MistBattleSystem {
     this.rotate();
     this._goDormant(primary);
     this.glide = null; // the new Primary holds its ground; the apex is empty
+    return true;
+  }
+
+  /**
+   * The Rising Mist (grasp/risingMist.js) takes `body` for good: it bursts,
+   * leaves physics and every roster (_fall), and Act 2 doesn't rebuild it
+   * (startAct2). A Dormant body goes as it lies. A Primary hands off to an
+   * awake Flank first; with none, it drops to 0 HP and _catchPrimaryDeath
+   * ends the Trine the usual way (an equipped death save still gets its
+   * chance, and a saved body isn't taken). Returns whether a body was taken.
+   */
+  takeByMist(body) {
+    if (this.act !== 1) return false;
+    const member = this.members.find(m => m.body === body);
+    if (!member || member.taken) return false;
+    if (member === this.primary) {
+      if (!this.rotate()) {
+        body.hp = 0;
+        return true;
+      }
+      this.glide = null; // the new Primary holds its ground
+    }
+    member.taken = true;
+    member.dormant = 0;
+    this._fall(member);
     return true;
   }
 
