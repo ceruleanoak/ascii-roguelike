@@ -86,12 +86,14 @@ const MONO_ZONE_MUSIC = {
 // Green's layer 3: a stem that plays over the green pair, in and out of
 // combat, while the zone depth is within minDepth..maxDepth. `over` names the
 // layer 1 it belongs to, so nothing else that fills the dual-layer slots
-// (REST, Maze, Dungeon, THREE room) ever picks it up.
+// (REST, Maze, Dungeon, THREE room) ever picks it up. It goes silent for
+// `cooldownBars` when combat ends.
 const LAYER3_MUSIC = {
   over: 'assets/audio/layer1.mp3',
   path: 'assets/audio/layer3.mp3',
   minDepth: 6,
-  maxDepth: 14
+  maxDepth: 14,
+  cooldownBars: 8
 };
 
 const SEQUENCE_MUSIC = {
@@ -149,6 +151,8 @@ export class AudioSystem {
     this.layer3Buffer = null;
     this.layer3Fitted = null;
     this.layer3Source = null;
+    this.layer3Gain = null; // 1, or 0 during the cooldown after combat
+    this.layer3ReturnAt = 0; // AudioContext time the latest cooldown ends
     this.zoneDepth = 0;
 
     // Sound effects
@@ -500,6 +504,9 @@ export class AudioSystem {
 
       this.layer1Gain.connect(this._output());
       this.layer2Gain.connect(this._output());
+
+      this.layer3Gain = this.audioContext.createGain();
+      this.layer3Gain.connect(this.layer1Gain);
 
       this.layer1Gain.gain.value = this.masterVolume;
       this.layer2Gain.gain.value = 0; // Start muted
@@ -990,7 +997,44 @@ export class AudioSystem {
     this.isPlaying = true;
     this.autoplayBlocked = false;
 
+    // A cooldown is timed on the outgoing pair's bars; it ends with that pair.
+    this._endLayer3CooldownAt(t);
     if (this._layer3Wanted()) this._startLayer3At(t);
+  }
+
+  /**
+   * Combat ended: silence layer 3 from `cutAt` (the line layer 2 stops on)
+   * for LAYER3_MUSIC.cooldownBars. It keeps looping underneath, so it comes
+   * back in phase. The bars are counted in loops of the pair, padding
+   * included, which puts the return on the same bar line of a later loop.
+   * @param {number} cutAt - AudioContext time of a bar line
+   */
+  _coolLayer3(cutAt) {
+    if (!this.layer3Gain) return;
+    const loopLength = this.layer1Buffer.duration;
+    const returnAt = cutAt + LAYER3_MUSIC.cooldownBars / barsIn(loopLength) * loopLength;
+    const now = this.audioContext.currentTime;
+    const gain = this.layer3Gain.gain;
+    const fadeTime = 0.05;
+    const level = gain.value;
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(level, now);
+    gain.setValueAtTime(level, Math.max(now, cutAt - fadeTime));
+    gain.linearRampToValueAtTime(0, cutAt);
+    gain.setValueAtTime(0, returnAt);
+    gain.linearRampToValueAtTime(1, returnAt + 0.01);
+    this.layer3ReturnAt = returnAt;
+  }
+
+  /**
+   * End a cooldown early, at `t`; one that is over by then is left alone.
+   * @param {number} t - AudioContext time
+   */
+  _endLayer3CooldownAt(t) {
+    if (!this.layer3Gain || this.layer3ReturnAt <= t) return;
+    this.layer3Gain.gain.cancelScheduledValues(t);
+    this.layer3Gain.gain.setValueAtTime(1, t);
+    this.layer3ReturnAt = t;
   }
 
   /**
@@ -1030,13 +1074,13 @@ export class AudioSystem {
 
   /**
    * Start layer 3 looping from its top at AudioContext time `t`, a loop start
-   * of the pair under it. Feeds layer 1's gain, so it follows music volume.
+   * of the pair under it. Its gain feeds layer 1's, so it follows music volume.
    */
   _startLayer3At(t) {
     const source = this.audioContext.createBufferSource();
     source.buffer = this._fitLayer3();
     source.loop = true;
-    source.connect(this.layer1Gain);
+    source.connect(this.layer3Gain);
     source.start(t);
     this.layer3Source = source;
   }
@@ -1218,6 +1262,7 @@ export class AudioSystem {
     }
     if (this._deferLayer2ToSwap(enabled)) return;
 
+    const combatEnded = !enabled && !this.layer2Muted;
     this.layer2Muted = !enabled;
 
     const currentTime = this.audioContext.currentTime;
@@ -1234,11 +1279,14 @@ export class AudioSystem {
       this.layer2Gain.gain.setValueAtTime(0, currentTime);
       this.layer2Gain.gain.setValueAtTime(0, nextLoopStartTime);
       this.layer2Gain.gain.linearRampToValueAtTime(this.masterVolume, nextLoopStartTime + fadeTime);
+      // A new fight ends the cooldown: layer 3 comes back in with layer 2.
+      this._endLayer3CooldownAt(nextLoopStartTime);
     } else {
       const loopEndTime = currentTime + timeUntilLoopEnd;
       this.layer2Gain.gain.setValueAtTime(this.layer2Gain.gain.value, currentTime);
       this.layer2Gain.gain.setValueAtTime(this.masterVolume, loopEndTime - fadeTime);
       this.layer2Gain.gain.linearRampToValueAtTime(0, loopEndTime);
+      if (combatEnded) this._coolLayer3(loopEndTime);
     }
   }
 
@@ -1263,15 +1311,15 @@ export class AudioSystem {
     const currentTime = this.audioContext.currentTime;
     const fadeTime = 0.05;
 
-    const elapsedTime = currentTime - this.playbackStartTime;
-    const positionInBar = elapsedTime % BAR_DURATION;
-    const timeUntilBarEnd = (BAR_DURATION - positionInBar) % BAR_DURATION;
-    const cutoffTime = currentTime + timeUntilBarEnd;
+    // The music clock's bar line, not a plain multiple of BAR_DURATION: each
+    // loop's MP3 padding would push that ~59ms further off the beat.
+    const cutoffTime = this._nextBarLine(currentTime) ?? currentTime;
 
     this.layer2Gain.gain.cancelScheduledValues(currentTime);
     this.layer2Gain.gain.setValueAtTime(this.layer2Gain.gain.value, currentTime);
     this.layer2Gain.gain.setValueAtTime(this.layer2Gain.gain.value, Math.max(currentTime, cutoffTime - fadeTime));
     this.layer2Gain.gain.linearRampToValueAtTime(0, cutoffTime);
+    this._coolLayer3(cutoffTime);
   }
 
   /**
@@ -2628,6 +2676,8 @@ export class AudioSystem {
     this.layer1Path = null;
     this.layer3Buffer = null;
     this.layer3Fitted = null;
+    this.layer3Gain = null;
+    this.layer3ReturnAt = 0;
     this.layer1Gain = null;
     this.layer2Gain = null;
     this.sfxGain = null;
