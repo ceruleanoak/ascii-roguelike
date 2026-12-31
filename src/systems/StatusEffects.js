@@ -120,9 +120,9 @@ const STATUS_EFFECTS = {
   // vision in tighter (the cave-fog overlay — drawVisionFogOverlay in
   // torchLight.js).
   blind: { enemy: {}, player: { stacks: 0 } },
-  // Player: flipX/flipY are the seconds left that an axis's keys read
-  // turned around (PlayerInputSystem.heldMoveInput).
-  dizzy: { enemy: { stacks: 0, durationPerStack: true }, player: { stacks: 0, durationPerStack: true, flipX: 0, flipY: 0 } },
+  // Player: veer is how far the path is bent right now, in radians, drifting
+  // to veerTarget until veerTimer runs out (PlayerInputSystem.tickDizzyVeer).
+  dizzy: { enemy: { stacks: 0, durationPerStack: true }, player: { stacks: 0, durationPerStack: true, veer: 0, veerTarget: 0, veerTimer: 0 } },
   // Pip track on both sides: each pip slows harder (GOO_PIP_SPEED), and
   // staying in slime climbs a pip every GOO_CONTACT_STACK s. Pips drain one
   // per decayInterval once the last contact's hold runs out. The player also

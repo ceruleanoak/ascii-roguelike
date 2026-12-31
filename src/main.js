@@ -1867,9 +1867,10 @@ class Game {
       const lockFacing = !!this.trapCharging || (this.keys.space && this.player.heldItem && this.player.heldItem.data.weaponType !== 'BOW') || this.fightSystem.locksFacing();
       // Lock movement for the TITLE -> REST spawn fade-in, until alpha reaches 1
       const moveLocked = fishingBlocked || windupLocked || this.player.titleSpawnMovementLocked || this.mistBattleSystem.holdsTrine();
-      // A curse wander, FIGHT and CHOP/MINE/HARVEST hold the keys while they run; Rusalka and Dizzy act on them either way.
+      // A curse wander, FIGHT and CHOP/MINE/HARVEST hold the keys while they run; Rusalka acts on them either way.
       const keys = this.cursedRunSystem.heldKeys(this) ?? this.fightSystem.heldKeys() ?? this.harvestSystem.heldKeys() ?? this.keys;
-      this.player.updateInput(PlayerInputSystem.heldMoveInput(this.player, keys, moveLocked, deltaTime), lockFacing);
+      PlayerInputSystem.tickDizzyVeer(this.player, deltaTime);
+      this.player.updateInput(PlayerInputSystem.heldMoveInput(this.player, keys, moveLocked), lockFacing);
     } else {
       // Stop player movement when menu is open or dodge rolling
       this.player.updateInput({

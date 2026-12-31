@@ -6,6 +6,7 @@
 // directly on the player it's passed.
 import { PHYSICS } from '../game/GameConfig.js';
 import { stepPoleVault, endPoleVault } from './PoleVault.js';
+import { dizzyVeerLimit } from './PlayerInputSystem.js';
 
 const DAGGER_POST_DODGE_CRIT_WINDOW = 0.6;
 
@@ -133,10 +134,10 @@ export const PlayerDodgeRollSystem = {
     // Activate roll
     player.dodgeRoll.active = true;
     player.dodgeRoll.direction = direction;
-    // Dizzy: deviate roll up to ±54° from intended direction
+    // Dizzy: the roll goes off course as far as walking can
     if (player.isDizzy()) {
       const baseAngle = Math.atan2(player.dodgeRoll.direction.y, player.dodgeRoll.direction.x);
-      const newAngle = baseAngle + (Math.random() - 0.5) * (Math.PI * 0.6);
+      const newAngle = baseAngle + (Math.random() * 2 - 1) * dizzyVeerLimit(player);
       player.dodgeRoll.direction = { x: Math.cos(newAngle), y: Math.sin(newAngle) };
     }
     player.dodgeRoll.timer = player.dodgeRoll.duration;

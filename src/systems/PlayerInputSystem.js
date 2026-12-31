@@ -9,25 +9,18 @@ import { PHYSICS } from '../game/GameConfig.js';
 // Speed fraction while a melee weapon charges (a bat) or holds its windup.
 const CHARGING_MELEE_SPEED = 0.25;
 
-// Dizzy turns a body's keys around: each second, each axis has this chance
-// to start reading reversed, and stays reversed for DIZZY_FLIP_SECONDS.
-const DIZZY_FLIP_RATE = 0.35;
-const DIZZY_FLIP_SECONDS = 0.5;
+// Dizzy bends the player's path off the way they steer, by up to this much
+// either way for each pip. The bend drifts toward a new angle in that range
+// every DIZZY_VEER_SECONDS.
+const DIZZY_VEER_PER_PIP = Math.PI / 18; // 10 degrees
+const DIZZY_VEER_SECONDS = 0.5;
 // Dizzy at the end of a windup: the chance the swing goes off in another
 // direction, one to three eighths of a turn either way.
 const DIZZY_SWING_VEER_CHANCE = 0.5;
 
-// Count an axis's flip down, or start one. Returns whether it's reversed.
-function tickDizzyFlip(slot, field, deltaTime) {
-  if (slot[field] > 0) {
-    slot[field] -= deltaTime;
-    return true;
-  }
-  if (Math.random() < DIZZY_FLIP_RATE * deltaTime) {
-    slot[field] = DIZZY_FLIP_SECONDS;
-    return true;
-  }
-  return false;
+/** The furthest Dizzy can bend this player's path either way, in radians. */
+export function dizzyVeerLimit(player) {
+  return player.isDizzy() ? DIZZY_VEER_PER_PIP * Math.max(1, player.statusEffects.dizzy.stacks) : 0;
 }
 
 export const PlayerInputSystem = {
@@ -60,26 +53,30 @@ export const PlayerInputSystem = {
   },
 
   // The held WASD keys as this frame's movement input, after everything that
-  // gets between the player and their keys: a movement lock, the Rusalka's
-  // song (each key registers only with probability rusalkaInputScale) and
-  // Dizzy (an axis now and then reads reversed for DIZZY_FLIP_SECONDS). The
-  // flip is held on the dizzy slot: a reversal rolled fresh each frame lasted
-  // one frame, and the keys put the player straight back on course (#550).
+  // gets between the player and their keys: a movement lock and the Rusalka's
+  // song (each key registers only with probability rusalkaInputScale).
   // Lifted from main.js.
-  heldMoveInput(player, keys, locked, deltaTime) {
+  heldMoveInput(player, keys, locked) {
     if (locked) return { up: false, down: false, left: false, right: false };
     const rs = player.rusalkaInputScale;
-    const dizzy = player.isDizzy() ? player.statusEffects.dizzy : null;
-    const flipX = !!dizzy && tickDizzyFlip(dizzy, 'flipX', deltaTime);
-    const flipY = !!dizzy && tickDizzyFlip(dizzy, 'flipY', deltaTime);
-    const read = (key, opposite, flipped) => {
-      const k = flipped ? opposite : key;
-      return rs >= 1.0 ? keys[k] : (Math.random() < rs && keys[k]);
-    };
-    return {
-      up: read('w', 's', flipY), down: read('s', 'w', flipY),
-      left: read('a', 'd', flipX), right: read('d', 'a', flipX),
-    };
+    const read = key => rs >= 1.0 ? keys[key] : (Math.random() < rs && keys[key]);
+    return { up: read('w'), down: read('s'), left: read('a'), right: read('d') };
+  },
+
+  // Drift the Dizzy veer toward its target angle, picking a new target within
+  // dizzyVeerLimit every DIZZY_VEER_SECONDS. The veer is held on the dizzy
+  // slot: one rolled fresh each frame averages out to a straight line (#550).
+  tickDizzyVeer(player, deltaTime) {
+    const limit = dizzyVeerLimit(player);
+    if (limit === 0) return;
+    const slot = player.statusEffects.dizzy;
+    slot.veerTimer -= deltaTime;
+    if (slot.veerTimer <= 0) {
+      slot.veerTimer = DIZZY_VEER_SECONDS;
+      slot.veerTarget = (Math.random() * 2 - 1) * limit;
+    }
+    slot.veer += (slot.veerTarget - slot.veer) * Math.min(1, deltaTime * 2 / DIZZY_VEER_SECONDS);
+    slot.veer = Math.max(-limit, Math.min(limit, slot.veer)); // a pip just drained
   },
 
   // A windup just ended on `body`: if it's dizzy, the swing may go off in a
@@ -205,8 +202,10 @@ export const PlayerInputSystem = {
       if (Math.abs(player.velocity.vx) < 5) player.velocity.vx = 0;
       if (Math.abs(player.velocity.vy) < 5) player.velocity.vy = 0;
     } else {
-      player.acceleration.ax = targetAx;
-      player.acceleration.ay = targetAy;
+      // Dizzy bends the path only; facing below still reads the keys.
+      const veer = player.isDizzy() ? player.statusEffects.dizzy.veer : 0;
+      player.acceleration.ax = targetAx * Math.cos(veer) - targetAy * Math.sin(veer);
+      player.acceleration.ay = targetAx * Math.sin(veer) + targetAy * Math.cos(veer);
     }
 
     // Update facing direction for aiming (allow while charging, lock during auto-attack)
