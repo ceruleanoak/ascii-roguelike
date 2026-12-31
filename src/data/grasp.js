@@ -284,11 +284,11 @@ export const GRASP_TUNING = {
   // A reaching palm this close to its target splays, and stays splayed.
   HAND_SPLAY_DISTANCE: 3 * CS,
   HAND_RETRACT_SPEED: 200,
-  // A free body this close to a reaching palm is caught and held. One cell,
-  // not the two it was: at two, a body near enough to strike the reaching
-  // fingers was nearly always caught first. The hit area (the art) is
-  // unchanged.
-  HAND_GRAB_RADIUS: 1 * CS,
+  // A free body this close to a reaching palm is caught and held. Half a
+  // cell, so only the center of the palm catches: any wider, and a body near
+  // enough to strike the reaching fingers is caught before its blow can
+  // knock the hand back. The hit area (the art) is wider on purpose.
+  HAND_GRAB_RADIUS: CS / 2,
   // A held body is let go on this many blows on the holding hand, counted
   // from the catch; until then the hand neither lets go nor pulls back.
   HAND_HOLD_HITS: 3,
