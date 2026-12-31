@@ -1354,6 +1354,9 @@ export class CombatSystem {
       // A player down in a Pit is under the shot (pits.js)
       if (projectileSailsOver(this.game?.activeRoom, player, proj)) continue;
 
+      // Debris that is only for show. A 0-damage hit would still cost 1 HP.
+      if (proj.harmless) continue;
+
       // Check collision with player
       if (this.checkProjectileCollisionWithPlayer(proj, player)) {
         let consumed = true; // whether to remove the projectile this frame

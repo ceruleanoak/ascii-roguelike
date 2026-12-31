@@ -6,6 +6,8 @@ export const LAKE_BOSS_MAX_HP  = 80;
 // 40% of max HP. Arms the Freeze-Over; the next slam carries it as its payload.
 // Also the enrage tint threshold BossRenderer reads as hp/maxHp < 0.4.
 export const LAKE_BOSS_PHASE2_HP_THRESHOLD = 32;
+// PLACEHOLDER, Thomas to set: phase 2.5 starts on the first dive at or below this.
+export const LAKE_BOSS_PHASE25_HP_THRESHOLD = 16;
 const ICE_STREAM_SHOTS         = 5;
 const ICE_STREAM_SPEED         = 110;
 const CONE_SPREAD              = Math.PI / 5;   // ±36° total cone
@@ -26,6 +28,9 @@ const JUMP_HEIGHT_PX           = GRID.CELL_SIZE * 5;
 // were authored against the corrected single-drive clock, not the old 3x one).
 const STALK_SPEED              = 78;    // vs UNDERWATER_SPEED 55 — the hunt is faster
 const STALK_TIMEOUT            = 16.0;  // force a Breach even if the player is unreachable
+// PLACEHOLDER, Thomas to set: how far one Stalk carries from where it dove. A
+// player further off than this has outrun it, and it Breaches where it stopped.
+const STALK_LIMIT              = GRID.CELL_SIZE * 8;
 const BREACH_RANGE_SQ          = (GRID.CELL_SIZE * 1.2) ** 2;
 // Exported: BossRenderer draws the telegraph over exactly this disc, for exactly
 // this long. The warning and the hit have to be the same shape or the player is
@@ -43,7 +48,20 @@ const SURFACED_WINDOW          = 4.0;   // fixed vulnerable window before submer
 // of margin. Everything inside is crushed and holed in the same instant — which is
 // what makes standing still lethal and gives the telegraph its whole purpose.
 export const BREACH_RADIUS     = GRID.CELL_SIZE * 3.5;
-const BREACH_DAMAGE            = 7;     // of the player's 10 max HP — two Breaches kill
+// Of the player's starting 10 HP. Armorless, two Breaches kill; in light armor
+// (defense 1) it takes three. Armor is expected by a zone boss.
+const BREACH_DAMAGE            = 5;
+// The jaw clamp a slam lands with: this box, centred on the jaws.
+const CLAMP_DAMAGE             = 5;
+const CLAMP_BOX                = { halfW: GRID.CELL_SIZE * 2.5, halfH: GRID.CELL_SIZE * 0.75 };
+
+// ── Phase 2.5 ───────────────────────────────────────────────────────────────
+// The Maw goes for the floor: it Breaches the deep ice around the player, the
+// only water that drowns, and stays under between Breaches. The last Breach of
+// each round hunts the player and surfaces, exactly as in phase 2.
+// PLACEHOLDERS, Thomas to set:
+const ICE_BREACHES             = 2;     // Breaches at the ice before each one at the player
+const ICE_BREACH_NEAR          = GRID.CELL_SIZE * 5; // it takes the most deep ice within this of the player
 
 export class LakeBoss {
   constructor(x, y, waterTiles = []) {
@@ -77,12 +95,16 @@ export class LakeBoss {
     // not on the Enemy State spine, so these ids do not extend that closed set.
     this.state = 'underwater';
 
-    // Phase 2 — the Freeze-Over rework. `phase` flips only via transitionToPhase(2).
+    // Phase 2 — the Freeze-Over rework. `phase` (1, 2, 2.5) flips only via transitionToPhase(n).
     this.phase           = 1;
     this.freezeOverArmed = false;  // set by BossSystem at the HP threshold
     this.stalkTimer      = 0;
+    this.stalkOrigin     = null;   // where this Stalk dove, for STALK_LIMIT
+    this.iceBreachesLeft = 0;      // phase 2.5: Breaches at the ice left in this round
+    this.deepIce         = [];     // phase 2.5: { x, y } of unbroken deep ice, staged by BossSystem
     this.breachTimer     = 0;
     this.surfacedTimer   = 0;
+    this.pendingCrush    = null;   // { x, y, damage } and a radius or halfW/halfH, drained by BossSystem
     this.pendingLead     = null;   // { x, y, radius } drained by BossSystem
     this.pendingFreezeOver = false;// one-shot: the slam that flips the board
 
@@ -255,6 +277,15 @@ export class LakeBoss {
   pickupItem()            { return false; }
   dropInventory()         { return []; }
 
+  /** Where the jaws come down: the drawn body's own width, on its mouth row. */
+  clampBox() {
+    return {
+      x: this.position.x + GRID.CELL_SIZE / 2,
+      y: this.position.y + GRID.CELL_SIZE / 4,
+      ...CLAMP_BOX,
+    };
+  }
+
   getMouthChars() {
     switch (this.mouthPhase) {
       case 1:  return ['(', '\u2261', '\u2261', '\u2261', ')'];
@@ -287,7 +318,7 @@ export class LakeBoss {
     // Phase 2 replaces the phase-1 loop outright: no proximity hammer, no passive
     // slam. The surfaced window is a fixed, vulnerable beat that ends by sinking
     // back under the sheet to Stalk again.
-    if (this.phase === 2) {
+    if (this.phase >= 2) {
       if (!this.shockwaveActive) {
         this.attackTimer -= deltaTime;
         if (this.attackTimer <= 0) {
@@ -296,7 +327,11 @@ export class LakeBoss {
         }
       }
       this.surfacedTimer -= deltaTime;
-      if (this.surfacedTimer <= 0) this._transitionTo('stalking');
+      if (this.surfacedTimer <= 0) {
+        // The opening always runs its full length: a new phase waits for the dive
+        if (this.phase === 2 && this.hp <= LAKE_BOSS_PHASE25_HP_THRESHOLD) this.transitionToPhase(2.5);
+        else this._dive();
+      }
       return;
     }
 
@@ -368,12 +403,14 @@ export class LakeBoss {
     if (!this.target) return;
     this.stalkTimer += deltaTime;
 
-    const dx = this.target.position.x - this.position.x;
-    const dy = this.target.position.y - this.position.y;
+    const quarry = this._iceQuarry() ?? this.target.position;
+    const dx = quarry.x - this.position.x;
+    const dy = quarry.y - this.position.y;
     const distSq = dx * dx + dy * dy;
+    const carried = Math.hypot(this.position.x - this.stalkOrigin.x, this.position.y - this.stalkOrigin.y);
 
-    // Close enough to strike, or the player has stayed unreachable too long
-    if (distSq <= BREACH_RANGE_SQ || this.stalkTimer >= STALK_TIMEOUT) {
+    // Close enough to strike, as far as one Stalk goes, or unreachable too long
+    if (distSq <= BREACH_RANGE_SQ || carried >= STALK_LIMIT || this.stalkTimer >= STALK_TIMEOUT) {
       this._transitionTo('breaching');
       return;
     }
@@ -384,6 +421,24 @@ export class LakeBoss {
     this.position.y += dy * s;
   }
 
+  /**
+   * Phase 2.5: the deep ice worth breaking next, or null to hunt the player. It is
+   * the spot near the player whose Breach opens the most deep water, nearest first
+   * on a tie. Chosen from where the player stands, never by a roll, so it can be read.
+   */
+  _iceQuarry() {
+    if (this.iceBreachesLeft <= 0) return null;
+    const p = this.target.position;
+    let best = null, most = 0, nearest = Infinity;
+    for (const t of this.deepIce) {
+      const d = Math.hypot(t.x - p.x, t.y - p.y);
+      if (d > ICE_BREACH_NEAR) continue;
+      const opens = this.deepIce.filter(o => Math.hypot(o.x - t.x, o.y - t.y) <= BREACH_RADIUS).length;
+      if (opens > most || (opens === most && d < nearest)) { best = t; most = opens; nearest = d; }
+    }
+    return best;
+  }
+
   // Breach: the held telegraph. The boss stops dead beneath the player and waits.
   // The delay is not mercy — it is the window the player has to slide clear of the
   // spot they are standing on, made hard by the ice they are standing on.
@@ -391,7 +446,13 @@ export class LakeBoss {
     this.breachTimer -= deltaTime;
     if (this.breachTimer <= 0) {
       this._fireBreach();
-      this._transitionTo('surfaced');
+      // Phase 2.5 stays under after a Breach at the ice and goes for more
+      if (this.iceBreachesLeft > 0) {
+        this.iceBreachesLeft--;
+        this._transitionTo('stalking');
+      } else {
+        this._transitionTo('surfaced');
+      }
     }
   }
 
@@ -405,24 +466,10 @@ export class LakeBoss {
     const cs = GRID.CELL_SIZE;
     const cx = this.position.x, cy = this.position.y;
 
-    // The crush. One hitbox covering the entire eruption, not the phase-1 jaw
-    // clamp: the boss is coming up through the floor the player is standing on,
-    // so the whole disc is lethal at once. Nothing about this is meant to be
-    // tanked — BREACH_TELEGRAPH exists so the player can be somewhere else.
-    this.pendingBossAttacks.push({
-      position:    { x: cx - BREACH_RADIUS, y: cy - BREACH_RADIUS },
-      velocity:    { vx: 0, vy: 0 },
-      damage:      BREACH_DAMAGE,
-      char:        ' ',          // the debris below is the visual; this box is the hit
-      color:       '#4488aa',
-      onHit:       null,
-      reflectable: false,
-      reflected:   false,
-      owner:       this,
-      width:       BREACH_RADIUS * 2,
-      height:      BREACH_RADIUS * 2,
-      lifetime:    0.3,
-    });
+    // The crush: the whole cracked disc at once, on the instant the telegraph ends.
+    // BossSystem lands it as an area hit, not a projectile. As an oversized
+    // bullet it sat off-centre and broke on the first Hummock it touched.
+    this.pendingCrush = { x: cx, y: cy, radius: BREACH_RADIUS, damage: BREACH_DAMAGE };
 
     // Shattered sheet flung outward. Zero damage — these are the destruction made
     // visible, so the player can read how far the eruption reached and learn the
@@ -443,6 +490,7 @@ export class LakeBoss {
           damage:      0,
           char:        CHUNKS[Math.floor(Math.random() * CHUNKS.length)],
           color:       ring === 1 ? '#ffffff' : '#cceeff',
+          harmless:    true,         // looks only: it never touches the player
           onHit:       null,
           reflectable: false,
           reflected:   false,
@@ -469,8 +517,8 @@ export class LakeBoss {
     // problem, which is the Breach. Aimed shots on top of a tracked eruption would
     // be two things to anticipate at once, and Anticipate only works when there is
     // one thing worth watching.
-    if (this.phase !== 2 && !this.target) return;
-    const base = this.phase === 2
+    if (this.phase < 2 && !this.target) return;
+    const base = this.phase >= 2
       ? Math.random() * Math.PI * 2
       : Math.atan2(
           this.target.position.y - this.position.y,
@@ -506,24 +554,9 @@ export class LakeBoss {
 
   // Jaw clamp hitbox + room-wide shockwave rings
   _fireHammer() {
-    // Jaw clamp — large short-lived hitbox
-    this.pendingBossAttacks.push({
-      position: {
-        x: this.position.x - GRID.CELL_SIZE * 2.5,
-        y: this.position.y - GRID.CELL_SIZE * 0.5,
-      },
-      velocity:    { vx: 0, vy: 0 },
-      damage:      5,
-      char:        ')',
-      color:       '#4488aa',
-      onHit:       null,
-      reflectable: false,
-      reflected:   false,
-      owner:       this,
-      width:       GRID.CELL_SIZE * 5,
-      height:      GRID.CELL_SIZE * 1.5,
-      lifetime:    0.25,
-    });
+    // Jaw clamp: an area hit like the Breach. As a projectile it was deleted by
+    // the slam's own ice ring in the frame it appeared.
+    this.pendingCrush = { ...this.clampBox(), damage: CLAMP_DAMAGE };
 
     // Shockwave rings
     const cx = this.position.x, cy = this.position.y;
@@ -582,7 +615,7 @@ export class LakeBoss {
       const t = hp_pct / 0.4;
       cooldown = 4.0 + t * 3.0;
     }
-    return this.phase === 2 ? cooldown / 2 : cooldown;
+    return this.phase >= 2 ? cooldown / 2 : cooldown;
   }
 
   _tickMouth(deltaTime) {
@@ -618,6 +651,7 @@ export class LakeBoss {
       this.invulnerabilityTimer = 9999;  // airborne — untouchable
     } else if (state === 'stalking') {
       this.stalkTimer           = 0;
+      this.stalkOrigin          = { ...this.position };
       this.jumpOffset           = 0;
       this.jumpPhase            = 'none';
       this.invulnerabilityTimer = 9999;  // under the sheet — untouchable
@@ -631,24 +665,31 @@ export class LakeBoss {
     // The opening delay is halved along with the cooldown — otherwise the boss
     // would surface twice as often but still wait the phase-1 beat before its
     // first shot, which reads as the stream getting *rarer*, not more frequent.
-    if (state === 'surfaced' && this.phase === 2) {
+    if (state === 'surfaced' && this.phase >= 2) {
       this.surfacedTimer = SURFACED_WINDOW;
       this.attackTimer   = 0.75;
     }
   }
 
   /**
-   * Flip to phase 2. Called by BossSystem once the armed slam has landed, which is
-   * also the moment the Freeze-Over sweep and the Hummock cage go out.
+   * Move to a later phase. BossSystem calls it with 2 once the armed slam has landed,
+   * which is also the moment the Freeze-Over sweep and the Hummock cage go out. The
+   * boss calls it with 2.5 itself, on a dive.
    * Mirrors GooDragon/TurtleShell's transitionToPhase(n) contract, including the
    * shared 0.6s post-transition invulnerability.
    */
   transitionToPhase(n) {
-    if (n !== 2 || this.phase === 2) return;
-    this.phase           = 2;
+    if (n <= this.phase) return;
+    this.phase           = n;
     this.freezeOverArmed = false;
-    this._transitionTo('stalking');
+    this._dive();
     this.invulnerabilityTimer = 0.6;
+  }
+
+  /** Back under the sheet to Stalk. Phase 2.5 starts each round on the ice. */
+  _dive() {
+    this.iceBreachesLeft = this.phase === 2.5 ? ICE_BREACHES : 0;
+    this._transitionTo('stalking');
   }
 
   _clampToWater() {

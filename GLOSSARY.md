@@ -2087,7 +2087,10 @@ identity, not standard programming terms.
   from beneath the frozen sheet, visible only as a shadow under the ice. Replaces phase 1's
   random surfacing — you cannot Anticipate a coin flip.
 - **In code:** `LakeBoss` state `'stalking'`, `_updateStalking()`. Moves at `STALK_SPEED`
-  toward the player each frame; ends on proximity (`BREACH_RANGE_SQ`) or `STALK_TIMEOUT`.
+  toward the player each frame; ends on proximity (`BREACH_RANGE_SQ`), after `STALK_LIMIT`
+  from where it dove, or on `STALK_TIMEOUT`. In phase 2.5 the first `ICE_BREACHES` Stalks of
+  each round go for the deep ice near the player instead (`_iceQuarry()`), and it stays under
+  after each.
   Untargetable throughout, via `LakeBoss.isSubmerged()` — the one predicate the renderer (no
   body, just a shadow), `getHitbox()` (nothing to connect with), and the i-frames all read, so
   they cannot drift apart.
@@ -2172,8 +2175,8 @@ identity, not standard programming terms.
   asks for, and the attack is meant to be avoided rather than absorbed.
 - **In code:** `LakeBoss` state `'breaching'`, `_updateBreaching()` / `_fireBreach()`.
   `BREACH_TELEGRAPH` counts down while `BossRenderer._drawBreachTelegraph` spreads cracks over
-  the exact disc, then a `BREACH_DAMAGE` crush box covering the full disc fires alongside two
-  staggered rings of zero-damage debris, and a Lead opens across the same radius. Leaves the
+  the exact disc, then `BossSystem._landCrush()` deals `BREACH_DAMAGE` once to a player on
+  that disc (scenery doesn't block it), alongside two staggered rings of harmless debris, and a Lead opens across the same radius. Leaves the
   boss Surfaced, enraged, and vulnerable across the water it just opened.
 - **Not:** the phase-1 hammer slam, which lands where the boss surfaced rather than where the
   player is standing, and which is a narrow jaw clamp rather than a disc.
