@@ -98,6 +98,7 @@ export class TurtleShell extends Enemy {
     this.headRevealPending   = false;  // BossSystem: trigger boulder rain + extend head
     this.justFired           = false;  // BossSystem: retract head after cone fires
     this.boulderRainPending  = false;  // kept for head-reveal path, cleared immediately
+    this.rolledTo            = null;   // where the last roll step left it, before physics (_bounceOffWall)
     this.wallBounces         = 0;      // walls struck so far, both phases (BossSoundSystem)
     this.ricochetPending     = null;   // BossSystem (phase 2): { x, y, nx, ny } wall bounce
 
@@ -144,6 +145,8 @@ export class TurtleShell extends Enemy {
     const minY = cs * 2;
     const maxY = GRID.HEIGHT - cs * 2;
 
+    let bounced = this._bounceOffWall();
+
     // Move. ricochetV is the heading at full speed; the shell gathers speed
     // after each launch and, in phase 1, loses it over the last stretch
     // before it stops, so the slowing is what tells the player a stop is
@@ -156,12 +159,12 @@ export class TurtleShell extends Enemy {
     this.position.y += this.ricochetVy * this.rollSpeedScale * deltaTime;
 
     // Bounce
-    let bounced = false;
     if (this.position.x <= minX) { this.position.x = minX; this.ricochetVx =  Math.abs(this.ricochetVx); bounced = true; }
     if (this.position.x >= maxX) { this.position.x = maxX; this.ricochetVx = -Math.abs(this.ricochetVx); bounced = true; }
     if (this.position.y <= minY) { this.position.y = minY; this.ricochetVy =  Math.abs(this.ricochetVy); bounced = true; }
     if (this.position.y >= maxY) { this.position.y = maxY; this.ricochetVy = -Math.abs(this.ricochetVy); bounced = true; }
     if (bounced) this.wallBounces++;
+    this.rolledTo = { x: this.position.x, y: this.position.y };
     // Phase 2: post-bounce velocity already points into the room — use it directly
     if (bounced && this.bossPhase >= 2) {
       this.ricochetPending = { x: this.position.x, y: this.position.y, vx: this.ricochetVx, vy: this.ricochetVy };
@@ -191,6 +194,19 @@ export class TurtleShell extends Enemy {
         this.shellState  = 'settling';
       }
     }
+  }
+
+  // A wall standing inside the arena. PhysicsSystem pushes the shell back out
+  // of it after each step, and the shell would roll straight back in and stay
+  // pinned there; so a push since the last step turns the heading to match it.
+  _bounceOffWall() {
+    if (!this.rolledTo) return false;
+    const pushX = this.position.x - this.rolledTo.x;
+    const pushY = this.position.y - this.rolledTo.y;
+    let bounced = false;
+    if (pushX * this.ricochetVx < 0) { this.ricochetVx = -this.ricochetVx; bounced = true; }
+    if (pushY * this.ricochetVy < 0) { this.ricochetVy = -this.ricochetVy; bounced = true; }
+    return bounced;
   }
 
   // Stopped, head still in: the window between "it stopped" and "the head is
@@ -230,6 +246,7 @@ export class TurtleShell extends Enemy {
 
       this.shellState = 'rolling';
       this.rollAccelTimer = 0;
+      this.rolledTo = null;
       this.justFired  = true;
     }
   }
