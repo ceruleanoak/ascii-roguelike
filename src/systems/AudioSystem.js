@@ -86,10 +86,11 @@ const MONO_ZONE_MUSIC = {
 // Green's layer 3: a stem that plays over the green pair, in and out of
 // combat, while the zone depth is within minDepth..maxDepth. `over` names the
 // layer 1 it belongs to, so nothing else that fills the dual-layer slots
-// (REST, Maze, Dungeon, THREE room) ever picks it up. It goes silent for
-// `cooldownBars` when combat ends. A fight that has lasted `extendedBars`
+// (REST, Maze, Dungeon, THREE room) ever picks it up. Unlike layer 2 it is
+// never cut off early: when combat ends it plays its 8-bar phrase out, then
+// goes silent for `cooldownBars`. A fight that has lasted `extendedBars`
 // trades it for `intensePath`, the same 8 bars played harder, at the next
-// phrase top; that version always plays its phrase out before the cooldown.
+// phrase top. Only a change of music stops it mid-phrase.
 const LAYER3_MUSIC = {
   over: 'assets/audio/layer1.mp3',
   path: 'assets/audio/layer3.mp3',
@@ -158,6 +159,7 @@ export class AudioSystem {
     this.layer3Fitted = new Map();
     this.layer3Source = null;
     this.layer3StartTime = 0; // AudioContext time layer3Source's first phrase starts
+    this.layer3BusyUntil = 0; // AudioContext time a phrase playing out ends
     this.layer3Intense = false; // layer3Source is the intense version
     this.fightStartedAt = null; // AudioContext time, null out of combat
     this.layer3Gain = null; // 1, or 0 during the cooldown after combat
@@ -1008,23 +1010,28 @@ export class AudioSystem {
 
     // A cooldown is timed on the outgoing pair's bars; it ends with that pair.
     this._endLayer3CooldownAt(t);
+    this.layer3BusyUntil = 0;
     if (this._layer3Wanted()) this._startLayer3At(t);
   }
 
   /**
-   * Combat ended: silence layer 3 from `cutAt` (the line layer 2 stops on)
-   * for LAYER3_MUSIC.cooldownBars. The intense version isn't cut there: it
-   * plays its phrase out, and hands back to layer 3 as it goes silent. Layer 3 keeps looping underneath, so it comes
-   * back in phase. The bars are counted in loops of the pair, padding
-   * included, which puts the return on the same bar line of a later loop.
-   * @param {number} cutAt - AudioContext time of a bar line
+   * Combat ended: let layer 3 play its phrase out, then silence it for
+   * LAYER3_MUSIC.cooldownBars. The intense version hands back to layer 3 as
+   * it goes silent. Layer 3 keeps looping underneath, so it comes back in
+   * phase. If it is silent already (a fight that began and ended inside the
+   * last cooldown), the bars count from `cutAt` instead. They are counted in
+   * loops of the pair, padding included, which puts the return on the same
+   * bar line of a later loop.
+   * @param {number} cutAt - AudioContext time of the line layer 2 stops on
    */
   _coolLayer3(cutAt) {
     if (!this.layer3Gain) return;
-    if (this.layer3Source && this.layer3Intense) {
+    if (this.layer3Source && this.layer3Gain.gain.value > 0) {
       cutAt = this._layer3PhraseEnd();
-      this._releaseSourceAt('layer3Source', cutAt);
-      this._startLayer3At(cutAt);
+      if (this.layer3Intense) {
+        this._releaseSourceAt('layer3Source', cutAt);
+        this._startLayer3At(cutAt);
+      }
     }
     const loopLength = this.layer1Buffer.duration;
     const returnAt = cutAt + LAYER3_MUSIC.cooldownBars / barsIn(loopLength) * loopLength;
@@ -1054,8 +1061,9 @@ export class AudioSystem {
 
   /**
    * Record the current zone depth and bring layer 3 in or out to match.
-   * Called every frame; a change lands on the pair's next loop start, the
-   * same line layer 2 enters on, and layer 3 always enters from its top.
+   * Called every frame. It comes in on the pair's next loop start, the same
+   * line layer 2 enters on, always from its top, and goes out at the end of
+   * its phrase.
    * Also times the fight, for the switch to layer 3's intense version.
    * @param {number} depth - zone depth, 0 outside EXPLORE
    */
@@ -1073,9 +1081,11 @@ export class AudioSystem {
       return;
     }
     if (wanted) {
-      this._startLayer3At(this._nextDualLoopStart());
+      // Not over a phrase still playing out from the last time it was wanted.
+      this._startLayer3At(Math.max(this._nextDualLoopStart(), this.layer3BusyUntil));
     } else {
-      this._releaseSourceAt('layer3Source', this._nextDualLoopStart());
+      this.layer3BusyUntil = this._layer3PhraseEnd();
+      this._releaseSourceAt('layer3Source', this.layer3BusyUntil);
     }
   }
 
