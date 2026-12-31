@@ -182,7 +182,8 @@ export class ConsumableTriggerSystem {
    * slot-choice prompt's USE), or null when it can't be. Only a one-shot
    * consumable whose benefit lands on the player at once (a self-only effect:
    * a heal, a draught, a buff) qualifies, and only when it would fire right
-   * now on a manual press. A heal at full HP has nothing to give, a reusable
+   * now on a manual press. A heal at full HP has nothing to give unless it is
+   * food (eating always speeds the player up) or holds Overheal, a reusable
    * one has no slot to keep its cooldown, and the Gold Breath curse suspends
    * consumable use.
    */
@@ -190,7 +191,8 @@ export class ConsumableTriggerSystem {
     const cd = item?.data;
     if (!cd || cd.oneShot !== true || cd.oilEffect) return null;
     if (!SELF_ONLY_EFFECTS.has(cd.effect) || this.game.goldBreathCurseActive) return null;
-    if (cd.effect === 'heal' && player.hp >= player.maxHp) return null;
+    const onlyHeals = cd.effect === 'heal' && !cd.eatSpeedSeconds && !cd.overheal;
+    if (onlyHeals && player.hp >= player.maxHp) return null;
     return this.checkTriggerCondition(cd, player, this.game.currentRoom, item, true) || null;
   }
 
