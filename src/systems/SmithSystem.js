@@ -7,16 +7,30 @@ import { SmithOverlay } from '../rendering/ui/SmithOverlay.js';
 
 export const ONYX_HAMMER = '⬢';
 export const CINDER_HAMMER = '⫪';
+export const HOLY_HAMMER = '⫧';
+export const SACRED_ALLOY = 'A';
+
+// What the Smith forges, first match first: the hammer he works on, what
+// else it takes, and what comes out. `gem` is one gem of any kind, the least
+// valuable carried; `ingredient` is that one ingredient.
+export const SMITH_FORGES = [
+  // JUDGMENT, Red's pure item (dungeon-boss-red.md, slice 5).
+  { hammer: CINDER_HAMMER, ingredient: SACRED_ALLOY, product: HOLY_HAMMER },
+  { hammer: ONYX_HAMMER, gem: true, product: CINDER_HAMMER },
+];
 
 /**
  * SmithSystem — the Smith forges an Onyx Hammer and one gem of any kind into
- * the Cinder Hammer. It is the only way to get one (`forgedOnly`, items.js).
+ * the Cinder Hammer, and the Cinder Hammer and Sacred Alloy into the Holy
+ * Hammer. They are the only ways to get either (`forgedOnly`, items.js).
  *
- * SPACE near the Smith, his line heard and an Onyx Hammer carried, opens a
- * PauseSystem modal showing the price. Confirm pays it when a gem is carried
- * too, else plays the shop error cue. Shift closes. He takes the least
- * valuable gem carried, as the Weapons Master does. Without the hammer, or
- * before his line, the press falls through to DialogueSystem.
+ * SPACE near the Smith, his line heard and a hammer he works on carried,
+ * opens a PauseSystem modal showing the price of the first forge in
+ * SMITH_FORGES whose hammer is carried. Confirm pays it when the rest is
+ * carried too, else plays the shop error cue. Shift closes. For the Cinder
+ * Hammer he takes the least valuable gem carried, as the Weapons Master
+ * does. Without a hammer, or before his line, the press falls through to
+ * DialogueSystem.
  *
  * Cursed Run: one Forsaken line (CursedRunSystem.greet), then the same trade.
  */
@@ -58,8 +72,14 @@ export class SmithSystem {
     this.inputReadyAt = this.openedAt + 1000;
   }
 
+  /** The forge on offer: the first whose hammer is carried, or null. */
+  forge() {
+    const inv = this.game.inventorySystem;
+    return SMITH_FORGES.find(f => inv.countItemChar(f.hammer, this.game.player) > 0) ?? null;
+  }
+
   hasHammer() {
-    return this.game.inventorySystem.countItemChar(ONYX_HAMMER, this.game.player) > 0;
+    return this.forge() !== null;
   }
 
   /** The gem he would take: the least valuable carried, or null. */
@@ -68,12 +88,30 @@ export class SmithSystem {
     return GEMS_CHEAPEST_FIRST.find(gem => inv.countIngredient(gem) > 0) ?? null;
   }
 
+  /**
+   * What the forge on offer takes besides the hammer: { char, held } for the
+   * gem or the ingredient, or null when nothing else (a waived gem). A gem
+   * not carried shows as the commonest one.
+   */
+  addition() {
+    const f = this.forge();
+    if (!f) return null;
+    if (f.ingredient) {
+      return { char: f.ingredient, held: this.game.inventorySystem.countIngredient(f.ingredient) > 0 };
+    }
+    if (this.gemWaived) return null;
+    const gem = this.gemToTake();
+    return { char: gem ?? GEMS_CHEAPEST_FIRST[0], held: gem !== null };
+  }
+
   canAfford() {
-    return this.hasHammer() && (this.gemWaived || this.gemToTake() !== null);
+    const add = this.addition();
+    return this.hasHammer() && (!add || add.held);
   }
 
   // ── PERSUADE (InfluenceSystem) ──────────────────────────────────────────────
 
+  // PERSUADE waives the gem only: Sacred Alloy is what the Holy Hammer is made of.
   persuadeRefusal() {
     return this.hasHammer() ? null : 'I NEED AN ONYX HAMMER TO WORK ON.';
   }
@@ -109,10 +147,11 @@ export class SmithSystem {
       return;
     }
     const inv = game.inventorySystem;
-    const gem = this.gemWaived ? null : this.gemToTake();
-    if (!inv.removeItemChar(ONYX_HAMMER, game.player)) return;
-    if (gem) inv.removeIngredient(gem);
+    const f = this.forge();
+    const add = this.addition();
+    if (!inv.removeItemChar(f.hammer, game.player)) return;
+    if (add) inv.removeIngredient(add.char);
     game.pauseSystem.closeModal();
-    deliverPurchase(game, CINDER_HAMMER);
+    deliverPurchase(game, f.product);
   }
 }

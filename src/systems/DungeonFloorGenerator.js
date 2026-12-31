@@ -1133,6 +1133,9 @@ export class DungeonFloorGenerator {
     return {
       type: 'DUNGEON_FLOOR',
       isVault: true,
+      // Which Dungeon Boss this Vault holds, from the Dungeon Recipe (the
+      // graph node's `boss`); DungeonBossSystem answers to it.
+      boss: ctx.node?.boss ?? 'green',
       gridCols: cols, gridRows: rows, collisionMap, backgroundObjects, enemies: [],
       items: [], ingredients: [], npcs: [], doors: [], tombGhosts: [], spawnVents: [],
       viewport: this._makeViewport(cols, rows),

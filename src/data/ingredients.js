@@ -70,4 +70,8 @@ export const INGREDIENTS = {
   'v': { char: 'v', name: 'Venom', color: '#00ff44', value: 1.5, rarity: 'epic' },
   '⧫': { char: '⧫', name: 'Diamond',  color: '#eeeeff', value: 5, rarity: 'epic' },
   '⁛': { char: '⁛', name: 'Diamond Dust', color: '#eeeeff', value: 2.5, rarity: 'epic' }, // half a Diamond; never drops, see RAW_DISMANTLES in recipes.js
+  // Red's pure ending: the Chained drops it once the Attuned is broken
+  // (TheChainedSystem). The Smith forges it with the Cinder Hammer into the
+  // Holy Hammer (claudedocs/dungeon-boss-red.md, slice 5). Value placeholder.
+  'A': { char: 'A', name: 'Sacred Alloy', color: '#f2e6b8', value: 5, rarity: 'epic' },
 };

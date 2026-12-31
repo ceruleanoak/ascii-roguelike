@@ -209,7 +209,7 @@ way south, which gives the EXIT command in puzzle form."*
 1. **False ending** — the Mist Battle (above).
 2. **True ending** — completing the THREE room.
 3. **Pure ending** — completing the THREE room with the pure items (the True 3:
-   `⬢`/`⫪` `⊙` `🜛` — Onyx or Cinder Hammer). It unseals the way south of REST, and what waits there gives
+   `⫧` `⊙` `🜛` — the Holy Hammer only, since 2026-12-27; the Onyx and Cinder Hammers no longer count). It unseals the way south of REST, and what waits there gives
    the **EXITGAME** command (alias CLOSEGAME; called EXIT until 2026-10-25) in puzzle form.
 4. **The non-ending conclusion** — EXITGAME itself: the player leaves the game and
    becomes the creator. See "Path to Canon."

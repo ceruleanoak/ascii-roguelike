@@ -2,6 +2,7 @@ import { GRID } from '../game/GameConfig.js';
 import { enemyDistance, enemyNearestPoint } from '../systems/enemyHitTest.js';
 import { isFeed } from '../systems/feed.js';
 import { INGREDIENTS } from '../data/items.js';
+import { isCompanionTarget } from '../systems/companionTargets.js';
 
 const SCARE_RADIUS = GRID.CELL_SIZE * 1.6;
 const FLEE_SPEED = 90;
@@ -995,7 +996,7 @@ export class Crow {
     let best = null;
     let bestDistSq = Infinity;
     for (const e of list) {
-      if (!e || e.isDead || e.dead || e.hp <= 0) continue;
+      if (!isCompanionTarget(e) || e.isDead || e.dead || e.hp <= 0) continue;
       if (e.plane !== undefined && plane !== undefined && e.plane !== plane) continue;
       const d = enemyDistance(e, this.position.x, this.position.y) ** 2;
       if (d < bestDistSq) { bestDistSq = d; best = e; }

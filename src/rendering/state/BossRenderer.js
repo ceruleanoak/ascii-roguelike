@@ -11,6 +11,7 @@ import { GRID } from '../../game/GameConfig.js';
 import { CHARGE_DURATION, ROLL_CHARS } from '../../entities/TurtleShell.js';
 import { HEAD_FLASH_FREQ } from '../../entities/TurtleHead.js';
 import { HoardmawRenderer } from './HoardmawRenderer.js';
+import { TheChainedRenderer } from './TheChainedRenderer.js';
 import { BREACH_RADIUS, BREACH_TELEGRAPH } from '../../entities/LakeBoss.js';
 import { drawSubmergedShadow } from '../AscentRenderHelpers.js';
 
@@ -21,6 +22,7 @@ export class BossRenderer {
     // root, not on the arena cell grid these composites share, so it lives in
     // its own file rather than as a fourth composite here.
     this.hoardmaw = new HoardmawRenderer(renderer);
+    this.theChained = new TheChainedRenderer(renderer); // Red's, the same way
   }
 
   /**
@@ -36,6 +38,7 @@ export class BossRenderer {
     // Dungeon boss outranks the surface-boss gate — the vault is its own
     // context and bossSystem is inactive there.
     if (game.dungeonBossSystem?.hoardmaw) { this.hoardmaw.render(game); return; }
+    if (game.dungeonBossSystem?.theChained.chained) { this.theChained.render(game); return; }
     if (!bs?.active) return;
     if (bs.lakeBoss)    { this.renderLakeBossComposite(game); return; }
     if (bs.turtleShell) { this.renderTurtleBossComposite(game); return; }

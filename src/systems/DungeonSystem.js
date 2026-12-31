@@ -428,10 +428,11 @@ export class DungeonSystem {
     game.commandSystem.snapIntoFloor(floor);
     game.attunedSystem.onFloorActivated(floor);
 
-    // Vault arrival gilds the pets that survived the descent — the dungeon
-    // boss layer's Game Changer (claudedocs/dungeon-boss-green.md). The
-    // guard keeps a cached-floor re-activation from re-firing it.
-    if (floor.isVault && !floor.gildedTriggered) {
+    // Vault arrival gilds the pets that survived the descent — Green's
+    // Dungeon Boss's Game Changer (claudedocs/dungeon-boss-green.md); Red's is
+    // the false companion, so its Vault gilds nothing. The guard keeps a
+    // cached-floor re-activation from re-firing it.
+    if (floor.isVault && floor.boss === 'green' && !floor.gildedTriggered) {
       floor.gildedTriggered = true;
       game.companionSystem?.setPetsGilded?.(true);
     }

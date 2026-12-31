@@ -12,6 +12,7 @@
 // Returns true when it set the target (caller skips its own selection).
 
 import { inSamePlane } from './PlaneSystem.js';
+import { isCompanionTarget } from './companionTargets.js';
 
 /**
  * @param {Enemy} enemy
@@ -39,6 +40,8 @@ export function applyTargetOverrides(enemy, enemies, player, noiseSource = null)
       // is reserved for the unsworn. Temporary charm keeps the original
       // free-for-all.
       if (enemy.commanded && other.commanded) continue;
+      // The warband is the player's: it leaves alone what every companion does.
+      if (enemy.commanded && !isCompanionTarget(other)) continue;
       const dx = other.position.x - enemy.position.x;
       const dy = other.position.y - enemy.position.y;
       const d = Math.sqrt(dx * dx + dy * dy);
