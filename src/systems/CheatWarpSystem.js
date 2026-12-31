@@ -155,7 +155,15 @@ export class CheatWarpSystem {
   handleMistBattleTest(game, graspPhase = null) {
     if (!this._requireExplore(game, 'Mist Battle test')) return;
     game.mistBattleSystem.enterArena(undefined, graspPhase);
-    console.log(`[CHEAT] ✓ Mist Battle: ${game.mistBattleSystem.members.map(m => m.characterType).join(' / ')}`);
+    // The whole Trine, so a random roll seen in play can be read back (and
+    // pinned from TRINE > SET > LAST BATTLE).
+    const trine = (game.mistBattleSystem.snapshots ?? []).map(snap => [
+      snap.characterType,
+      snap.quickSlots.map(s => s?.char ?? '·').join(''),
+      snap.armor?.char ?? '·',
+      (snap.consumables ?? []).map(c => c?.char ?? '·').join(''),
+    ].join(' '));
+    console.log(`[CHEAT] ✓ Mist Battle: ${trine.join(' / ')}`);
   }
 
   // The Sea Serpents' Sunken Hold, entered the way a player would — the

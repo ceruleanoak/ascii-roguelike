@@ -8,7 +8,7 @@ import { GRID } from '../../game/GameConfig.js';
 
 const MOTE_SKIP_CHANCE = 0.08;  // Sparse gaps so it reads as mist, not a grid
 const MOTE_SIZE = 1.15;         // Glyph size × CELL_SIZE — overlapping, thick cover
-const MOTE_COLORS = ['#8a8a8e', '#74747a', '#9a9aa0', '#67676d'];
+export const MOTE_COLORS = ['#8a8a8e', '#74747a', '#9a9aa0', '#67676d'];
 
 // One '~' mote per grid cell that `covers(col, row)` accepts (minus random
 // gaps), each with its own drift phase/speed/amplitude and baked sub-cell

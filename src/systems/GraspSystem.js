@@ -12,7 +12,9 @@
 //             formations (clutch.js)
 //   fingers — the climb speeds up; four Fingers reach down their lanes and
 //             must be beaten back above the Trap Line (fingers.js); they share
-//             one HP pool, `fingersHp`
+//             one HP pool, `fingersHp`. While a tip is at the floor the
+//             Rising Mist climbs from the south edge and takes the first
+//             body it envelops (grasp/risingMist.js)
 //   summit  — the climb slows to a stop; the north wall returns, the south
 //             stays open a moment, then closes
 //   zoom    — the camera closes in on the Trine; when it settles, the Gray
@@ -41,6 +43,7 @@ import * as climb from './grasp/climb.js';
 import * as greatHands from './grasp/greatHands.js';
 import * as clutch from './grasp/clutch.js';
 import * as fingers from './grasp/fingers.js';
+import * as risingMist from './grasp/risingMist.js';
 
 const CS = GRID.CELL_SIZE;
 // Cells of clear air each Grasp part holds around its drawn extent.
@@ -71,6 +74,7 @@ export class GraspSystem {
     this.clutch = clutch.create();
     this.fingers = [];
     this.fingersHp = T.FINGERS_HP;
+    this.risingMist = risingMist.create();
     this.summit = null;
     this.removedUnits = [];
     // Trine body → seconds until Grasp contact may hurt it again.
@@ -117,6 +121,7 @@ export class GraspSystem {
     }
 
     climb.update(this, deltaTime);
+    risingMist.update(this, deltaTime, this.phase === 'fingers', fingers.anyAtFloor(this));
     switch (this.phase) {
       case 'warmup': this._updateWarmup(); break;
       case 'tremble':
@@ -440,5 +445,6 @@ export class GraspSystem {
     }
     clutch.resolveContact(this);
     fingers.resolveContact(this);
+    risingMist.resolveTakes(this, this.phase === 'fingers');
   }
 }

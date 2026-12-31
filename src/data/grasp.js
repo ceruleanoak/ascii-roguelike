@@ -363,6 +363,16 @@ export const GRASP_TUNING = {
   // Pressing, a Finger swells sideways as its tip nears the floor, until at
   // full reach the gaps between Fingers are this many cells wide.
   FINGER_SQUEEZE_GAP: 1,
+  // Rising Mist (grasp/risingMist.js): rises from the south edge while a tip
+  // is at the floor, up to half the screen, and takes the first body it
+  // envelops for good. MIST_RISE_SPEED is a first guess for play ("slow
+  // enough to anticipate and avoid"): rows per second while a tip is down.
+  MIST_RISE_SPEED: 0.5,
+  MIST_MAX_ROWS: GRID.ROWS / 2,
+  // After a take, nothing more is taken for this long (s).
+  MIST_TAKE_IMMUNITY: 10,
+  // Once the Fingers phase passes, it sinks off the screen this fast (rows/s).
+  MIST_SINK_SPEED: 4,
 
   // Contact and crush
   CONTACT_COOLDOWN: 0.8,
