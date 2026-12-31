@@ -1897,7 +1897,7 @@ export class AudioSystem {
     this.loadSFX('bone_rise', [`${base}assets/audio/sfx-bone-rise-1.wav`, `${base}assets/audio/sfx-bone-rise-2.wav`]);   // Risen reassembling from its bone pile
     this.loadSFX('chained_step', null);  // the Chained's weighted step lands
     this.loadSFX('chained_swing', null); // the Chained's arm comes round
-    this.loadSFX('chain_break', null);   // the Cinder Hammer breaks one of the Chained's chains
+    this.loadSFX('chain_break', null);   // a chain breaks: one of the Chained's, or a chained creature's in Red's Pyramid (ChainedPairSystem)
     this.loadSFX('attuned_break', null); // the Chained breaks the Attuned apart overhead
     // P-room puzzles + key items. A null path is a placeholder: playSFX no-ops on it.
     this.loadSFX('puzzle_pulse', [`${base}assets/audio/sfx-puzzle-pulse-1.wav`, `${base}assets/audio/sfx-puzzle-pulse-2.wav`]);  // correct listening-stone strike

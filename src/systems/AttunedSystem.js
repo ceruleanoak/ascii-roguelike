@@ -4,6 +4,7 @@ import FOOTPRINT_CONTRACT from '../data/dungeon/footprintContract.json';
 import { floorAnchorCells } from '../data/dungeon/footprints.js';
 import { advancePhrase, canPlayTo, canPlayToPlayer, playPhrase, playPhraseAtPlayer } from './attunedMusic.js';
 import { enemyDistance } from './enemyHitTest.js';
+import { isCompanionTarget } from './companionTargets.js';
 
 const C = GRID.CELL_SIZE;
 
@@ -292,9 +293,18 @@ export class AttunedSystem {
     };
   }
 
-  /** Living hostile enemies on this floor. */
+  /**
+   * Living hostile enemies on this floor: whatever a companion may fight
+   * (companionTargets.js), and that rule's two exceptions, which only the
+   * Attuned plays to: the Chained, Red's Dungeon Boss (TheChainedSystem; the
+   * player is the one it tricks into joining in), and the raging chained
+   * creature of Red's Pyramid while it is chained, the tell there
+   * (ChainedPairSystem).
+   */
   _enemies() {
-    return this.game._activeEnemies().filter(e => e.hp > 0 && !e.isDying && !e.tamed && !e.commanded);
+    const pair = this.game.chainedPairSystem;
+    return this.game._activeEnemies().filter(e => e.hp > 0 && !e.isDying && !e.commanded
+      && (isCompanionTarget(e) || e.companionsLeaveAlone || pair.isHarpAudience(e)));
   }
 
   /**

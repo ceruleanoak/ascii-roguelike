@@ -90,7 +90,8 @@ without the Cinder Hammer, or being too slow with it.
 side.
 
 - **`⊥`** Two chained creatures, one raging and one calm. The raging one, freed, leaves in peace. The
-  calm one attacks. **Approved to build (user, 2026-12-26); not started.** See "Build plan" below.
+  calm one attacks. **Approved (user, 2026-12-26); built 2026-12-27** on branch
+  `red-chained-pair-quest`, not yet merged. See "Build plan" below.
 - **`❋`** Two ways on. The harp leads down the pleasant one, and the berry's light shows what it is
   leading you past.
 - **The armor** (placeholder `𐤉`) A creature that gives back exactly the harm done to it. The harp
@@ -98,7 +99,8 @@ side.
 
 ## Build plan: the two chained creatures — Proposed
 
-The user approved the quest itself. The details here are Claude's plan, and no code is written yet.
+The user approved the quest itself. The details here are Claude's plan, and they are built as written
+(2026-12-27), with the differences noted under "What has to change in the game".
 
 - **Placement:** the pair flanks the weapon Slot on row 8 (about columns 5 and 19), sides rolled each
   visit. Both are the same creature with the same glyph, so only behavior tells them apart. Each is
@@ -272,6 +274,21 @@ Checked in the code 2026-12-26.
   is dark, side rooms included; the Pyramid and the Vault are lit. The player sees 5 cells, as in the
   Underground, and half as far again with a Fire Berry, a Torch or a Lantern (which throws a cone). The
   harp shows through the dark, so its pedestal stays prominent and its music can be seen (2026-12-27).
+- **Built 2026-12-27 (branch `red-chained-pair-quest`): the two chained creatures.** `ChainedPairSystem`
+  stands two posts `╥` on row 8, columns 5 and 19, and chains a creature to each with a 2.5-cell
+  chain (`LeashMechanic`), one raging and one calm, sides rolled each time the floor goes live. Only a
+  hammer in the player's hands breaks a chain, by striking the post; anything else shows `!`. Freed,
+  the raging one turns harmless, walks to the way up and is gone (or is gone after 15 seconds if
+  something blocks it), and the Justice Slot shows `⊥` and can be named. The calm one freed, or the
+  raging one dead, is the wrong choice: the Slot stays blank, and only leaving the floor and coming
+  back sets the pair up again. The first choice counts, so freeing the raging one after the calm one
+  changes nothing. The harp plays only to the raging one while it is chained, and kills it in about
+  22 seconds. Companions, Hex and the warband leave both alone (`isCompanionTarget`). Both are
+  uncounted and drop nothing. Red's Truth and Help Slots are blank and never count as named, so the
+  Vault stays shut; JUDGMENT is Red's floor word. Its sound (`chain_break`) is a placeholder: silent.
+  **Placeholders, for the user to decide:** the creature is an Ogre `O` with 8 HP and no item use; the
+  post glyph; the names. **Not covered:** a companion's swing still lands on whatever its arc
+  touches, so the camp companion fighting beside a chained creature can hit it by accident.
 - **Built 2026-12-26: Fire Berries in the Red U room.** 2-3 Ember Bushes grow in its cave, and one always
   gives a berry.
 
