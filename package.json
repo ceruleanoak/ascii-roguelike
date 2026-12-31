@@ -10,6 +10,8 @@
     "check:frames": "node tools/check-frame-passes.js",
     "check:graphs": "node tools/check-dungeon-graphs.mjs",
     "check:warps": "node tools/check-dungeon-warps.mjs",
+    "check:boss-rules": "node tools/check-boss-rules.mjs",
+    "check:miniboss-gear": "node tools/check-miniboss-gear.mjs",
     "check:canon": "node tools/check-canon-enemies.mjs",
     "build": "npm run check:arch && npm run check:data && npm run check:frames && npm run check:graphs && npm run check:warps && npm run check:canon && NODE_ENV=production vite build",
     "preview": "vite preview",
