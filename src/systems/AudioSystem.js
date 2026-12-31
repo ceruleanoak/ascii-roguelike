@@ -87,13 +87,17 @@ const MONO_ZONE_MUSIC = {
 // combat, while the zone depth is within minDepth..maxDepth. `over` names the
 // layer 1 it belongs to, so nothing else that fills the dual-layer slots
 // (REST, Maze, Dungeon, THREE room) ever picks it up. It goes silent for
-// `cooldownBars` when combat ends.
+// `cooldownBars` when combat ends. A fight that has lasted `extendedBars`
+// trades it for `intensePath`, the same 8 bars played harder, at the next
+// phrase top; that version always plays its phrase out before the cooldown.
 const LAYER3_MUSIC = {
   over: 'assets/audio/layer1.mp3',
   path: 'assets/audio/layer3.mp3',
+  intensePath: 'assets/audio/layer3b.mp3',
   minDepth: 6,
   maxDepth: 14,
-  cooldownBars: 8
+  cooldownBars: 8,
+  extendedBars: 8
 };
 
 const SEQUENCE_MUSIC = {
@@ -145,12 +149,17 @@ export class AudioSystem {
     this.pendingLayer2State = null;
 
     // Layer 3 (see LAYER3_MUSIC). layer1Path says which pair is loaded;
-    // layer3Buffer is the bounce as decoded, layer3Fitted the same music laid
-    // out on layer 1's loop length (_fitLayer3); zoneDepth is set every frame.
+    // layer3Buffer and layer3IntenseBuffer are the bounces as decoded,
+    // layer3Fitted (keyed by those) the same music laid out on layer 1's loop
+    // length (_fitLayer3); zoneDepth is set every frame.
     this.layer1Path = null;
     this.layer3Buffer = null;
-    this.layer3Fitted = null;
+    this.layer3IntenseBuffer = null;
+    this.layer3Fitted = new Map();
     this.layer3Source = null;
+    this.layer3StartTime = 0; // AudioContext time layer3Source's first phrase starts
+    this.layer3Intense = false; // layer3Source is the intense version
+    this.fightStartedAt = null; // AudioContext time, null out of combat
     this.layer3Gain = null; // 1, or 0 during the cooldown after combat
     this.layer3ReturnAt = 0; // AudioContext time the latest cooldown ends
     this.zoneDepth = 0;
@@ -1004,13 +1013,19 @@ export class AudioSystem {
 
   /**
    * Combat ended: silence layer 3 from `cutAt` (the line layer 2 stops on)
-   * for LAYER3_MUSIC.cooldownBars. It keeps looping underneath, so it comes
+   * for LAYER3_MUSIC.cooldownBars. The intense version isn't cut there: it
+   * plays its phrase out, and hands back to layer 3 as it goes silent. Layer 3 keeps looping underneath, so it comes
    * back in phase. The bars are counted in loops of the pair, padding
    * included, which puts the return on the same bar line of a later loop.
    * @param {number} cutAt - AudioContext time of a bar line
    */
   _coolLayer3(cutAt) {
     if (!this.layer3Gain) return;
+    if (this.layer3Source && this.layer3Intense) {
+      cutAt = this._layer3PhraseEnd();
+      this._releaseSourceAt('layer3Source', cutAt);
+      this._startLayer3At(cutAt);
+    }
     const loopLength = this.layer1Buffer.duration;
     const returnAt = cutAt + LAYER3_MUSIC.cooldownBars / barsIn(loopLength) * loopLength;
     const now = this.audioContext.currentTime;
@@ -1041,17 +1056,51 @@ export class AudioSystem {
    * Record the current zone depth and bring layer 3 in or out to match.
    * Called every frame; a change lands on the pair's next loop start, the
    * same line layer 2 enters on, and layer 3 always enters from its top.
+   * Also times the fight, for the switch to layer 3's intense version.
    * @param {number} depth - zone depth, 0 outside EXPLORE
    */
   setZoneDepth(depth) {
     this.zoneDepth = depth;
+    if (this.mode !== 'dual' || this.layer2Muted) {
+      this.fightStartedAt = null;
+    } else {
+      this.fightStartedAt ??= this.audioContext.currentTime;
+    }
+
     const wanted = this._layer3Wanted();
-    if (wanted === !!this.layer3Source) return;
+    if (wanted === !!this.layer3Source) {
+      if (wanted) this._intensifyLayer3();
+      return;
+    }
     if (wanted) {
       this._startLayer3At(this._nextDualLoopStart());
     } else {
       this._releaseSourceAt('layer3Source', this._nextDualLoopStart());
     }
+  }
+
+  /**
+   * Once the fight is an extended one, switch layer 3 to its intense version
+   * at the end of the phrase playing now. Scheduled only just ahead of that
+   * line, so a fight that ends earlier in the phrase never has to undo it.
+   */
+  _intensifyLayer3() {
+    if (this.layer3Intense || !this.layer3IntenseBuffer || this.fightStartedAt === null) return;
+    const now = this.audioContext.currentTime;
+    const phraseEnd = this._layer3PhraseEnd();
+    const lookahead = 0.25;
+    if (phraseEnd - now > lookahead) return;
+    if (phraseEnd - this.fightStartedAt < LAYER3_MUSIC.extendedBars * BAR_DURATION) return;
+    this._releaseSourceAt('layer3Source', phraseEnd);
+    this._startLayer3At(phraseEnd, true);
+  }
+
+  /** When layer 3's current phrase ends, or its first starts if still ahead. */
+  _layer3PhraseEnd() {
+    const now = this.audioContext.currentTime;
+    if (this.layer3StartTime >= now) return this.layer3StartTime;
+    const length = this.layer3Source.buffer.duration;
+    return this.layer3StartTime + Math.ceil((now - this.layer3StartTime) / length) * length;
   }
 
   /** True when the green pair is playing at a depth layer 3 covers. */
@@ -1075,14 +1124,18 @@ export class AudioSystem {
   /**
    * Start layer 3 looping from its top at AudioContext time `t`, a loop start
    * of the pair under it. Its gain feeds layer 1's, so it follows music volume.
+   * @param {number} t
+   * @param {boolean} [intense] - play the intense version
    */
-  _startLayer3At(t) {
+  _startLayer3At(t, intense = false) {
     const source = this.audioContext.createBufferSource();
-    source.buffer = this._fitLayer3();
+    source.buffer = this._fitLayer3(intense ? this.layer3IntenseBuffer : this.layer3Buffer);
     source.loop = true;
     source.connect(this.layer3Gain);
     source.start(t);
     this.layer3Source = source;
+    this.layer3StartTime = t;
+    this.layer3Intense = intense;
   }
 
   /**
@@ -1093,13 +1146,14 @@ export class AudioSystem {
    * starts exactly where a layer 1 loop does. A stretch that runs into the
    * next one is cut on the bar line with a short fade, and the rest of the
    * loop (the padding, silent in layer 1 too) stays empty.
+   * @param {AudioBuffer} stem - either version, as decoded
    * @returns {AudioBuffer}
    */
-  _fitLayer3() {
+  _fitLayer3(stem) {
     const loopLength = this.layer1Buffer.length;
-    if (this.layer3Fitted?.loopLength === loopLength) return this.layer3Fitted.buffer;
+    const fitted = this.layer3Fitted.get(stem);
+    if (fitted?.loopLength === loopLength) return fitted.buffer;
 
-    const stem = this.layer3Buffer;
     const barsPerLoop = barsIn(this.layer1Buffer.duration);
     const loops = Math.max(1, Math.round(barsIn(stem.duration) / barsPerLoop));
     const stretch = Math.round(barsPerLoop * BAR_DURATION * stem.sampleRate);
@@ -1119,7 +1173,7 @@ export class AudioSystem {
         to.set(part, i * loopLength);
       }
     }
-    this.layer3Fitted = { loopLength, buffer };
+    this.layer3Fitted.set(stem, { loopLength, buffer });
     return buffer;
   }
 
@@ -2226,10 +2280,14 @@ export class AudioSystem {
    */
   async loadZoneTracks(base) {
     if (!this.audioContext) return;
-    const layer3 = this.fetchAudioBuffer(`${base}${LAYER3_MUSIC.path}`)
+    const loadLayer3 = (path, field) => this.fetchAudioBuffer(`${base}${path}`)
       .then(data => this.audioContext.decodeAudioData(data))
-      .then(buffer => { this.layer3Buffer = buffer; })
-      .catch(e => console.error('[Audio] Failed to load layer 3:', e));
+      .then(buffer => { this[field] = buffer; })
+      .catch(e => console.error(`[Audio] Failed to load ${path}:`, e));
+    const layer3 = Promise.all([
+      loadLayer3(LAYER3_MUSIC.path, 'layer3Buffer'),
+      loadLayer3(LAYER3_MUSIC.intensePath, 'layer3IntenseBuffer')
+    ]);
     await Promise.all(Object.entries(SEQUENCE_MUSIC).map(async ([zone, spec]) => {
       try {
         const datas = await Promise.all(
@@ -2675,7 +2733,9 @@ export class AudioSystem {
     this.layer2Buffer = null;
     this.layer1Path = null;
     this.layer3Buffer = null;
-    this.layer3Fitted = null;
+    this.layer3IntenseBuffer = null;
+    this.layer3Fitted.clear();
+    this.fightStartedAt = null;
     this.layer3Gain = null;
     this.layer3ReturnAt = 0;
     this.layer1Gain = null;
