@@ -90,7 +90,9 @@ const MONO_ZONE_MUSIC = {
 // never cut off early: when combat ends it plays its 8-bar phrase out, then
 // goes silent for `cooldownBars`. A fight that has lasted `extendedBars`
 // trades it for `intensePath`, the same 8 bars played harder, at the next
-// phrase top. Only a change of music stops it mid-phrase.
+// phrase top. A swap on a bar line (into REST, say) lets it play the phrase
+// out over the new track; only music that cuts in at once (a boss, the title)
+// stops it mid-phrase.
 const LAYER3_MUSIC = {
   over: 'assets/audio/layer1.mp3',
   path: 'assets/audio/layer3.mp3',
@@ -159,6 +161,7 @@ export class AudioSystem {
     this.layer3Fitted = new Map();
     this.layer3Source = null;
     this.layer3StartTime = 0; // AudioContext time layer3Source's first phrase starts
+    this._layer3Sources = new WeakSet(); // every source started as layer 3, so a swap can tell it apart (_releaseMusicSourcesAt)
     this.layer3BusyUntil = 0; // AudioContext time a phrase playing out ends
     this.layer3Intense = false; // layer3Source is the intense version
     this.fightStartedAt = null; // AudioContext time, null out of combat
@@ -1010,8 +1013,9 @@ export class AudioSystem {
 
     // A cooldown is timed on the outgoing pair's bars; it ends with that pair.
     this._endLayer3CooldownAt(t);
-    this.layer3BusyUntil = 0;
-    if (this._layer3Wanted()) this._startLayer3At(t);
+    // A phrase still playing out over the swap comes first; setZoneDepth
+    // brings layer 3 back in after it.
+    if (this.layer3BusyUntil <= t && this._layer3Wanted()) this._startLayer3At(t);
   }
 
   /**
@@ -1143,6 +1147,7 @@ export class AudioSystem {
     source.loop = true;
     source.connect(this.layer3Gain);
     source.start(t);
+    this._layer3Sources.add(source);
     this.layer3Source = source;
     this.layer3StartTime = t;
     this.layer3Intense = intense;
@@ -1192,11 +1197,20 @@ export class AudioSystem {
    * sequence track) over to the outgoing set, scheduled to stop at `t`, so
    * the incoming music can start on the same instant. A sequence track's
    * onended is replaced, so stopping it never advances the sequence.
-   * Sources already outgoing with a later stop are pulled in to `t`.
+   * Sources already outgoing with a later stop are pulled in to `t`, except
+   * a layer 3 being heard: that one plays its phrase out over the new music.
    * @param {number} t - AudioContext time the outgoing music ends
    */
   _releaseMusicSourcesAt(t) {
+    // In a cooldown layer 3 is silent, and the swap ends the cooldown: left
+    // running, it would come back in mid-phrase over the new music.
+    const layer3Heard = this.layer3Gain?.gain.value > 0;
+    if (this.layer3Source && layer3Heard) {
+      this.layer3BusyUntil = this._layer3PhraseEnd();
+      this._releaseSourceAt('layer3Source', this.layer3BusyUntil);
+    }
     for (const [source, stopAt] of this._outgoingSources) {
+      if (layer3Heard && this._layer3Sources.has(source)) continue;
       if (stopAt > t) {
         try { source.stop(t); } catch (_) {}
         this._outgoingSources.set(source, t);
@@ -1236,6 +1250,7 @@ export class AudioSystem {
       source.disconnect();
     }
     this._outgoingSources.clear();
+    this.layer3BusyUntil = 0;
     this._swapAt = null;
   }
 
