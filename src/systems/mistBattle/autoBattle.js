@@ -22,6 +22,7 @@ import { GRID, PHYSICS } from '../../game/GameConfig.js';
 import { WEAPON_TYPES } from '../../data/items.js';
 import { steerToward } from '../npcSteering.js';
 import { PlayerInputSystem } from '../PlayerInputSystem.js';
+import { isRollReady } from '../PlayerDodgeRollSystem.js';
 import { resolveAttacksOn, reportHit } from '../mirroredWeapon.js';
 
 const CELL = GRID.CELL_SIZE;
@@ -255,7 +256,7 @@ function findThreat(game, body, rivals) {
 }
 
 function tryRoll(game, body, threat) {
-  if (body.dodgeRoll.active || body.dodgeRoll.cooldownTimer > 0) return;
+  if (body.dodgeRoll.active || !isRollReady(body)) return;
   if (Math.random() >= ROLL_CHANCE) return;
   const len = Math.hypot(threat.x, threat.y) || 1;
   const side = Math.random() < 0.5 ? 1 : -1;

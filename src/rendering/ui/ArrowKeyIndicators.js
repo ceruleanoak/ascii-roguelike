@@ -13,6 +13,7 @@ import { GRID, COLORS } from '../../game/GameConfig.js';
 import { spectaclesTransformString, isSpectaclesActive, CIPHER_FONT_SCALE } from '../../data/cipher.js';
 import { TextSwapDissolve } from '../effects/TextEffects.js';
 import { craftingShiver } from '../effects/ShiverDraw.js';
+import { isRollReady } from '../../systems/PlayerDodgeRollSystem.js';
 
 export class ArrowKeyIndicators {
   constructor(renderer) {
@@ -37,7 +38,7 @@ export class ArrowKeyIndicators {
     const inactiveColor = blinkWhite ? '#FFFFFF' : chrome;
 
     // Check if on cooldown for color theming
-    const onCooldown = game.player && game.player.dodgeRoll.cooldownTimer > 0;
+    const onCooldown = game.player && !isRollReady(game.player);
     const cooldownColor = '#ff6666'; // Dim red when on cooldown
     const readyColor = COLORS.ITEM; // Bright yellow when ready
 

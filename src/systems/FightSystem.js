@@ -6,6 +6,7 @@ import { planeOf, isInteriorActive } from './PlaneSystem.js';
 import { getThrowProfile } from './TrapSystem.js';
 import { PlayerInputSystem } from './PlayerInputSystem.js';
 import { enemyNearestPoint } from './enemyHitTest.js';
+import { isRollReady } from './PlayerDodgeRollSystem.js';
 
 const CELL = GRID.CELL_SIZE;
 
@@ -506,7 +507,7 @@ export class FightSystem {
     if (player.hookedByTongue || player.hookedByWhip || player.batTransform) return false;
     if (game.fishingSystem?.rusalka?.alive === true) return false;
     if (game.activeCharacterType === 'green') return player.actionCooldown <= 0 && player.rollCharge > 0 && !player.continuousRollActive;
-    return !player.dodgeRoll.active && player.dodgeRoll.cooldownTimer <= 0;
+    return !player.dodgeRoll.active && isRollReady(player);
   }
 
   // How far a roll can carry the player: its roll speed over the roll, plus

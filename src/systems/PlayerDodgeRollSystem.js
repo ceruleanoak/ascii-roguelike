@@ -74,11 +74,19 @@ export function isRollingThisFrame(player) {
   return player.dodgeRoll.active || player.dodgeRoll.justEnded === true || player.continuousRollActive;
 }
 
+/**
+ * Has this body's roll recharged? The Cyan Rogue also can't roll while its
+ * hide window is open; the roll's own cooldown runs out inside that window,
+ * so it can roll again the moment it is seen.
+ */
+export function isRollReady(player) {
+  return player.dodgeRoll.cooldownTimer <= 0 && player.dodgeRoll.hideTimer <= 0;
+}
+
 export const PlayerDodgeRollSystem = {
   // Returns true when the roll started, false when it was blocked.
   start(player, direction, enemies = []) {
-    // Check if on cooldown
-    if (player.dodgeRoll.cooldownTimer > 0) {
+    if (!isRollReady(player)) {
       return false;
     }
 
