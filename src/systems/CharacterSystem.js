@@ -579,6 +579,23 @@ export class CharacterSystem {
     }
 
     this.applyCharacterTypeTo(game.player, type);
+    if (swapping) this._swapRestHp(inv.characterInventories[prevType], inv.characterInventories[type]);
+  }
+
+  // Each character has their own health. A REST that heals hides that, since
+  // everyone there is at full, but a decayed one (Cursed Run) leaves wounds
+  // open: park the outgoing character's HP on their loadout and give the
+  // incoming one theirs, full if they were never hurt.
+  _swapRestHp(outgoing, incoming) {
+    const game = this.game;
+    const { player } = game;
+    if (!player || !game.cursedRunSystem?.isRestDecayed(game)) return;
+    if (outgoing) outgoing.restHp = player.hp;
+    // Max HP is per character too (Boss kills, equipped hearts), so settle it
+    // on the incoming character before filling up to it.
+    game.inventorySystem.applyEquipmentEffectsToPlayer(player);
+    player.overhealHp = 0;
+    player.hp = Math.min(incoming?.restHp ?? player.maxHp, player.maxHp);
   }
 
   // The body half of applyCharacterType: everything a character type writes

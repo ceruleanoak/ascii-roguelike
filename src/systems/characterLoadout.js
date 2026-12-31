@@ -17,6 +17,7 @@ export function createCharacterLoadout(characterType) {
     quickSlots: [starterWeapon ? new Item(starterWeapon, 0, 0) : null, null, null], // Weapons only
     activeSlotIndex: 0,   // Persistent active slot index
     manaState: null,      // { slots, current, max } — survives character swaps
+    restHp: null,         // HP this character was left with at a decayed REST; null = unhurt (CharacterSystem._swapRestHp)
     trainedWeapons: {},   // { [weaponCategory]: true } — Weapons Master training, per character
     armorTraining: { dodge: 0, defense: 0 }, // Armor Training levels (ARMOR_TRAINING), per character
     bossMaxHp: 0,         // max HP this character earned from zone Bosses (BossSystem._grantBossReward)
