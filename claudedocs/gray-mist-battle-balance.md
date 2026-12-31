@@ -145,6 +145,8 @@ So a worn Trine already loses to today's Fingers sometimes: 3 of the 11 that arr
 
 ### Each lever, measured on a fresh Trine
 
+*Measured before the elemental-damage fix (see "Built on this branch" below). Trines carrying status weapons dealt nothing to the Fingers with them. The warm-up waves are ordinary enemies and weren't affected.*
+
 12 seeds. idle = no input, press = attack the nearest Finger. Each run changed one value inside the probe process only (`--tune` or `--revive`). The game's defaults are untouched.
 
 | Lever (today → tested) | idle | press: clears, time, damage, hand-offs |
@@ -195,6 +197,8 @@ What the table shows:
 5. **The Trap Line:** explained in Duet; no answer needed here.
 
 ### Pool HP from a worn arrival
+
+*Measured before the elemental-damage fix (see "Built on this branch" below): 20 of 79 loadout weapons dealt nothing to the Grasp, which accounts for most of the long tail here.*
 
 Per answers 1 and 4: worn arrivals only, with clear time as the headline. The runs start at the Hands (`--fight act1-hands`), since a full Act 1 sends only 3 of 12 bot runs to the Fingers. Settings: attacking bot, 24 seeds, today's 15 s Dormant time, and `--tune FINGERS_HP` inside the probe process only. The stages before the Fingers don't depend on the pool, so the same 20 of 24 seeds reach the Fingers at every value. They arrive with a median 48–50% of the Trine's full HP, all three awake in 15 of the 20.
 
@@ -284,6 +288,8 @@ The probe now counts, per run, how many times a tip newly reaches the floor, whe
 
 #### The spec, measured with a shadow mist
 
+*Since built for real (see "Built on this branch" below). The shadow mist was measured before the elemental-damage fix.*
+
 The probe now runs a shadow mist through every Fingers stage. It exists only in the probe; the game has no such mist. It follows the answers above:
 - It rises from the bottom edge while a tip is at the floor, up to half the screen (15 of 30 rows), and holds there for the rest of the stage.
 - The first body whose top edge is inside it is taken, then 10 s of immunity follow. Dormant bodies count.
@@ -320,6 +326,83 @@ These came up while modelling. None changes the answers above.
 #### For Thomas to play
 
 Only a build can settle these. Watch, in today's GRASP: FINGERS, where you stand while a Finger you aren't hitting reaches the floor. Is the room's bottom a place you'd be at all, if a rising mist were there?
+
+### Built on this branch (2026-12-30): the Rising Mist and an elemental-damage fix
+
+Thomas said yes to building the mist with the modelled choices. Thomas also reported: "grasp phases are immune to most elemental damage, making the fight incredibly unfair for certain load outs." Both are on `balance-testing-beta` only, with no merge and no deploy.
+
+#### The Rising Mist
+
+"Rising Mist" is a working name, pending a glossary term.
+
+- **Code:** `src/systems/grasp/risingMist.js`. Tuning lives in `src/data/grasp.js`:
+  - `MIST_RISE_SPEED` 0.5 rows a second, a first guess for play.
+  - `MIST_MAX_ROWS` 15, half the screen.
+  - `MIST_TAKE_IMMUNITY` 10 s.
+  - `MIST_SINK_SPEED` 4 rows a second.
+- **How it behaves, per the answers above:**
+  - It rises while any Finger's tip is at the floor, holds while none is, and sinks off the screen once the Fingers phase passes.
+  - The first body whose top edge it envelops, awake or Dormant, is taken for good. `MistBattleSystem.takeByMist` bursts it and removes it from physics and every roster.
+  - A Primary hands off first. With no awake Flank, it falls and the Trine ends the usual way; an equipped death save still gets its chance.
+  - 10 s of immunity follow each take.
+  - `startAct2()` rebuilds only the bodies the mist left.
+- **Draw:** a dimmed band of `~` in the gray mist's colours over the Grasp's parts. Its top row is brighter, so the edge reads as it climbs.
+- **Checked headless:**
+  - Taking the Primary hands off to a Flank.
+  - Three takes end the run (GAME_OVER).
+  - One take leaves Act 2 with two bodies, and two takes leave it with one, with no errors.
+  - The mist rises to about 9.6 rows over 40 s of Fingers at 0.5 and sinks to 0 after the phase.
+  - `npm run build` and `node tools/check-reset-parity.mjs` pass.
+- **Not checked:**
+  - The draw hasn't been looked at in a browser.
+  - A one-body Act 2 was only run without a crown wearer. In play, the single body left is the one wearing the crown, so `_isOver()` should end the fight at once.
+
+#### Elemental hits on the Grasp (fixed)
+
+`GraspUnit` listed every status under `elementalAffinity.immunity`. That list is the damage-immunity one: `getElementalModifierFor` returns 0 for it, and CombatSystem shows IMMUNE and deals nothing. So any weapon whose attack carries a status did no damage to any Grasp part, in every phase. That covered:
+- 7 of 34 melee weapons: Flame Sword, Lava Sword, Thunder Axe, Flag, Hook Sword, Ice Axe, Stun Baton.
+- 3 of 22 ranged: Plague Gun, Stun Gun, Chain Bow.
+- 10 of 23 utility: Torch, Lantern, Maul, Ice Hammer, Cinder Hammer, and the Infused, Ruby, Sapphire and Topaz Whips.
+
+That's 20 of the 79 weapons in the Mist Battle's loadout pools. The comment for #546 says the aim was only to refuse statuses. The codebase already has `statusImmunity` for that, used by the slimes' burn ("A Slime can't be set burning, but a fire sword still cuts it"). The fix moves the list there. Statuses are still refused, and the hit's damage now lands. A live check on a Finger: Ice Axe, Flame Sword and Stun Gun now have modifier 1, and none of their statuses apply.
+
+**The earlier numbers in this doc were measured with this bug in.** That covers the warm-up sweeps (Grasp parts only), the Fingers lever table and the pool sweep. The pool sweep's long tail was mostly this bug. Its slowest seeds carried immune weapons: seed 20 had four (Ice Axe, Sapphire Whip, Infused Whip, Ice Hammer), and seeds 22, 4 and 21 carried Lava Sword, Chain Bow, Thunder Axe and Hook Sword.
+
+Other bosses' single elemental immunities are a separate matter, for the zone-boss session: Ancient Shell's head to burn, Frosted Maw to freeze, Goo Dragon to poison. Those look authored, and a weapon of that element still deals 0 to them.
+
+#### Measured after the fix
+
+Hands start, today's pool 120, 24 seeds, the same seeds before and after. The mist rises at 0.5 unless noted.
+
+| | Cleared from the Hands | Hands: damage taken / time | Arrive at the Fingers | Fingers: cleared / reached | Fingers clear time (median, range) |
+|---|---|---|---|---|---|
+| Before the fix, attacking | 13/24 | 17.5–25 / 65 s | 50% HP | 13 / 20 (7 wipes) | 40 s, 19–82 s |
+| After the fix, attacking | 18/24 | 7.5–8 / 53–59 s | 63–65% HP | 18 / 19 (1 wipe) | 39 s, 19–55 s |
+| After the fix, no mist (rise 0) | 18/24 | same | same | 18 / 19 | 39 s, 19–59 s |
+
+Fresh Trine (GRASP: FINGERS), 24 seeds, after the fix:
+
+| | Cleared | Mist takes |
+|---|---|---|
+| Idle | 0 (24 wipes) | 1–2 per run, then touch damage finishes the Trine |
+| Attacking | 24 | none |
+| Wary (attacks, keeps 4 rows above the mist) | 24 | none |
+
+Worn wary bot after the fix, by rise speed: 0.25 → 1 take in 18 wins, 0.5 → 1, 1 → 2. The takes were a Flank and a Dormant body.
+
+What this shows:
+- **The fix is the bigger change.** It cut the Fingers' slowest clear from 82 s to 55 s and the Fingers wipes from 7 to 1. The Hands now cost about a third of the damage, so Trines arrive at the Fingers with more HP (65% against 50%).
+- **Fight or die holds:** a Trine that stands still loses 1 or 2 bodies to the mist, then the touch drain ends it, in every seed. Before the mist it never wiped.
+- **The mist rarely touches a Trine that fights.** With the fix, fights end a median 39 s in, about 18 s after the first tip reaches the floor. At 0.5 rows a second the mist reaches about 8 rows by then. The attacking bot stands near the top, so the mist took one body in 18 wins, and the wary bot did no better.
+- **Before the fix, the mist's takes were mostly Dormant bodies.** Slow loadouts made long fights, bodies fell low, and the mist took them while they lay there. Five of the fresh attacking runs wiped that way. Bodies that fall low and can't move are the mist's main prey once a fight runs long.
+- **Every bot can be read wrong here.** None of them fights low or chases a Finger's tip downward, so the mist's real bite depends on where players stand.
+
+#### For Thomas to play
+
+- GRASP: FINGERS, standing still and then fighting. Does the mist read as rising, and does it feel like a menace or a formality?
+- A TRINE with an Ice Axe, a Flame Sword and a Topaz Whip, to confirm they now hurt the Hands, the Clutch and the Fingers. Their status shouldn't show on the parts.
+- The rise speed. `MIST_RISE_SPEED` in `src/data/grasp.js` (0.5) is a first guess. The bot can't tell whether it is "slow enough to anticipate and avoid".
+- A long fight where a body falls low. Does losing that Dormant body to the mist feel fair?
 
 ### For Thomas to play (pool length)
 
