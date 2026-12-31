@@ -23,6 +23,7 @@
 //         idle  — no input: the pressure the stage puts on a Trine that does nothing
 //         press — walks at the nearest open target and attacks (aggression)
 //         roll  — press, plus a dodge roll away from every tell it can see
+//         wary  — press, but stays clear of the Rising Mist in the Fingers
 //                 (King windup, Hand flex/reach/punch tell, Clutch tell/dive)
 //       Reports per policy: clear time (s and beats), damage taken, hits
 //       taken, Primary hand-offs (a body going Dormant) and wipes.
@@ -70,8 +71,9 @@ const { GRAY_KING } = modules['/src/data/enemies.js'];
 const { PHYSICS, GRID } = modules['/src/game/GameConfig.js'];
 const { ZONES } = modules['/src/data/zones.js'];
 const CS = GRID.CELL_SIZE;
-// Rise speeds (rows/s) for the shadow mist in the Fingers stage.
-const SHADOW_MIST_SPEEDS = [0.25, 0.5, 1, 2];
+// wary: rows the Primary keeps above the Rising Mist's top edge.
+const MIST_MARGIN = 4;
+
 const RATE = PHYSICS.ENEMY_TIMER_RATE;
 
 // ── timings ───────────────────────────────────────────────────────────────
@@ -323,7 +325,16 @@ function botStep(game, fight, policy, bot) {
     }
   }
   bot.rollCooldown -= DT;
-  const target = targetPoint(game, fight);
+  let target = targetPoint(game, fight);
+  // wary: press, but keep the whole Trine clear of the Rising Mist — the
+  // Primary stays MIST_MARGIN rows above its top edge (the Flanks can stand
+  // 2 cells behind it), climbing first if it is lower.
+  const g = game.graspSystem;
+  if (policy === 'wary' && g.phase === 'fingers' && g.risingMist.rows > 0) {
+    const safeY = (GRID.ROWS - g.risingMist.rows - MIST_MARGIN) * CS;
+    if (me.y > safeY) { steer(game, 0, -CS * 4); return; }
+    if (target && target.y > safeY) target = { x: target.x, y: safeY };
+  }
   if (!target) {
     // Nothing open to hit: hold the lower middle of the arena, the Trine's start.
     steer(game, GRID.WIDTH / 2 - me.x, GRID.HEIGHT * 0.7 - me.y);
@@ -431,6 +442,21 @@ function runOne(seed, fight, policy, picks, maxTime, trace = null, revive = null
     const goDormant = mist._goDormant.bind(mist);
     mist._goDormant = (member) => { goDormant(member); member.dormant = revive; };
   }
+  // Who the Rising Mist takes: Primary, Flank or Dormant, and how many rows
+  // above the floor it stood.
+  const mistTakes = [];
+  {
+    const mist = game.mistBattleSystem;
+    const take = mist.takeByMist.bind(mist);
+    mist.takeByMist = (body) => {
+      const member = mist.members.find(x => x.body === body);
+      const who = member?.dormant > 0 ? 'Dormant' : body === game.player ? 'Primary' : 'Flank';
+      const rows = ((GRID.ROWS - 1) * CS - body.position.y) / CS;
+      const took = take(body);
+      if (took) mistTakes.push(`${who}@${rows.toFixed(1)}`);
+      return took;
+    };
+  }
   wrapTakeDamage(game.player.constructor);
   damageLedger = {};
   const roster = {};
@@ -503,23 +529,11 @@ function runOne(seed, fight, policy, picks, maxTime, trace = null, revive = null
         if (g.fingers.some(f => f.tipY >= floor - 0.5) && game.player?.position) {
           (cur.primaryRows ??= []).push(Math.max(0, (floor - game.player.position.y) / CS));
         }
-        // Shadow mist (probe only; the game has no such mist): Thomas's
-        // rising-mist spec, measured without acting on the fight. It rises
-        // from the bottom edge at each speed in SHADOW_MIST_SPEEDS (rows/s)
-        // while a tip is at the floor, up to half the screen, and holds for
-        // the rest of the stage. A body is enveloped when its top edge is
-        // inside the mist; the first enveloped is taken (marked here, the
-        // body stays in play), then 10 s of immunity. Dormant bodies count.
-        const tipDown = g.fingers.some(f => f.tipY >= floor - 0.5);
-        cur.shadow ??= SHADOW_MIST_SPEEDS.map(v => ({ v, h: 0, immune: 0, taken: new Set(), first: null }));
-        for (const sm of cur.shadow) {
-          if (tipDown) sm.h = Math.min(GRID.ROWS / 2, sm.h + sm.v * DT);
-          sm.immune = Math.max(0, sm.immune - DT);
-          if (sm.immune > 0 || sm.h <= 0) continue;
-          const top = (GRID.ROWS - sm.h) * CS;
-          const hit = m.presentBodies().find(b => !sm.taken.has(b) && b.position.y >= top);
-          if (hit) { sm.taken.add(hit); sm.immune = 10; sm.first ??= t - cur.start; }
-        }
+        // The Rising Mist: bodies it took, its highest point, its first take.
+        const rm = g.risingMist;
+        if (rm.taken > (cur.mistTaken ?? 0)) cur.mistFirst ??= t - cur.start;
+        cur.mistTaken = rm.taken;
+        cur.mistRows = Math.max(cur.mistRows ?? 0, rm.rows);
       }
     }
     // The King's windups: started, and how many ran out into a swing
@@ -558,7 +572,7 @@ function runOne(seed, fight, policy, picks, maxTime, trace = null, revive = null
   if (stage && stages[stage] && stages[stage].end === null) stages[stage].end = t;
   for (const st of Object.values(stages)) st.endedIn = st === stages[stage] ? outcome : 'passed';
   return {
-    stages, seed, trine, outcome, time: t - (startAt ?? t), damage, hits, handoffs, rolls: bot.rolls, prompts: bot.prompts, king, bySource: damageLedger, roster };
+    stages, seed, trine, outcome, time: t - (startAt ?? t), damage, hits, handoffs, rolls: bot.rolls, prompts: bot.prompts, king, bySource: damageLedger, roster, mistTakes };
 }
 
 const median = (xs) => {
@@ -609,7 +623,7 @@ function fight() {
       results.push(r);
       const kingNote = which === 'king' ? `, King windups ${r.king.windups} (${r.king.swings} swung, ${r.king.cut} cut short)` : '';
       const f = r.stages.fingers;
-      const fingersNote = f ? ` | fingers ${f.endedIn} in ${(f.end - f.start).toFixed(1)} s, arrive ${f.arrive.awake} awake ${Math.round(f.arrive.hpShare * 100)}%, dmg ${f.damage}, pool left ${f.poolLeft}, ${(f.floorTime ?? 0).toFixed(1)} s with a tip at the floor, ${(f.pastTrapTime ?? 0).toFixed(1)} s past the Trap Line, ${f.arrivals ?? 0} floor arrivals, first at ${f.firstArrival === undefined ? '—' : f.firstArrival.toFixed(1) + ' s'}, Primary median ${f.primaryRows?.length ? f.primaryRows.slice().sort((a, b) => a - b)[f.primaryRows.length >> 1].toFixed(1) : '—'} rows above the floor while a tip is down${(f.shadow ?? []).map(sm => `, mist@${sm.v} takes ${sm.taken.size}${sm.first === null ? '' : ` (first ${sm.first.toFixed(1)} s)`}`).join('')}` : '';
+      const fingersNote = f ? ` | fingers ${f.endedIn} in ${(f.end - f.start).toFixed(1)} s, arrive ${f.arrive.awake} awake ${Math.round(f.arrive.hpShare * 100)}%, dmg ${f.damage}, pool left ${f.poolLeft}, ${(f.floorTime ?? 0).toFixed(1)} s with a tip at the floor, ${(f.pastTrapTime ?? 0).toFixed(1)} s past the Trap Line, ${f.arrivals ?? 0} floor arrivals, first at ${f.firstArrival === undefined ? '—' : f.firstArrival.toFixed(1) + ' s'}, Primary median ${f.primaryRows?.length ? f.primaryRows.slice().sort((a, b) => a - b)[f.primaryRows.length >> 1].toFixed(1) : '—'} rows above the floor while a tip is down, Rising Mist took ${f.mistTaken ?? 0}${f.mistFirst === undefined ? '' : ` (first ${f.mistFirst.toFixed(1)} s)`}, rose ${(f.mistRows ?? 0).toFixed(1)} rows${r.mistTakes.length ? ` [${r.mistTakes.join(' ')}]` : ''}` : '';
       if (verbose) console.log(`  ${policy} seed ${r.seed}: ${r.outcome} ${r.time.toFixed(1)} s, ${r.damage} dmg in ${r.hits} hits, ${r.handoffs} hand-offs, ${r.rolls} rolls, ${r.prompts} pickup prompts${kingNote}${fingersNote} — ${r.trine}`);
     }
     const clear = results.filter(r => r.outcome === 'cleared');
