@@ -74,13 +74,13 @@ const DEATH_HITBOX = Math.round(GRID.CELL_SIZE * DEATH_SCALE * 0.7);
 //
 // Two whole-set readings sit on top of that, and the order they are tested in
 // is load-bearing. The true 3 is a strict INSTANCE of the power trio's form
-// pattern (an Onyx or Cinder Hammer is a weapon, Spectacles are armor, Mana
+// pattern (the Holy Hammer is a weapon, Spectacles are armor, Mana
 // Potion is a consumable), so it satisfies both rules at once — test identity first or
 // the south answer can never fire.
 //
 //   power trio  (any weapon / any armor / any consumable) — feeds the Voice,
 //                opens the way north, and what stands there is Death.
-//   the true 3  (these items exactly; the top slot takes either hammer) — liberates the path south of
+//   the true 3  (these items exactly; the top slot takes only the Holy Hammer) — liberates the path south of
 //                REST: the run ends by permission rather than by dying.
 // Each slot lists the item types its form accepts. Instinct takes whatever
 // goes in a quick slot: a trap (the Sticky Tripline) is wielded like a weapon.
@@ -91,7 +91,7 @@ const SLOT_FORMS = [
 ];
 // Each slot lists every glyph that counts as its true offering.
 const TRUE_THREE = [
-  ['⬢', '⫪'],  // top   — Onyx Hammer or Cinder Hammer
+  ['⫧'],       // top   — Holy Hammer (not the Onyx or Cinder Hammer it is forged from)
   ['⊙'],       // left  — Spectacles
   ['🜛'],       // right — Mana Potion
 ];

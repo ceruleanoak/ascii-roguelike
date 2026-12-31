@@ -1622,8 +1622,12 @@ identity, not standard programming terms.
   There are no credits; the run closes on the Crown Ending.
 - **In code:** `MistBattleSystem`, entered through `enterArena(snapshots)`: by the third gray
   mist-out (`GrayZoneSystem._finalizeMistOut` once `lostCharacters` reaches `MIST_BATTLE_LOST`,
-  passing the last three `graySnapshots`), or from the CheatMenu BOSSES entries with random
-  characters (`CheatWarpSystem.handleMistBattleTest`). Act 1 runs warm-up waves, then the Grasp
+  passing the last three `graySnapshots`), or from the CheatMenu BOSSES entries
+  (`CheatWarpSystem.handleMistBattleTest`), which build test snapshots from the CheatMenu TRINE
+  folder's picks (`testPicks`, `mistBattle/testSnapshots.js`, `mistBattle/trineCheatFolder.js`):
+  each body's character, three weapons, armor and consumable, random where nothing is picked;
+  TRINE > SET pins the run's last three mist-outs or the last battle started
+  (`lastBattleSnapshots`). Act 1 runs warm-up waves, then the Grasp
   (`GraspSystem`), whose Summit zoom brings the Gray King (`startKing()`); a body taking the
   crown holds every body still for `CROWN_HOLD` (`_updateCrownHold`, input swallowed through
   `holdsTrine()`), then `startAct2()`. Act 2 rebuilds the three as fresh bodies (full HP,
@@ -1895,19 +1899,63 @@ identity, not standard programming terms.
   harp and its music show through a dark floor. The Branch's door to the Pyramid opens only while it
   is with the player. Near enemies it leaves the shoulder, floats from one to the next, and plays three
   parallel sine waves of notes at each: they pass through enemies, stop at walls, and hurt each enemy
-  once. It never plays to a hidden enemy, and nothing can hurt it. By design it is a false companion, the twin of the Chained and the true boss; that part isn't built.
+  once. It never plays to a hidden enemy, and nothing can hurt it. It is a false companion, the twin of the Chained and the true boss: every chain broken, it turns its music on the player, until the Chained breaks it apart. Either ending of the Chained's fight leaves it gone for the run, its pedestal empty.
 - **In code:** `AttunedSystem` (`src/systems/AttunedSystem.js`), drawn by `drawAttuned`
   (`src/rendering/effects/AttunedDraw.js`); its attack is `src/systems/attunedMusic.js`. `interiorState.attuned` holds its floor and whether it has
   joined; `attunedPedestal.basement` in the Dungeon Recipe chooses the Basement. Design:
   `claudedocs/dungeon-boss-red.md`.
 - **Not:** an item (it is never in a slot or the inventory); a companion in `CompanionSystem`.
 
+### The Chained
+- **Definition:** Red's Dungeon Boss, fought in Red's Vault. A grotesque face and two massive arms,
+  each chained to a staple in the Vault's side wall. It strains toward the Attuned with slow,
+  weighted steps and swings wildly at it, never at the player; on the player's shoulder that looks
+  the same, and a swing hurts a player standing in its way. It has no eyes. The harp's
+  music and the player's hits both hurt it; it has one phase. It is bound low in the Vault, and its
+  chains keep the top nine rows, by the way in, out of reach. The player's companions leave it alone. Each chain is driven into a
+  staple, and only the Cinder Hammer breaks one, struck at its staple; any other weapon glances off
+  with `!`. A broken chain's arm hangs still. It looks like the boss; the Attuned is the true one.
+  Its fight ends one of two ways, once per run. Killed (by the harp, the player or both), the Attuned
+  disappears and the Vault holds nothing. Every chain broken, the pure ending: it sinks and waits,
+  untouchable, while the Attuned plays at the player for 20 seconds; then it rises, holds the harp
+  overhead in both arms until it breaks apart, and drops Sacred Alloy. Design:
+  `claudedocs/dungeon-boss-red.md`.
+- **In code:** `TheChained` (`src/entities/TheChained.js`; its pure ending is `ending`), its encounter
+  `TheChainedSystem` (held by `DungeonBossSystem` as `theChained`), drawn by `TheChainedRenderer`;
+  look in `RED_CHAINED_SPEC` (`src/data/dungeonBosses/red.js`). `companionsLeaveAlone` keeps
+  companions off it (`isCompanionTarget`). The staples are `TheChainedSystem.staples` (wall
+  fixtures, struck through `onStapleHit`); the Cinder Hammer's `breaksChains` flag is what breaks a
+  chain. Run flag `game.chainedEndingThisRun`, `'killed'` or `'pure'` (Reset Registry, `run`
+  scope). Gate: `tools/check-dungeon-bosses.mjs`.
+- **Not:** the Hoardmaw (Green's); the two chained creatures of the set-aside Pyramid side quest
+  (branch `red-chained-pair-quest`).
+
+### Sacred Alloy
+- **Definition:** The ingredient the Chained drops in Red's pure ending, once it has broken the
+  Attuned apart. The Smith forges it with the Cinder Hammer into the Holy Hammer.
+- **In code:** `A` in `INGREDIENTS` (`src/data/ingredients.js`); dropped by
+  `TheChainedSystem._harpBroken`.
+- **Not:** the Mourner, the gray enemy that shares the `A` glyph; Metal (`M`).
+
+### Holy Hammer
+- **Definition:** JUDGMENT's pure item, one of the pure three (`zone-cosmology.md`). The Smith
+  forges it from the Cinder Hammer and the Chained's Sacred Alloy, and it comes from nowhere else.
+  A hit on an undead enemy does double damage, and `SMITE` floats over it (Proposed).
+- **In code:** `⫧` in `ITEMS` (`src/data/items.js`), `forgedOnly`, `slaysAffinity: 'undead'`; the
+  bonus is `applyAffinityDamageBonus` (`src/systems/affinityDamageBonus.js`), called from
+  `CombatSystem`'s melee hit. `HOLY_HAMMER` in `SmithSystem`.
+- **Not:** the Cinder Hammer (`⫪`, fire) or the Onyx Hammer (`⬢`), the True 3's Instinct items it
+  is made from.
+
 ### Smith
 - **Definition:** The NPC (`S`) who works the Forge Room in Red's Dungeon. For an Onyx Hammer and one
   gem of any kind they forge the Cinder Hammer, which comes from nowhere else. They take the
-  cheapest gem carried. PERSUADE waives the gem, never the hammer.
+  cheapest gem carried. PERSUADE waives the gem, never the hammer. For the Cinder Hammer and
+  Sacred Alloy they forge the Holy Hammer; a player carrying the Cinder Hammer is offered that
+  first. PERSUADE waives none of it.
 - **In code:** `Smith` (`src/entities/Smith.js`, a `NeutralCharacter`). The trade is in `SmithSystem`
-  (`src/systems/SmithSystem.js`); the overlay is `SmithOverlay`. `forgedOnly: true` on `⫪` in
+  (`src/systems/SmithSystem.js`), one entry per forge in `SMITH_FORGES`; the overlay is
+  `SmithOverlay`. `forgedOnly: true` on `⫪` in
   `ITEMS` keeps it out of weapon tiers, transmutation and Canon recipes.
 - **Not:** the Jeweler or Shopkeeper (they sell wares); the Dragon Forge, which has no one at it;
   the Weapons Master.
@@ -2083,7 +2131,10 @@ identity, not standard programming terms.
   from beneath the frozen sheet, visible only as a shadow under the ice. Replaces phase 1's
   random surfacing — you cannot Anticipate a coin flip.
 - **In code:** `LakeBoss` state `'stalking'`, `_updateStalking()`. Moves at `STALK_SPEED`
-  toward the player each frame; ends on proximity (`BREACH_RANGE_SQ`) or `STALK_TIMEOUT`.
+  toward the player each frame; ends on proximity (`BREACH_RANGE_SQ`), after `STALK_LIMIT`
+  from where it dove, or on `STALK_TIMEOUT`. In phase 2.5 the first `ICE_BREACHES` Stalks of
+  each round go for the deep ice near the player instead (`_iceQuarry()`), and it stays under
+  after each.
   Untargetable throughout, via `LakeBoss.isSubmerged()` — the one predicate the renderer (no
   body, just a shadow), `getHitbox()` (nothing to connect with), and the i-frames all read, so
   they cannot drift apart.
@@ -2168,8 +2219,8 @@ identity, not standard programming terms.
   asks for, and the attack is meant to be avoided rather than absorbed.
 - **In code:** `LakeBoss` state `'breaching'`, `_updateBreaching()` / `_fireBreach()`.
   `BREACH_TELEGRAPH` counts down while `BossRenderer._drawBreachTelegraph` spreads cracks over
-  the exact disc, then a `BREACH_DAMAGE` crush box covering the full disc fires alongside two
-  staggered rings of zero-damage debris, and a Lead opens across the same radius. Leaves the
+  the exact disc, then `BossSystem._landCrush()` deals `BREACH_DAMAGE` once to a player on
+  that disc (scenery doesn't block it), alongside two staggered rings of harmless debris, and a Lead opens across the same radius. Leaves the
   boss Surfaced, enraged, and vulnerable across the water it just opened.
 - **Not:** the phase-1 hammer slam, which lands where the boss surfaced rather than where the
   player is standing, and which is a narrow jaw clamp rather than a disc.
@@ -2237,9 +2288,10 @@ identity, not standard programming terms.
 
 ### Dungeon Boss
 - **Definition:** A Layer-2 boss encounter fought inside a Dungeon interior — the delve-capper,
-  not a depth-gated surface Boss. Every Dungeon Boss is a three-phase fight whose windows key
+  not a depth-gated surface Boss. The green one is a three-phase fight whose windows key
   to its zone's Legend-of-Three triad, capped by a temptation finale won by refusing, carrying
-  one Game Changer. New zones author data + art, not new systems. The green Dungeon Boss is
+  one Game Changer. Red's, the Chained, is one phase, which projects the bad ending (user,
+  2026-12-27), and ends killed or in the pure ending. New zones author data + art, not new systems. The green Dungeon Boss is
   the Hoardmaw.
 - **In code:** `DungeonBossSystem` (orchestrator) + per-zone spec in
   `src/data/dungeonBosses/*.js`; composite body entity + dedicated renderer, like the zone
@@ -3526,8 +3578,8 @@ identity, not standard programming terms.
 - **Not:** "the three powers", "correct set", "win condition".
 
 ### True 3
-- **Definition:** The one exact set of offerings the room is looking for — `⬢` Onyx Hammer
-  or `⫪` Cinder Hammer, `⊙` Spectacles, `🜛` Mana Potion, in the Instinct / Experience / Convention slots. It is
+- **Definition:** The one exact set of offerings the room is looking for — `⫧` Holy Hammer
+  (not the Onyx or Cinder Hammer it is forged from), `⊙` Spectacles, `🜛` Mana Potion, in the Instinct / Experience / Convention slots. It is
   spared the north door and instead liberates South of Rest: an ending by permission.
 - **In code:** `TRUE_THREE` in `ThreeRoomSystem`. Because those three items are themselves a
   weapon, an armor and a consumable, the True 3 also satisfies the Power Trio's form rule —
@@ -4147,7 +4199,8 @@ identity, not standard programming terms.
   same Floor Kinds; the Recipe is what makes each zone's flow chart its own.
 - **In code:** one JSON file per zone in `src/data/dungeon/recipes/<zone>.json`, loaded and
   shape-checked by `src/data/dungeonRecipes.js` (`getDungeonRecipe(zone)`, falling back to
-  Green's). Fields: `boss`; `corridors: [min, max]` (1-3); `shapes` (weights for `chain` —
+  Green's). Fields: `boss` (`green`, the Hoardmaw, or `red`, the Chained; the Vault floor carries it
+  as `floor.boss`, and only a `green` Vault gilds arriving pets); `corridors: [min, max]` (1-3); `shapes` (weights for `chain` —
   corridors in a row, the last one's Branch door taking the Skull Key — and `triangle` — the
   last two corridors both lead into the Branch and to each other, the first one's Branch door
   keyed and the long way round open, so the loop is the key's bypass); `branchPuzzle` (`panels`,
@@ -4427,13 +4480,17 @@ identity, not standard programming terms.
   user ratified on 2026-12-22): a Pyramid Slot fills when the player, standing at it, types the
   wanted item's name (letters only, so FORTUNEDAGGER) and presses ENTER. The item stays with the
   player. Once all three are named, the zone's secret word, which points towards the pure ending,
-  is written on the floor in the Spectacles cipher (green: CHARITY). As with the Three Room's frame colors, a letter
+  is written on the floor in the Spectacles cipher (green: CHARITY; red: JUDGMENT). A Slot behind
+  one of the Pyramid's quests is blank, and can't be named, until that quest is solved; a Slot whose
+  item isn't chosen yet is blank for good and keeps the Vault shut (Red's armor and consumable). As with the Three Room's frame colors, a letter
   shows only inside a carried light's glow (`isInPlayerTorchLight`), so without a Torch or a Fire
   Berry the floor looks bare, save for the Secret Motes rising off it.
 - **In code:** `ENGRAVED_STONE` and `PYRAMID_FLOOR_WORDS` (`src/data/legendOfThree.js`);
   `floor.engravedStone` (a DialogueSystem speaker) and `floor.floorWriting`, built by
   `DungeonFloorGenerator._generatePyramid` and `DungeonPuzzleSystem._checkPyramidComplete`.
   Naming is `DungeonPuzzleSystem.onKeyDown`, a buffer kept apart from the 9-letter Spell buffer.
+  `quests` in a `LEGEND_OF_THREE` entry gates a Slot (`slot.revealed`); the quest's system calls
+  `DungeonPuzzleSystem.revealPyramidSlot`.
   `HutInteriorOverlay` draws the floor word.
 - **Not:** a Spell Sign (floor writing hidden in surface grass); an Offering (the Three Room's
   placed items). Typing a Slot's name is not a Spell, and the narrator never answers it.

@@ -49,6 +49,11 @@ The user's message says "the true ending". It is recorded here as the *pure* end
 
 The player's real companions don't attack the Chained.
 
+**The player is tricked into it — Ratified (user, 2026-12-27).** The player's own hits hurt the
+Chained: "the player is tricked by attuned into attacking it." **One phase** — Ratified (user,
+2026-12-27): "It should be one phase to project a bad ending." Nothing in the fight changes shape to
+suggest a turn coming; everything about it reads as heading for the bad ending.
+
 ## The hammer's path — Ratified
 
 1. **Onyx Hammer `⬢`**: from the Red Dungeon's puzzle room (the Hammer Trial), though not only there. If
@@ -85,7 +90,8 @@ without the Cinder Hammer, or being too slow with it.
 side.
 
 - **`⊥`** Two chained creatures, one raging and one calm. The raging one, freed, leaves in peace. The
-  calm one attacks. **Approved to build (user, 2026-12-26); not started.** See "Build plan" below.
+  calm one attacks. **Approved (user, 2026-12-26); built 2026-12-27** on branch
+  `red-chained-pair-quest`, not yet merged. See "Build plan" below.
 - **`❋`** Two ways on. The harp leads down the pleasant one, and the berry's light shows what it is
   leading you past.
 - **The armor** (placeholder `𐤉`) A creature that gives back exactly the harm done to it. The harp
@@ -93,7 +99,8 @@ side.
 
 ## Build plan: the two chained creatures — Proposed
 
-The user approved the quest itself. The details here are Claude's plan, and no code is written yet.
+The user approved the quest itself. The details here are Claude's plan, and they are built as written
+(2026-12-27), with the differences noted under "What has to change in the game".
 
 - **Placement:** the pair flanks the weapon Slot on row 8 (about columns 5 and 19), sides rolled each
   visit. Both are the same creature with the same glyph, so only behavior tells them apart. Each is
@@ -129,8 +136,112 @@ hates.
 
 - **Temptation (red: power):** the harp's free damage. Refusing it means breaking the chains.
 - **Game Changer:** the false companion, an ally the Dungeon gives you and then turns on you.
-- **Three phases:** Bound (the harp plays, the chains can be broken) → Turned (survive the Attuned) →
-  Decided (the Chained acts).
+- **One phase, not three** (user, 2026-12-27): the fight is Bound only, and it projects the bad ending.
+  Turned (survive the Attuned) and Decided (the Chained acts) come only after the last chain breaks.
+  This departs from the Green template's three phases and temptation finale (GLOSSARY.md, Dungeon
+  Boss; ADR backlog row 2026-08-24).
+
+## Build plan: the Chained — Proposed
+
+The fight's shape is ratified above. The details here are Claude's plan (2026-12-27), and no code is
+written yet. *Proposed* items need the user's yes; **Open** items need the user's answer.
+
+**Checked in the code 2026-12-27.**
+- Every Vault spawns the Hoardmaw. The Vault's graph node carries `boss` from the Dungeon Recipe
+  (`dungeonGraphBuilder.js`), and every recipe, `red.json` included, says `"boss": "green"`, but
+  `DungeonBossSystem.onFloorActivated` never reads it.
+- Red's Vault can't be reached in play: it opens only when the Pyramid is solved, and Red's Pyramid is
+  dormant (#618). Until its three quests exist, the Chained is reached by the CheatMenu's DUNGEON WARP.
+- Arriving in any Vault gilds the pets (`DungeonSystem._activateFloor`), Green's Game Changer.
+- The Attuned already plays to any hostile enemy near the player (`AttunedSystem`), so the harp
+  damaging the Chained needs no new music, only the Chained on the roster.
+
+**Slices, in order — Proposed.** One commit each, the build green after every one.
+1. **The Vault answers to its recipe.** `DungeonBossSystem` reads the Vault node's `boss`: `green` is
+   today's Hoardmaw, untouched; `red` is the Chained. `red.json` says `"boss": "red"`. Red's Vault
+   doesn't gild pets: the false companion is Red's Game Changer, and gilding is Green's. A new
+   headless check proves Green's Vault still gets the Hoardmaw and the gilding. **Built 2026-12-27**
+   (branch `red-the-chained-plan`): until slice 2, Red's Vault is empty with its way up open. A Vault
+   with no encounter now always opens its way up, which also fixes #652.
+2. **The Chained, bound.** A composite body in the Hoardmaw's shape (`src/entities/TheChained.js`,
+   spec in `src/data/dungeonBosses/red.js`, drawn through `BossRenderer`): the grotesque face, after
+   `LakeBoss`, and two massive arms, each chained to the arena wall. It strains at the chains with
+   slow, weighted steps, and the arms swing wildly within their reach. Every swing is aimed at the
+   harp, never the player (The tell): on the shoulder that looks the same, and when the harp flies
+   off to play, the swings follow it. The harp's music and the player's hits both hurt it, and the
+   HP bar falls steadily: one phase, no change of shape. **Built 2026-12-27** (branch
+   `red-the-chained-plan`): `TheChained`, `TheChainedSystem`, `TheChainedRenderer`. 20 HP; the harp
+   alone kills it in 62 seconds (the same on all 40 seeds checked). The chains reach across the face, so there is no safe
+   spot beside it, but the Vault's top nine rows, by the way in, are out of every swing: a player who
+   stands back watches it die. It is bound low in the south half, the face's middle on row 17 and the
+   staples on row 16, to give the player room (user, 2026-12-27). A player beside it with the harp
+   loses a few HP in 30 seconds. The face has no eyes: the user found that eyes under a dotted brow
+   read as a mop of hair (2026-12-27). The harp plays to an enemy whose body's nearest edge is within
+   8 cells of the player, so a big body counts as near by its edge. The harp now circles a body bigger than a cell from outside its hitbox.
+   Dying only opens the way up until slice 4. *Proposed, not ratified:* with no harp along (a DUNGEON
+   WARP straight to the Vault) it swings at the player.
+3. **The chains.** Only the Cinder Hammer `⫪` breaks a chain, struck where it meets the wall. Any
+   other weapon glances off with `!`. Each broken chain lets one arm hang still. **Built
+   2026-12-27:** each chain is driven into a staple `O`, a fixture in the side wall a row above the
+   face's middle, which the player walks up to and strikes. The Cinder Hammer carries
+   `breaksChains`. A staple is within the near arm's swing, so going to it is a risk. Chains are drawn
+   link by link after the Goo Dragon's necks (user, 2026-12-27): a fixed count of links that stretch,
+   a sway pinned at both ends, a tremble when pulled taut, and broken stubs hanging from the staple
+   and the cuff. A projectile stops at a staple without the `!`, like hitting a wall. Breaking both
+   chains leaves both arms hanging still and the fight going on; what follows is slice 4. Leaving the
+   Vault and coming back finds it chained anew.
+4. **The endings.** Killed (by the harp, the player or both): the harp leaves the player, and the
+   Vault holds nothing. Every chain broken: the Chained sinks and waits, the Attuned turns its music
+   on the player, and after the player has survived it the Chained rises and destroys the Attuned,
+   then drops Sacred Alloy. Once per run, like the Hoardmaw. **Built 2026-12-27**
+   (`game.chainedEndingThisRun`, `'killed'` or `'pure'`). Killed, the harp vanishes with no word and
+   no trace. The pure ending: it sinks a cell (1.2s) and waits 20s while the harp circles the player
+   and plays the same phrases at them, one every 3 seconds (a player standing still lost 7 HP), then
+   rises, takes the harp in both fists overhead and closes on it for 2.4s until it breaks apart, and
+   Sacred Alloy `A` drops before it. Either way the way up opens, and the harp is gone for the run,
+   its pedestal left empty, and no "Too bright!" on the way out. *Proposed, not ratified:* while it
+   sinks and waits nothing hurts it, so the harp's music and the player's blows can't turn the pure
+   ending into the killed one; after breaking the harp it stands still, no longer an enemy, until
+   the Vault is left; a Vault entered again after the pure ending holds nothing; the Turned harp
+   attacks at the same pace as before, which may be too hard or too easy for a player with 10 HP.
+5. **The Holy Hammer.** The Smith forges it from the Cinder Hammer and Sacred Alloy, the way they forge
+   the Cinder Hammer from an Onyx Hammer. Double damage against the undead (`zone-cosmology.md`).
+   **Built 2026-12-27** (`SMITH_FORGES` in `SmithSystem.js`; `slaysAffinity: 'undead'` on `⫧`, read by
+   `affinityDamageBonus.js`). A player carrying the Cinder Hammer is offered the Holy Hammer before
+   anything else; carrying only the Onyx Hammer, the Cinder Hammer as before. The Smith takes the
+   hammer and the alloy, never a gem. A hit on an undead enemy does double damage and floats a word
+   of its own. `⫧` is one cell wide in game (checked in the pickup box, G3). **Answered by the
+   user, 2026-12-27:** the word is `SMITE`; the stats are the Cinder Hammer's without the fire but
+   with a higher crit (damage 3, crit 0.5, the game's highest; epic, tier 3); PERSUADE waives no part
+   of it; to a player with the Onyx Hammer in hand the Smith speaks of a purging fire that the
+   impure cannot stand; the THREE room's Instinct slot takes only the Holy Hammer (the Onyx and
+   Cinder Hammers no longer read as the True 3). *Proposed, not ratified:* the crit value 0.5; the
+   line's wording, after Malachi 3:2, "WHO SHALL STAND IN THE REFINER'S FIRE? NOTHING IMPURE.";
+   Red's guaranteed Hammer Trial counts the Holy Hammer as a hammer already held.
+6. **The gate.** A headless check over many seeds (`tools/lib/headless-game.mjs`): both endings, the
+   Cinder Hammer rule, swings that follow the harp, companions leaving the Chained alone, and Green's
+   Vault unchanged.
+   **Built 2026-12-27** (`tools/check-dungeon-bosses.mjs`, grown a slice at a time; green over 200
+   seeds, 15,200 checks, about 30s). It also covers the Smith's forge, the Holy Hammer's SMITE, the
+   Smith's line and the THREE room's top slot. Found on the way: its aim scatters, so a player
+   standing beside it can go nearly 50 seconds unhit (seed 134); the check allows a minute.
+
+**Proposed values**, to tune once it can be played:
+- **Two chains**, one per arm.
+- **The harp alone kills it in about 60 seconds**, so a player who stands back sees it die, and a
+  player who joins in is the one who finishes it.
+- **The Turned window lasts 20 seconds** before the Chained rises.
+- **Sacred Alloy is an ingredient, so a letter (CLAUDE.md, Character Encoding Rule):** `A`, for Alloy.
+  No ingredient or item uses it; the Mourner, a gray enemy, does, as many ingredient letters share an
+  enemy's. The user's answer to Open 3 was "Glyph is fine", read as Claude's pick being acceptable.
+
+**Answered by the user, 2026-12-27:**
+1. A swing aimed at the harp **is** dangerous to a player standing in its way.
+2. When the Chained dies, **the Attuned disappears.**
+3. The Chained destroys the Attuned by **holding the harp overhead with both arms until it breaks
+   apart.**
+4. The Holy Hammer's glyph is Claude's pick: `⫧` (a hammer with a bar above it, like a halo). Its
+   width is checked in game: one cell (set-dressing-rulebook.md G3).
 
 ## What has to change in the game
 
@@ -163,6 +274,21 @@ Checked in the code 2026-12-26.
   is dark, side rooms included; the Pyramid and the Vault are lit. The player sees 5 cells, as in the
   Underground, and half as far again with a Fire Berry, a Torch or a Lantern (which throws a cone). The
   harp shows through the dark, so its pedestal stays prominent and its music can be seen (2026-12-27).
+- **Built 2026-12-27 (branch `red-chained-pair-quest`): the two chained creatures.** `ChainedPairSystem`
+  stands two posts `╥` on row 8, columns 5 and 19, and chains a creature to each with a 2.5-cell
+  chain (`LeashMechanic`), one raging and one calm, sides rolled each time the floor goes live. Only a
+  hammer in the player's hands breaks a chain, by striking the post; anything else shows `!`. Freed,
+  the raging one turns harmless, walks to the way up and is gone (or is gone after 15 seconds if
+  something blocks it), and the Justice Slot shows `⊥` and can be named. The calm one freed, or the
+  raging one dead, is the wrong choice: the Slot stays blank, and only leaving the floor and coming
+  back sets the pair up again. The first choice counts, so freeing the raging one after the calm one
+  changes nothing. The harp plays only to the raging one while it is chained, and kills it in about
+  22 seconds. Companions, Hex and the warband leave both alone (`isCompanionTarget`). Both are
+  uncounted and drop nothing. Red's Truth and Help Slots are blank and never count as named, so the
+  Vault stays shut; JUDGMENT is Red's floor word. Its sound (`chain_break`) is a placeholder: silent.
+  **Placeholders, for the user to decide:** the creature is an Ogre `O` with 8 HP and no item use; the
+  post glyph; the names. **Not covered:** a companion's swing still lands on whatever its arc
+  touches, so the camp companion fighting beside a chained creature can hit it by accident.
 - **Built 2026-12-26: Fire Berries in the Red U room.** 2-3 Ember Bushes grow in its cave, and one always
   gives a berry.
 
@@ -170,8 +296,10 @@ Checked in the code 2026-12-26.
 
 1. Which armor replaces the Ember Cloak placeholder.
 2. Which other weapons the Smith upgrades, and for how many gems.
-3. Sacred Alloy's glyph.
+3. ~~Sacred Alloy's glyph.~~ The user: "Glyph is fine" (2026-12-27); proposed `A` in the build plan.
 4. Does the player's own light bother the harp? *It could be an early sign that something is wrong
    with it.*
-5. Do the player's own hits hurt the Chained? *Proposed: yes, so the mistake can be entirely theirs.*
-6. How long the Chained lasts against the harp, how many chains, and what decides when it steps in.
+5. ~~Do the player's own hits hurt the Chained?~~ Yes: the Attuned tricks the player into attacking it
+   (user, 2026-12-27).
+6. One phase (user, 2026-12-27). Still open: how long the Chained lasts against the harp, how many
+   chains, and what decides when it steps in. Values are proposed in the build plan.

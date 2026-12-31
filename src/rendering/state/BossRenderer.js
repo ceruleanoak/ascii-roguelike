@@ -11,6 +11,7 @@ import { GRID } from '../../game/GameConfig.js';
 import { CHARGE_DURATION, ROLL_CHARS } from '../../entities/TurtleShell.js';
 import { HEAD_FLASH_FREQ } from '../../entities/TurtleHead.js';
 import { HoardmawRenderer } from './HoardmawRenderer.js';
+import { TheChainedRenderer } from './TheChainedRenderer.js';
 import { BREACH_RADIUS, BREACH_TELEGRAPH } from '../../entities/LakeBoss.js';
 import { drawSubmergedShadow } from '../AscentRenderHelpers.js';
 
@@ -21,6 +22,7 @@ export class BossRenderer {
     // root, not on the arena cell grid these composites share, so it lives in
     // its own file rather than as a fourth composite here.
     this.hoardmaw = new HoardmawRenderer(renderer);
+    this.theChained = new TheChainedRenderer(renderer); // Red's, the same way
   }
 
   /**
@@ -36,6 +38,7 @@ export class BossRenderer {
     // Dungeon boss outranks the surface-boss gate — the vault is its own
     // context and bossSystem is inactive there.
     if (game.dungeonBossSystem?.hoardmaw) { this.hoardmaw.render(game); return; }
+    if (game.dungeonBossSystem?.theChained.chained) { this.theChained.render(game); return; }
     if (!bs?.active) return;
     if (bs.lakeBoss)    { this.renderLakeBossComposite(game); return; }
     if (bs.turtleShell) { this.renderTurtleBossComposite(game); return; }
@@ -244,13 +247,16 @@ export class BossRenderer {
       drawSubmergedShadow(ctx, game.currentRoom, boss.position.x, boss.position.y);
 
       // BREACHING: the anticipation window made visible. Cracks spread outward
-      // over the exact disc the eruption will crush, tightening as the timer runs
+      // over the exact disc the eruption will crush, multiplying as the timer runs
       // out, so the player can see both where it lands and how long they have.
       // Without this the telegraph is a pause with nothing to read, and the whole
       // beat becomes the coin flip the rework exists to remove.
       if (boss.state === 'breaching') this._drawBreachTelegraph(boss);
       return;  // no body rendered while submerged
     }
+
+    // SLAMMING: the jaws' landing spot, cracked for the whole jump
+    if (boss.state === 'slamming') this._drawClampTelegraph(boss);
 
     // SURFACED / SLAMMING: draw composite body
     const bx = boss.position.x + cs / 2;
@@ -267,7 +273,7 @@ export class BossRenderer {
     // Phase 2 turns the eyes red — the one part of the composite that says the
     // thing hunting under the ice is not the same creature that was circling the
     // lake. Everything else about phase 2 is arena-level; this is the boss itself.
-    const enraged  = boss.phase === 2;
+    const enraged  = boss.phase >= 2;
     const EYE_CLR  = nearDeathColor ?? flashColor ?? (enraged ? '#ff2200' : '#ffffff');
     const RIM_CLR  = nearDeathColor ?? flashColor ?? '#4488aa';
 
@@ -330,6 +336,19 @@ export class BossRenderer {
    * is legible without a bar or a countdown — which the non-instructive UI rule
    * would not allow anyway.
    */
+  _drawClampTelegraph(boss) {
+    const { x, y, halfW, halfH } = boss.clampBox();
+    const color = Math.floor(performance.now() / 100) % 2 === 0 ? '#ffffff' : '#88ccff';
+    const COLS = 5;
+    for (let i = 0; i <= COLS; i++) {
+      const cx = x - halfW + (i / COLS) * halfW * 2;
+      this.renderer.drawEntity(cx, y - halfH, '-', color);
+      this.renderer.drawEntity(cx, y + halfH, '-', color);
+    }
+    this.renderer.drawEntity(x - halfW, y, '|', color);
+    this.renderer.drawEntity(x + halfW, y, '|', color);
+  }
+
   _drawBreachTelegraph(boss) {
     const cs = GRID.CELL_SIZE;
     const bx = boss.position.x + cs / 2;
@@ -338,12 +357,11 @@ export class BossRenderer {
     // 0 at the moment the telegraph starts → 1 at the instant of eruption
     const t = 1 - Math.max(0, Math.min(1, boss.breachTimer / BREACH_TELEGRAPH));
 
-    // Cracks close in on the centre as the timer runs out. They never reach it —
-    // the ring stays wide enough to keep reading as "this whole disc", not "this
-    // point", because the whole disc is what hits.
-    const ringR = BREACH_RADIUS * (1 - t * 0.35);
+    // The rim holds the exact edge of the hit from first crack to eruption, so a
+    // player just outside it is safe and one just inside is not.
+    const ringR = BREACH_RADIUS;
 
-    // Spokes multiply as it tightens: 6 at first sight, 12 at the last moment.
+    // Spokes multiply as time runs out: 6 at first sight, 12 at the last moment.
     const spokes = 6 + Math.round(t * 6);
     const CRACK  = ['/', '|', '\\', '-'];
 

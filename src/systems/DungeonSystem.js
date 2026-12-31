@@ -427,11 +427,13 @@ export class DungeonSystem {
     // The commanded warband comes down too (bug #479).
     game.commandSystem.snapIntoFloor(floor);
     game.attunedSystem.onFloorActivated(floor);
+    game.chainedPairSystem.onFloorActivated(floor);
 
-    // Vault arrival gilds the pets that survived the descent — the dungeon
-    // boss layer's Game Changer (claudedocs/dungeon-boss-green.md). The
-    // guard keeps a cached-floor re-activation from re-firing it.
-    if (floor.isVault && !floor.gildedTriggered) {
+    // Vault arrival gilds the pets that survived the descent — Green's
+    // Dungeon Boss's Game Changer (claudedocs/dungeon-boss-green.md); Red's is
+    // the false companion, so its Vault gilds nothing. The guard keeps a
+    // cached-floor re-activation from re-firing it.
+    if (floor.isVault && floor.boss === 'green' && !floor.gildedTriggered) {
       floor.gildedTriggered = true;
       game.companionSystem?.setPetsGilded?.(true);
     }
@@ -733,6 +735,7 @@ export class DungeonSystem {
       game.dungeonGhostSystem.update(floor, dt);
       game.dungeonGhostSystem.tickSap(game.player, dt);
       game.attunedSystem.update(dt);
+      game.chainedPairSystem.update(dt);
 
       // Clamp player within dungeon interior bounds.
       // High-velocity knockback can cause checkAxisCollision to overshoot the

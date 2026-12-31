@@ -62,6 +62,9 @@ const DIAGONAL_REVEALS = ['clear', 'triggers'];
 // for it (DungeonFloorGenerator._generateTemplatedBranch); 'attuned' is Red's
 // harp, brought from its pedestal.
 const BRANCH_PUZZLES = ['panels', 'triggers', 'clear', 'attuned'];
+// The Dungeon Bosses a Vault can hold (DungeonBossSystem): green, the Hoardmaw;
+// red, the Chained.
+const DUNGEON_BOSSES = ['green', 'red'];
 const SHAPES = ['chain', 'triangle'];
 const TRAP_ROOM_HOSTS = ['branch', 'corridor'];
 // Never the Branch: the Forge Room must be reachable before the Skull Key.
@@ -91,6 +94,7 @@ export function validateRecipe(recipe) {
   }
   if (!((shapes.chain ?? 0) + (shapes.triangle ?? 0) > 0)) errors.push('shapes needs a positive weight');
   if (min < 2 && !(shapes.chain > 0)) errors.push('a recipe that can roll 1 corridor needs a chain weight (a triangle takes 2)');
+  if (!DUNGEON_BOSSES.includes(recipe.boss)) errors.push(`boss must be one of ${DUNGEON_BOSSES.join(', ')}`);
   if (!BRANCH_PUZZLES.includes(recipe.branchPuzzle)) {
     errors.push(`branchPuzzle must be one of ${BRANCH_PUZZLES.join(', ')}`);
   }

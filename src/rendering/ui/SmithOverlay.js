@@ -1,13 +1,13 @@
 import { GRID } from '../../game/GameConfig.js';
-import { getItemData, GEMS_CHEAPEST_FIRST } from '../../data/items.js';
-import { ONYX_HAMMER, CINDER_HAMMER } from '../../systems/SmithSystem.js';
+import { getItemData } from '../../data/items.js';
 import { drawModalPanel, modalFadeProgress } from './modalPanel.js';
 
 /**
  * SmithOverlay — the Smith's popup (SmithSystem), laid out as the Jeweler's
- * barter view: the Cinder Hammer's glyph and name (CONFIRM? once it can be
- * paid for) over its price, the Onyx Hammer and a gem in brackets, yellow
- * when carried. Without a gem the lane shows the commonest one, dim.
+ * barter view: the product's glyph and name (CONFIRM? once it can be paid
+ * for) over its price in brackets, yellow when carried: the hammer, then a
+ * gem (the Cinder Hammer) or Sacred Alloy (the Holy Hammer). Without a gem
+ * the lane shows the commonest one, dim.
  *
  * COMPLIANCE RULE (non-instructive UI): glyphs, bare names and CONFIRM? only.
  */
@@ -20,11 +20,13 @@ export class SmithOverlay {
     if (!state.smith) return;
     const ctx = renderer.uiCtx;
     const cs = GRID.CELL_SIZE;
-    const product = getItemData(CINDER_HAMMER);
+    const forge = state.forge();
+    if (!forge) return;
+    const product = getItemData(forge.product);
     const name = product.name.toUpperCase();
-    const gem = state.gemToTake();
-    const lanes = [{ char: ONYX_HAMMER, held: state.hasHammer() }];
-    if (!state.gemWaived) lanes.push({ char: gem ?? GEMS_CHEAPEST_FIRST[0], held: gem !== null });
+    const lanes = [{ char: forge.hammer, held: true }];
+    const addition = state.addition();
+    if (addition) lanes.push(addition);
 
     ctx.save();
     ctx.textBaseline = 'middle';
@@ -50,7 +52,7 @@ export class SmithOverlay {
       const glyphX = midX - nameW / 2 - cs / 2;
       ctx.font = `${cs * 1.2}px 'Unifont', monospace`;
       ctx.fillStyle = product.color;
-      ctx.fillText(CINDER_HAMMER, glyphX, headerY);
+      ctx.fillText(forge.product, glyphX, headerY);
       ctx.textAlign = 'left';
       ctx.font = `${cs * 0.85}px 'Unifont', monospace`;
       ctx.fillStyle = '#cccccc';

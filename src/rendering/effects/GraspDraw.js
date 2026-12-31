@@ -3,7 +3,8 @@
 // drawGraspScenery (ground layer): the North Barrier, the open border rows of
 // the climb, Climb Scenery rock and the speed streaks.
 // drawGraspParts (combat layer): the Great Hands, the Fingers and the Clutch —
-// every GraspUnit is isBossEntity, so this is their only draw.
+// every GraspUnit is isBossEntity, so this is their only draw — and the
+// Rising Mist over them, the bodies inside it showing through.
 //
 // Surface-plane only: the Mist Battle arena has no Interior. Alpha stays on
 // whole steps (retro quantization): no gradients anywhere.
@@ -15,6 +16,8 @@ import {
   GRASP_CREASE_COLOR, CLUTCH_COLOR, CLUTCH_SIZE, GRASP_TUNING as T,
 } from '../../data/grasp.js';
 import { handRows } from '../../systems/grasp/greatHands.js';
+import { topY as risingMistTop } from '../../systems/grasp/risingMist.js';
+import { MOTE_COLORS } from './MistMotes.js';
 
 const CS = GRID.CELL_SIZE;
 const HALF = CS / 2;
@@ -178,4 +181,29 @@ export function drawGraspParts(renderer, game) {
     renderer.drawTextWithAlpha(m.x + CLUTCH_SIZE / 2, m.y + CLUTCH_SIZE / 2, m.glyph, m.flash > 0 ? FLASH_COLOR : CLUTCH_COLOR, 1);
   }
   ctx.restore();
+  drawRisingMist(renderer, grasp);
+}
+
+// The Rising Mist (grasp/risingMist.js): a dimmed band from its top edge to
+// the south edge, thick with '~' in the gray mist's colors, drifting
+// sideways. Its top row is drawn brighter so the edge reads as it climbs.
+function drawRisingMist(renderer, grasp) {
+  if (!grasp.risingMist || grasp.risingMist.rows <= 0) return;
+  const top = risingMistTop(grasp);
+  const ctx = renderer.fgCtx;
+  ctx.save();
+  ctx.globalAlpha = 0.5;
+  ctx.fillStyle = '#151517';
+  ctx.fillRect(0, top, GRID.WIDTH, GRID.HEIGHT - top);
+  ctx.restore();
+  const drift = Math.floor(grasp.clock * 2);
+  const firstRow = Math.ceil(top / CS - 0.5);
+  for (let row = firstRow; row < GRID.ROWS; row++) {
+    const edge = row === firstRow;
+    for (let col = 0; col < GRID.COLS; col++) {
+      if (!edge && (col + row + drift) % 2) continue;
+      const color = MOTE_COLORS[(col * 7 + row * 3 + drift) % MOTE_COLORS.length];
+      renderer.drawTextWithAlpha(col * CS + HALF, row * CS + HALF, '~', color, edge ? 1 : 0.5);
+    }
+  }
 }

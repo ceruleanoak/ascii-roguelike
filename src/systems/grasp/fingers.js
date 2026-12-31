@@ -112,6 +112,11 @@ export function onHit(grasp, finger) {
   if (grasp.fingersHp <= 0) grasp.game.renderController?.screenShake.trigger(5, 0.5);
 }
 
+/** Whether any Finger's tip is at the floor (the Rising Mist rises). */
+export function anyAtFloor(grasp) {
+  return grasp.fingersHp > 0 && grasp.fingers.some(f => f.tipY >= FLOOR_TOP);
+}
+
 export function allWithdrawn(grasp) {
   return grasp.fingers.every(f => f.tipY < -CS);
 }

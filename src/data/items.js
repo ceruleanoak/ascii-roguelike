@@ -1582,10 +1582,28 @@ export const ITEMS = {
     onHit: 'burn',
     lightsFireplaces: true,
     fellsToDust: 'ᐧ',
+    // The one weapon that breaks the Chained's chains, struck at the staple in
+    // the wall (TheChainedSystem.onStapleHit; dungeon-boss-red.md).
+    breaksChains: true,
     // Only the Smith makes it (SmithSystem): never a tier-up, a transmuted drop
     // or a stand-in for a Disabled Weapon.
     forgedOnly: true,
     color: '#555555'
+  },
+  // Holy Hammer: JUDGMENT, Red's pure item (zone-cosmology.md, "The pure
+  // three"). The Smith forges it from the Cinder Hammer and Sacred Alloy
+  // (SmithSystem; dungeon-boss-red.md). The Cinder Hammer's weight without
+  // its fire, and double damage against the undead (affinityDamageBonus.js).
+  '⫧': {
+    rarity: 'epic',
+    char: '⫧', tier: 3, name: 'Holy Hammer',
+    type: ITEM_TYPES.WEAPON, weaponType: WEAPON_TYPES.MELEE, weaponSubtype: 'hammer',
+    damage: 3, windup: 0.35, recovery: 0.8, range: 20,
+    attackPattern: 'hammerRing', locksMovement: true, critChance: 0.5, weaponLevel: 3,
+    rollsRock: true,
+    slaysAffinity: 'undead',
+    forgedOnly: true,
+    color: '#f2e6b8'
   },
   // Slag Maul (Maul + Slag): the impact leaves a lava patch.
   '⟂': {

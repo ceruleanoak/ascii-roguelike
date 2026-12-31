@@ -1,0 +1,22 @@
+{
+  "note": "Rules broken today. Remove a line when it is fixed; never add one to get a build through.",
+  "failing": [
+    "ancient-shell | 2 | flame stream",
+    "ancient-shell | 2 | head burst",
+    "ancient-shell | 2 | ricochet rocks",
+    "ancient-shell | 4 | head out",
+    "frosted-maw | 0 | 0-damage effects cost nothing",
+    "frosted-maw | 0 | breach can land",
+    "frosted-maw | 0 | jaw clamp can land",
+    "frosted-maw | 2 | breach",
+    "frosted-maw | 2 | ice shots",
+    "frosted-maw | 4 | surfaced",
+    "goo-dragon | 2 | cone",
+    "goo-dragon | 2 | head spit",
+    "hoardmaw | 2 | tongue",
+    "storm-eye | 4 | calm",
+    "storm-eye | 5 | phase 1 to 2",
+    "storm-eye | 5 | phase 2 to 3",
+    "storm-eye | 6 | which storm comes next"
+  ]
+}

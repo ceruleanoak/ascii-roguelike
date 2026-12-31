@@ -374,9 +374,10 @@ export class HutInteriorOverlay {
     // ── 16c. Sapping enemies on top of player (bats latched on player) ────────
     this.renderController.exploreRenderer.drawSappingEnemies(game, game.activeFloor.enemies);
 
-    // ── 16c-3. Dungeon boss composite (Hoardmaw) — interior coords, drawn in
-    // this translated pass; the surface boss-composite path skips interiors.
-    if (game.dungeonBossSystem?.hoardmaw) {
+    // ── 16c-3. Dungeon boss composite (Hoardmaw, the Chained) — interior
+    // coords, drawn in this translated pass; the surface boss-composite path
+    // skips interiors.
+    if (game.dungeonBossSystem?.hoardmaw || game.dungeonBossSystem?.theChained.chained) {
       this.renderController.exploreRenderer.bossRenderer.renderBossComposite(game);
     }
 

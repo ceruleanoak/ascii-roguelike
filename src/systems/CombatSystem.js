@@ -22,7 +22,9 @@ import { TongueAttackSystem } from './TongueAttackSystem.js';
 import { createSplitProjectiles } from './SplitProjectiles.js';
 import { tagCharmedProjectile, resolveCharmedMelee, resolveCharmedProjectile, resolveEnemySap } from './charmHits.js';
 import { applyExtraOnHitEffects, applyOnHitStatusEffect } from './ExtraOnHitEffects.js';
-import { applyMeleeStatusDamageBonus, getMeleeStatusBonusIndicator } from './MeleeStatusBonuses.js';
+import { applyMeleeStatusDamageBonus } from './MeleeStatusBonuses.js';
+import { applyAffinityDamageBonus } from './affinityDamageBonus.js';
+import { showMeleeHitIndicators } from './meleeHitIndicators.js';
 import { applyKeenAim } from './KeenAim.js';
 import { rollCrit } from './CritRoll.js';
 import { projectileSailsOver, tagLaunchPit } from './pits.js';
@@ -872,6 +874,12 @@ export class CombatSystem {
               continue;
             }
 
+            // The Cinder Hammer breaking one of the Chained's chains at its
+            // staple; anything else glances off (TheChainedSystem).
+            if (this.game.dungeonBossSystem?.theChained.onStapleHit(attack, obj)) continue;
+            // A hammer breaking a chained creature's chain at its post.
+            if (this.game.chainedPairSystem.onPostHit(attack, obj)) continue;
+
             // A whip latching onto a Tree or Stump; the Cinder Hammer felling a
             // tree or bush to dust (WeaponEffectsSystem.onObjectHit).
             if (this.game.weaponEffectsSystem?.onObjectHit(attack, obj)) continue;
@@ -1087,6 +1095,8 @@ export class CombatSystem {
 
             // Blunt-vs-frozen and blade-vs-snared damage bonuses (MeleeStatusBonuses.js)
             totalDamage = applyMeleeStatusDamageBonus(totalDamage, attack, { isFrozen, isSnared });
+            // A weapon that slays the enemy's affinity: the Holy Hammer and the undead
+            totalDamage = applyAffinityDamageBonus(totalDamage, attack, enemy);
 
             // Apply elemental modifier to final damage
             totalDamage = Math.ceil(totalDamage * elementalMod);
@@ -1168,21 +1178,8 @@ export class CombatSystem {
                 this.createDamageNumber('DISARM', at.x, at.y - 14, '#ffcc66');
               }
 
-              // Show electric indicator for wet-boosted hits
-              if (isWet && attack.onHit === 'stun') {
-                this.createDamageNumber('ϟ', at.x, at.y - 12, '#ffff00');
-              }
-
-              // Show blunt-on-frozen / blade-on-snared bonus indicator
-              const statusBonusIndicator = getMeleeStatusBonusIndicator(attack, { isFrozen, isSnared });
-              if (statusBonusIndicator) {
-                this.createDamageNumber(statusBonusIndicator.text, at.x, at.y - 12, statusBonusIndicator.color);
-              }
-
-              // Show distance crit indicator (spear full-extension bonus)
-              if (attack.distanceCrit) {
-                this.createDamageNumber('PIERCE', at.x, at.y - 14, '#ffff66');
-              }
+              // ϟ, SMASH, SMITE, PIERCE (meleeHitIndicators.js)
+              showMeleeHitIndicators(this, attack, enemy, at, { isWet, isFrozen, isSnared });
 
               // Apply knockback — a thrust uses exact facing direction, others use positional
               if (attack.knockback) {
@@ -1353,6 +1350,9 @@ export class CombatSystem {
 
       // A player down in a Pit is under the shot (pits.js)
       if (projectileSailsOver(this.game?.activeRoom, player, proj)) continue;
+
+      // Debris that is only for show. A 0-damage hit would still cost 1 HP.
+      if (proj.harmless) continue;
 
       // Check collision with player
       if (this.checkProjectileCollisionWithPlayer(proj, player)) {

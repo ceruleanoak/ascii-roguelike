@@ -12,6 +12,9 @@ import { enemyNearestPoint, enemyOverlapsBox, enemyVisualAnchor } from './enemyH
  *
  * The waves pass through enemies and stop at walls, each note on its own. A
  * phrase hurts an enemy once, however many of its notes touch it.
+ *
+ * Turned (TheChainedSystem, every chain broken), the same music is played at
+ * the player: a phrase `atPlayer` touches only the player, once.
  */
 
 const C = GRID.CELL_SIZE;
@@ -44,10 +47,20 @@ function aimPoint(from, enemy) {
   return middle(enemyNearestPoint(enemy, from.x, from.y));
 }
 
+/** The middle of the player's body. */
+const playerMiddle = p => ({ x: p.position.x + p.width / 2, y: p.position.y + p.height / 2 });
+
 /** Whether music played at `position` reaches `enemy` with no wall between. */
 export function canPlayTo(collisionMap, position, enemy) {
-  const from = middle(position);
-  const to = aimPoint(position, enemy);
+  return canPlayToward(collisionMap, middle(position), aimPoint(position, enemy));
+}
+
+/** Whether music played at `position` reaches the player with no wall between. */
+export function canPlayToPlayer(collisionMap, position, player) {
+  return canPlayToward(collisionMap, middle(position), playerMiddle(player));
+}
+
+function canPlayToward(collisionMap, from, to) {
   const away = Math.hypot(to.x - from.x, to.y - from.y);
   if (away > MUSIC_REACH) return false;
   const steps = Math.ceil(away / (C / 2));
@@ -60,8 +73,15 @@ export function canPlayTo(collisionMap, position, enemy) {
 
 /** Start a phrase from `position` toward `enemy`. */
 export function playPhrase(position, enemy) {
-  const from = middle(position);
-  const to = aimPoint(position, enemy);
+  return phraseToward(middle(position), aimPoint(position, enemy), enemy.plane ?? 0);
+}
+
+/** Start a phrase from `position` at the player: the Attuned turned. */
+export function playPhraseAtPlayer(position, player) {
+  return { ...phraseToward(middle(position), playerMiddle(player), player.plane ?? 0), atPlayer: true };
+}
+
+function phraseToward(from, to, plane) {
   const away = Math.hypot(to.x - from.x, to.y - from.y);
   // Right on top of the enemy there is no direction to take: play to the right.
   const dir = away > 0 ? { x: (to.x - from.x) / away, y: (to.y - from.y) / away } : { x: 1, y: 0 };
@@ -77,7 +97,7 @@ export function playPhrase(position, enemy) {
       });
     }
   }
-  return { from, dir, plane: enemy.plane ?? 0, notes, struck: new Set() };
+  return { from, dir, plane, notes, struck: new Set(), atPlayer: false };
 }
 
 /** Move a phrase on and land it. Returns false once its last note is gone. */
@@ -94,6 +114,14 @@ export function advancePhrase(phrase, dt, game, collisionMap, enemies) {
     if (wallAt(collisionMap, note.x, note.y)) return false;
 
     const box = { x: note.x - NOTE_BOX / 2, y: note.y - NOTE_BOX / 2, width: NOTE_BOX, height: NOTE_BOX };
+    if (phrase.atPlayer) {
+      const player = game.player;
+      if (!struck.has(player) && (player.plane ?? 0) === plane && touchesPlayer(player, box)) {
+        struck.add(player);
+        strikePlayer(game, player);
+      }
+      return true;
+    }
     for (const enemy of enemies) {
       if (struck.has(enemy) || (enemy.plane ?? 0) !== plane || !enemyOverlapsBox(enemy, box)) continue;
       struck.add(enemy);
@@ -111,4 +139,17 @@ function strike(game, enemy) {
   if (!result || result.dodged) return;
   const at = enemyVisualAnchor(enemy);
   game.combatSystem.createDamageNumber(MUSIC_DAMAGE, at.x, at.y, game.attunedSystem.harp.color);
+}
+
+function touchesPlayer(player, box) {
+  const { x, y } = player.position;
+  return box.x < x + player.width && box.x + box.width > x
+    && box.y < y + player.height && box.y + box.height > y;
+}
+
+// The harp is the attacker, so a death to it names the Attuned on the
+// tombstone. A dodge or iframes let a phrase through harmlessly.
+function strikePlayer(game, player) {
+  if (player.invulnerabilityTimer > 0 || player.dodgeRoll?.active) return;
+  player.takeDamage(MUSIC_DAMAGE, { attacker: game.attunedSystem.harp });
 }

@@ -7,6 +7,7 @@ import { sessionDeaths, downloadSessionLedger } from './DeathLedgerSystem.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
 import { Enemy } from '../entities/Enemy.js';
 import { isInteriorActive } from './PlaneSystem.js';
+import { buildTrineFolder, activateTrineEntry } from './mistBattle/trineCheatFolder.js';
 
 const GRID_COLS = 4;
 const TILE_COLS = 5;   // cell-widths per tile
@@ -73,7 +74,7 @@ export class CheatMenu {
       { char: '@', name: 'ANCIENT SHELL (red)', type: 'boss_test', zone: 'red',    color: '#ff4400' },
       { char: '~', name: 'FROSTED MAW (cyan)',  type: 'boss_test', zone: 'cyan',   color: '#44ffff' },
       { char: '⛯', name: 'STORM EYE (yellow)',  type: 'boss_test', zone: 'yellow', color: '#ffff44' },
-      // The final fight: a fresh random Trine (3 lost characters) every pick.
+      // The final fight: the TRINE folder's picks, random where unpicked, every pick.
       { char: '△', name: 'MIST BATTLE (gray)',  type: 'mist_battle_test',      color: '#888888' },
       // The Grasp's phases, skipping the warm-up waves (GraspSystem.skipTo).
       { char: '☚', name: 'GRASP: HANDS',   type: 'mist_battle_test', graspPhase: 'grip',    color: '#d8d0c4' },
@@ -220,6 +221,8 @@ export class CheatMenu {
     if (togglesItems.length) children.push({ name: 'TOGGLES', items: togglesItems });
     if (zoneItems.length) children.push({ name: 'ZONES', items: zoneItems });
     if (bossItems.length) children.push({ name: 'BOSSES', items: bossItems });
+    // The three lost characters and their gear for the BOSSES Mist Battle entries.
+    if (this.game?.mistBattleSystem) children.push(buildTrineFolder(this.game));
     if (boulderTestItems.length) children.push({ name: 'BOULDER TEST', items: boulderTestItems });
     if (dungeonWarpItems.length) children.push({ name: 'DUNGEON WARP', items: dungeonWarpItems });
     if (characterItems.length) children.push({ name: 'CHARACTERS', items: characterItems });
@@ -708,6 +711,10 @@ export class CheatMenu {
     if (selected.type === 'zone') return { action: 'teleport_zone', zone: selected.zone };
     if (selected.type === 'boss_test') return { action: 'boss_test', zone: selected.zone };
     if (selected.type === 'mist_battle_test') return { action: 'mist_battle_test', graspPhase: selected.graspPhase };
+    if (this.game && activateTrineEntry(this.game, selected)) {
+      this.rebuild();
+      return 'handled';
+    }
     if (selected.type === 'sea_serpent_test') return { action: 'sea_serpent_test' };
     if (selected.type === 'character') {
       if (selected.disabled) return 'handled';

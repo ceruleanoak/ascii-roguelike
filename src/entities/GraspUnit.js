@@ -49,9 +49,13 @@ export class GraspUnit extends Enemy {
     this.height = height;
     this.baseColor = GRASP_COLOR;
 
-    // Every status is refused (IMMUNE, through the usual
+    // Every status is refused (statusImmunity, through the usual
     // shouldApplyStatusEffect check): a Boss part takes no status, charm
-    // included (#546). GraspSystem drives every part and reads none of them,
+    // included (#546). Status-only: the hit's damage still lands. Listed under
+    // `immunity` instead, every weapon carrying a status (a Flame Sword's
+    // burn, a Stun Gun's stun, an Ice Axe's freeze) struck a part for 0 and
+    // showed IMMUNE (getElementalModifierFor), 20 of the Mist Battle's 79
+    // loadout weapons. GraspSystem drives every part and reads none of them,
     // and the part skips Enemy.update, so each would sit on it doing
     // nothing: a freeze or stun wouldn't stop a hand, sleep is never broken
     // (takeDamage below bypasses Enemy's wake), a burn or poison tick would
@@ -59,7 +63,8 @@ export class GraspUnit extends Enemy {
     // dropped the part out of the Flanks' and homing picks while it kept
     // hurting the Trine.
     this.elementalAffinity = {
-      immunity: Object.keys(this.statusEffects),
+      immunity: [],
+      statusImmunity: Object.keys(this.statusEffects),
       resistance: {},
       weakness: {},
     };
