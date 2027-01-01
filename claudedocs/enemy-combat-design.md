@@ -43,7 +43,7 @@ per the cosmology verbs.
 - **Shape**: after first hit (or HP threshold), speed/damage/cooldown multipliers shift and
   the enemy visibly changes state (color override + indicator). Distinct field `rageActive`
   (`enraged` is the aggro flag).
-- **Adopters**: Troll (slow → terrifying when provoked), Ogre, Boar (stacks with Charge),
+- **Adopters**: Troll (slow → terrifying when provoked), Boar (stacks with Charge),
   Yeti. Any "don't poke the bear" enemy.
 - **Zone fit**: Red (*React* — the zone that assaults you) primary; Green Troll as the early
   lesson.

@@ -39,7 +39,7 @@ export const STRENGTH_TIERS = { weak: 0, normal: 3, elite: 9 };
 
 export const ENEMY_STYLES = [
   { name: 'CHASER', from: 'S', keys: BODY },
-  { name: 'BRUTE', from: 'O', keys: [...BODY, 'itemUsage'] },
+  { name: 'BRUTE', from: 'T', keys: BODY },
   { name: 'CHARGER', from: 'b', keys: [...BODY, 'chargeMechanic'] },
   { name: 'THIEF', from: 'r', keys: [...BODY, 'thiefMechanic'] },
   { name: 'ARCHER', from: 'G', keys: [...BODY, 'itemUsage', 'quiverRecharge', 'spawnEquipment'] },

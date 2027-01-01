@@ -60,7 +60,7 @@ const SHATTER_RADIUS = C * 2.5;
 const SHATTER_FREEZE_SECONDS = 5.0;
 const PLAGUE_BURST_RADIUS = C * 1.5;
 const PLAGUE_CLOUD_COLOR = '#66cc44';
-// Bolo cutoff: Troll (2.5) is the smallest body the bolo can't wrap — Ogre (2) and below are snared.
+// Bolo cutoff: Troll (2.5) is the smallest body the bolo can't wrap — anything lighter is snared.
 const HUGE_MASS = 2.5;
 // Dropped items slide under PHYSICS.FRICTION (0.9/frame), covering about
 // speed/6 px before stopping — so a fling at 6× the gap lands at the wielder.

@@ -77,7 +77,7 @@ shipped.store.save({
     [badStyleGlyph]: { ...authored, style: 'NOPE', zone: 'green', tier: 'weak' },
     [badZoneGlyph]: { ...authored, style: 'CHASER', zone: '__proto__', tier: 'weak' },
     [badTierGlyph]: { ...authored, style: 'CHASER', zone: 'green', tier: 'boss' },
-    O: { ...authored, style: 'CHASER', zone: 'green', tier: 'weak' },  // a taken glyph
+    T: { ...authored, style: 'CHASER', zone: 'green', tier: 'weak' },  // a taken glyph
     S: { name: 'Bonesy', hp: 'lots', color: 'red' },               // an edit, two fields bad
   },
   disabledEnemies: { r: true, l: true, '%': true, nope: true },
@@ -105,7 +105,7 @@ check(!ENEMIES[badStyleGlyph], 'an authored enemy with an unknown style was regi
 check(!ENEMIES[badTierGlyph], 'an authored enemy with a boss tier was registered');
 check(ENEMIES[badZoneGlyph] && Object.values(ZONE_SPAWN_TABLES).every(b => !bandsWith(b, badZoneGlyph).length),
   'an authored enemy with a bad zone was not registered unplaced');
-check(ENEMIES.O.name !== 'Tusker', 'an authored enemy replaced a shipped one (O)');
+check(ENEMIES.T.name !== 'Tusker', 'an authored enemy replaced a shipped one (T)');
 check(ENEMIES.S.name === 'Bonesy' && ENEMIES.S.hp === SHIPPED_SKELETON.hp && ENEMIES.S.color === SHIPPED_SKELETON.color,
   'the Skeleton edit did not apply its name alone');
 

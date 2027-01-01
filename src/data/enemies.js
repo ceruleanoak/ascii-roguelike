@@ -874,41 +874,6 @@ export const ENEMIES = {
     tier: 'boss'
   },
 
-  'O': {
-    char: 'O',
-    name: 'Ogre',
-    sfx: { death: 'death_8' },
-    description: 'A slow, heavy brute armed with whatever bludgeon it finds. Hits harder than it looks.',
-    spellDescription: 'BIG. HITS HARD.',
-    trueName: 'ORCUS',
-    mass: 2,
-    hp: 11,
-    speed: 25,
-    acceleration: 80,   // Heavy momentum — slow to start and slow to turn
-    damage: 3,
-    attackRange: GRID.CELL_SIZE * 2.5,  // 2.5 units (heavy reach)
-    aggroRange: GRID.CELL_SIZE * 7,     // 7 units (slower reaction)
-    attackCooldown: 1.5,
-    attackWindup: 1.2,  // Slow heavy attack - longer telegraph
-    windupMovement: 'advance',  // Lumbers forward during telegraph
-    attackType: 'melee',
-    decisionInterval: 0.7,  // Dumb brute (slow to react)
-    color: '#aa5500',
-    itemUsage: {
-      enabled: true,
-      canPickup: true,
-      pickupRange: GRID.CELL_SIZE * 2,
-      preferredItems: ['/', '|', 'H'],  // Heavy weapons, health
-      useRange: GRID.CELL_SIZE * 3,
-      useCooldown: 2.0,
-      maxItems: 1,
-      dropOnDeath: true,
-      useConsumablesAt: 0.3
-    },
-    affinities: ['humanoid'],
-    tier: 'normal'
-  },
-
   'L': {
     char: 'L',
     sfx: { hit: 'hit_humanoid', death: 'death_looter' },
@@ -3121,9 +3086,9 @@ export const SPAWN_TABLES = {
   0: ['r', 'o'],                              // Depth 0-1: Easy enemies
   2: ['r', 'o', '^', 'G'],                    // Depth 2-4: Add bats and goblins (G has item pickup)
   5: ['o', '^', 'G', 'S', 'L'],                // Depth 5-7: Add looter
-  8: ['G', 'S', 'O', 'W', 'F', 'N'],          // Depth 8-10: Add fire elemental, necromancer
-  11: ['S', 'O', 'W', 'K', 'N', 'G'],         // Depth 11-14: Add knight (K has item pickup)
-  15: ['O', 'W', 'K', 'T', 'F', 'N', 'G', 'L']  // Depth 15+: All enemies (the Ice Golem is a Dungeon Band's)
+  8: ['G', 'S', 'W', 'F', 'N'],               // Depth 8-10: Add fire elemental, necromancer
+  11: ['S', 'W', 'K', 'N', 'G'],              // Depth 11-14: Add knight (K has item pickup)
+  15: ['W', 'K', 'T', 'F', 'N', 'G', 'L']     // Depth 15+: All enemies (the Ice Golem is a Dungeon Band's)
 };
 
 // Zone-specific spawn tables (independent difficulty progression per zone)
@@ -3133,8 +3098,8 @@ export const ZONE_SPAWN_TABLES = {
     0: ['r', 'o'],                                       // L1-2: Rats, Slimes (Boar too common at 1-in-3; first appears L3+)
     3: ['r', 'o', '^', 'G', 'g', 'b', 'P', '3'],      // L3-5: Add Bats, Goblins, Frogs, Boars, Plague Rats, Monkeys
     6: ['o', '^', 'G', 'S', 'g', 'b', 'm', 'P', '3'], // L6-8: Add Skeletons, Mimics ('M' Giant Slime is now boss-only)
-    9: ['G', 'S', 'O', 'W', 'g', 'a', 'd', 'P', '3'], // L9-11: Add Ogres, Wizards, Shamans, Duelists
-    12: ['S', 'O', 'G', 'W', 'K', 'T', 'L', 'a', 'd'] // L12+: Add Knights, Trolls, Looters, Shamans, Duelists
+    9: ['G', 'S', 'W', 'g', 'a', 'd', 'P', '3'], // L9-11: Add Wizards, Shamans, Duelists
+    12: ['S', 'G', 'W', 'K', 'T', 'L', 'a', 'd'] // L12+: Add Knights, Trolls, Looters, Shamans, Duelists
   },
 
   // Red/cyan/yellow cap at depth 10 (bossDepth) and only offer zone changes

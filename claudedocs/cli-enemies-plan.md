@@ -38,7 +38,7 @@ Excluded as sources:
 | Style | Source | What it carries |
 |---|---|---|
 | CHASER | `S` Skeleton | plain melee chase |
-| BRUTE | `O` Ogre | heavy melee |
+| BRUTE | `T` Troll | heavy melee |
 | CHARGER | `b` Boar | `chargeMechanic` |
 | THIEF | `r` Rat | `thiefMechanic` |
 | ARCHER | `G` Goblin | ranged keeper |
@@ -54,8 +54,8 @@ Like `weaponStyles.js`, each Style names its source and the keys it copies, so i
 - **COLOR**: the shared `PALETTE`.
 - **ZONE**: green, red, cyan, yellow or gray.
 - **DEPTH**: steps the chosen zone's band keys (green 0/3/6/9/12; the others 0/3/6/9). The enemy joins that band **and every deeper band**. That is an inference: bands are rewritten per depth, so joining one band alone would make it vanish deeper down. Confirm when Phase 3 lands.
-- **EDIT AN ENEMY** lists the 51 spawn-table enemies only. Boss and scripted enemies aren't listed.
-- **CUSTOMIZE** lists the same 51 plus authored enemies. Turning one OFF removes it from every `ZONE_SPAWN_TABLES` / `SPAWN_TABLES` band. The toggle refuses to empty a band: the last enemy in a band can't be switched off. Scripted placements (bosses, summons, set rooms) are unaffected, and the plan says so. A Disabled Enemy only leaves random spawns.
+- **EDIT AN ENEMY** lists the 50 spawn-table enemies only. Boss and scripted enemies aren't listed.
+- **CUSTOMIZE** lists the same 50 plus authored enemies. Turning one OFF removes it from every `ZONE_SPAWN_TABLES` / `SPAWN_TABLES` band. The toggle refuses to empty a band: the last enemy in a band can't be switched off. Scripted placements (bosses, summons, set rooms) are unaffected, and the plan says so. A Disabled Enemy only leaves random spawns.
 
 ## Phases
 1. **Glossary + catalogue.** Backfill the Canon Edit, Canon Overlay, Weapon Style and Disabled Weapon entries. Add the Enemy Style and Disabled Enemy entries. Write `src/data/enemyStyles.js` (a catalogue, not budgeted) with `ENEMY_STYLE_FIELDS`.
