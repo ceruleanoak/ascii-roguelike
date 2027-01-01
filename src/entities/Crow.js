@@ -1,3 +1,4 @@
+import { BIRDS, DIVE_MISS_OFFSET } from '../data/birds.js';
 import { GRID } from '../game/GameConfig.js';
 import { enemyDistance, enemyNearestPoint } from '../systems/enemyHitTest.js';
 import { isFeed } from '../systems/feed.js';
@@ -64,12 +65,7 @@ function perchOffsetFor(obj) {
 // dives at a time, after a sustained orbit telegraph. Crows keep orbiting
 // during the windup so the approach angle varies (indirect feel), then dash.
 // Miss rate is rolled at launch — diveDir is offset so the dash whiffs past.
-const DIVE_WINDUP = 1.3;            // orbit-while-telegraphing duration
-const DIVE_SPEED = 210;             // dash speed — fast strike phase
-const DIVE_DURATION = 0.45;
-const DIVE_COOLDOWN = 2.4;
 const DIVE_HIT_DIST = GRID.CELL_SIZE * 0.7;
-const DIVE_MISS_OFFSET = GRID.CELL_SIZE * 1.1;  // perpendicular swerve when missing
 
 // Follower-flock tuning. After a feed event, all room crows (plus existing
 // followers) become followers: fly to the eat point first ('interested'),
@@ -102,14 +98,23 @@ const ABANDON_ARRIVE_DIST = 8;
 const ABANDON_TIMEOUT = 4.0;
 
 export class Crow {
-  constructor(x, y, { hoardItem = null } = {}) {
+  constructor(x, y, { hoardItem = null, kind = 'crow' } = {}) {
+    // Which bird this is (src/data/birds.js): its look and its dive.
+    this.kind = kind;
+    const bird = BIRDS[kind];
+    this.dive = bird.dive;
+    this.lureOnly = bird.lureOnly;
+    // Came to a Snipe Charm, not to Feed: it was never fed, so its leaving
+    // costs the player no standing with the crows (fedCrowCount).
+    this.charmed = false;
+
     this.position = { x, y };
     this.homePosition = { x, y };
     this.originalHome = { x, y };
     this.velocity = { vx: 0, vy: 0 };
 
-    this.char = 'v';
-    this.color = '#5a5a6a';
+    this.char = bird.char;
+    this.color = bird.color;
     this.width = GRID.CELL_SIZE;
     this.height = GRID.CELL_SIZE;
     this.plane = 0;
@@ -790,7 +795,7 @@ export class Crow {
     if (!target || this.diveCooldownTimer > 0) return;
     this.diveState = 'windup';
     this.diveTarget = target;
-    this.diveWindupTimer = DIVE_WINDUP;
+    this.diveWindupTimer = this.dive.windup;
     this.diveHasHit = false;
     this.diveWillMiss = miss;
   }
@@ -803,7 +808,7 @@ export class Crow {
     if (!target || target.isDead || target.dead || target.hp <= 0) {
       this.diveState = 'idle';
       this.diveTarget = null;
-      this.diveCooldownTimer = DIVE_COOLDOWN;
+      this.diveCooldownTimer = this.dive.cooldown;
       return null;
     }
     if (this.diveState === 'windup') {
@@ -821,7 +826,7 @@ export class Crow {
           const side = Math.random() < 0.5 ? 1 : -1;
           const px = -dirY * side;
           const py = dirX * side;
-          const offset = DIVE_MISS_OFFSET / DIVE_DURATION / DIVE_SPEED;
+          const offset = DIVE_MISS_OFFSET / this.dive.duration / this.dive.speed;
           dirX += px * offset;
           dirY += py * offset;
           const nlen = Math.hypot(dirX, dirY) || 1;
@@ -830,13 +835,13 @@ export class Crow {
         }
         this.diveDir = { x: dirX, y: dirY };
         this.diveState = 'diving';
-        this.diveDurationTimer = DIVE_DURATION;
+        this.diveDurationTimer = this.dive.duration;
       }
       return null;
     }
     if (this.diveState === 'diving') {
-      this.position.x += this.diveDir.x * DIVE_SPEED * deltaTime;
-      this.position.y += this.diveDir.y * DIVE_SPEED * deltaTime;
+      this.position.x += this.diveDir.x * this.dive.speed * deltaTime;
+      this.position.y += this.diveDir.y * this.dive.speed * deltaTime;
       this.diveDurationTimer -= deltaTime;
       // Hit check while dashing — missed dives never connect even if
       // the swerve trajectory happens to clip the enemy hitbox.
@@ -845,7 +850,7 @@ export class Crow {
       if (this.diveDurationTimer <= 0) {
         this.diveState = 'idle';
         this.diveTarget = null;
-        this.diveCooldownTimer = DIVE_COOLDOWN;
+        this.diveCooldownTimer = this.dive.cooldown;
       }
       return hit ? target : null;
     }

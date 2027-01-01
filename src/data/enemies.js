@@ -2495,6 +2495,50 @@ export const ENEMIES = {
     tier: 'weak'
   },
 
+  // The Ent: a tree that had enough (src/entities/Ent.js, ForestSystem). Never
+  // in a spawn table: cutting or burning the Forest is what brings it. Its
+  // steps, its refusal of every hit but fire, and its clock live in the class.
+  '2': {
+    char: '2',
+    displayChar: 'Y',
+    name: 'Ent',
+    description: 'The wood, walking. Blades and blows mean nothing to it.',
+    spellDescription: 'IT COUNTED.',
+    trueName: 'SILVANUS',
+    bodyCells: 3,               // Body Cells: a 3×3 body
+    mass: 20,
+    knockbackResistance: 1,
+    windupImmune: true,
+    hp: 30,
+    speed: 0,                   // its steps move it, never its velocity
+    damage: 4,
+    attackRange: 0,
+    aggroRange: GRID.COLS * GRID.CELL_SIZE,
+    attackCooldown: 999,
+    attackWindup: 0,
+    attackType: 'melee',
+    decisionInterval: 0.5,
+    color: '#5f8f3a',
+    // Where each step lands: read by the shared leap telegraph and landing
+    // (LungeTelegraphDraw, EnemyUpdateSystem._handleLeapLand).
+    leapAttack: {
+      enabled: true,
+      landRadius: GRID.CELL_SIZE * 1.6,
+      landDamage: 4,
+      landKnockback: 260,
+      shockwaveMaxRadius: GRID.CELL_SIZE * 3.2,
+      shockwaveSpeed: 140,
+      shockwaveDamage: 1,
+      shockwaveKnockback: 160,
+      landSfx: 'boss_slam'
+    },
+    elementalAffinity: {
+      weakness: { 'burn': 1.5 }
+    },
+    affinities: ['nature'],
+    tier: 'boss'                // nothing swallows, pins or hexes it
+  },
+
   'h': {
     char: 'h',
     name: 'Thunder Hawk',

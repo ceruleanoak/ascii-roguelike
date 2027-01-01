@@ -1,5 +1,6 @@
 import { GRID } from '../game/GameConfig.js';
-import { isCrowFeed, isFeed } from './feed.js';
+import { isBirdLure, isCrowFeed, isFeed } from './feed.js';
+import { updateCharmSeekingHawks } from './snipeCharm.js';
 import { Crow } from '../entities/Crow.js';
 import { feedHurtCompanions } from './companionFeed.js';
 import { firstLookOver } from './firstLook.js';
@@ -92,7 +93,7 @@ export class CompanionSystem {
       const claimedLoaves = new Set();
       const claimedRats = new Set();
       for (const e of enemies) {
-        if (!e.seekingBread) continue;
+        if (!e.seekingBread || isBirdLure(e.breadTarget)) continue;
         const t = e.breadTarget;
         // Release the rat if its target vanished or is an interior-tagged loaf
         // (covers any stale assignment from before the surface-only filter
@@ -145,7 +146,7 @@ export class CompanionSystem {
     const now = performance.now();
     for (let i = enemies.length - 1; i >= 0; i--) {
       const rat = enemies[i];
-      if (!rat.seekingBread || !rat.breadTarget) continue;
+      if (!rat.seekingBread || !rat.breadTarget || isBirdLure(rat.breadTarget)) continue;
       const loaf = rat.breadTarget;
       if (loaf.consumed || loaf.destroyed) {
         rat.seekingBread = false;
@@ -469,6 +470,7 @@ export class CompanionSystem {
     // Rats: wild → bread-seek, then tamed movement + flee FSM, then enemy
     // attack collision against them (mirrors camp NPC damage poll).
     this.updateBreadSeekingRats();
+    updateCharmSeekingHawks(this);
     this.updateTamedRats(deltaTime);
     this.applyEnemyDamageToTamedRats();
     this.updateGolemsAndDamage(deltaTime);
@@ -683,7 +685,13 @@ export class CompanionSystem {
     // Pull all on-ground bread loaves so crows can target them. Wild and
     // follower crows live in the surface Room, so only surface bread counts —
     // a loaf on an Interior floor sits at floor coordinates they can't reach.
-    const breadItems = game.items.filter(it => it && isCrowFeed(it) && !it.consumed && lootOnSurface(it));
+    // A Snipe Charm the player put down counts as well, and is the only thing
+    // a falcon comes for.
+    const charms = game.items.filter(it => it && isBirdLure(it) && it.droppedByPlayer && !it.consumed && lootOnSurface(it));
+    const breadItems = [
+      ...charms,
+      ...game.items.filter(it => it && isCrowFeed(it) && !it.consumed && lootOnSurface(it)),
+    ];
 
     // Skip the whole pipeline when there's nothing to drive. Followers
     // without bread still need the weapon-threat scare pass below, so this
@@ -708,7 +716,7 @@ export class CompanionSystem {
       lootItems.push(ing);
     }
     for (const it of game.items) {
-      if (!it || it.consumed || it.destroyed || isFeed(it)) continue;
+      if (!it || it.consumed || it.destroyed || isFeed(it) || isBirdLure(it)) continue;
       if (planeOf(it) !== PLANE_SURFACE || !lootOnSurface(it)) continue;
       if (!firstLookOver(it, lootNow)) continue;
       lootItems.push(it);
@@ -803,6 +811,8 @@ export class CompanionSystem {
     // bread-eat adds one more companion — they accumulate. Other crows in the
     // room join the follower flock, drawn toward the feed point.
     const onAteBread = (loaf, crow) => {
+      // A Snipe Charm calls one bird, not a flock, and feeds nobody.
+      const charmed = isBirdLure(loaf);
       const idx = game.items.indexOf(loaf);
       if (idx !== -1) {
         game.physicsSystem.removeEntity(loaf);
@@ -814,14 +824,14 @@ export class CompanionSystem {
       // Other room crows take off toward the feed point and join the flock.
       for (let i = crows.length - 1; i >= 0; i--) {
         const other = crows[i];
-        if (other === crow || other.heartbroken) continue;
+        if (charmed || other === crow || other.heartbroken || other.lureOnly) continue;
         other.becomeFollower(ex, ey);
         game.followerCrows.push(other);
         crows.splice(i, 1);
       }
       // Existing followers redirect interest to the new feed point.
-      for (const f of game.followerCrows) {
-        f.becomeFollower(ex, ey);
+      if (!charmed) {
+        for (const f of game.followerCrows) f.becomeFollower(ex, ey);
       }
 
       // Promote the eater. Pull it out of room.crows / follower flock if
@@ -845,7 +855,8 @@ export class CompanionSystem {
       }
 
       this.promoteCrow(crow);
-      game.fedCrowCount = Math.min(3, (game.fedCrowCount || 0) + 1);
+      crow.charmed = charmed;
+      if (!charmed) game.fedCrowCount = Math.min(3, (game.fedCrowCount || 0) + 1);
 
       // Promotion burst: feather puff + golden crumbs + rising heart.
       for (let i = 0; i < 14; i++) {
@@ -887,7 +898,11 @@ export class CompanionSystem {
         continue;
       }
 
-      crow.update(deltaTime, bgObjects, crows, breadItems, onAteBread, lootItems, onGrabLoot, feedCarrier);
+      if (crow.lureOnly) {
+        crow.update(deltaTime, bgObjects, crows, charms, onAteBread);
+      } else {
+        crow.update(deltaTime, bgObjects, crows, breadItems, onAteBread, lootItems, onGrabLoot, feedCarrier);
+      }
 
       if (crow.state === 'smitten') {
         crow.smittenHeartTimer -= deltaTime;
@@ -1012,11 +1027,11 @@ export class CompanionSystem {
   // next fed crow takes `length` as its index and lands on a perch in use.
   _pruneAbandonedCrows(isGone) {
     const game = this.game;
-    const before = game.companionCrows.length;
-    game.companionCrows = game.companionCrows.filter(c => !(c.abandoning && isGone(c)));
-    const removed = before - game.companionCrows.length;
-    if (removed === 0) return;
-    game.fedCrowCount = Math.max(0, (game.fedCrowCount || 0) - removed);
+    const gone = game.companionCrows.filter(c => c.abandoning && isGone(c));
+    if (gone.length === 0) return;
+    game.companionCrows = game.companionCrows.filter(c => !gone.includes(c));
+    const fed = gone.filter(c => !c.charmed).length;
+    game.fedCrowCount = Math.max(0, (game.fedCrowCount || 0) - fed);
     game.companionCrows.forEach((crow, idx) => { crow.companionShoulderIndex = idx; });
   }
 
@@ -1091,9 +1106,9 @@ export class CompanionSystem {
         if (c.companionTask !== 'enemy' || !c.companionTarget) continue;
         const t = c.companionTarget;
         if (!t || t.isDead || t.dead || t.hp <= 0) continue;
-        // 45% miss rate — keeps dives feeling more like harassment than
-        // a guaranteed strike, and gives the enemy room to counter.
-        const miss = Math.random() < 0.45;
+        // Each bird's own miss rate (src/data/birds.js). A crow's is high:
+        // its dives are harassment more than a sure strike.
+        const miss = Math.random() < c.dive.miss;
         c.beginDive(t, { miss });
         break;
       }
@@ -1104,7 +1119,7 @@ export class CompanionSystem {
       const hitEnemy = c.updateDive(deltaTime);
       if (hitEnemy && !c.diveHasHit) {
         c.diveHasHit = true;
-        const dmg = 1;
+        const dmg = c.dive.damage;
         if (typeof hitEnemy.takeDamage === 'function') {
           hitEnemy.takeDamage(dmg, game);
         }
@@ -1161,11 +1176,12 @@ export class CompanionSystem {
     if (!game.player) return;
     const px = game.player.position.x + GRID.CELL_SIZE / 2;
     const py = game.player.position.y + GRID.CELL_SIZE / 2;
-    for (const c of crows) {
+    const joining = crows.filter(c => !c.lureOnly);
+    for (const c of joining) {
       c.becomeFollower(px, py);
       game.followerCrows.push(c);
     }
-    crows.length = 0;
+    game.currentRoom.crows = crows.filter(c => c.lureOnly);
   }
 
   updateFollowerCrows(deltaTime) {

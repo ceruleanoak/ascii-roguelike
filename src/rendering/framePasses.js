@@ -55,6 +55,7 @@ import { drawTrine } from './effects/TrineDraw.js';
 import { drawGraspScenery, drawGraspParts } from './effects/GraspDraw.js';
 import { drawEcho } from './effects/EchoDraw.js';
 import { drawMetalPlatform } from './effects/MetalPlatformDraw.js';
+import { drawForest } from './effects/ForestDraw.js';
 import { drawZenithPlatforms, drawZenithGathering, drawZenithLevels } from './effects/ZenithDraw.js';
 import { hasTorchLight, drawPlayerTorchLight } from './ui/torchLight.js';
 import { drawPlayerGlyph } from './effects/PlayerGlyphDraw.js';
@@ -116,6 +117,7 @@ const SPIKE_BALL_ONLY = 'Spike Balls stay in the Storm Eye arena, a surface Room
 const STORM_EYE_ONLY = 'Wind Fields blow only in the Storm Eye arena, a surface Room';
 const NO_PUNCH = 'an unarmed SPACE at REST makes the idle echo, not a Punch (PunchSystem rest-parity)';
 const ISLAND_ONLY = 'the Metal Platform crosses only the lava lake of an Island Room (surface)';
+const FOREST_ONLY = 'the Forest is a surface Room';
 const ZENITH_ONLY = 'the Zenith Platforms stand only in the Z Room (surface)';
 const ATTUNED_DUNGEON_ONLY = "the Attuned can't leave Red's Dungeon: outside it is seen only beside the door, on the surface";
 const OCEAN_ONLY = 'the Tidal Wave breaks only across a surface Ocean Room';
@@ -137,6 +139,8 @@ export const FRAME_PASSES = {
     // The Grasp's North Barrier, Climb Scenery and speed streaks (Mist Battle).
     { id: 'graspScenery', on: surfaceOnly(TRINE_ONLY), draw: (rc, game) => drawGraspScenery(rc.renderer, game) },
     { id: 'metalPlatform', on: surfaceOnly(ISLAND_ONLY), draw: (rc, game) => drawMetalPlatform(rc.renderer, game) },
+    // The glint in a Forest's one tree, and its portal when the Spectacles are on.
+    { id: 'forestTrees', on: surfaceOnly(FOREST_ONLY), draw: (rc, game) => drawForest(rc.renderer, game) },
     { id: 'zenithPlatforms', on: surfaceOnly(ZENITH_ONLY), draw: (rc, game) => drawZenithPlatforms(rc.renderer, game) },
     { id: 'puddles', on: everywhere, draw: (rc, game, owner) => er(rc).drawPuddles(game, isInterior(owner)) },
     { id: 'gooBlobs', on: everywhere, draw: (rc, game, owner) => er(rc).drawGooBlobs(game, isInterior(owner)) },

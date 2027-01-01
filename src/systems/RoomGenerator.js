@@ -4,6 +4,7 @@ import { rollAsleep } from '../entities/enemySleep.js';
 import { spawnsAsFlock } from '../entities/enemyMechanics/FlockMechanic.js';
 import { ZONES, applyZoneCombatModifiers } from '../data/zones.js';
 import { LETTER_TEMPLATES } from '../data/letterTemplates.js';
+import { forestGrowsIn } from '../data/exitLetters.js';
 import { dressYards } from './yardDressing.js';
 import { dressCrossroads } from './crossroadsDressing.js';
 import { Enemy } from '../entities/Enemy.js';
@@ -13,7 +14,7 @@ import { generateRidgeRoomImpl } from './RidgeSystem.js';
 import { hazardStep } from './ZoneSystem.js';
 import { getDungeonDesign } from '../data/dungeonDesigns.js';
 import { CampNPC } from '../entities/CampNPC.js';
-import { Crow } from '../entities/Crow.js';
+import { spawnWildCrows } from './wildCrows.js';
 import { Fairy } from '../entities/Fairy.js';
 import { spawnCellBlockedByBackground, findSafeSpawnPosition } from './safeSpawn.js';
 import { markDeepLava } from './DeepLava.js';
@@ -97,7 +98,8 @@ export class RoomGenerator {
     if (type === ROOM_TYPES.BOSS && exitLetter) exitLetter = 'B';
 
     // Look up letter template if provided
-    this.currentLetterTemplate = exitLetter && LETTER_TEMPLATES[exitLetter] ? LETTER_TEMPLATES[exitLetter] : null;
+    const templateKey = type === ROOM_TYPES.FOUNTAIN ? 'FOUNTAIN' : exitLetter;
+    this.currentLetterTemplate = LETTER_TEMPLATES[templateKey] ?? null;
 
 
     // CRITICAL: Check if this is a TUNNEL room (letter 'T')
@@ -134,8 +136,10 @@ export class RoomGenerator {
     if (exitLetter === 'W') {
       type = ROOM_TYPES.WELL;
     }
-    if (exitLetter === 'F') {
-      type = ROOM_TYPES.FOUNTAIN;
+    // F is the Forest, unless a fairy dusted the exit (exitDestination). An F
+    // whose exit led to another zone after all finds no Forest there.
+    if (exitLetter === 'F' && type !== ROOM_TYPES.FOUNTAIN) {
+      type = forestGrowsIn(zoneType) ? ROOM_TYPES.FOREST : ROOM_TYPES.COMBAT;
     }
     if (exitLetter === 'S') {
       type = ROOM_TYPES.SETTLEMENT; // 2-3 fixed neutral huts: press, wise man, alchemy
@@ -250,6 +254,9 @@ export class RoomGenerator {
       case ROOM_TYPES.FOUNTAIN:
         this.generateFountainRoom(room);
         break;
+      case ROOM_TYPES.FOREST:
+        this.game?.forestSystem?.generateForestRoom(this, room);
+        break;
       case ROOM_TYPES.PUZZLE:
         this.game?.puzzleSystem?.generatePuzzleRoom(room);
         break;
@@ -277,48 +284,8 @@ export class RoomGenerator {
     // Cyan: move the Vault switch into a snow field away from the cage.
     buryVaultSwitch(this, room);
 
-    // First-room flourish: a single idle crow in the very first green-zone
-    // explore room, carrying a shiny it drops the first time it's scared.
-    // Teaches the player that not all motion is hostile. Solo (not a flock):
-    // extra wild crows this early have nothing to hoard and were free to
-    // loot-seek the player's own dropped starting gear before they could
-    // grab it back — a bad first impression. Skip BOSS rooms (high-tension
-    // first impression would clash).
-    const introRoomEligible = type === ROOM_TYPES.COMBAT
-      || type === ROOM_TYPES.DISCOVERY
-      || type === ROOM_TYPES.CAMP;
-    if (this.currentDepth === 1 && zoneType === 'green' && introRoomEligible) {
-      // 50/50 Pearl or Onyx. Pearl gates the Ocean pedestal exit (PearlSystem
-      // requires it to spawn the guide fairy) — this was a guaranteed 100%
-      // Pearl drop until deliberately made a coin flip, so pedestal access is
-      // no longer promised every run. Pearl is still reachable the rest of a
-      // no-Pearl run via the X-room crow hoard (CROW_HOARD_POOL), just at much
-      // lower odds.
-      this.spawnCrows(room, { hoardPool: ['●', '⬧'], count: 1 });
-      console.log(`[Crows] spawned ${room.crows.length} in depth-1 ${type} room`);
-    }
-
-    // X (Crossroads) rooms: a flock of crows hoards a random shiny.
-    // Same mechanic, different pool — gems/coin/pearl all possible.
-    // Skip if the intro flock already populated this room (depth-1 green).
-    // Green only: the crows are green's Help lesson (Legend of Three — feed
-    // them Bread, gain a companion); other zones teach Help their own way.
-    if (exitLetter === 'X' && zoneType === 'green' && introRoomEligible && room.crows.length === 0) {
-      this.spawnCrows(room, { hoardPool: RoomGenerator.CROW_HOARD_POOL });
-      console.log(`[Crows] spawned ${room.crows.length} in X crossroads room`);
-    }
-
-    // Bread-fed crows raise the odds of crows appearing in ANY eligible room.
-    // 25% per fed crow, capped at 75% (3 fed crows). One small flock — not the
-    // full X-room treatment. Only fires if no other rule already populated.
-    const fedCount = this.game?.fedCrowCount || 0;
-    if (fedCount > 0 && introRoomEligible && room.crows.length === 0) {
-      const chance = Math.min(0.75, fedCount * 0.25);
-      if (Math.random() < chance) {
-        this.spawnCrows(room, { hoardPool: RoomGenerator.CROW_HOARD_POOL, count: 2 });
-        console.log(`[Crows] fed-bonus flock (fedCount=${fedCount}, p=${chance.toFixed(2)})`);
-      }
-    }
+    // Crows that come with the room: the first room's, X's flock, the fed bonus.
+    spawnWildCrows(this, room, { type, zoneType, exitLetter });
 
     // O (Ocean) + pearl-in-inventory: pre-spawn a guide fairy that gates the
     // hidden pedestal exit. If the player ignores it through the fight, the
@@ -378,101 +345,6 @@ export class RoomGenerator {
     });
     fairy.pearlGuide = true;
     room.pearlFairy = fairy;
-  }
-
-  // Curated corvid hoard — shiny things a crow would snatch.
-  // Each glyph is a valid INGREDIENTS key; Ingredient's constructor picks the
-  // matching color from data/items.js so the dropped "pixel" matches the gem.
-  static CROW_HOARD_POOL = [
-    '●', // Pearl
-    '◇', // Topaz
-    '⬥', // Garnet
-    '⬦', // Emerald
-    '⧫', // Diamond
-    '⬧', // Onyx
-    '◈', // Ruby
-    '⬨', // Sapphire
-    'c'  // Coin
-  ];
-
-  // hoardPool: glyphs the carrier crow may pick from (random).
-  // guaranteedItem: if set, the carrier always drops this glyph instead of rolling.
-  // count: number of crows in the flock.
-  spawnCrows(room, { hoardPool = null, guaranteedItem = null, count = 3 } = {}) {
-    // Global cap: there are only ever 3 crows in the game at any time
-    // (companions + followers + wild crows in the current room). The room
-    // being generated starts empty, so the available headroom equals
-    // 3 - (companions + followers).
-    const existing = (this.game?.companionCrows?.length || 0)
-      + (this.game?.followerCrows?.length || 0);
-    const headroom = Math.max(0, 3 - existing);
-    if (headroom === 0) return;
-    const COUNT = Math.min(count, headroom);
-    const minDistFromPlayer = GRID.CELL_SIZE * 5;
-    const minDistFromOther = GRID.CELL_SIZE * 3;
-    const playerStart = room.playerStartPos || { x: GRID.WIDTH / 2, y: (GRID.ROWS - 3) * GRID.CELL_SIZE };
-
-    const isClear = (x, y) => {
-      const col = Math.floor(x / GRID.CELL_SIZE);
-      const row = Math.floor(y / GRID.CELL_SIZE);
-      if (col < 2 || col >= GRID.COLS - 2 || row < 2 || row >= GRID.ROWS - 2) return false;
-      if (room.collisionMap[row]?.[col]) return false;
-      const px = playerStart.x - x;
-      const py = playerStart.y - y;
-      if (px * px + py * py < minDistFromPlayer * minDistFromPlayer) return false;
-      for (const obj of room.backgroundObjects) {
-        if (obj.destroyed) continue;
-        const dx = obj.position.x - x;
-        const dy = obj.position.y - y;
-        if (dx * dx + dy * dy < (GRID.CELL_SIZE * 0.9) ** 2) return false;
-      }
-      return true;
-    };
-
-    // Prefer positions adjacent to trees/stumps; fall back to scattered open ground.
-    const candidates = [];
-    for (const obj of room.backgroundObjects) {
-      if (obj.destroyed) continue;
-      if (obj.char !== 'Y' && obj.char !== 'ŋ') continue;
-      const cx = obj.position.x;
-      const cy = obj.position.y - GRID.CELL_SIZE;
-      if (isClear(cx, cy)) candidates.push({ x: cx, y: cy });
-    }
-    this._shuffleArray(candidates); // shuffle for variety
-
-    const pickRandomOpen = () => {
-      for (let attempt = 0; attempt < 30; attempt++) {
-        const col = 3 + Math.floor(Math.random() * (GRID.COLS - 6));
-        const row = 3 + Math.floor(Math.random() * (GRID.ROWS - 6));
-        const x = col * GRID.CELL_SIZE;
-        const y = row * GRID.CELL_SIZE;
-        if (isClear(x, y)) return { x, y };
-      }
-      return null;
-    };
-
-    const positions = [];
-    while (positions.length < COUNT) {
-      let candidate = candidates.shift() || pickRandomOpen();
-      if (!candidate) break;
-      const tooClose = positions.some(p =>
-        (p.x - candidate.x) ** 2 + (p.y - candidate.y) ** 2 < minDistFromOther ** 2);
-      if (tooClose) continue;
-      positions.push(candidate);
-    }
-
-    if (positions.length === 0) return;
-
-    const carrierIndex = Math.floor(Math.random() * positions.length);
-    const pool = hoardPool && hoardPool.length ? hoardPool : null;
-    positions.forEach((pos, i) => {
-      let hoardItem = null;
-      if (i === carrierIndex) {
-        if (guaranteedItem) hoardItem = guaranteedItem;
-        else if (pool) hoardItem = pool[Math.floor(Math.random() * pool.length)];
-      }
-      room.crows.push(new Crow(pos.x, pos.y, { hoardItem }));
-    });
   }
 
   determineRoomType() {
@@ -2975,6 +2847,7 @@ export class RoomGenerator {
       case ROOM_TYPES.BAT_BELFRY:  return 0; // Bat belfry generates its own cave terrain
       case ROOM_TYPES.WELL:        return 0; // Well room places its own central structure
       case ROOM_TYPES.FOUNTAIN:    return 0; // Fountain places its own pool + waterfall structure
+      case ROOM_TYPES.FOREST:      return 0; // ForestSystem lays its own wood
       case ROOM_TYPES.PUZZLE:      return 0; // PuzzleSystem places its own arena layout
       case ROOM_TYPES.ZENITH:      return 0; // ZenithSystem lays its own summit (src/data/zenithSummit.js)
       default:

@@ -137,14 +137,16 @@ export class CompassSystem {
     this._pointingInMaze = worn;
   }
 
-  // Where the HUD needle aims: the Maze's center inside a Maze, the marked
+  // Where the HUD needle aims: the Maze's center inside a Maze, the portal tree
+  // in a Forest that has one (ForestSystem), the marked
   // exit's slot otherwise. Null when not worn or nothing is marked.
   getNeedleTarget() {
     if (!this.isWorn()) return null;
     // The mark belongs to the room left behind; it waits there.
     if (this.game.currentRoom?.scriptName) return null;
     if (this.game.player?.inMaze && this.game.mazeInterior) return mazeCenterPosition();
-    return this.getMarkedTargetPosition();
+    // A Forest's portal, unseen in its tree, outranks the marked exit.
+    return this.game.forestSystem.portalPosition() ?? this.getMarkedTargetPosition();
   }
 
   // World-pixel position of the currently marked exit's slot, for the HUD

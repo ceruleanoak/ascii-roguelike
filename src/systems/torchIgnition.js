@@ -14,7 +14,8 @@ import { GRID } from '../game/GameConfig.js';
 
 const CS = GRID.CELL_SIZE;
 
-function isFire(attack) {
+/** True when an attack is fire: it burns, or a burn oil rides on it. */
+export function isFire(attack) {
   return attack.onHit === 'burn' || !!attack.extraOnHit?.includes?.('burn');
 }
 

@@ -615,7 +615,19 @@ export const LETTER_TEMPLATES = {
     }
   },
 
+  // ForestSystem lays the whole room: clearing, stump, wood.
   F: {
+    name: 'Forest',
+    description: 'A clearing in the bottom half with an Axe in a stump, and wood that thickens toward the top',
+
+    wallStructures: {
+      allow: false
+    }
+  },
+
+  // Not a letter: the Fairy Fountain shares F with the Forest, and
+  // RoomGenerator picks this template by room type.
+  FOUNTAIN: {
     name: 'Fountain',
     description: 'A large square pool with two waterfalls flanking a central pad — drop a weapon here to summon a fairy upgrade',
 

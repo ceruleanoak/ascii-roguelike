@@ -110,7 +110,7 @@ export class EnemyUpdateSystem {
     if (!room || room.exitsLocked) return;
 
     for (const enemy of enemies) {
-      if (enemy.isDying || game.animationSystem.isAnimating(enemy)) continue;
+      if (enemy.isDying || enemy.staysInRoom || game.animationSystem.isAnimating(enemy)) continue;
       const cx = enemy.position.x + GRID.CELL_SIZE / 2;
       const cy = enemy.position.y + GRID.CELL_SIZE / 2;
       const direction = findNearbyOpenExitDirection(room, cx, cy);
@@ -566,7 +566,7 @@ export class EnemyUpdateSystem {
         this._dropEnemySlimeTrail(enemy, ld.x + Math.cos(a) * RING_RADIUS, ld.y + Math.sin(a) * RING_RADIUS, ld.plane);
       }
     }
-    game.audioSystem?.playSFX('goo_hit');
+    game.audioSystem?.playSFX(cfg.landSfx ?? 'goo_hit');
   }
 
   // Bomb ('6', RipenMechanic) detonation: direct point-blank hit against the

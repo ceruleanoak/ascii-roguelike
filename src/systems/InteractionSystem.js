@@ -1068,6 +1068,8 @@ export class InteractionSystem {
         }
       }
 
+      if (obj.originalChar === 'Y') game.forestSystem.onTreeFelled(obj);
+
       // Tree harvest: a harvestDropChance Stick above, plus an independent 15%
       // sap bonus (red/cyan zones carry rare elemental saps; others common ŝ).
       if (obj.originalChar === 'Y' && Math.random() < 0.15) {

@@ -3160,6 +3160,20 @@ export const ITEMS = {
     pawnValue: 0,
     color: '#8b4513'
   },
+  // Snipe Charm: hangs in the one tree of a Forest that glints, never crafted.
+  // It does nothing in the hand. Dropped (SHIFT), it brings a crow, a falcon or
+  // a Thunder Hawk to the player's side (systems/feed.js, snipeCharm.js).
+  '❧': {
+    rarity: 'rare',
+    char: '❧',
+    name: 'Snipe Charm',
+    type: ITEM_TYPES.CONSUMABLE,
+    manualOnly: true,
+    oneShot: true,
+    birdLure: true,
+    pawnValue: 0,
+    color: '#d8c27a'
+  },
   // Forest Berry: found in Shrubs (GameConfig berryChance), never crafted. Feed
   // for rats alone: crows pass it by, so it tames but never befriends. SPACE
   // eats it for +1 HP.

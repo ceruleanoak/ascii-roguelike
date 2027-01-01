@@ -1988,6 +1988,53 @@ identity, not standard programming terms.
   interactions; `game.captives` holds the room's Captives.
 - **Not:** a Companion (a Captive joins the playable roster); a Neutral Room NPC.
 
+### Forest
+- **Definition:** The F room, in the green, cyan and gray zones. The bottom half is a clearing
+  with an Axe in a stump; the top half is a wood that thickens toward the north wall. Wolves and one
+  Falcon live in it. One tree glints and drops the Snipe Charm when it falls, and one holds the
+  Forest Portal. Felling fifteen trees, or setting one alight, brings the Ent.
+- **In code:** `ROOM_TYPES.FOREST`; zones in `forestGrowsIn` (`src/data/exitLetters.js`); laid out
+  and run by `ForestSystem`, state on `room.forest` (Room-scoped); the glint and the portal are
+  drawn by the `forestTrees` Frame Pass (`src/rendering/effects/ForestDraw.js`).
+  `tools/check-forest.mjs` plays it through.
+- **Not:** the Fairy Fountain, which also takes the letter F but only behind an exit a fairy
+  has dusted (`exit.fountain`, `ROOM_TYPES.FOUNTAIN`).
+
+### Forest Portal
+- **Definition:** The way through one tree in a Forest. Walked into from below, the green and cyan
+  ones lead to a Forest in the Gray, and the Gray's leads to a Forest in Cyan. Nothing shows it but
+  the Spectacles; the Compass points at it. It is gone once its tree is felled or burned, and a
+  Cursed Run grows none.
+- **In code:** `room.forest.portalTree`; `ForestSystem.portalPosition` and `_warp`
+  (`performCrossZoneWarp`).
+- **Not:** an exit; a fairy-dusted exit; the exit-warp animation.
+
+### Ent
+- **Definition:** What a Forest sends after whoever harms it. It pursues the player in large, delayed
+  steps: it stands, lifts a leg while a line shows where the step will land, then comes down hard.
+  Nothing interrupts a step, and everything but fire deals it 0. It never holds the exits shut, so
+  leaving is an answer. Companions leave it alone.
+- **In code:** `Ent extends Enemy` (`src/entities/Ent.js`, `'2'` in `src/data/enemies.js`);
+  raised by `ForestSystem._raiseEnt`; `room.forest.ent`. A hit counts as fire through
+  `opts.fire` on `takeDamage`, which CombatSystem sets from `isFire` (`torchIgnition.js`); burn
+  also hurts it. A blast is not fire.
+- **Not:** the Leshy; a Boss.
+
+### Snipe Charm
+- **Definition:** What a Forest's glinting tree drops (❧). Once the player has dropped it, a wild
+  crow, a Falcon or a Thunder Hawk comes to it and joins the player as a Companion. The charm is spent.
+- **In code:** `birdLure` on its ITEMS entry, tested with `isBirdLure` (`src/systems/feed.js`);
+  `CompanionSystem` for crows and Falcons, `src/systems/snipeCharm.js` for the Thunder Hawk.
+- **Not:** Feed (nothing eats it, and rats ignore it); the charm status; the Charm Lure trap.
+
+### Falcon
+- **Definition:** A wild bird found only in the Forest. It is no enemy, ignores Feed, and joins the
+  player only for a Snipe Charm. As a Companion its dive is faster, harder and surer than a
+  crow's, and much rarer.
+- **In code:** a `Crow` with `kind: 'falcon'`; each bird's look and dive are in `BIRDS`
+  (`src/data/birds.js`).
+- **Not:** the Thunder Hawk, which is an enemy until charmed (`kind: 'hawk'` after).
+
 ### Zenith
 - **Definition:** The Z room, green zone only. A mountain summit with no enemies: five
   Zenith Platforms, one in each character's color, climb its trail in zone order (the Gold Hero at
@@ -2573,6 +2620,7 @@ identity, not standard programming terms.
 - **Definition:** A persistent non-player character that follows the player across rooms and
   states. Companions offer passive support and interact with the environment.
 - **In code:** managed by `CompanionSystem`; currently crows (`companionCrows`, `followerCrows`);
+  a charmed Falcon or Thunder Hawk rides in `companionCrows` too (Snipe Charm);
   also the hired Camp NPC or a commanded NPC (`game.companion`, `CampNPCSystem`);
   also tamed rats (`tamedRats`, fed via Feed); also golems (`golems`, summoned by
   combining an ingredient with Mana at the REST Combine Station — see `src/data/golems.js`).

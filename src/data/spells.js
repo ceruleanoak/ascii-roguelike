@@ -1,4 +1,4 @@
-import { EXIT_LETTERS } from './exitLetters.js';
+import { EXIT_LETTERS, FOUNTAIN_EXIT, exitDestination } from './exitLetters.js';
 import { ZONES } from './zones.js';
 import { ENEMIES } from './enemies.js';
 import { GAME_STATES, ROOM_TYPES } from '../game/GameConfig.js';
@@ -53,7 +53,7 @@ function _lookDirection(direction) {
   return function(game) {
     const exit = game.currentRoom?.exits?.[direction];
     if (!exit?.letter) return 'SOLID STONE.';
-    const def = EXIT_LETTERS[exit.letter];
+    const def = exitDestination(exit);
     return def?.spellDescription || def?.name?.toUpperCase() + '.' || 'THE ARCH HUMS LOW.';
   };
 }
@@ -76,7 +76,7 @@ function _lookRoom(game) {
   }
   const letter = game.currentRoom?.exitLetter;
   if (!letter) return 'UNMARKED.';
-  const def = EXIT_LETTERS[letter];
+  const def = game.currentRoom.type === ROOM_TYPES.FOUNTAIN ? FOUNTAIN_EXIT : EXIT_LETTERS[letter];
   return def?.spellDescription || def?.name?.toUpperCase() + '.' || 'UNMARKED.';
 }
 

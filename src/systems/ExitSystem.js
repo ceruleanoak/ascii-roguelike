@@ -1,4 +1,4 @@
-import { EXIT_LETTERS, SECRET_PATTERNS } from '../data/exitLetters.js';
+import { EXIT_LETTERS, SECRET_PATTERNS, forestGrowsIn } from '../data/exitLetters.js';
 import { LETTER_TEMPLATES } from '../data/letterTemplates.js';
 import { ZONES, ZONE_COLORS } from '../data/zones.js';
 import { GRID } from '../game/GameConfig.js';
@@ -114,7 +114,8 @@ export function cycleExitLetter(currentLetter, game = null, direction = null) {
   for (let i = 1; i <= 26; i++) {
     const next = String.fromCharCode(((startCode - 65 + i) % 26) + 65);
     if (EXIT_LETTERS[next] && !isLetterRetired(next, game) && !isLetterHeldBack(next, game) &&
-        !(direction && letterRefusesSide(next, direction))) return next;
+        !(direction && letterRefusesSide(next, direction)) &&
+        !(next === 'F' && game && !forestGrowsIn(game.zoneSystem?.currentZone))) return next;
   }
   return currentLetter;
 }
@@ -317,8 +318,11 @@ export function isPressingIntoExitGap(player, keys, direction) {
 // any other letter would be a false sign.
 export function mutateExitLetter(exit, newLetter, { source = null } = {}) {
   if (!exit || !newLetter || exit.gate) return false;
-  if (exit.letter === newLetter) return false;
+  // Dusted, an F is the Fairy Fountain; any other F is the Forest (exitDestination).
+  const fountain = source === 'fairyDust';
+  if (exit.letter === newLetter && !!exit.fountain === fountain) return false;
   exit.letter = newLetter;
+  exit.fountain = fountain;
   exit.mutated = true;
   exit.mutationSource = source;
   return true;

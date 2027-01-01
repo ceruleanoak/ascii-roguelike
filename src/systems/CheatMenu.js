@@ -493,7 +493,8 @@ export class CheatMenu {
         this.warpMode = false;
         return 'handled';
       }
-      const roomLetter = key.toUpperCase();
+      // F is the Forest; Shift+F the Fairy Fountain, which has no letter of its own.
+      const roomLetter = key === 'F' ? 'FOUNTAIN' : key.toUpperCase();
       this.warpMode = false;
       return { action: 'warp', roomLetter };
     }

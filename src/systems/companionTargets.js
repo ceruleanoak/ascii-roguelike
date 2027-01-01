@@ -6,7 +6,9 @@
 // - the Chained, Red's Dungeon Boss, is left alone by the player's real
 //   companions (claudedocs/dungeon-boss-red.md, "The fight");
 // - a chained creature in Red's Pyramid (ChainedPairSystem) is the player's
-//   own choice to make, so no companion touches either one, chained or freed.
+//   own choice to make, so no companion touches either one, chained or freed;
+// - the Ent takes nothing but fire (Ent.js), so a companion would only waste
+//   itself on it.
 //
 // The Attuned plays to two of them anyway (AttunedSystem._enemies): the
 // Chained, the trick of Red's Vault, and the raging chained creature while it

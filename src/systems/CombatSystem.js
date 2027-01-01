@@ -38,6 +38,7 @@ import { countsAsBoss } from '../entities/bossTest.js';
 import { hasDetectedPlayer } from '../entities/enemyVision.js';
 import { shedMoss } from './MossyRock.js';
 import { markMining } from './miningMark.js';
+import { isFire } from './torchIgnition.js';
 import { drinkLife, playGuardSound, playHarvestBlow, playObjectEffectSounds, playShotWallSound } from './combatSounds.js';
 
 // Default maximum travel distance (in pixels) for gun bullets. Roughly 2/3 of a
@@ -691,6 +692,7 @@ export class CombatSystem {
             py: proj.position.y + (proj.height || GRID.CELL_SIZE) / 2,
             kind: 'projectile',
             weaponSubtype: proj.weaponSubtype,
+            fire: isFire(proj),
           });
           if (damaged && damaged.dodged) {
             this.createDamageNumber('DODGE', at.x, at.y, '#ffffff');
@@ -1122,6 +1124,7 @@ export class CombatSystem {
               py: attack.position.y + (attack.height || 0) / 2,
               kind: 'melee',
               weaponSubtype: attack.weaponSubtype,
+              fire: isFire(attack),
             });
             if (damaged === true && attack.isBlade) enemy.killedByBlade = true;
             if (damaged && damaged.dodged) {

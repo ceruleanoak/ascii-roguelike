@@ -47,14 +47,21 @@ export const EXIT_LETTERS = {
     vowel: true,
     spellDescription: 'THE SERVANT PATH.'
   },
-  // Weight is zero — the only way to encounter an 'F' exit is for a fairy to
-  // dust an existing exit. The entry exists so RoomGenerator + the renderer
-  // recognize F as a valid letter when it appears via mutation.
+  // Two rooms answer to F. A rolled F is the Forest, below. An exit a fairy
+  // dusted carries `exit.fountain` and leads to the Fairy Fountain instead
+  // (FOUNTAIN_EXIT): read an exit's destination with exitDestination().
   'F': {
-    name: 'Fountain',
-    roomType: 'FOUNTAIN',
-    weight: 0,
-    spellDescription: 'A FAIRY GIFT.'
+    name: 'Forest',
+    roomType: 'FOREST',
+    weight: 0.10,
+    zoneBoosts: {
+      green: 1.2,
+      yellow: 0,
+      red: 0,
+      cyan: 1.0,
+      gray: 1.0
+    },
+    spellDescription: 'THE WOOD COUNTS.'
   },
   'G': {
     name: 'Grass',
@@ -264,6 +271,24 @@ export const EXIT_LETTERS = {
     spellDescription: 'THE SOURCE.'
   }
 };
+
+// The Fairy Fountain: never rolled, only dusted onto an exit by a fairy.
+export const FOUNTAIN_EXIT = {
+  name: 'Fountain',
+  roomType: 'FOUNTAIN',
+  spellDescription: 'A FAIRY GIFT.'
+};
+
+// What an exit leads to. Its letter says so, except that fairy dust makes an
+// F the Fairy Fountain and not the Forest.
+export function exitDestination(exit) {
+  return exit?.fountain ? FOUNTAIN_EXIT : EXIT_LETTERS[exit?.letter];
+}
+
+// The zones a Forest grows in.
+export function forestGrowsIn(zone) {
+  return !!EXIT_LETTERS.F.zoneBoosts[zone];
+}
 
 // Secret letter sequences (unchanged from exits.js)
 export const SECRET_PATTERNS = {

@@ -1,4 +1,4 @@
-import { EXIT_LETTERS } from '../data/exitLetters.js';
+import { EXIT_LETTERS, FOUNTAIN_EXIT } from '../data/exitLetters.js';
 import { ZONES } from '../data/zones.js';
 import { GAME_STATES, GRID, ROOM_TYPES } from '../game/GameConfig.js';
 import { Player } from '../entities/Player.js';
@@ -183,7 +183,9 @@ export class CheatWarpSystem {
     if (!this._requireExplore(game, 'Room warp')) return;
 
     // Check if room letter is valid
-    const letterData = EXIT_LETTERS[roomLetter];
+    // (Shift+F names the Fairy Fountain, which shares F with the Forest.)
+    const letterData = roomLetter === 'FOUNTAIN' ? FOUNTAIN_EXIT : EXIT_LETTERS[roomLetter];
+    if (roomLetter === 'FOUNTAIN') roomLetter = 'F';
     if (!letterData) {
       console.log(`[CHEAT] ⚠ Invalid room letter: ${roomLetter}`);
       return;

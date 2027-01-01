@@ -108,6 +108,7 @@ import { MagicSystem } from './systems/MagicSystem.js';
 import { WeaponEffectsSystem } from './systems/WeaponEffectsSystem.js';
 import { BatSystem } from './systems/BatSystem.js';
 import { WellSystem } from './systems/WellSystem.js';
+import { ForestSystem } from './systems/ForestSystem.js';
 import { ZenithSystem } from './systems/ZenithSystem.js';
 import { LavaAscentSystem } from './systems/LavaAscentSystem.js';
 import { IceAscentSystem } from './systems/IceAscentSystem.js';
@@ -174,7 +175,7 @@ import { CharacterNPC } from './entities/CharacterNPC.js';
 import { WiseFellow } from './entities/WiseFellow.js';
 import { ITEM_TYPES, INGREDIENTS, ITEMS, getItemData } from './data/items.js';
 import { CHARACTER_TYPES } from './data/characters.js';
-import { EXIT_LETTERS } from './data/exitLetters.js';
+import { exitDestination } from './data/exitLetters.js';
 import { freshZoneDepths } from './data/zones.js';
 import { GAME_STATES, GRID, CRAFTING, INTERACTION_RANGE, ROOM_TYPES } from './game/GameConfig.js';
 import { captureDeath, epitaphOf, newRunId } from './systems/DeathLedgerSystem.js';
@@ -309,6 +310,7 @@ class Game {
     this.weaponEffectsSystem = new WeaponEffectsSystem(this);
     this.batSystem = new BatSystem(this);
     this.wellSystem = new WellSystem(this);
+    this.forestSystem = new ForestSystem(this); // F room: the wood, its Ent and its portal
     this.zenithSystem = new ZenithSystem(this); // Z room: the five Zenith Platforms
     this.lavaAscentSystem = new LavaAscentSystem(this);
     this.iceAscentSystem = new IceAscentSystem(this);
@@ -1486,7 +1488,7 @@ class Game {
         roomType = ROOM_TYPES[secretReward.roomType];
         console.log(`[Secret] ${secretPattern} pattern detected → ${secretReward.roomType}!`);
       } else if (exitObj && exitObj.letter) {
-        const letterData = EXIT_LETTERS[exitObj.letter];
+        const letterData = exitDestination(exitObj);
         if (letterData && letterData.roomType) {
           roomType = ROOM_TYPES[letterData.roomType];
         }
@@ -2506,6 +2508,9 @@ class Game {
 
     // Z room: detect the Zenith Gathering and run its converging motes
     this.zenithSystem.update(deltaTime);
+
+    // F room: the Ent, and the portal in its tree
+    this.forestSystem.update();
 
     // Drive the red-zone Ascent mud→lava flood/recede cycle
     this.lavaAscentSystem.update(deltaTime);

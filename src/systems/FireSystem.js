@@ -182,6 +182,10 @@ export class FireSystem {
       if (obj.onFire && !obj.destroyed && obj.leshyBush) {
         this.game.interactionSystem.spawnLeshy(obj, { credit: false });
       }
+      // The same for a tree in the Forest: fire brings the Ent at once.
+      if (obj.onFire && !obj.destroyed && obj.originalChar === 'Y') {
+        this.game.forestSystem.onTreeBurning();
+      }
       if (obj.onFire && !obj.destroyed && !this._burning.has(obj)) {
         this._burning.add(obj);
         this._cracklesOwed = CATCH_FIRE_CRACKLES;
