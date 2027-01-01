@@ -7,14 +7,15 @@ Design notes, not a build plan. **Decided** is the user's (2027-01-01); **Propos
 ## Decided
 
 ### Who can be rescued
-- Heroes who died at 0 HP, and heroes never met. **Never a hero the mist has taken.**
+- Heroes lost at 0 HP, and heroes never met. **Never a hero the mist has taken.**
+- The game never calls a hero dead. At 0 HP the screen reads "[name] lost", and that what is lost can be found is a subversion for the player to discover. Keep "dead" and "died" out of anything the player reads about a hero.
 - The Dungeon holds all of them, but never two together. The player must strive for more (Gray's word).
 
 ### The way in
 - **L8:** the exit is forced north.
 - **L9:** that north is a guaranteed `D`. Its own exit is forced north too, to L10, with a sign beside it warning of no return.
 - The L8 force makes the forced north normal before it matters, and suggests the Dungeon.
-- The forced Dungeon is skipped while there are still 3 or more heroes to play. The L9 forced north and its sign stay.
+- The forced Dungeon is skipped while the Mist Battle is still possible: heroes taken plus heroes still playable make 3 or more. The L9 forced north and its sign stay.
 
 ### The maze
 - The layout is very different from every other Dungeon.
@@ -28,16 +29,13 @@ Design notes, not a build plan. **Decided** is the user's (2027-01-01); **Propos
 
 ### Feral Gray (the hidden hero)
 - Found in the Gray Dungeon. Name ratified; the glossary entry is written with the code.
+- **Hidden on purpose:** a gray hero's stairs barely differ from uncolored ones.
 - **No dodge roll: a leap attack.** Holding the roll direction charges its velocity. An uncharged leap still works (it has a floor).
 - The leap can't be interrupted, but damage still lands during it.
 - Leaping into an enemy pins it like a Trident and lands 3 rapid hits of 1 HP, whatever weapon is equipped. In this grapple Feral Gray can be damaged and interrupted.
-- It pins only enemies that can be consumed: `canBeConsumed` (`src/entities/bossTest.js`), shared with CONSUME and the Trident since 2027-01-01.
-- Melee is twice as fast as other heroes'. The hand doesn't switch back to a weapon slot by itself, so melee can be chosen on purpose.
+- It pins only enemies that can be consumed: `canBeConsumed` (`src/entities/bossTest.js`), shared with CONSUME and the Trident since 2027-01-01. Other spears don't pin.
+- **Melee (the Punch) is a scratch**, twice as fast as other heroes' and clearly drawn as something else: a left-handed then a right-handed sweep, 3 lines each, with the Punch's hitbox and size. The hand doesn't switch back to a weapon slot by itself, so melee can be chosen on purpose.
 - Every equipped weapon does 1 less damage.
-
-## Readings to confirm
-- **"3 or more heroes to play"** is read as taken plus still playable. With 5 heroes, the first one taken leaves 4 playable; after two are taken, 3 remain. Counting playable heroes alone would force the Dungeon on a player with 1 taken and 2 left, who can already reach three.
-- **"Melee"** is read as the Punch (SPACE with no weapon held), and the missing slot switch as Feral Gray's alone.
 
 ## What the code says today
 - **Forced norths:** colored zones already do this at L8 and L9 (`ZoneSystem.applyPreMinibossGate`, ExitSystem's pre-boss gate). Gray is excluded from the first, so this extends a known shape.
@@ -47,12 +45,13 @@ Design notes, not a build plan. **Decided** is the user's (2027-01-01); **Propos
 - **Captives:** a hero rescued here must not also appear as their zone's Captive, and the reverse.
 - **Six heroes:** anything built around five needs checking, starting with the Zenith's five platforms.
 - **Punch:** `PunchSystem` returns the hand to an armed slot after a jab.
+- **Scratch:** the Telegraph Animation `doubleSweep` (`TelegraphAnimation.js`, in the enemy editor) already sweeps across, pauses and comes back. It draws one line per pass, so the 3 lines are new, and its pause (0.5 double-seconds) is longer than a whole Punch. It is listed only for the horizontal slices; the scratch needs the Punch's own box.
 
 ## To design
 - **Overlapping paths:** which color shows on a stair within 3 of two heroes. Proposed: cells sit far enough apart that it can't happen.
-- **Feral Gray's color:** if it is gray, its stairs barely differ from uncolored ones. That could be the hiding place, or a flaw.
+- **Scratch damage:** whether each hand's sweep is its own 1 HP hit or the pair is one. Proposed: one hit per hand, which is what makes it twice as fast.
 - **With 3 heroes or more:** whether a `D` still turns up in Gray by chance, so those players can find Feral Gray.
-- **A rescue:** whether it plays like a Captive's Cage; the hero's HP and gear; what a hero who died comes back with.
+- **A rescue:** whether it plays like a Captive's Cage; the hero's HP and gear; what a lost hero comes back with.
 - **After a rescue:** whether the player can go on for a second hero in the same visit.
 - **Pyramid and Vault:** whether this Dungeon keeps them. Its Pyramid would write ESCAPE, and its Vault holds the Hoardmaw until Gray has a boss.
 - **Help:** whether the rescue is Gray's missing Help item (`legend-of-three.md`), which is "something that pulls a companion back before the mist claims them".
