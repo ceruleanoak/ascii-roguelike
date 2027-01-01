@@ -83,9 +83,9 @@ export function createExplosion(combatSystem, x, y, radius, damage, enemies, bac
       const damageFalloff = damageMin + falloffRange * (1 - dist / radius);
       const explosionDamage = Math.ceil(damage * damageFalloff);
 
-      enemy.takeDamage(explosionDamage);
+      const landed = enemy.takeDamage(explosionDamage)?.actualDamage ?? explosionDamage;
       const at = enemyVisualAnchor(enemy);
-      combatSystem.createDamageNumber(explosionDamage, at.x, at.y, '#ff8800');
+      combatSystem.createDamageNumber(landed, at.x, at.y, '#ff8800');
 
       // Knockback and hitstop from explosion center
       if (dist > 0) {

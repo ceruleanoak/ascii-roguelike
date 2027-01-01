@@ -89,7 +89,7 @@ function firstEnemyTouched(enemies, bolt) {
 function landFireBolt(golem, enemy) {
   const game = golem.game;
   const ranged = golem.def.ranged;
-  const result = enemy.takeDamage(BOLT_DAMAGE);
+  const result = enemy.takeDamage(BOLT_DAMAGE, null, { fire: true });
   if (!result || result.dodged) return;
 
   const at = enemyVisualAnchor(enemy);

@@ -787,9 +787,9 @@ export class TrapSystem {
 
       const dmg = this._thrownWeaponDamage(t, speed);
       if (dmg > 0) {
-        enemy.takeDamage(dmg);
+        const landed = enemy.takeDamage(dmg)?.actualDamage ?? dmg;
         const at = enemyVisualAnchor(enemy);
-        game.combatSystem?.createDamageNumber?.(dmg, at.x, at.y, t.color || '#ffffff');
+        game.combatSystem?.createDamageNumber?.(landed, at.x, at.y, t.color || '#ffffff');
       }
       t.hitEnemies.add(enemy);
       if (t.oilOnHits?.length) applyExtraOnHitEffects(game.combatSystem, enemy, t.oilOnHits, t.color);
@@ -1006,9 +1006,9 @@ export class TrapSystem {
       return false;
     }
     if (damage > 0) {
-      enemy.takeDamage(damage);
+      const landed = enemy.takeDamage(damage, null, { fire: affinity === 'fire' })?.actualDamage ?? damage;
       const at = enemyVisualAnchor(enemy);
-      game.combatSystem?.createDamageNumber?.(damage, at.x, at.y, color);
+      game.combatSystem?.createDamageNumber?.(landed, at.x, at.y, color);
     }
     return true;
   }
@@ -1303,10 +1303,10 @@ export class TrapSystem {
       const dmg = trapData.damage || 6;
       for (const enemy of targets) {
         if (enemyInRadius(enemy, cx, cy, r, GRID.CELL_SIZE / 2)) {
-          enemy.takeDamage(dmg);
+          const landed = enemy.takeDamage(dmg)?.actualDamage ?? dmg;
           enemy.applyStatusEffect('burn', 3.0);
           const at = enemyVisualAnchor(enemy);
-          game.combatSystem.createDamageNumber(dmg, at.x, at.y, '#ff6600');
+          game.combatSystem.createDamageNumber(landed, at.x, at.y, '#ff6600');
         }
       }
       // Player takes damage if within blast radius

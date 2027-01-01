@@ -81,9 +81,9 @@ export class ConsumableWindupEffects {
         // Cursed Skull damage
         for (const enemy of enemies) {
           if (enemyInRadius(enemy, px, py, cd.radius, 20)) {
-            enemy.takeDamage(cd.damage);
+            const landed = enemy.takeDamage(cd.damage)?.actualDamage ?? cd.damage;
             const at = enemyVisualAnchor(enemy);
-            combatSystem.createDamageNumber(cd.damage, at.x, at.y, '#ffffff');
+            combatSystem.createDamageNumber(landed, at.x, at.y, '#ffffff');
           }
         }
         createBurstParticles(inv.game, particles, px, py, 25, '#9900ff');
@@ -125,9 +125,9 @@ export class ConsumableWindupEffects {
         const damage = cd.damage || 4;
         for (const enemy of enemies) {
           if (enemyInRadius(enemy, ix, iy, radius, 20)) {
-            enemy.takeDamage(damage);
+            const landed = enemy.takeDamage(damage)?.actualDamage ?? damage;
             const at = enemyVisualAnchor(enemy);
-            combatSystem.createDamageNumber(damage, at.x, at.y, '#ffff00');
+            combatSystem.createDamageNumber(landed, at.x, at.y, '#ffff00');
           }
         }
         // Spark burst at impact + four ring offsets so the AoE reads "large"
