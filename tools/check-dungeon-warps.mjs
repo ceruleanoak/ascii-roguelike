@@ -12,7 +12,7 @@
 
 import { loadGame, construct, seedAll, unseed } from './lib/headless-game.mjs';
 
-const ZONES = ['green', 'yellow', 'red', 'cyan'];
+const ZONES = ['green', 'yellow', 'red', 'cyan', 'gray'];
 const SEED = 20261028;
 
 /** Fresh Game standing in a D room's exterior in `zone`, its visit rolled. */

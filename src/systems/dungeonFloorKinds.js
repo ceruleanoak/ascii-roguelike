@@ -17,5 +17,8 @@ export const FLOOR_KINDS = {
   vault:      { generate: (gen, ctx) => gen._generateVault(ctx),    holdsSkullKey: false },
   trapRoom:   { generate: (gen, ctx) => gen.generateTrapRoom(ctx),  holdsSkullKey: false },
   forgeRoom:  { generate: (gen, ctx) => gen.generateForgeRoom(ctx), holdsSkullKey: false },
+  // The Labyrinth's own (labyrinthGraph.js); its other rooms are corridors.
+  heroCell:      { generate: (gen, ctx) => gen._generateHeroCell(ctx),      holdsSkullKey: false },
+  brokenPyramid: { generate: (gen, ctx) => gen._generateBrokenPyramid(ctx), holdsSkullKey: false },
   puzzleRoom: { generate: (gen, ctx) => gen.generatePuzzleRoom(ctx), holdsSkullKey: false },
 };

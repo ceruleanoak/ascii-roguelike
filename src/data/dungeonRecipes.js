@@ -5,6 +5,14 @@
 // no recipe of its own uses Green's.
 //
 // Recipe fields (all read by src/systems/dungeonGraphBuilder.js):
+//   shape         'labyrinth' (Gray only): the graph is a Labyrinth
+//                 (src/systems/labyrinthGraph.js), which takes `delveDepth`
+//                 and the fields that fill a floor (hidingPlace, heroCache,
+//                 crusherLane, crusherDoorway, spikedWall), and none of the
+//                 fields that wire a descent: no corridors, shapes, Branch,
+//                 side rooms, keys or boss
+//   delveDepth    the Labyrinth's one Delve Depth, for every floor: its
+//                 rooms have no Basement to take one from
 //   boss          which Dungeon Boss guards the Vault: 'green' (the
 //                 Hoardmaw) or 'red' (the Chained, claudedocs/dungeon-boss-red.md)
 //   corridors     [min, max] corridors between the Entrance and the Branch
@@ -44,9 +52,10 @@
 //                 Key and a Spur's Simple Key — bones | crystal | pushRock |
 //                 stillness | tomb (dungeonHidingPlaces.js)
 //
-// Yellow, Red, Cyan and Gray are drafts awaiting the user's revision
-// (claudedocs/dungeon-recipes.md). Yellow's, Cyan's and Gray's `boss` ('green')
-// is a placeholder until each zone's own boss is designed.
+// Yellow, Red and Cyan are drafts awaiting the user's revision
+// (claudedocs/dungeon-recipes.md). Yellow's and Cyan's `boss` ('green') is a
+// placeholder until each zone's own boss is designed. Gray has none: its
+// Labyrinth holds the lost heroes instead (claudedocs/gray-dungeon.md).
 
 import { validateRecipe } from '../systems/dungeonGraphBuilder.js';
 

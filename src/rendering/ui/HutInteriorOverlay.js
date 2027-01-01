@@ -10,7 +10,9 @@ import { drawCoinArc, drawDonationArc } from '../effects/ArcTossEffects.js';
 import { drawAttunedOverDark } from '../effects/AttunedDraw.js';
 import { drawTamedRats, drawGolems } from './CompanionRenderers.js';
 import { SLOT_CHROME } from '../../data/slotChrome.js';
-import { isSpectaclesActive, spectaclesTransform } from '../../data/cipher.js';
+import { applyCipher, isSpectaclesActive, spectaclesTransform } from '../../data/cipher.js';
+import { landingCellFor } from '../../data/dungeon/footprints.js';
+import FOOTPRINT_CONTRACT from '../../data/dungeon/footprintContract.json';
 import { drawFramePasses } from '../framePasses.js';
 import { drawCustomSprite } from '../sprites/customSprites.js';
 import { drawSpikedWall } from '../sprites/spikedWallSprite.js';
@@ -33,6 +35,7 @@ import { drawSpikedWall } from '../sprites/spikedWallSprite.js';
 const BORDER_COLOR = '#c8a96e';
 const ARMED_STAIR_COLOR = '#ffffff';
 const BLOCKED_STAIR_COLOR = '#ff3333';
+const STAIR_LETTER_COLOR = '#a09a86';
 
 // Cavern and Aquifer floors borrow the Underground's plane-1 cave palette ('}'
 // Cave Wall, #554433) so they read as the same rock, not a building.
@@ -226,6 +229,17 @@ export class HutInteriorOverlay {
         ctx.fillText(spectaclesTransform(glyph.char, spectaclesOn),
           glyph.x + GRID.CELL_SIZE / 2, glyph.y + GRID.CELL_SIZE / 2);
       }
+    }
+
+    // A Labyrinth staircase's letter, the same at both of its ends, on the cell
+    // toward the middle of the room from it. Always legible, unlike the floor
+    // word: it is how a player tells one staircase from another.
+    for (const descent of game.activeFloor.descents ?? []) {
+      if (!descent.letter) continue;
+      const cell = landingCellFor(descent.row, descent.col, FOOTPRINT_CONTRACT);
+      ctx.fillStyle = STAIR_LETTER_COLOR;
+      ctx.fillText(spectaclesTransform(applyCipher(descent.letter), isSpectaclesActive(game)),
+        cell.col * GRID.CELL_SIZE + GRID.CELL_SIZE / 2, cell.row * GRID.CELL_SIZE + GRID.CELL_SIZE / 2);
     }
 
     // ── 4. Interior background objects ─────────────────────────────────────────

@@ -2,7 +2,7 @@
 // every zone's Vault over many seeds and asserts it holds the boss its
 // Dungeon Recipe names (DungeonBossSystem, claudedocs/dungeon-boss-red.md):
 //
-//   green, yellow, cyan, gray   the Hoardmaw, awake-able and on the roster;
+//   green, yellow, cyan         the Hoardmaw, awake-able and on the roster;
 //                               the way up locked; arriving pets gilded.
 //   red                         the Chained on the roster, and no Hoardmaw;
 //                               the way up locked; pets not gilded.
@@ -59,7 +59,7 @@ const arg = (name, fallback) => {
 const single = arg('--seed', null);
 const SEEDS = single !== null ? [single]
   : Array.from({ length: arg('--seeds', 40) }, (_, i) => arg('--from', 1) + i);
-const HOARDMAW_ZONES = ['green', 'yellow', 'cyan', 'gray'];
+const HOARDMAW_ZONES = ['green', 'yellow', 'cyan'];
 const DT = 1 / 60;
 const C = GRID.CELL_SIZE;
 // Where the player stands for each fight, in px (the Vault is 24 × 24 cells).

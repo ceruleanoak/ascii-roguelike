@@ -361,6 +361,7 @@ const branchCandidates = zone => Object.values(floorTemplates)
   .filter(t => (t.kinds ?? []).includes('branch') && (!t.zones || t.zones.includes(zone)));
 for (const file of readdirSync(join(root, 'src/data/dungeon/recipes')).filter(f => f.endsWith('.json'))) {
   const recipe = JSON.parse(readFileSync(join(root, 'src/data/dungeon/recipes', file), 'utf8'));
+  if (recipe.shape === 'labyrinth') continue; // no Branch
   const zone = file.replace('.json', '');
   const pool = branchCandidates(zone);
   // 'panels' needs exactly two triggers, both floor panels (the panel pair

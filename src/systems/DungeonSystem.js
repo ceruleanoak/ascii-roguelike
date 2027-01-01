@@ -6,7 +6,7 @@ import { pickRandomPuzzleTemplateName, PUZZLE_ROOM_TEMPLATES } from '../data/dun
 import { getDungeonRecipe } from '../data/dungeonRecipes.js';
 import { buildDungeonGraph, validateGraph, edgeInto, skullKeyNodes, attunedNode, DESCENT_ID_FOR } from './dungeonGraphBuilder.js';
 import FOOTPRINT_CONTRACT from '../data/dungeon/footprintContract.json';
-import { landingCellFor } from '../data/dungeon/footprints.js';
+import { footprintCellFor, landingCellFor } from '../data/dungeon/footprints.js';
 import { SpawnVentSystem } from './SpawnVentSystem.js';
 import { StairTransition } from './StairTransition.js';
 import { anyHeroHolds } from './itemCostDispatch.js';
@@ -31,6 +31,8 @@ import { anyHeroHolds } from './itemCostDispatch.js';
  * open side bypasses the Skull Key door) → Branch → Pyramid → Vault, with
  * the Trial (a Puzzle Room) off a corridor and the Trap Room off whichever
  * floor kinds the recipe allows (dungeonGraphBuilder.js).
+ * The Gray's recipe has its own shape, the Labyrinth (labyrinthGraph.js):
+ * two-way staircases between rooms that loop back on each other.
  *
  * Floors are generated on demand and stored on interiorState.floors under
  * their node id. Every floor carries its own `descents[]` (destination
@@ -147,7 +149,8 @@ export class DungeonSystem {
       if (node.kind === 'puzzleRoom') node.template = this._pickTrialTemplate(recipe);
     }
 
-    const keyFloors = skullKeyNodes(graph);
+    // A Labyrinth has no Vault, so no door for the Skull Key to open.
+    const keyFloors = graph.shape === 'labyrinth' ? [] : skullKeyNodes(graph);
     // A Spur's end (dungeonGraphBuilder) takes the Skull Key on a keyBias
     // roll, so a dead end is usually worth walking; else any floor may.
     const spurEnds = keyFloors.filter(id => graph.nodes[id].spurEnd);
@@ -350,7 +353,8 @@ export class DungeonSystem {
    * authored — and checked by the Progression Solver — around one fixed
    * arrival beside the North footprint.
    */
-  _landingAnchorFor(floor) {
+  _landingAnchorFor(floor, backDir = null) {
+    if (backDir) return footprintCellFor(backDir, FOOTPRINT_CONTRACT);
     if (floor.kind === 'puzzleRoom') return { row: NORTH_ROW, col: STAIRS_COL };
     return { row: floor.stairsUpRow, col: floor.stairsUpCol };
   }
@@ -467,6 +471,14 @@ export class DungeonSystem {
     game.audioSystem.switchToDungeonTrack(track, import.meta.env.BASE_URL);
   }
 
+  // Remembers the floor and staircase a floor was reached by, for _ascend()
+  // to reverse. A Labyrinth's two-way staircase (`backDir`) needs neither: its
+  // own far end is the way back.
+  _noteArrival(floor, { from, viaId, backDir }) {
+    floor.ascendTo = backDir ? null : { node: from };
+    floor._enteredViaId = backDir ? null : viaId;
+  }
+
   _descend(descent) {
     const { game } = this;
     if (!descent.active || descent.locked) return;
@@ -477,9 +489,8 @@ export class DungeonSystem {
     // it exactly — a floor reached by more than one descent climbs back to
     // the one the player took — and land beside the new floor's way back up
     // (_landingAnchorFor).
-    nextFloor.ascendTo = { node: game.activeFloor.nodeId };
-    nextFloor._enteredViaId = descent.id;
-    const anchor = this._landingAnchorFor(nextFloor);
+    this._noteArrival(nextFloor, { from: game.activeFloor.nodeId, viaId: descent.id, backDir: descent.backDir });
+    const anchor = this._landingAnchorFor(nextFloor, descent.backDir);
     const spawnCell = this._spawnOffsetFor(anchor.row, anchor.col);
     this._activateFloor(nextFloor, {
       x: spawnCell.col * GRID.CELL_SIZE,
@@ -648,9 +659,8 @@ export class DungeonSystem {
       return true;
     }
     const entry = edgeInto(state.graph, nodeId);
-    floor.ascendTo = { node: entry.from };
-    floor._enteredViaId = DESCENT_ID_FOR[entry.dir];
-    const anchor = this._landingAnchorFor(floor);
+    this._noteArrival(floor, { from: entry.from, viaId: DESCENT_ID_FOR[entry.dir], backDir: entry.backDir });
+    const anchor = this._landingAnchorFor(floor, entry.backDir);
     const spawnCell = this._spawnOffsetFor(anchor.row, anchor.col);
     this._activateFloor(floor, { x: spawnCell.col * GRID.CELL_SIZE, y: spawnCell.row * GRID.CELL_SIZE });
     return true;

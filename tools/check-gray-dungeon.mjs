@@ -9,8 +9,13 @@
 //            taken or playable, and walking it arrives in a Dungeon at L9,
 //            whose own north arrives at L10 and starts the mist.
 //   late     a hero lost after L8 was cleared still turns its north into 'D'.
+//   maze     every floor of the L9 Dungeon is built; each staircase comes out
+//            beside its other end, which has the same letter; every staircase
+//            on a floor can be walked to from every other; nothing is a Vault.
 //   streak   three forced norths in a row never call the Three Room.
 
+import { landingCellFor } from '../src/data/dungeon/footprints.js';
+import { readFileSync } from 'node:fs';
 import { loadGame, construct, seedAll, unseed } from './lib/headless-game.mjs';
 
 const arg = (name, fallback) => {
@@ -22,7 +27,9 @@ const SEEDS = single !== null ? [single]
   : Array.from({ length: arg('--seeds', 15) }, (_, i) => arg('--from', 1) + i);
 
 const { Game } = await loadGame([]);
+const FOOTPRINT_CONTRACT = JSON.parse(readFileSync(new URL('../src/data/dungeon/footprintContract.json', import.meta.url)));
 const DT = 1 / 60;
+const stats = { floors: 0 };
 const C = 16;
 const MIDDLE = 15 * C;
 
@@ -87,7 +94,61 @@ function goNorth(game) {
 }
 const northOnly = exits => !!exits.north?.letter && !exits.east && !exits.west;
 
+/** Enters the Dungeon at L9. */
+function enterMaze(seed, roster) {
+  const g = inGray(seed, roster, 8);
+  clearRoom(g);
+  goNorth(g);
+  tick(g, 4, () => !g.animationSystem.isAnimating(g.player));
+  g.dungeonSystem.debugWarpTo('entrance');
+  return g;
+}
+/** The cells walkable from (row, col) with nothing broken, solved or opened. */
+function walkable(floor, row, col) {
+  const solid = new Set(floor.backgroundObjects
+    .filter(o => !o.destroyed && (o.data?.solid || o.solid || o.isGap || o.data?.gap))
+    .map(o => `${Math.round(o.position.y / C)},${Math.round(o.position.x / C)}`));
+  const seen = new Set([`${row},${col}`]);
+  const queue = [[row, col]];
+  while (queue.length) {
+    const [r, c] = queue.pop();
+    for (const [nr, nc] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+      const key = `${nr},${nc}`;
+      if (seen.has(key) || solid.has(key) || floor.collisionMap[nr]?.[nc] !== false) continue;
+      seen.add(key);
+      queue.push([nr, nc]);
+    }
+  }
+  return seen;
+}
+
 const SCENARIOS = {
+  maze(seed, roster, expect) {
+    if (roster.possible) return;
+    const g = enterMaze(seed, roster);
+    const { graph } = g.dungeonSystem.interiorState;
+    expect(graph.shape === 'labyrinth', 'L9 is a Labyrinth');
+    for (const nodeId of Object.keys(graph.nodes)) {
+      const floor = g.dungeonSystem.ensureFloorGenerated(nodeId);
+      expect(floor.kind !== 'vault' && !floor.stairsUpObj, `${nodeId} has no Vault and no way up`);
+      const landings = floor.descents.map(d => landingCellFor(d.row, d.col, FOOTPRINT_CONTRACT));
+      const reached = walkable(floor, landings[0].row, landings[0].col);
+      landings.forEach((cell, i) => expect(reached.has(`${cell.row},${cell.col}`),
+        `${nodeId} (${floor.templateName ?? 'bare'}): ${floor.descents[i].id} can be walked to from ${floor.descents[0].id}`));
+      stats.floors++;
+      for (const descent of floor.descents) {
+        g.dungeonSystem.debugWarpTo(nodeId);
+        const here = g.activeFloor.descents.find(d => d.id === descent.id);
+        g.dungeonSystem._descend(here);
+        const there = g.activeFloor;
+        const end = there.descents.find(d => d.letter === here.letter);
+        expect(end?.destination.node === nodeId, `${nodeId}'s ${here.letter} leads back from ${there.nodeId}`);
+        if (!end) continue;
+        const dist = Math.hypot(g.player.position.x - end.col * C, g.player.position.y - end.row * C);
+        expect(dist <= C * 2, `${nodeId}'s ${here.letter} comes out beside its other end (${dist}px)`);
+      }
+    }
+  },
   forced(seed, roster, expect) {
     for (const depth of [7, 8, 9]) {
       const g = inGray(seed, roster, depth);

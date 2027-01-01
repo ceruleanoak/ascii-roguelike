@@ -36,6 +36,14 @@ export const ENGRAVED_STONE = {
   text: 'Those who seek a RETURN to the true path need only speak three truths with their hands, then they will ENTER.',
 };
 
+// The Engraved Stone in the Gray Dungeon's broken Pyramid (labyrinthFloors.js).
+// Each line is one SPACE. The asterisks are the damage, and are meant to be
+// read as they stand.
+export const BROKEN_INSCRIPTION = [
+  'Inside this **ly te****, the way to ****** is made clear.',
+  'This inscription has been damaged.',
+];
+
 // Written on the Pyramid's floor in the Spectacles cipher once all three
 // Slots are named: the zone's secret word, which points towards the pure
 // ending (claudedocs/zone-cosmology.md, "The pure three").

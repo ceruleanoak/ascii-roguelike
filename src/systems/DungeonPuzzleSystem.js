@@ -420,9 +420,7 @@ export class DungeonPuzzleSystem {
 
     if (this._tryOpenLockBlock(floor)) return true;
     if (this._tryUnlockKeyGate(floor)) return true;
-    if (floor.kind === 'pyramid') {
-      if (this._tryReadEngravedStone(floor)) return true;
-    }
+    if (this._tryReadEngravedStone(floor)) return true;
     return false;
   }
 

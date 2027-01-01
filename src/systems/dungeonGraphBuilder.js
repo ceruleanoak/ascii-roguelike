@@ -42,10 +42,14 @@
 // Skull Key more often than any other (DungeonSystem.rollVisit, keyBias) and
 // a Simple Key when it doesn't.
 //
-// Pure (no game state, no imports beyond the Floor Kind table) so check:data,
+// A recipe with `shape: 'labyrinth'` (Gray) is none of this: its stairs run both
+// ways between rooms that loop, and labyrinthGraph.js builds and checks it.
+//
+// Pure (no game state, no imports beyond the Floor Kind table and that) so check:data,
 // the dungeon editor and the game all build and validate graphs the same way.
 
 import { FLOOR_KINDS } from './dungeonFloorKinds.js';
+import { buildLabyrinth, validateLabyrinth, validateLabyrinthRecipe } from './labyrinthGraph.js';
 
 const DIRS = ['N', 'W', 'E'];
 const DIAGONALS = ['NW', 'NE'];
@@ -72,7 +76,7 @@ const FORGE_ROOM_HOSTS = ['entrance', 'corridor'];
 
 // A descent's id names its footprint — what DungeonSystem._ascend matches to
 // land the player back on the exact door they took down.
-export const DESCENT_ID_FOR = { N: 'north', W: 'west', E: 'east', NW: 'northwest', NE: 'northeast' };
+export const DESCENT_ID_FOR = { N: 'north', S: 'south', W: 'west', E: 'east', NW: 'northwest', NE: 'northeast' };
 
 /** Recipe shape errors (empty array when the recipe is usable). */
 // The ways a zone's Dungeon hides its keys (dungeonHidingPlaces.js).
@@ -80,9 +84,57 @@ export const HIDING_PLACES = ['bones', 'crystal', 'pushRock', 'stillness', 'tomb
 // Hero Cache kinds (dungeonHeroCaches.js).
 export const HERO_CACHE_KINDS = ['sealed', 'timed', 'watched'];
 
+/**
+ * Errors in the part of a recipe that fills its floors rather than wiring them
+ * together: every graph shape reads these fields alike.
+ */
+function floorFeatureErrors(recipe) {
+  const errors = [];
+  if (recipe.hidingPlace !== undefined && !HIDING_PLACES.includes(recipe.hidingPlace)) {
+    errors.push(`hidingPlace must be one of ${HIDING_PLACES.join(', ')}`);
+  }
+  if (recipe.heroCache !== undefined) {
+    const { kinds, chance, watched, prize } = recipe.heroCache ?? {};
+    if (!Array.isArray(kinds) || !kinds.length || !kinds.every(k => HERO_CACHE_KINDS.includes(k))) {
+      errors.push(`heroCache.kinds must be a non-empty list of ${HERO_CACHE_KINDS.join(', ')}`);
+    }
+    if (!(chance >= 0 && chance <= 1)) errors.push('heroCache.chance must be between 0 and 1');
+    if (watched !== undefined && typeof watched !== 'boolean') errors.push('heroCache.watched must be true or false');
+    if (prize !== undefined && prize !== 'blessing') errors.push("heroCache.prize, when set, must be 'blessing'");
+  }
+  if (recipe.crusherLane !== undefined) {
+    const { chance, crushers } = recipe.crusherLane ?? {};
+    if (!(chance >= 0 && chance <= 1)) errors.push('crusherLane.chance must be between 0 and 1');
+    if (!(Array.isArray(crushers) && Number.isInteger(crushers[0]) && Number.isInteger(crushers[1])
+      && crushers[0] >= 1 && crushers[0] <= crushers[1])) {
+      errors.push('crusherLane.crushers must be [min, max] with 1 <= min <= max');
+    }
+  }
+  if (recipe.crusherDoorway !== undefined) {
+    const { chance, count, minBasement } = recipe.crusherDoorway ?? {};
+    if (!(chance >= 0 && chance <= 1)) errors.push('crusherDoorway.chance must be between 0 and 1');
+    if (minBasement !== undefined && !(Number.isInteger(minBasement) && minBasement >= 1)) {
+      errors.push('crusherDoorway.minBasement must be a whole number, 1 or more');
+    }
+    if (!(Array.isArray(count) && Number.isInteger(count[0]) && Number.isInteger(count[1])
+      && count[0] >= 1 && count[0] <= count[1])) {
+      errors.push('crusherDoorway.count must be [min, max] with 1 <= min <= max');
+    }
+  }
+  if (recipe.spikedWall !== undefined) {
+    const { chance, runs, length } = recipe.spikedWall ?? {};
+    const range = r => Array.isArray(r) && Number.isInteger(r[0]) && Number.isInteger(r[1]) && r[0] >= 1 && r[0] <= r[1];
+    if (!(chance >= 0 && chance <= 1)) errors.push('spikedWall.chance must be between 0 and 1');
+    if (!range(runs)) errors.push('spikedWall.runs must be [min, max] with 1 <= min <= max');
+    if (!range(length)) errors.push('spikedWall.length must be [min, max] with 1 <= min <= max');
+  }
+  return errors;
+}
+
 export function validateRecipe(recipe) {
   const errors = [];
   if (!recipe || typeof recipe !== 'object') return ['recipe is not an object'];
+  if (recipe.shape === 'labyrinth') return [...validateLabyrinthRecipe(recipe), ...floorFeatureErrors(recipe)];
   const [min, max] = recipe.corridors ?? [];
   if (!Number.isInteger(min) || !Number.isInteger(max) || min < 1 || max < min || max > 3) {
     errors.push('corridors must be [min, max] with 1 <= min <= max <= 3');
@@ -148,44 +200,7 @@ export function validateRecipe(recipe) {
       errors.push('trapRoomRewards must be a non-empty list of item chars');
     }
   }
-  if (recipe.hidingPlace !== undefined && !HIDING_PLACES.includes(recipe.hidingPlace)) {
-    errors.push(`hidingPlace must be one of ${HIDING_PLACES.join(', ')}`);
-  }
-  if (recipe.heroCache !== undefined) {
-    const { kinds, chance, watched, prize } = recipe.heroCache ?? {};
-    if (!Array.isArray(kinds) || !kinds.length || !kinds.every(k => HERO_CACHE_KINDS.includes(k))) {
-      errors.push(`heroCache.kinds must be a non-empty list of ${HERO_CACHE_KINDS.join(', ')}`);
-    }
-    if (!(chance >= 0 && chance <= 1)) errors.push('heroCache.chance must be between 0 and 1');
-    if (watched !== undefined && typeof watched !== 'boolean') errors.push('heroCache.watched must be true or false');
-    if (prize !== undefined && prize !== 'blessing') errors.push("heroCache.prize, when set, must be 'blessing'");
-  }
-  if (recipe.crusherLane !== undefined) {
-    const { chance, crushers } = recipe.crusherLane ?? {};
-    if (!(chance >= 0 && chance <= 1)) errors.push('crusherLane.chance must be between 0 and 1');
-    if (!(Array.isArray(crushers) && Number.isInteger(crushers[0]) && Number.isInteger(crushers[1])
-      && crushers[0] >= 1 && crushers[0] <= crushers[1])) {
-      errors.push('crusherLane.crushers must be [min, max] with 1 <= min <= max');
-    }
-  }
-  if (recipe.crusherDoorway !== undefined) {
-    const { chance, count, minBasement } = recipe.crusherDoorway ?? {};
-    if (!(chance >= 0 && chance <= 1)) errors.push('crusherDoorway.chance must be between 0 and 1');
-    if (minBasement !== undefined && !(Number.isInteger(minBasement) && minBasement >= 1)) {
-      errors.push('crusherDoorway.minBasement must be a whole number, 1 or more');
-    }
-    if (!(Array.isArray(count) && Number.isInteger(count[0]) && Number.isInteger(count[1])
-      && count[0] >= 1 && count[0] <= count[1])) {
-      errors.push('crusherDoorway.count must be [min, max] with 1 <= min <= max');
-    }
-  }
-  if (recipe.spikedWall !== undefined) {
-    const { chance, runs, length } = recipe.spikedWall ?? {};
-    const range = r => Array.isArray(r) && Number.isInteger(r[0]) && Number.isInteger(r[1]) && r[0] >= 1 && r[0] <= r[1];
-    if (!(chance >= 0 && chance <= 1)) errors.push('spikedWall.chance must be between 0 and 1');
-    if (!range(runs)) errors.push('spikedWall.runs must be [min, max] with 1 <= min <= max');
-    if (!range(length)) errors.push('spikedWall.length must be [min, max] with 1 <= min <= max');
-  }
+  errors.push(...floorFeatureErrors(recipe));
   if (recipe.spurs !== undefined) {
     const { count, depth, keyBias } = recipe.spurs ?? {};
     const range = (r, lo, hi) => Array.isArray(r) && Number.isInteger(r[0]) && Number.isInteger(r[1]) && lo <= r[0] && r[0] <= r[1] && r[1] <= hi;
@@ -211,6 +226,7 @@ function pickWeighted(weights, rng) {
 
 /** Roll one visit's Dungeon Graph from `recipe`. `rng` returns [0, 1). */
 export function buildDungeonGraph(recipe, rng = Math.random) {
+  if (recipe.shape === 'labyrinth') return buildLabyrinth(recipe, rng);
   const pick = list => list[Math.floor(rng() * list.length)];
   const nodes = {};
   const edges = [];
@@ -383,6 +399,7 @@ export function attunedNode(graph, basement) {
 
 /** Structural errors in a built graph (empty array when it is sound). */
 export function validateGraph(graph) {
+  if (graph.shape === 'labyrinth') return validateLabyrinth(graph);
   const errors = [];
   const ids = Object.keys(graph.nodes);
   if (graph.nodes.entrance?.kind !== 'entrance') errors.push('no Entrance node');

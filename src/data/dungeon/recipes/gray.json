@@ -1,17 +1,9 @@
 {
-  "boss": "green",
-  "corridors": [3, 3],
-  "shapes": { "chain": 1 },
-  "branchPuzzle": "clear",
-  "sideRooms": { "trial": "corridor", "trapRoom": ["corridor", "branch"] },
-  "diagonals": { "chance": 0, "reveals": ["clear"] },
-  "keyGate": { "pushChance": 0 },
+  "shape": "labyrinth",
+  "delveDepth": 9,
   "hidingPlace": "tomb",
-  "heroCache": { "kinds": ["sealed", "timed"], "watched": true, "prize": "blessing", "chance": 0.5 },
-  "crusherLane": { "chance": 1, "crushers": [3, 6] },
-  "crusherDoorway": { "chance": 1, "count": [1, 2], "minBasement": 2 },
-  "spikedWall": { "chance": 1, "runs": [5, 7], "length": [2, 4] },
-  "spurs": { "count": [1, 1], "depth": [2, 2], "keyBias": 1 },
-  "pressure": { "enemiesPerBasement": 1 },
-  "trapRoomRewards": ["⫯", "∻", "ᚨ", "⸸", "‡", "⟘", "⇒", "ⲯ"]
+  "heroCache": { "kinds": ["sealed", "timed"], "watched": true, "prize": "blessing", "chance": 0.25 },
+  "crusherLane": { "chance": 0.4, "crushers": [3, 6] },
+  "crusherDoorway": { "chance": 0.3, "count": [1, 2] },
+  "spikedWall": { "chance": 0.5, "runs": [3, 6], "length": [2, 4] }
 }

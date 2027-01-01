@@ -34,8 +34,9 @@ import { pickUnspawnedItem, markItemSpawned } from './spawnedItems.js';
 import { hasKeyItem } from './keyItems.js';
 import { FORGE_MAP, FORGE_PROPS, FORGE_SMITH_CHAR } from '../data/dungeon/forgeRoom.js';
 import { Smith } from '../entities/Smith.js';
+import { buildHeroCell, buildBrokenPyramid } from './labyrinthFloors.js';
 import FOOTPRINT_CONTRACT from '../data/dungeon/footprintContract.json';
-import { footprintCellFor, DIAGONAL_DIRS } from '../data/dungeon/footprints.js';
+import { footprintCellFor, landingCellFor, DIAGONAL_DIRS } from '../data/dungeon/footprints.js';
 import { FLOOR_KINDS } from './dungeonFloorKinds.js';
 import { edgesFrom, edgeInto, DESCENT_ID_FOR } from './dungeonGraphBuilder.js';
 import { getDungeonRecipe } from '../data/dungeonRecipes.js';
@@ -99,6 +100,8 @@ const UNBREAKABLE_ROCKS_MAX = 4;
 const TOMB_HIDING_PLACE_COUNT = 3;
 // The chance an Entrance or corridor floor holds an Arrow Bundle.
 const ARROW_BUNDLE_CHANCE = 0.7;
+// Cells kept free of spawned enemies round each landing of a Labyrinth floor.
+const ARRIVAL_CLEARANCE = 4;
 const UNBREAKABLE_ROCK_PROOFS = 12;
 const BRANCH_PANEL_A_COL = 7;
 const BRANCH_PANEL_B_COL = 17;
@@ -477,20 +480,28 @@ export class DungeonFloorGenerator {
     }
   }
 
-  _spawnEnemies(count, depth, zone, { collisionMap, backgroundObjects, pickOpenCell, rows, cols, spawnCells }) {
+  _spawnEnemies(count, depth, zone, { collisionMap, backgroundObjects, pickOpenCell, rows, cols, spawnCells, arrivals = [] }) {
     const enemies = [];
+    const crowds = cell => arrivals.some(a => Math.max(Math.abs(a.row - cell.row), Math.abs(a.col - cell.col)) < ARRIVAL_CLEARANCE);
+    const openCell = () => {
+      for (let attempt = 0; attempt < 20; attempt++) {
+        const cell = pickOpenCell(4, rows - 7, 3, cols - 4, { spaced: false });
+        if (!cell || !crowds(cell)) return cell;
+      }
+      return null;
+    };
     // Author-marked spots (template 'E' cells) go first, shuffled so a
     // template with more marks than the room's enemy count doesn't always
     // fill the same subset; once exhausted, fall back to pickOpenCell's
     // full-random placement — the pre-existing behavior for every template
     // that has no 'E' marks at all.
-    const pool = this._shuffled(spawnCells || []);
+    const pool = this._shuffled(spawnCells || []).filter(cell => !crowds(cell));
     for (let i = 0; i < count; i++) {
       const enemyChar = getDungeonRandomEnemy(depth, zone);
       if (!enemyChar) continue;
       // Random placement keeps 2 rows clear above the South up-stairs, where
       // a player descending North lands (DungeonSystem._landingAnchorFor).
-      const cell = pool.length ? pool.pop() : pickOpenCell(4, rows - 7, 3, cols - 4, { spaced: false });
+      const cell = pool.length ? pool.pop() : openCell();
       if (!cell) continue;
       const enemy = new Enemy(enemyChar, cell.col * GRID.CELL_SIZE, cell.row * GRID.CELL_SIZE, depth);
       enemy.setCollisionMap(collisionMap);
@@ -500,6 +511,16 @@ export class DungeonFloorGenerator {
       enemies.push(enemy);
     }
     return enemies;
+  }
+
+  // Where a player can arrive on a Labyrinth floor: beside any of its two-way
+  // staircases, not just the South one. Enemies spawn ARRIVAL_CLEARANCE cells
+  // clear of them. Empty on every one-way floor.
+  _arrivalCells(ctx) {
+    return ctx.edges.filter(e => e.backDir).map(e => {
+      const { row, col } = footprintCellFor(e.dir, FOOTPRINT_CONTRACT);
+      return landingCellFor(row, col, FOOTPRINT_CONTRACT);
+    });
   }
 
   // ─── Difficulty Progression ──────────────────────────────────────────────
@@ -591,6 +612,11 @@ export class DungeonFloorGenerator {
         active: true, locked: edge.reveal !== 'open', hidden: !!edge.hidden, destination: { node: edge.to },
       });
       descent.reveal = edge.reveal;
+      // A Labyrinth's staircases only (labyrinthGraph.js): the letter both ends
+      // share, the side it comes out on, and the cell its way leads to.
+      descent.letter = edge.letter ?? null;
+      descent.backDir = edge.backDir ?? null;
+      descent.trailTo = edge.trailTo ?? null;
       backgroundObjects.push(descent.obj);
       return descent;
     });
@@ -598,9 +624,11 @@ export class DungeonFloorGenerator {
 
   /**
    * The floor's up-stairs, on the footprint the graph gives its node
-   * (node.upDir — the South footprint).
+   * (node.upDir — the South footprint). A Labyrinth floor has none: every
+   * staircase there is a two-way descent, so `obj` is null.
    */
   _makeGraphStairsUp(ctx, locked) {
+    if (!ctx.node.upDir) return { row: null, col: null, obj: null };
     const { row, col } = footprintCellFor(ctx.node.upDir, FOOTPRINT_CONTRACT);
     return { row, col, obj: this._makeStairsUp(locked, row, col) };
   }
@@ -739,10 +767,11 @@ export class DungeonFloorGenerator {
     const ctx = {
       nodeId, node,
       // Delve Depth: the Basement sets it, never the zone depth outside.
-      depth: (node.basement ?? 1) * DungeonFloorGenerator.DELVE_DEPTH_PER_BASEMENT,
+      // A Labyrinth's floors have no Basement and carry their own.
+      depth: node.delveDepth ?? (node.basement ?? 1) * DungeonFloorGenerator.DELVE_DEPTH_PER_BASEMENT,
       zone: this.game.currentRoom?.zone || 'gray',
       edges: edgesFrom(graph, nodeId),
-      upFrom: edgeInto(graph, nodeId)?.from ?? null,
+      upFrom: node.upDir ? edgeInto(graph, nodeId)?.from ?? null : null,
     };
     ctx.diagonals = ctx.edges.filter(e => DIAGONAL_DIRS.includes(e.dir)).map(e => e.dir);
     ctx.wantsTriggers = ctx.edges.some(e => e.reveal === 'triggers');
@@ -792,7 +821,7 @@ export class DungeonFloorGenerator {
     const descents = this._makeGraphDescents(ctx, backgroundObjects);
 
     const enemies = this._spawnEnemies(this._enemyCount('entrance', ctx), ctx.depth, zone,
-      { collisionMap, backgroundObjects, pickOpenCell, rows, cols, spawnCells });
+      { collisionMap, backgroundObjects, pickOpenCell, rows, cols, spawnCells, arrivals: this._arrivalCells(ctx) });
 
     return {
       type: 'DUNGEON_FLOOR',
@@ -825,7 +854,7 @@ export class DungeonFloorGenerator {
     this._placeArrowBundle(templateItems, pickOpenCell, rows, cols);
 
     const up = this._makeGraphStairsUp(ctx, false);
-    backgroundObjects.push(up.obj);
+    if (up.obj) backgroundObjects.push(up.obj);
 
     // Descents come from the graph: the next corridor, the Branch (behind
     // the Skull Key, or open on a triangle's bypass side), and possibly the
@@ -833,7 +862,7 @@ export class DungeonFloorGenerator {
     const descents = this._makeGraphDescents(ctx, backgroundObjects);
 
     const enemies = this._spawnEnemies(this._enemyCount('corridor', ctx), ctx.depth, zone,
-      { collisionMap, backgroundObjects, pickOpenCell, rows, cols, spawnCells });
+      { collisionMap, backgroundObjects, pickOpenCell, rows, cols, spawnCells, arrivals: this._arrivalCells(ctx) });
 
     return {
       type: 'DUNGEON_FLOOR',
@@ -1012,6 +1041,15 @@ export class DungeonFloorGenerator {
       ascendTo: this._ascendToFor(ctx),
       descents: [],
     };
+  }
+
+  // The Labyrinth's own floors (labyrinthFloors.js).
+  _generateHeroCell(ctx) {
+    return buildHeroCell(this, ctx);
+  }
+
+  _generateBrokenPyramid(ctx) {
+    return buildBrokenPyramid(this, ctx);
   }
 
   _generatePyramid(ctx) {

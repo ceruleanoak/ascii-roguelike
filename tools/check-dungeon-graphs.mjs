@@ -33,6 +33,7 @@ function seededRng(seed) {
 
 // A short name for the corridor layer a graph rolled, for the coverage line.
 function layerName(graph) {
+  if (graph.shape === 'labyrinth') return `labyrinth ${graph.edges.length / 2} stairs`;
   const corridors = Object.values(graph.nodes).filter(n => n.kind === 'corridor' && !n.spur).length;
   const spurs = Object.values(graph.nodes).filter(n => n.spurEnd).length;
   const intoBranch = graph.edges.filter(e => e.to === 'branch' && !e.hidden).length;
