@@ -1,6 +1,6 @@
 # Gray Dungeon — the lost heroes
 
-Design and plan. **Decided** is the user's (2027-01-01); **Proposed** and **To design** are not ratified. Queue entry: `planning-inbox.md`.
+Design and plan. **Decided** is the user's (2027-01-01); **Proposed** and **To design** are not ratified.
 
 **The problem:** a player who understands the mist has no reason to go on once they enter Gray with too few heroes for the Mist Battle (three must be taken). The Gray Dungeon has no purpose of its own yet. It becomes the way back: a hard, complex maze of interlocking rooms whose reward is a hero.
 
@@ -23,6 +23,26 @@ Design and plan. **Decided** is the user's (2027-01-01); **Proposed** and **To d
 - A staircase within 3 staircases of a hero takes that hero's color, and only if it leads toward them.
 - A room that would hold a hero but doesn't is an empty dungeon cell, and the path to it isn't colored.
 
+- **Shape:** the graph below ("The maze's graph") is approved.
+- **Every `D` in Gray is this maze**, whatever the roster, so players with three heroes or more can still find Feral Gray.
+- **All of the lost can be rescued in one visit.** In theory a whole run can depend on the Gray Dungeon alone.
+
+### A rescue
+- It plays like a Captive's Cage: SPACE breaks it, SPACE again recruits. The hero returns at full HP with their training, max HP and magic, and only their starter weapon.
+
+### Lost loadouts
+- Chests on the paths, with the message "These contents are familiar.", each hold one loadout that was wiped when a hero was lost. They hint that more of what was lost is here, and that the hero may be too.
+- They give the rooms that lead to no hero something to hold.
+- When no loadout was lost, a chest can hold a hero's default weapon or another game changer: a mana potion, a tesla coil, an onyx hammer.
+
+### The broken Pyramid
+- There is no Vault. The Pyramid is a dead end with no real lock, and what stands in it is broken.
+- Its inscription: "Inside this **ly te**le, the way to ****** is made clear." followed by "This inscription has been damaged."
+- It implies that the THREE is a corruption of the holy three once enshrined here. The implication stays in this doc, never in the game.
+
+### The sign at L9
+- "None who strive further will be found."
+
 ### Learning the rule of three
 - Players learn that the Mist Battle needs 3 heroes from experience, and from hints throughout Gray.
 - **Gray's `Z` room** is its own room: a large crown and three `@`s, inscribed "Three Usurpers", followed by "The meaning of this inscription is unclear."
@@ -39,13 +59,13 @@ Design and plan. **Decided** is the user's (2027-01-01); **Proposed** and **To d
 - Every equipped weapon does 1 less damage.
 
 ## Build order
-1. **The way in: built 2027-01-01**, except the sign. L8 and L9 force north, L8's north is a `D` while the Mist Battle is out of reach (`GrayZoneSystem.applyForcedNorth`, gate `tools/check-gray-dungeon.mjs`). Behind that `D` is still Gray's ordinary Dungeon. The sign waits for its words.
+1. **The way in: built 2027-01-01**, except the sign. L8 and L9 force north, L8's north is a `D` while the Mist Battle is out of reach (`GrayZoneSystem.applyForcedNorth`, gate `tools/check-gray-dungeon.mjs`). Behind that `D` is still Gray's ordinary Dungeon. Left: the sign, whose words are decided.
 2. **The maze:** graph shape, its validation in `check-dungeon-graphs.mjs`, paired stairs with their letters.
-3. **The cells and the rescue:** hero cells, empty cells, colored stairs, Captives and rescued heroes excluding each other.
+3. **The cells and the rescue:** hero cells, empty cells, colored stairs, Captives and rescued heroes excluding each other. With them, the lost loadout chests and the broken Pyramid.
 4. **Gray's `Z` room.**
 5. **Feral Gray:** the sixth hero and the kit. Before this slice the maze can hold only the five.
 
-## The maze's graph (proposed)
+## The maze's graph
 Tried on 20,000 seeds in a throwaway script (30 left a room unreachable, so the builder rerolls those); not in the game yet.
 - **19 rooms, 22 to 24 stair pairs**, inside the 26-letter limit. At most four stairs per room, which every floor template already connects (N, S, W, E).
 - **5 cells.** One hero is always the one playing, so of six at most five can be missing.
@@ -69,13 +89,9 @@ Tried on 20,000 seeds in a throwaway script (30 left a room unreachable, so the 
 ## To design
 - **Scratch glyph:** proposed `⫻` (three slashes), unused in the game so far; its mirror leans the other way for the other hand. Check it in game at the Punch's size (rulebook G3).
 - **Hands:** proposed, each scratch is one hand and one 1 HP hit, and they alternate, so holding SPACE reads left, right, left.
-- **With 3 heroes or more:** proposed, every `D` in Gray is this maze, so the L6 one already lets those players find Feral Gray.
-- **A rescue:** proposed, it plays like a Captive's Cage (SPACE breaks it, SPACE again recruits). The hero returns at full HP with their training, max HP and magic, and only their starter weapon.
-- **After a rescue:** proposed, the player can go on for another in the same visit.
-- **Pyramid and Vault:** whether this Dungeon keeps them. Proposed: the maze has neither, and ESCAPE and Gray's boss wait for the Dungeon Bosses entry. Its Pyramid would write ESCAPE, and its Vault holds the Hoardmaw until Gray has a boss.
 - **Help:** whether the rescue is Gray's missing Help item (`legend-of-three.md`), which is "something that pulls a companion back before the mist claims them".
 - **Leap against bosses:** proposed, the 3 hits land without the pin.
 - **Leap in the Mist Battle:** how a Flank leaps when the Primary rolls, and how Act 2's auto-battle uses it.
 - **The -1:** whether a 1-damage weapon drops to 0.
-- **The sign's words** (the user's to write), and the other hints in Gray.
+- **The other hints in Gray** about the rule of three.
 - **The cage breakout idea** (`feature-inbox.md`): an ungathered hero breaking out after a mist-out would remove the reason to enter the Dungeon. Proposed: drop it, or move the struggle inside the cage into the rescue.
