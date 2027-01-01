@@ -37,10 +37,11 @@ const DEFLECTOR_TRIANGLE_HITBOX_SCALE = 0.8;
 // closer than this are pushed apart, up to this much velocity at full overlap.
 const SOFT_CONTACT_DIST = GRID.CELL_SIZE * 1.2;
 const SOFT_CONTACT_FORCE = 120;
-// A rolling player passes through what it would otherwise be pushed off,
-// except the red character's ramming 'damage' roll. A leap closes on its prey
-// and holds it, so it isn't pushed off either.
-const rollsThrough = (body) => (body.dodgeRoll?.active && body.dodgeRoll.type !== 'damage') || isLeaping(body);
+// A rolling player passes through what it would otherwise be pushed off. That
+// includes the Red Warrior's ram, which throws what it hits straight along the
+// roll (RollDamageMechanic): the push would throw it sideways as well. A leap
+// closes on its prey and holds it, so it isn't pushed off either.
+const rollsThrough = (body) => body.dodgeRoll?.active || isLeaping(body);
 // Run `fn` with `entity` as game.player when it is a player body — game.player
 // or a Mist Battle Act 2 body, each wearing its own gear (bug #534). Returns
 // whether `fn` ran.
@@ -201,7 +202,6 @@ export class PhysicsSystem {
    * Call once per frame after the main physics update.
    */
   resolveEntityContacts(player, enemies) {
-    // Pass through enemies during roll (all types except 'damage' — red character rams enemies intentionally)
     if (rollsThrough(player)) return;
     for (const enemy of enemies) {
       if (enemy.destroyed) continue;
@@ -210,6 +210,8 @@ export class PhysicsSystem {
       if (enemy.chargeState === 'charging') continue; // Charging enemies (boar) plow through — soft push would cancel the dash hit
       if (enemy.data?.bump) continue; // Bumpers resolve contact by glyph box (BumpMechanic) — a 1.2-cell push would hold the glyphs apart
       if (!inSamePlane(player, enemy)) continue; // Cross-plane enemies are non-interactive
+      // Still flying from a ram: the Red Warrior ends the roll right behind it
+      if (player.dodgeRoll.type === 'damage' && enemy.isKnockedBack()) continue;
       // Fully knockback-immune enemies (the Training Dummy on its stick) are
       // rooted: the player slides off them instead of shoving them around.
       // So is a pinned one: the push would throw a light beast out of its pin.
