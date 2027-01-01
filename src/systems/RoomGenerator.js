@@ -1781,9 +1781,12 @@ export class RoomGenerator {
     // can reference the placed grass objects directly.
     seedSinkholes(this, room);
 
-    // Recipe Sign and Spell Sign - hidden within grass clusters (roomSigns.js)
-    generateRecipeSign(room, grassClusters);
-    generateSpellSign(room, grassClusters, { cursed: !!this.game?.cursedRun });
+    // Recipe Sign and Spell Sign - hidden within grass clusters (roomSigns.js).
+    // Never in a zone boss's arena.
+    if (!this.isZoneBossRoom) {
+      generateRecipeSign(room, grassClusters);
+      generateSpellSign(room, grassClusters, { cursed: !!this.game?.cursedRun });
+    }
 
     // Generate organic clusters (trees, bushes, brambles)
     this.generateOrganicClusters(room);

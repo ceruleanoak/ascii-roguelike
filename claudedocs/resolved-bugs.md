@@ -4,6 +4,7 @@ Archive of fixed bugs from `known-bugs.md`. Migrated here on resolution so the a
 
 ---
 
+| 660 | **Recipe and Spell Signs in zone boss arenas** — `generateBackgroundObjects` rolled both signs for every room with grass, the zone boss's included | user bug-inbox 2027-01-01 | ✅ fixed — 2027-01-01 — neither rolls when the generator is building a zone boss room |
 | 659 | **The Shore Fisherman sold a second Fishing Pole** — the sale only checked that his one rod was unsold, never what the player carried | user bug-inbox 2027-01-01 | ✅ fixed — 2027-01-01 — with a Fishing Pole in a quick slot the sale is refused and SPACE falls through to his line |
 | 658 | **A 0-damage hit still split a slime off the Giant Slime** — `SplitOnDamageMechanic.onDamaged` ran on every hit that landed and gave the child at least 1 HP | user bug-inbox 2027-01-01 | ✅ fixed — 2027-01-01 — a hit that took no HP splits nothing off |
 | 657 | **A thrown Spear pinned what it hit** — every spear without the Trident's carry rooted its target for 2s, bosses included, though only the Trident was ever meant to pin | user 2027-01-01 | ✅ fixed — 2027-01-01 — a thrown Spear or War Spear strikes and drops like any other thrown weapon (`TrapSystem._checkThrownWeaponHit`); the Trident still carries and pins, and a snared beast hit by one stays snared |

@@ -2706,7 +2706,7 @@ identity, not standard programming terms.
 ### Recipe Sign
 - **Definition:** A Recipe written in dark gray in the earth as `X + Y = Z`, hidden inside a
   grass cluster and only seen once the grass is cut. Plain glyphs, no cipher. 13% of rooms
-  with grass.
+  with grass, never a zone boss's.
 - **In code:** `room.recipeSign = { recipe, characters }`, written by `generateRecipeSign`
   (`src/systems/roomSigns.js`), drawn on the background layer by `ExploreRenderer`.
 - **Not:** a BackgroundObject (water, fire and physics never touch it), and not a Spell Sign.
@@ -2715,7 +2715,8 @@ identity, not standard programming terms.
 - **Definition:** A Spell word written in dark gray in the earth in the Greek cipher, hidden in
   grass the same way as a Recipe Sign. Wearing the Spectacles (⊙) shows it in English. It names
   the Spell outright. Rolls on its own at half the Recipe Sign's chance (6.5%), so it never
-  changes how often a Recipe Sign appears, and the two never share a cell.
+  changes how often a Recipe Sign appears, and the two never share a cell. Never in a zone boss's
+  room either.
 - **In code:** `room.spellSign = { spell, characters }` (glyphs stored Greek), written by
   `generateSpellSign` (`src/systems/roomSigns.js`) from `SPELL_SIGN_SPELLS`
   (`src/data/spells.js`: LOOKHERE, TAKEALL, GOREST, HARVEST, FIGHT). `ExploreRenderer` decodes
