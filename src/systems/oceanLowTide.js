@@ -1,15 +1,17 @@
 /**
  * The cyan Ocean's Low Tide — OceanSystem's cyan-zone weather.
  *
- * Out past the reef, beyond the outermost sea stack, a Chest stands alone in
- * the deep. Nothing says how to reach it. A player who stands still long
+ * Out past the reef, beyond the outermost sea stack, a Chest lies under the
+ * deep. From above it is only a Sunken Glint's twinkle; through Goggles it
+ * shows, and a swimmer wearing them can bring up what it holds
+ * (SunkenGlintSystem). The other way is to wait. A player who stands still long
  * enough (Cyan: the world reveals itself to the patient) watches the sea go
  * out:
  *   high     — the sea as it always is. Standing on one cell for STILL_SECONDS
  *              starts the ebb; any step starts the count again.
  *   ebbing   — the shallows bare to wet sand from the shore out, then a
- *              sandbar rises from the land along the reef to the Chest. The
- *              waves fall silent. Slower than the red Ocean's pull-back,
+ *              sandbar rises from the land along the reef to the Chest,
+ *              which stands bare last of all. The waves fall silent. Slower than the red Ocean's pull-back,
  *              which is a warning; this is the reward for waiting.
  *   low      — the sandbar holds for LOW_SECONDS.
  *   flooding — the waves come back first, then the sea, outermost first: a
@@ -75,14 +77,14 @@ export function seedOceanLowTide(room) {
   const path = sandbarPath(room, shape.reef, deep, islet);
   if (!path) return;
 
-  // The Chest, alone in the deep beside the last stack.
+  // The Chest, under the deep beside the last stack.
   const water = deep.get(key(islet.col, islet.row));
-  const chest = new BackgroundObject('⊞', islet.col * C, islet.row * C);
-  chest.chestContents = contents;
-  room.backgroundObjects.splice(room.backgroundObjects.indexOf(water), 1, chest);
+  water.sunkenGlint = true;
+  water.sunkenChest = true;
+  water.sunkenContents = contents;
 
   // The cells that bare, each with the moment (0-1 of the ebb) it goes.
-  const cells = [];
+  const cells = [{ col: islet.col, row: islet.row, at: 1 }]; // the Chest's own, last
   const { shore, shallowTo } = shape;
   for (let row = FIRST; row <= LAST; row++) {
     const width = shallowTo[row] - shore[row];
@@ -113,6 +115,7 @@ export function seedOceanLowTide(room) {
     still: 0,
     lastCell: null,
     cells,          // { col, row, at, water, sand } — water/sand set while bared
+                    // (on the Chest's cell `sand` is the Chest, until it's emptied)
   };
 }
 
@@ -230,15 +233,27 @@ function bare(room, lowTide, t) {
     const water = objs.find(o => !o.destroyed && o.char === '~'
       && Math.round(o.position.x / C) === cell.col && Math.round(o.position.y / C) === cell.row);
     if (!water) continue;
-    const sand = new BackgroundObject('.', cell.col * C, cell.row * C);
-    sand.color = WET_SAND_COLOR;
-    sand.animationColor = WET_SAND_COLOR;
+    const sand = water.sunkenChest && water.sunkenGlint ? baredChest(water) : wetSand(cell);
     objs.splice(objs.indexOf(water), 1, sand);
     cell.water = water;
     cell.sand = sand;
     changed = true;
   }
   if (changed) room.backgroundRepaint = true;
+}
+
+function wetSand(cell) {
+  const sand = new BackgroundObject('.', cell.col * C, cell.row * C);
+  sand.color = WET_SAND_COLOR;
+  sand.animationColor = WET_SAND_COLOR;
+  return sand;
+}
+
+// The sunken Chest with the sea gone from over it: an ordinary Chest to break.
+function baredChest(water) {
+  const chest = new BackgroundObject('⊞', water.position.x, water.position.y);
+  chest.chestContents = water.sunkenContents;
+  return chest;
 }
 
 // Every bared cell whose moment is past (at >= t) takes its water back.
@@ -248,6 +263,10 @@ function refill(room, lowTide, t) {
   for (const cell of lowTide.cells) {
     if (!cell.sand || cell.at < t) continue;
     const i = objs.indexOf(cell.sand);
+    // A Chest broken open while bare has nothing left to hide under the water.
+    if (cell.water.sunkenChest && (i < 0 || cell.sand.destroyed || cell.sand.destroyAfterAnimation)) {
+      cell.water.sunkenGlint = false;
+    }
     if (i >= 0) objs.splice(i, 1, cell.water);
     else objs.push(cell.water);
     cell.sand = null;

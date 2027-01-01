@@ -476,7 +476,7 @@ export class FishingSystem {
 
   // The nearest undiscovered Sunken Glint within a cast's reach, or null.
   nearestGlint(game) {
-    return game.sunkenGlintSystem?.findNearby(GLINT_CAST_REACH) ?? null;
+    return game.sunkenGlintSystem?.findNearby(GLINT_CAST_REACH, { castable: true }) ?? null;
   }
 
   // Is `a` nearer the player than `b`?

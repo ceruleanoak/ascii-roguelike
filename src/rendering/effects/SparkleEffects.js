@@ -1,4 +1,4 @@
-import { GRID } from '../../game/GameConfig.js';
+import { GRID, BACKGROUND_OBJECTS } from '../../game/GameConfig.js';
 import { getItemData } from '../../data/items.js';
 import { wearsGoggles } from '../../systems/SunkenGlintSystem.js';
 import { darkenColor } from '../../systems/roomFeatures.js';
@@ -28,6 +28,7 @@ const SPIN_ARC = Math.PI * 2 / 3;  // ~1/6 rotation across the mid window
 const SPARKLE_COLOR = '#ffffcc';
 // How much darker a Sunken Glint's find is drawn under the water (Goggles).
 const SUBMERGED_DARKEN = 0.55;
+const CHEST_CHAR = '⊞';
 
 export const GRASS_SPARKLE_SPEED = 1;
 export const GLITTER_SPARKLE_SPEED = 2;
@@ -82,12 +83,14 @@ export function drawSunkenGlints(renderer, game, shouldRender) {
     // Through Goggles, what the glint hides shows under the water, darkened.
     // The Slow Glint hides no find, so it keeps blinking.
     if (goggles && obj.sunkenContents) {
-      const data = getItemData(obj.sunkenContents);
+      // A sunken Chest shows as the Chest; its contents stay a surprise.
+      const char = obj.sunkenChest ? CHEST_CHAR : obj.sunkenContents;
+      const color = obj.sunkenChest ? BACKGROUND_OBJECTS[CHEST_CHAR].color : getItemData(char)?.color;
       renderer.drawEntity(
         obj.position.x + GRID.CELL_SIZE / 2,
         obj.position.y + GRID.CELL_SIZE / 2,
-        obj.sunkenContents,
-        darkenColor(data?.color ?? SPARKLE_COLOR, SUBMERGED_DARKEN)
+        char,
+        darkenColor(color ?? SPARKLE_COLOR, SUBMERGED_DARKEN)
       );
       continue;
     }

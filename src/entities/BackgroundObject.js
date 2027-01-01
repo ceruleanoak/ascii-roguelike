@@ -101,6 +101,9 @@ export class BackgroundObject {
     // What the glint hides (an ingredient char), rolled when it is flagged so
     // Goggles can show it; null for the Slow Glint, which hides no find.
     this.sunkenContents = options.sunkenContents ?? null;
+    // The glint is the cyan Ocean's Chest (oceanLowTide.js): Goggles show the
+    // Chest, not what is in it, and it is too heavy for a fishing line.
+    this.sunkenChest = options.sunkenChest || false;
     // Message in a Bottle — washed up on a green Ocean's wrack line; SPACE
     // beside it unrolls its map (oceanBottle.js).
     this.messageBottle = options.messageBottle || false;

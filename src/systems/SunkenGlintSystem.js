@@ -1,4 +1,5 @@
 import { GRID, INTERACTION_RANGE } from '../game/GameConfig.js';
+import { isItem } from '../data/items.js';
 
 /**
  * Sunken Glint — something catching the light out in a green Ocean's deep
@@ -145,15 +146,16 @@ export class SunkenGlintSystem {
 
   /**
    * The nearest undiscovered glint within `range` of the player (SPACE range
-   * by default; a fishing cast reaches further), or null.
+   * by default; a fishing cast reaches further), or null. `castable` leaves
+   * out the sunken Chest, which no fishing line can lift.
    */
-  findNearby(range = INTERACTION_RANGE) {
+  findNearby(range = INTERACTION_RANGE, { castable = false } = {}) {
     const { game } = this;
     let nearest = null;
     let nearestDistance = range;
     // Active layer only: from inside a hut or dungeon the sea isn't in reach.
     for (const obj of game._activeBackgroundObjects()) {
-      if (!obj.sunkenGlint || obj.destroyed) continue;
+      if (!obj.sunkenGlint || obj.destroyed || (castable && obj.sunkenChest)) continue;
       const distance = game.physicsSystem.getDistance(game.player, obj);
       if (distance < nearestDistance) {
         nearest = obj;
@@ -197,6 +199,7 @@ export class SunkenGlintSystem {
     glint.sunkenGlint = false;
     if (glint.slowGlint) return;
     const char = glint.sunkenContents ?? rollContents();
-    this.game.lootSystem.spawnIngredientDrop(char, x, y, null, glint);
+    if (isItem(char)) this.game.lootSystem.spawnItemDrop(char, x, y, null, glint);
+    else this.game.lootSystem.spawnIngredientDrop(char, x, y, null, glint);
   }
 }

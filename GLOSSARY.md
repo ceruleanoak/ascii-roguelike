@@ -579,13 +579,14 @@ identity, not standard programming terms.
 ### Low Tide
 - **Definition:** The cyan Ocean's secret. A player who stands on one cell for 7s watches the sea
   go out over 5s: the shallows bare to wet sand, then a Sandbar rises from the land along the
-  Reef to a Chest standing alone in the deep past the last sea stack. The waves fall silent. After
+  Reef to a Chest lying under the deep past the last sea stack, bared last of all. The waves fall silent. After
   18s the waves come back, then the sea, outermost first, so a player still at the Chest swims
-  home through deep water. Waiting again brings it again. The Chest holds one crafted item from
+  home through deep water. Waiting again brings it again. At high tide the Chest is a Sunken Glint,
+  so a swimmer wearing Goggles can also see it and bring up what it holds. The Chest holds one crafted item from
   the ice pool.
 - **In code:** `oceanLowTide.js` (`seedOceanLowTide`, `updateOceanLowTide`, phases `high`/
-  `ebbing`/`low`/`flooding`), state `room.oceanLowTide`, ticked by `OceanSystem`; the Chest is a
-  `⊞` with `chestContents`. Ocean Rooms carry no `huntableGame`, so no Hunt competes for the
+  `ebbing`/`low`/`flooding`), state `room.oceanLowTide`, ticked by `OceanSystem`; the Chest is
+  the `sunkenChest` flag on a glinting deep tile, and a `⊞` with `chestContents` while bared. Ocean Rooms carry no `huntableGame`, so no Hunt competes for the
   stillness.
 - **Not:** the Tidal Wave's Ebb (a warning, not a reward); a Hunt (also stillness-triggered, but
   not in an Ocean).
@@ -622,7 +623,8 @@ identity, not standard programming terms.
   darkened glyph in place of the twinkle, through Goggles. Only with Goggles equipped does
   SPACE in range bring it up; without them the glint can't be collected. Every
   green Ocean Room holds 1–2, in the outer half of the deep band. A discovered glint is spent.
-  The Sunken Ship's hold holds seven more, one of them the Slow Glint.
+  The Sunken Ship's hold holds seven more, one of them the Slow Glint. In a cyan Ocean the Low
+  Tide's Chest is one too: Goggles show the Chest, not its contents, and no fishing line lifts it.
 - **In code:** `SunkenGlintSystem` (`seedSunkenGlints` from `generateOceanTerrain`, both it and
   SunkenShipSystem flag tiles through `flagSunkenGlints`; `handleSpacePress` from the EXPLORE and
   EXPLORE SPACE dispatch, gated by `wearsGoggles`); flag `BackgroundObject.sunkenGlint` on a
