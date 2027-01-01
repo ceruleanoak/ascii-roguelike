@@ -28,7 +28,12 @@ import { isInteriorActive } from './PlaneSystem.js';
 import { MIST_BATTLE_LOST } from './MistBattleSystem.js';
 import { livingCharacters } from './ZenithSystem.js';
 import { ENDINGS } from './EndingSystem.js';
+import { WarningSign } from '../entities/WarningSign.js';
 import { buildMistMotes, motePosition, moteShimmer, prepareMoteFont } from '../rendering/effects/MistMotes.js';
+
+// The L9 sign's place: how far in from the north wall, and how far off the lane.
+const SIGN_ROW = 3;
+const SIGN_ASIDE = 3;
 
 const GRACE_DURATION = 1.0;   // See the tenth room before the mist moves
 const SHRINK_DURATION = 5.0;  // Vision radius 10 → 0 cells
@@ -155,6 +160,26 @@ export class GrayZoneSystem {
     // The room may have raised a Barricade across this lane (as the boss gates
     // do, ZoneSystem.applyPreBossGate).
     game.barricadeSystem.liftForGate(room);
+    if (roomsLeft === 1) this._raiseWarningSign(room);
+  }
+
+  // Beside the last north, clear of the lane itself: the nearest open cell to
+  // either side of it. A restored room keeps the sign it already has.
+  _raiseWarningSign(room) {
+    const { neutralCharacters } = this.game;
+    if (neutralCharacters.some(npc => npc instanceof WarningSign)) return;
+    const held = new Set(room.backgroundObjects.filter(obj => !obj.destroyed).map(obj =>
+      `${Math.round(obj.position.y / GRID.CELL_SIZE)},${Math.round(obj.position.x / GRID.CELL_SIZE)}`));
+    const laneCol = Math.floor(GRID.COLS / 2);
+    for (let row = SIGN_ROW; row < GRID.ROWS / 2; row++) {
+      for (let aside = SIGN_ASIDE; aside < SIGN_ASIDE + 4; aside++) {
+        for (const col of [laneCol + aside, laneCol - aside]) {
+          if (room.collisionMap[row]?.[col] !== false || held.has(`${row},${col}`)) continue;
+          neutralCharacters.push(new WarningSign(col * GRID.CELL_SIZE, row * GRID.CELL_SIZE));
+          return;
+        }
+      }
+    }
   }
 
   update(deltaTime) {

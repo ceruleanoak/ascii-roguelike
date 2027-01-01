@@ -8,6 +8,7 @@
 //   dungeon  L8's north is a 'D' exactly when fewer than three heroes are
 //            taken or playable, and walking it arrives in a Dungeon at L9,
 //            whose own north arrives at L10 and starts the mist.
+//            Beside that north stands one sign, and SPACE reads it.
 //   late     a hero lost after L8 was cleared still turns its north into 'D'.
 //   maze     every floor of the L9 Dungeon is built; each staircase comes out
 //            beside its other end, which has the same letter; every staircase
@@ -292,6 +293,19 @@ const SCENARIOS = {
     if (!roster.possible) expect(!!g.currentRoom.dungeon, 'L9 holds a Dungeon');
     clearRoom(g);
     expect(northOnly(g.currentRoom.exits), 'L9 leads only north');
+    const signs = g.neutralCharacters.filter(npc => npc.constructor.name === 'WarningSign');
+    expect(signs.length === 1, `L9 has one sign (${signs.length})`);
+    if (signs.length) {
+      const [sign] = signs;
+      expect(Math.abs(sign.position.x - MIDDLE) <= 7 * C && sign.position.y <= 6 * C, 'the sign stands beside the north exit');
+      tick(g, 4, () => !g.animationSystem.isAnimating(g.player));
+      standAt(g, sign);
+      g.handleSpacePress();
+      expect(g.dialogueSystem.active?.lines[0] === 'None who strive further will be found.', 'SPACE reads the sign');
+      g.dialogueSystem.close();
+      g.zoneSystem.reapplyGatesOnRestore(g);
+      expect(g.neutralCharacters.filter(npc => npc.constructor.name === 'WarningSign').length === 1, 'a restored L9 keeps one sign');
+    }
     expect(goNorth(g), 'the north of L9 is walked');
     expect(g.zoneDepths.gray === 10 && g.grayZoneSystem.mistOutActive, `L10 starts the mist (L${g.zoneDepths.gray})`);
   },
