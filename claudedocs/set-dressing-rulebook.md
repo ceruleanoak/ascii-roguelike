@@ -204,6 +204,14 @@ cdnfonts woff); check `measureText` returns 8 or 16 before trusting a screenshot
 | `▰` | 8 | metal bars | Forge Room (`FORGE_PROPS`, `src/data/dungeon/forgeRoom.js`) |
 | `⍦` | 8 | the Attuned, a harp | Red's Dungeon, Basement 3 (`src/systems/AttunedSystem.js`) |
 | `∏` | 8 | the Attuned's pedestal | Red's Dungeon, Basement 3 (`src/systems/AttunedSystem.js`) |
+| `卌` | 16 | tally marks | Gray's Dungeon, hero cell (`src/data/dungeon/labyrinthRooms.js`) |
+| `⫘` | 16 | chain | Gray's Dungeon, hero cell (`src/data/dungeon/labyrinthRooms.js`) |
+| `⌣` | 8 | bowl | Gray's Dungeon, hero cell (`src/data/dungeon/labyrinthRooms.js`) |
+| `∘` | 8 | spilled food | Gray's Dungeon, hero cell (`src/data/dungeon/labyrinthRooms.js`) |
+| `⸬` | 8 | straw | Gray's Dungeon, hero cell (`src/data/dungeon/labyrinthRooms.js`) |
+| `▖ ▗` | 8 | rubble | Gray's Dungeon, broken Pyramid (`src/data/dungeon/labyrinthRooms.js`) |
+| `⸽` | 8 | crack in the floor | Gray's Dungeon, broken Pyramid (`src/data/dungeon/labyrinthRooms.js`) |
+| `╤` | 8 | warning sign, a board on a post | Gray L9, beside the north exit (`src/entities/WarningSign.js`) |
 
 ---
 
@@ -402,6 +410,8 @@ templates have no `decor[]`, and `_addDecor` (`src/systems/DungeonFloorGenerator
 | Zone template (2026-12-12): crusher_hall (green, gray; the thick wall's gap is at the east end only) | 95% | Fail |
 | Puzzles: boomerang, torch, whip | 100% | Fail |
 | Forge Room (red, 2026-12-26; authored). S6: a working forge at a glance; whose are the blades by the stairs? Also reuses `∷ ⁕ ∴ ǂ ⏚ Ʊ` | 93% | Pass: 0 of 29 props has a mirror twin |
+| Hero cell (gray, 2027-01-01; authored). S6: a cell someone was kept in; how long, by the tally? | 97% | Pass: 6 of 15 props have a mirror twin |
+| Broken Pyramid (gray, 2027-01-01; authored). S6: a Pyramid whose roof fell in; what stood in the three Slots? Also reuses the Slot brackets `[ ]` | 96% | Pass: 2 of 31 props have a mirror twin |
 | Puzzle: bomb | 95% | Fail |
 | Puzzle: hammer | 63% | Part |
 
