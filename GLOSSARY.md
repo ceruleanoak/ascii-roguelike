@@ -3702,12 +3702,12 @@ identity, not standard programming terms.
     Death says `CONSUME` (once a run). **Watch**: a nameless CONSUME takes the enemy free of
     a wish and curses the run; Death says its true name, then `GOOD.`, and stands watching
     until the weak tier is spent.
-  - **Live Forever** — `LIVE FOREVER`; the hunt again, slower than the player's walk. Normal
-    tier.
-  - **Horde** — every weak and normal entry again at once. With a wish left Death says
+  - **Live Forever** — `LIVE FOREVER`; the hunt again, slower than the player's walk. Three
+    normal-tier enemies drawn at random, one at a time.
+  - **Horde** — every weak and normal entry at once. With a wish left Death says
     `PURGE!`, and PURGE then clears the room with no wish question, breaking a quick slot.
     With none, the horde is fought down.
-  - **Dash** — elite, then boss tier. Death hovers, then every 5s a dark silhouette runs the
+  - **Dash** — three elites drawn at random, then every boss. Death hovers, then every 5s a dark silhouette runs the
     locked line ahead of it and Death crosses the room on that line.
   - **Fulfillment** — the queue is spent; the closing lines, then Death arrives.
 - **In code:** `fight.phase` in `DeathFightSystem`: `'hunt'`, `'weak'` (Watch is
@@ -3717,9 +3717,10 @@ identity, not standard programming terms.
 ### Library Queue
 - **Definition:** The ordered list the Death Fight spawns from: every enemy with a true name,
   weak → normal → elite → boss, registry order inside a tier. Pacifists and water-bound
-  enemies are left out. Every Death Fight spawn rises next to a border wall, away from the
+  enemies are left out. The horde brings its weak and normal entries whole; the single spawns
+  are three drawn at random from each tier but boss, then every boss. Every Death Fight spawn rises next to a border wall, away from the
   player.
-- **In code:** `buildLibraryQueue()` in `DeathFightSystem`; `fight.queue`.
+- **In code:** `buildLibraryQueue()` in `DeathFightSystem`; `fightQueue()` draws `fight.queue` from it.
 - **Not:** a zone spawn table (it ignores Zone and Depth).
 
 ### Cursed Run

@@ -23,11 +23,12 @@ import { canBeConsumed } from '../entities/bossTest.js';
  *                 takes the enemy in front of the player for free, curses the
  *                 run, and Death says the name and GOOD; it then stands and
  *                 watches (Watch) until the weak are gone.
- *   forever     — LIVE FOREVER: the chase again, slower. Normal tier.
- *   horde       — every weak and normal entry again, all at once. Death says
+ *   forever     — LIVE FOREVER: the chase again, slower. Three normal-tier
+ *                 enemies drawn at random.
+ *   horde       — every weak and normal entry, all at once. Death says
  *                 PURGE! when a wish is left to spend; PURGE then works here,
  *                 with no wish question — the slot it costs is the lesson.
- *   dash        — elite, then boss. Death hovers, a shadow slides along the
+ *   dash        — three elites drawn at random, then every boss. Death hovers, a shadow slides along the
  *                 line it is about to take, and it crosses the room on it.
  *   fulfillment — the queue is spent: FULFILLMENT NEARS, SEEK THE CROWN, and
  *                 Death comes for the player fast enough that it arrives.
@@ -99,8 +100,10 @@ const SPAWN_MIN_PLAYER_DIST = CS * 4;
 // Library Queue order: one tier at a time.
 const TIER_ORDER = ['weak', 'normal', 'elite', 'boss'];
 
-// How many weak-tier enemies the weak phase draws.
-const WEAK_DRAW = 3;
+// How many enemies the fight draws at random from each tier it brings singly.
+// Bosses aren't drawn: every one of them comes.
+const TIER_DRAW = 3;
+const DRAWN_TIERS = ['weak', 'normal', 'elite'];
 
 // The words for ENTER, said at random through the fight, a pause after the
 // line before them has gone.
@@ -143,17 +146,21 @@ export function buildLibraryQueue() {
 }
 
 /**
- * The fight's queue: WEAK_DRAW weak-tier entries drawn at random, then every
- * other tier as buildLibraryQueue orders it.
+ * The fight's single spawns: TIER_DRAW entries drawn at random from each of
+ * DRAWN_TIERS, then every boss, in TIER_ORDER. The horde doesn't draw: it
+ * reads buildLibraryQueue whole.
  */
 function fightQueue() {
   const all = buildLibraryQueue();
-  const weak = all.filter(e => e.tier === 'weak');
-  const drawn = [];
-  while (drawn.length < WEAK_DRAW && weak.length) {
-    drawn.push(weak.splice(Math.floor(Math.random() * weak.length), 1)[0]);
-  }
-  return [...drawn, ...all.filter(e => e.tier !== 'weak')];
+  return TIER_ORDER.flatMap(tier => {
+    const entries = all.filter(e => e.tier === tier);
+    if (!DRAWN_TIERS.includes(tier)) return entries;
+    const drawn = [];
+    while (drawn.length < TIER_DRAW && entries.length) {
+      drawn.push(entries.splice(Math.floor(Math.random() * entries.length), 1)[0]);
+    }
+    return drawn;
+  });
 }
 
 function enterWordsGap() {
