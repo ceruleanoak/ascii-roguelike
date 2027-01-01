@@ -53,6 +53,8 @@ import { drawWhirlpool } from '../effects/WhirlpoolEffects.js';
 import { stepConcealmentAlpha } from '../../systems/WorldEffectsSystem.js';
 import { isOnTallGrass, playerConcealAlpha as grassPlayerConcealAlpha } from '../effects/GrassConcealment.js';
 import { drawCustomSprite } from '../sprites/customSprites.js';
+import { drawDeflectorTriangle } from '../sprites/deflectorSprite.js';
+import { noteShapeGlyph } from '../GlyphLog.js';
 import { renderMawShadow, chargedColor, renderChargedObjects } from '../AscentRenderHelpers.js';
 import { drawChargeTelegraph, drawLeapTelegraph, drawFrostLungeTelegraph } from '../effects/LungeTelegraphDraw.js';
 import { ReflectShieldMechanic } from '../../entities/enemyMechanics/ReflectShieldMechanic.js';
@@ -285,6 +287,7 @@ export class ExploreRenderer {
         if (obj._variantData?.fillCell) {
           this.renderer.bgCtx.fillStyle = obj.color;
           this.renderer.bgCtx.fillRect(obj.position.x, obj.position.y, GRID.CELL_SIZE, GRID.CELL_SIZE);
+          noteShapeGlyph(this.renderer.bgCtx, obj.char, x, y);
           continue;
         }
 
@@ -292,6 +295,7 @@ export class ExploreRenderer {
         if (obj.char === '█' && obj._variantData?.compactColor) {
           this.renderer.bgCtx.fillStyle = obj.compacted ? obj._variantData.compactColor : '#ffffff';
           this.renderer.bgCtx.fillRect(obj.position.x, obj.position.y, GRID.CELL_SIZE, GRID.CELL_SIZE);
+          noteShapeGlyph(this.renderer.bgCtx, obj.char, x, y);
           // The cyan Vault switch, once uncovered, wears the ○ every switch
           // wears (BarricadeSystem._buildTrigger): found, not yet thrown.
           if (obj.vaultSwitch && obj.compacted) {
@@ -307,7 +311,7 @@ export class ExploreRenderer {
         // every collision system (bullets, boulders, player) lines up exactly
         // with the visible hypotenuse and legs.
         if (obj.data?.boulderDeflector) {
-          this._drawDeflectorTriangle(this.renderer.bgCtx, x, y, obj.data.deflectorElbow, objColor);
+          drawDeflectorTriangle(this.renderer.bgCtx, x, y, obj, objColor);
         } else if (!drawCustomSprite(this.renderer.bgCtx, x, y, obj, objColor)) {
           this.renderer.bgCtx.fillText(obj.data?.showsAnimationChar ? obj.animationChar : obj.char, x, y);
         }
@@ -371,7 +375,7 @@ export class ExploreRenderer {
         // plain drawEntity glyph fallback here made them visibly shrink to
         // normal character size for the duration of any hit/interact animation.
         if (obj.data?.boulderDeflector) {
-          this._drawDeflectorTriangle(this.renderer.fgCtx, rx, ry, obj.data.deflectorElbow, renderData.color);
+          drawDeflectorTriangle(this.renderer.fgCtx, rx, ry, obj, renderData.color);
         } else if (!drawCustomSprite(this.renderer.fgCtx, rx, ry, obj, renderData.color)) {
           this.renderer.drawEntity(rx, ry, renderData.char, renderData.color);
         }
@@ -769,30 +773,6 @@ export class ExploreRenderer {
   // module with no system imports.
   playerConcealAlpha(game) {
     return grassPlayerConcealAlpha(game);
-  }
-
-  // Draws a deflector as a filled right triangle centered at (cx, cy). The
-  // triangle fills the cell exactly so it lines up with the collision shape
-  // used by PhysicsSystem / BoulderSystem / CombatSystem.
-  _drawDeflectorTriangle(ctx, cx, cy, elbow, color) {
-    const h = GRID.CELL_SIZE * 0.5;
-    let v0, v1, v2;
-    switch (elbow) {
-      case 'NE': v0 = [cx - h, cy + h]; v1 = [cx - h, cy - h]; v2 = [cx + h, cy + h]; break;
-      case 'NW': v0 = [cx + h, cy + h]; v1 = [cx + h, cy - h]; v2 = [cx - h, cy + h]; break;
-      case 'SE': v0 = [cx - h, cy - h]; v1 = [cx - h, cy + h]; v2 = [cx + h, cy - h]; break;
-      case 'SW': v0 = [cx + h, cy - h]; v1 = [cx + h, cy + h]; v2 = [cx - h, cy - h]; break;
-      default:   return;
-    }
-    ctx.save();
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(v0[0], v0[1]);
-    ctx.lineTo(v1[0], v1[1]);
-    ctx.lineTo(v2[0], v2[1]);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
   }
 
   _drawCrow(crow) {

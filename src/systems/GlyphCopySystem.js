@@ -86,17 +86,19 @@ export class GlyphCopySystem {
     if (contains(ui.menu.getBoundingClientRect(), x, y)) return this._textGlyphAt(ui.menu, x, y);
     if (!contains(this.canvasClip.getBoundingClientRect(), x, y)) return this._textGlyphAt(ui.overlay, x, y);
 
+    let faintHit = null;
     for (const { ctx, litOn } of this._layers) {
       // The on-screen rect already includes camera zoom and shake.
       const rect = ctx.canvas.getBoundingClientRect();
-      const hit = ctx.glyphLog.at(
+      const { hit, covered } = ctx.glyphLog.at(
         (x - rect.left) * ctx.canvas.width / rect.width,
         (y - rect.top) * ctx.canvas.height / rect.height
       );
-      if (hit === 'cover') return null;
-      if (hit) return { ...hit, litOn };
+      if (hit && !hit.entry.faint) return { ...hit, litOn };
+      if (hit) faintHit ??= { ...hit, litOn };
+      if (covered) break;
     }
-    return null;
+    return faintHit;
   }
 
   // The character of an HTML element's text under the mouse.

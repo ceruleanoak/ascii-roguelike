@@ -30,7 +30,7 @@ export { inSamePlane };
 // Deflector triangles collide at 80% of the drawn cell, centered — a forgiving
 // hitbox so the player isn't stopped by a hair's-width graze of the hypotenuse
 // while still reading as "the same triangle" visually. Rendering (see
-// ExploreRenderer._drawDeflectorTriangle) intentionally stays at full cell
+// drawDeflectorTriangle) intentionally stays at full cell
 // size; only the collision box is inset.
 const DEFLECTOR_TRIANGLE_HITBOX_SCALE = 0.8;
 // Soft contact (resolveEntityContacts / resolveBodyContacts): two entities

@@ -15,6 +15,7 @@ import { landingCellFor } from '../../data/dungeon/footprints.js';
 import FOOTPRINT_CONTRACT from '../../data/dungeon/footprintContract.json';
 import { drawFramePasses } from '../framePasses.js';
 import { drawCustomSprite } from '../sprites/customSprites.js';
+import { drawDeflectorTriangle } from '../sprites/deflectorSprite.js';
 import { drawSpikedWall } from '../sprites/spikedWallSprite.js';
 
 /**
@@ -260,8 +261,7 @@ export class HutInteriorOverlay {
       // Deflectors draw as the same filled triangle the surface uses, so a
       // rolling rock's turn lines up with the shape on screen.
       if (obj.data?.boulderDeflector) {
-        this.renderController.exploreRenderer._drawDeflectorTriangle(ctx,
-          cx, cy, obj.data.deflectorElbow, renderData.color);
+        drawDeflectorTriangle(ctx, cx, cy, obj, renderData.color);
         continue;
       }
       // A run that has to read as one piece (a pipe, a fence) draws its customSprite;

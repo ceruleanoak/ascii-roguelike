@@ -6,7 +6,7 @@ import { GRID } from '../../game/GameConfig.js';
 // edge so the object visibly crumbles as it takes damage, bottoming out at a
 // small jagged shard right before it breaks. Vertices are unit offsets from
 // the cell center, scaled by half the cell size at draw time — same technique
-// as ExploreRenderer._drawDeflectorTriangle.
+// as drawDeflectorTriangle.
 const FRACTURED_ROCK_STAGES = [
   // Stage 0 — intact boulder: rounded octagon.
   [

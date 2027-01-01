@@ -9,12 +9,22 @@
  * Entries are kept in paint order and searched newest first, so whatever was
  * painted last at a point answers for it. A full-layer clear empties the log.
  *
+ * An object drawn as a shape instead of its character (a fence rail, a
+ * deflector) reports the character itself, through noteShapeGlyph.
+ *
  * Off by default: it records only between start() and stop(), so a player on
  * the keyboard pays nothing for it.
  */
 
+import { GRID } from '../game/GameConfig.js';
+
 // A rect at least this opaque hides the glyphs beneath it.
 const COVER_ALPHA = 0.5;
+// A glyph fainter than this (mist, blown sand) gives way to a solid one beneath it.
+const SOLID_ALPHA = 0.5;
+// A smaller rect is a particle or a bar, and doesn't take the mouse from the
+// glyph it floats over.
+const COVER_MIN_PX = 8;
 // The background layer erases single cells without a full clear, so its log
 // would grow every frame. Past this many entries repeats are dropped.
 const COMPACT_AT = 6000;
@@ -51,6 +61,14 @@ function leftOf(entry, width) {
   return entry.x;
 }
 
+/**
+ * For a renderer that draws `glyph` as a shape filling its cell: call it after
+ * the shape, with the cell's center, so the mouse still finds the glyph there.
+ */
+export function noteShapeGlyph(ctx, glyph, cx, cy) {
+  ctx.glyphLog?.noteShape(glyph, cx, cy);
+}
+
 export class GlyphLog {
   constructor(ctx) {
     this.ctx = ctx;
@@ -59,12 +77,12 @@ export class GlyphLog {
     this.compactAt = COMPACT_AT;
 
     const { fillText, fillRect, clearRect } = ctx;
-    ctx.fillText = (text, x, y, ...rest) => {
-      if (this.recording) this.noteText(text, x, y);
-      fillText.call(ctx, text, x, y, ...rest);
+    ctx.fillText = (text, x, y, ...maxWidth) => {
+      if (this.recording) this.noteText(text, x, y, ...maxWidth);
+      fillText.call(ctx, text, x, y, ...maxWidth);
     };
     ctx.fillRect = (x, y, w, h) => {
-      if (this.recording && ctx.globalCompositeOperation === 'source-over' &&
+      if (this.recording && w >= COVER_MIN_PX && h >= COVER_MIN_PX && ctx.globalCompositeOperation === 'source-over' &&
           ctx.globalAlpha * styleAlpha(ctx.fillStyle) >= COVER_ALPHA) this._noteRect('cover', x, y, w, h);
       fillRect.call(ctx, x, y, w, h);
     };
@@ -83,18 +101,36 @@ export class GlyphLog {
     this.entries = [];
   }
 
-  /** Record `text` as drawn at (x, y) with the context's current font, alignment and transform. */
-  noteText(text, x, y) {
+  /**
+   * Record `text` as drawn at (x, y) with the context's current font, alignment
+   * and transform. Text wider than `maxWidth` was squeezed to fit it.
+   */
+  noteText(text, x, y, maxWidth = Infinity) {
     const ctx = this.ctx;
     if (!this.recording || ctx.globalAlpha <= 0) return;
     this._push({
       kind: 'text',
       text: String(text),
-      x, y,
+      x, y, maxWidth,
+      faint: ctx.globalAlpha < SOLID_ALPHA,
       font: ctx.font,
       size: parseFloat(/([\d.]+)px/.exec(ctx.font)?.[1] ?? 16),
       align: ctx.textAlign,
       baseline: ctx.textBaseline,
+      m: ctx.getTransform(),
+    });
+  }
+
+  /** Record a whole cell centered on (x, y), drawn as a shape, as `glyph`. */
+  noteShape(glyph, x, y) {
+    const ctx = this.ctx;
+    if (!this.recording || ctx.globalAlpha <= 0 || !glyph?.trim()) return;
+    const size = GRID.CELL_SIZE;
+    this._push({
+      kind: 'shape', text: glyph, x, y, w: size, h: size, size,
+      faint: ctx.globalAlpha < SOLID_ALPHA,
+      font: `${size}px 'Unifont', monospace`,
+      baseline: 'middle',
       m: ctx.getTransform(),
     });
   }
@@ -130,23 +166,33 @@ export class GlyphLog {
 
   /**
    * What shows at a canvas-buffer point.
-   * @returns {{glyph: string, entry: object, left: number, top: number, width: number}|'cover'|null}
-   *   the glyph and its box in the entry's local space, 'cover' when something
-   *   opaque hides this layer and those under it, or null for nothing here.
+   * @returns {{hit: ?{glyph: string, entry: object, left: number, top: number, width: number}, covered: boolean}}
+   *   `hit`: the glyph and its box in the entry's local space, or null.
+   *   `hit.entry.faint` means a solid glyph on a layer below should win.
+   *   `covered`: something opaque here hides the layers below.
    */
   at(px, py) {
+    let faintHit = null;
     for (let i = this.entries.length - 1; i >= 0; i--) {
       const entry = this.entries[i];
       const p = toLocal(entry.m, px, py);
       if (!p) continue;
-      if (entry.kind === 'text') {
-        const hit = this._glyphIn(entry, p);
-        if (hit) return hit;
+      if (entry.kind === 'text' || entry.kind === 'shape') {
+        const hit = entry.kind === 'text' ? this._glyphIn(entry, p) : this._shapeAt(entry, p);
+        if (hit && !entry.faint) return { hit, covered: false };
+        faintHit ??= hit;
       } else if (p.x >= entry.x && p.x < entry.x + entry.w && p.y >= entry.y && p.y < entry.y + entry.h) {
-        return entry.kind === 'cover' ? 'cover' : null;
+        return { hit: faintHit, covered: entry.kind === 'cover' };
       }
     }
-    return null;
+    return { hit: faintHit, covered: false };
+  }
+
+  _shapeAt(entry, p) {
+    const left = entry.x - entry.w / 2;
+    const top = entry.y - entry.h / 2;
+    if (p.x < left || p.x >= left + entry.w || p.y < top || p.y >= top + entry.h) return null;
+    return { glyph: entry.text, entry, left, top, width: entry.w };
   }
 
   // The single character of a drawn string under local point `p`. Blanks are not glyphs.
@@ -156,14 +202,16 @@ export class GlyphLog {
     const ctx = this.ctx;
     ctx.save();
     ctx.font = entry.font;
-    const left = leftOf(entry, ctx.measureText(entry.text).width);
+    const natural = ctx.measureText(entry.text).width;
+    const squeeze = Math.min(1, entry.maxWidth / natural);
+    const left = leftOf(entry, natural * squeeze);
     let hit = null;
     let before = '';
     let start = left;
     for (const glyph of entry.text) {
       if (start > p.x) break;
       before += glyph;
-      const end = left + ctx.measureText(before).width;
+      const end = left + ctx.measureText(before).width * squeeze;
       if (p.x < end) {
         if (glyph.trim()) hit = { glyph, entry, left: start, top, width: end - start };
         break;
@@ -187,10 +235,10 @@ export class GlyphLog {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(left, top, width, entry.size);
     ctx.font = entry.font;
-    ctx.textAlign = 'left';
+    ctx.textAlign = 'center';
     ctx.textBaseline = entry.baseline;
     ctx.fillStyle = '#000000';
-    ctx.fillText(glyph, left, entry.y);
+    ctx.fillText(glyph, left + width / 2, entry.y, Math.ceil(width));
     ctx.restore();
     log.recording = wasRecording;
   }

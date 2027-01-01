@@ -2,6 +2,7 @@ import { drawFracturedRock } from './fracturedRockSprite.js';
 import { drawFencePiece } from './fenceSprite.js';
 import { drawPipePiece } from './pipeSprite.js';
 import { drawCrusher } from './crusherSprite.js';
+import { noteShapeGlyph } from '../GlyphLog.js';
 
 // Background Objects whose data names a `customSprite` are drawn here instead of
 // as a glyph, in both the static background pass and the animated pass
@@ -25,5 +26,6 @@ export function drawCustomSprite(ctx, cx, cy, obj, color) {
   const draw = CUSTOM_SPRITES[obj.data?.customSprite];
   if (!draw) return false;
   draw(ctx, cx, cy, obj, color);
+  noteShapeGlyph(ctx, obj.char, cx, cy);
   return true;
 }
