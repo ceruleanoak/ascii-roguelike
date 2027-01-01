@@ -2316,7 +2316,7 @@ export function offerL1Weapon(gen, room) {
   const itemChar = unarmed
     ? pool[Math.floor(Math.random() * pool.length)]
     : pickUnspawnedItem(gen.game, pool);
-  const pos = gen.getRandomPosition(room.collisionMap, room.enemies, room.playerStartPos)
+  const pos = gen.getRandomPosition(room.collisionMap, room.enemies, room.playerStartPos, room.backgroundObjects)
     ?? (unarmed ? findSafeSpawnPosition(room) : null);
   if (pos) {
     room.items.push(new Item(itemChar, pos.x, pos.y));
