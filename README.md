@@ -4,6 +4,8 @@ A real-time roguelike drawn entirely in text characters. Fight through rooms, ca
 
 **Play in the browser:** https://ceruleanoak.github.io/ascii-roguelike/
 
+**Open beta feedback:** press `` ` `` in the game, or the pencil tab at the page's right edge, to open the Beta Notebook. Write a note the moment something happens, keep your own notes, and hand in the Debrief when you've played a few runs.
+
 ## What it is
 
 - **Real-time arcade combat.** Smooth movement, dodge rolls, and enemies whose attacks you can read before they land. Nothing is turn-based.
