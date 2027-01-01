@@ -19,8 +19,10 @@ function windupAlpha(t) {
 }
 
 function drawWindupLine(renderer, enemy, toX, toY, t) {
-  const ex = enemy.position.x + GRID.CELL_SIZE / 2;
-  const ey = enemy.position.y + GRID.CELL_SIZE / 2;
+  // From the middle of the body, whatever its size (Body Cells).
+  const half = GRID.CELL_SIZE * (enemy.data.bodyCells ?? 1) / 2;
+  const ex = enemy.position.x + half;
+  const ey = enemy.position.y + half;
   renderer.drawLine(ex, ey, toX, toY, LINE_COLOR + windupAlpha(t));
 }
 
