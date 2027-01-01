@@ -236,10 +236,13 @@ export const EXIT_LETTERS = {
     weight: 0.15,
     spellDescription: 'MANY PASS, FEW LOOK.'
   },
-  // Zenith: green only, and rare. ExitSystem multiplies the weight by the
-  // number of living characters, so it turns up more the more are rescued,
-  // and retires the letter for the run once the Zenith Gathering is done
+  // Zenith: green, and rare. ExitSystem multiplies the weight by the number of
+  // living characters, so it turns up more the more are rescued, and retires
+  // the letter for the run once the Zenith Gathering is done
   // (ExitSystem.isLetterRetired; ZenithSystem).
+  // In gray the same letter opens onto the Three Usurpers (threeUsurpersRoom.js),
+  // the hint that the Mist Battle takes three heroes. Neither rule holds there:
+  // the hint is for whoever has few heroes, so its odds are as good as an X's.
   'Z': {
     name: 'Zenith',
     roomType: 'ZENITH',
@@ -249,7 +252,7 @@ export const EXIT_LETTERS = {
       yellow: 0,
       red: 0,
       cyan: 0,
-      gray: 0
+      gray: 5.0
     },
     spellDescription: 'ALL AS ONE.'
   },

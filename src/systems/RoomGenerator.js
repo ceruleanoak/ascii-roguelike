@@ -11,6 +11,7 @@ import { Enemy } from '../entities/Enemy.js';
 import { Item } from '../entities/Item.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
 import { generateRidgeRoomImpl } from './RidgeSystem.js';
+import { generateThreeUsurpersRoom } from './threeUsurpersRoom.js';
 import { hazardStep } from './ZoneSystem.js';
 import { getDungeonDesign } from '../data/dungeonDesigns.js';
 import { CampNPC } from '../entities/CampNPC.js';
@@ -148,7 +149,9 @@ export class RoomGenerator {
       type = ROOM_TYPES.JEWELER; // yellow clearing, the parched Jeweler (JewelerSystem)
     }
     if (exitLetter === 'Z') {
-      type = ROOM_TYPES.ZENITH; // green mountain summit with five Zenith Platforms (ZenithSystem)
+      // green: the mountain summit with five Zenith Platforms (ZenithSystem);
+      // gray: the crown and its three stone figures (threeUsurpersRoom.js)
+      type = zoneType === 'gray' ? ROOM_TYPES.THREE_USURPERS : ROOM_TYPES.ZENITH;
     }
 
     // Determine room type if not specified
@@ -265,6 +268,9 @@ export class RoomGenerator {
         break;
       case ROOM_TYPES.ZENITH:
         this.game?.zenithSystem?.generateZenithRoom(this, room);
+        break;
+      case ROOM_TYPES.THREE_USURPERS:
+        generateThreeUsurpersRoom(this, room);
         break;
     }
 
@@ -2853,6 +2859,7 @@ export class RoomGenerator {
       case ROOM_TYPES.FOREST:      return 0; // ForestSystem lays its own wood
       case ROOM_TYPES.PUZZLE:      return 0; // PuzzleSystem places its own arena layout
       case ROOM_TYPES.ZENITH:      return 0; // ZenithSystem lays its own summit (src/data/zenithSummit.js)
+      case ROOM_TYPES.THREE_USURPERS: return 0; // laid from its own map (src/data/threeUsurpers.js)
       default:
         console.warn(`[RoomGenerator] getStructureCount: no case for room type "${roomType}". ` +
           'Add an explicit case to RoomGenerator.getStructureCount(). Returning 0 as safe fallback.');

@@ -113,7 +113,7 @@ export function cycleExitLetter(currentLetter, game = null, direction = null) {
   const startCode = /^[A-Z]$/.test(currentLetter) ? currentLetter.charCodeAt(0) : 64;
   for (let i = 1; i <= 26; i++) {
     const next = String.fromCharCode(((startCode - 65 + i) % 26) + 65);
-    if (EXIT_LETTERS[next] && !isLetterRetired(next, game) && !isLetterHeldBack(next, game) &&
+    if (EXIT_LETTERS[next] && !isLetterRetired(next, game, game?.zoneSystem?.currentZone) && !isLetterHeldBack(next, game) &&
         !(direction && letterRefusesSide(next, direction)) &&
         !(next === 'F' && game && !forestGrowsIn(game.zoneSystem?.currentZone))) return next;
   }
@@ -124,9 +124,10 @@ export function cycleExitLetter(currentLetter, game = null, direction = null) {
 // the Sword of the Letter. J — once the Jeweler has been given water
 // (JewelerSystem), or has been Forsaken on a Cursed Run
 // (CursedRunSystem.forsake), the J room has nothing left to offer. Z — once
-// the Zenith Gathering is done (ZenithSystem), the same.
-export function isLetterRetired(letter, game) {
-  if (letter === 'Z') return !!game?.zenithGathered;
+// the Zenith Gathering is done (ZenithSystem), the same; but the Gray's Z is
+// another room (threeUsurpersRoom.js), which the Gathering doesn't touch.
+export function isLetterRetired(letter, game, zoneType) {
+  if (letter === 'Z') return zoneType !== 'gray' && !!game?.zenithGathered;
   return letter === 'J' && (!!game?.jewelerRefreshed || !!game?.cursedRunSystem?.isForsaken(game, Jeweler));
 }
 
@@ -934,10 +935,11 @@ export class ExitSystem {
         weight = 0;
       }
 
-      // Zenith: more common the more characters are living (ZenithSystem).
-      if (letter === 'Z') weight *= livingCharacters(this.game ?? {}).length;
+      // Zenith: more common the more characters are living (ZenithSystem). The
+      // Gray's Z is for whoever has few of them, so it keeps its own weight.
+      if (letter === 'Z' && zoneType !== 'gray') weight *= livingCharacters(this.game ?? {}).length;
 
-      if (isLetterRetired(letter, this.game) || isLetterHeldBack(letter, this.game)) weight = 0;
+      if (isLetterRetired(letter, this.game, zoneType) || isLetterHeldBack(letter, this.game)) weight = 0;
 
       // Lucky blessing reshapes the route: more vaults, key rooms, mystery,
       // and camps. Boss is intentionally excluded — depth pacing owns it.

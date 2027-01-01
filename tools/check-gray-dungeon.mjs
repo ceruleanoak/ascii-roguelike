@@ -19,6 +19,9 @@
 //   chests   every cell has one chest on its way, which can be walked to; those
 //            off a hero's way give back what fallen heroes carried, and say so.
 //   streak   three forced norths in a row never call the Three Room.
+//   usurpers Z is offered in the Gray however few heroes are left and after the
+//            Zenith Gathering, while green's follows both; it opens onto the
+//            Three Usurpers, whose stone every exit reaches and SPACE reads.
 
 import { landingCellFor } from '../src/data/dungeon/footprints.js';
 import { readFileSync } from 'node:fs';
@@ -323,6 +326,42 @@ const SCENARIOS = {
     g.threeRoomSystem._northStreak = 2;
     goNorth(g);
     expect(g.currentRoom.scriptName !== 'threeRoom', 'a forced north is not the third north');
+  },
+  usurpers(seed, roster, expect) {
+    const g = inGray(seed, roster, 4);
+    const weightIn = zone => g.exitSystem.getLetterWeightsForZone(zone, 4).Z;
+    const [gray, green] = [weightIn('gray'), weightIn('green')];
+    expect(gray > 0.1, `the Gray offers Z (weight ${gray})`);
+    g.zenithGathered = true;
+    expect(weightIn('gray') === gray && green > 0 && weightIn('green') === 0, 'the Gathering retires only green\'s Z');
+
+    clearRoom(g);
+    g.currentRoom.exits.north = { letter: 'Z', color: '#999999' };
+    g.updateExitCollisions();
+    expect(goNorth(g), 'the Z is walked');
+    const room = g.currentRoom;
+    expect(room.type === 'THREE_USURPERS' && !room.zenith, `Z opens onto the Three Usurpers (${room.type})`);
+    tick(g, 4, () => !g.animationSystem.isAnimating(g.player));
+    expect(room.enemies.length === 0, 'nothing fights there');
+    expect(room.backgroundObjects.filter(o => o.char === '@').length === 3, 'three stone figures stand there');
+    const stones = g.neutralCharacters.filter(npc => npc.constructor.name === 'Inscription');
+    expect(stones.length === 1, `one stone to read (${stones.length})`);
+    const [stone] = stones;
+    const reach = walkable(room, Math.round(stone.position.y / C), Math.round(stone.position.x / C));
+    for (const spot of ['1,15', '28,15', '15,1', '15,28']) expect(reach.has(spot), `the stone is reached from ${spot}`);
+    const props = room.backgroundObjects.filter(o => o.solid || o.data?.solid || o._variantData?.solid);
+    const buried = [...g.items, ...(g.ingredients ?? [])].filter(item => item.position && props.some(o =>
+      Math.abs(o.position.x - item.position.x) < C / 2 && Math.abs(o.position.y - item.position.y) < C / 2));
+    expect(props.length > 100, `the crown is solid (${props.length})`);
+    expect(buried.length === 0, `no loot lies inside the crown (${buried.map(item => item.char).join('')})`);
+    g.items.length = 0; // loot by the stone would take the SPACE
+    standAt(g, stone);
+    g.handleSpacePress();
+    const told = () => g.dialogueSystem.active?.lines[g.dialogueSystem.active.lineIndex];
+    expect(told() === 'Three Usurpers', 'SPACE reads the stone');
+    g.dialogueSystem.close();
+    g.handleSpacePress();
+    expect(told() === 'The meaning of this inscription is unclear.', 'SPACE again reads on');
   },
 };
 

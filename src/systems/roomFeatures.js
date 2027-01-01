@@ -2065,6 +2065,11 @@ export function spawnRoomNeutralCharacters(game, room) {
     game.neutralCharacters.push(room.jewelerNPC);
   }
 
+  // The stone before the Three Usurpers (threeUsurpersRoom.js).
+  if (room.inscription) {
+    game.neutralCharacters.push(room.inscription);
+  }
+
   // The Storyteller, at the Camp Room's fire while Story.md has lines —
   // see StorytellerSystem.storytellerFor.
   const storyteller = game.storytellerSystem.storytellerFor(room);

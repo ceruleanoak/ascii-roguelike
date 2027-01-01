@@ -2037,7 +2037,7 @@ identity, not standard programming terms.
 - **Not:** the Thunder Hawk, which is an enemy until charmed (`kind: 'hawk'` after).
 
 ### Zenith
-- **Definition:** The Z room, green zone only. A mountain summit with no enemies: five
+- **Definition:** Green's Z room (the Gray's Z opens onto a room of its own). A mountain summit with no enemies: five
   Zenith Platforms, one in each character's color, climb its trail in zone order (the Gold Hero at
   the head of the south steps, Cyan on the summit), each tied to the summit cairn by a line of pennants.
   The south steps are the only way up. From below, the top inside the foot cliff is unseen
