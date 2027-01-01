@@ -79,6 +79,8 @@ import { BarricadeSystem } from './systems/BarricadeSystem.js';
 import { HeldGlyphSystem } from './systems/HeldGlyphSystem.js';
 import { UndeadSystem } from './systems/UndeadSystem.js';
 import { CursedRunSystem } from './systems/CursedRunSystem.js';
+import { LaunchButtonSystem } from './systems/LaunchButtonSystem.js';
+import { GlyphCopySystem } from './systems/GlyphCopySystem.js';
 import { RestSystem } from './systems/RestSystem.js';
 import { PlayerDamageSystem } from './systems/PlayerDamageSystem.js';
 import { ThreeSlotGlobeSystem } from './systems/ThreeSlotGlobeSystem.js';
@@ -508,6 +510,9 @@ class Game {
     // title screen, the demo begins playing behind the launch button.
     this.TITLE_IDLE_THRESHOLD = 5.0;
 
+    this.launchButtonSystem = new LaunchButtonSystem(this);
+    this.glyphCopySystem = new GlyphCopySystem(this);
+
     // Setup
     this.setupInput();
     this.setupStateMachine();
@@ -516,7 +521,7 @@ class Game {
     // Start game loop
     this.gameLoop = new GameLoop(
       (dt) => this.mistBattleSystem.runTick(() => this.update(dt)), // Act 2 ticks seeded
-      (alpha) => this.render(alpha)
+      (alpha) => { this.render(alpha); this.glyphCopySystem.render(); }
     );
     this.gameLoop.start();
   }
@@ -684,62 +689,7 @@ class Game {
       }
     });
 
-    // Click handler for launch button on title screen (and during demo).
-    window.addEventListener('click', (e) => {
-      const state = this.stateMachine.getCurrentState();
-
-      if (state !== GAME_STATES.TITLE && state !== GAME_STATES.ARCADE_DEMO) return;
-      if (!this.launchButtonBounds) return;
-      if (this.screenFade) return; // ignore clicks while the transition fade is running
-      if (!this.audioSystem.singleTrackReady) return; // title music still loading
-
-      const canvas = document.getElementById('foreground-layer');
-      const rect = canvas.getBoundingClientRect();
-      const clickX = e.clientX - rect.left;
-      const clickY = e.clientY - rect.top;
-
-      const bounds = this.launchButtonBounds;
-      const inLaunch = clickX >= bounds.x && clickX <= bounds.x + bounds.width &&
-                       clickY >= bounds.y && clickY <= bounds.y + bounds.height;
-      if (!inLaunch) return;
-
-      // If the demo is playing, end it first so we land cleanly on the title.
-      if (state === GAME_STATES.ARCADE_DEMO) {
-        this.stateMachine.transition(GAME_STATES.TITLE);
-      }
-
-      // Pre-intro click starts the intro animation; post-intro click skips to REST.
-      if (!this.introAnimationStarted) {
-        this.introAnimationStarted = true;
-        this.audioSystem.play();
-        this.renderer.markBackgroundDirty();
-      } else {
-        this.screenFadeSystem.start(GAME_STATES.REST);
-      }
-    });
-
-    // Mousemove handler for cursor styling on title screen
-    window.addEventListener('mousemove', (e) => {
-      const state = this.stateMachine.getCurrentState();
-      const canvas = document.getElementById('foreground-layer');
-
-      // Update cursor on title or while demo is playing (launch button stays clickable).
-      if ((state === GAME_STATES.TITLE || state === GAME_STATES.ARCADE_DEMO) && this.launchButtonBounds) {
-        const rect = canvas.getBoundingClientRect();
-        const mouseX = e.clientX - rect.left;
-        const mouseY = e.clientY - rect.top;
-
-        const bounds = this.launchButtonBounds;
-        if (mouseX >= bounds.x && mouseX <= bounds.x + bounds.width &&
-            mouseY >= bounds.y && mouseY <= bounds.y + bounds.height) {
-          canvas.style.cursor = 'pointer';
-        } else {
-          canvas.style.cursor = 'default';
-        }
-      } else {
-        canvas.style.cursor = 'default';
-      }
-    });
+    window.addEventListener('click', (e) => this.launchButtonSystem.handleClick(e));
   }
 
   // Get current dodge roll direction from arrow key state

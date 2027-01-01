@@ -240,3 +240,33 @@ body {
 .menu-item.selected {
   background: rgba(0, 255, 0, 0.3);
 }
+
+/* GlyphCopySystem: the lit character in the status bar or a menu. Canvas
+   glyphs are lit on the canvas itself, in the same reverse video. */
+::highlight(glyph-copy) {
+  background-color: #fff;
+  color: #000;
+}
+
+/* GlyphCopySystem: what a click on a glyph just did. Fixed to the window, not
+   the game box, so it stays on screen in a short window, and above anything
+   laid over the page (the Beta Notebook is at 50) so it is never cut off. */
+#glyph-copy-message {
+  position: fixed;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: 2px 10px;
+  background: #000;
+  color: #0f0;
+  font-size: 16px;
+  line-height: 18px;
+  text-align: center;
+  white-space: pre;
+  pointer-events: none;
+}
+
+#glyph-copy-message.hidden {
+  display: none;
+}

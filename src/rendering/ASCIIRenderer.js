@@ -1,4 +1,5 @@
 import { GRID, COLORS } from '../game/GameConfig.js';
+import { GlyphLog } from './GlyphLog.js';
 
 // ── Retro alpha quantization ─────────────────────────────────────────────────
 // Game-wide policy: every alpha value renders in hard 10% increments — fades
@@ -55,7 +56,10 @@ export class ASCIIRenderer {
     this.fgCtx = foregroundCanvas.getContext('2d');
     this.uiCtx = uiCanvas.getContext('2d');
 
-    for (const ctx of [this.bgCtx, this.fgCtx, this.uiCtx]) installRetroAlphaQuantization(ctx);
+    for (const ctx of [this.bgCtx, this.fgCtx, this.uiCtx]) {
+      installRetroAlphaQuantization(ctx);
+      new GlyphLog(ctx); // lives on as ctx.glyphLog
+    }
     this.syncCanvasResolution();
 
     // Waking a laptop from sleep can discard the canvas backing stores

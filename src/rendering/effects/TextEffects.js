@@ -278,6 +278,7 @@ export class PixelatedDissolve {
 
     // Composite offscreen canvas onto the (potentially DPR-scaled) target context.
     // drawImage coordinates are in CSS pixels, matching how text would be drawn directly.
+    ctx.glyphLog?.noteText(text, x, y); // an image to the canvas, still glyphs to the mouse
     ctx.drawImage(this._offscreen, x - w / 2, y - h / 2);
     ctx.restore();
     return true;
