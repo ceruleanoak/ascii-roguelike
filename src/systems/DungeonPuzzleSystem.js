@@ -550,7 +550,7 @@ export class DungeonPuzzleSystem {
     let nearest = null;
     let nearestDist = Infinity;
     for (const slot of Object.values(floor.pyramidSlots)) {
-      if (slot.filled || !slot.requiredChar || !slot.revealed) continue;
+      if (slot.filled || !slot.requiredChar) continue;
       const { x, y } = slot.obj.position;
       if (!this._nearCell(player, x, y, INTERACT_RADIUS)) continue;
       const dist = Math.hypot(player.position.x - x, player.position.y - y);
@@ -565,20 +565,6 @@ export class DungeonPuzzleSystem {
     if (!stone) return false;
     if (!this._nearCell(this.game.player, stone.position.x, stone.position.y, INTERACT_RADIUS)) return false;
     return this.game.dialogueSystem.talk(stone);
-  }
-
-  /**
-   * A Pyramid quest was solved: the Slot it guards shows its wanted glyph,
-   * dimmed in SLOT_CHROME.PENDING like any other, and can now be named.
-   * Called by the quest's owner (ChainedPairSystem for Red's Justice).
-   */
-  revealPyramidSlot(floor, key) {
-    const slot = floor?.pyramidSlots?.[key];
-    if (!slot?.requiredChar || slot.revealed) return;
-    slot.revealed = true;
-    slot.obj.char = slot.requiredChar;
-    slot.obj.animationChar = slot.requiredChar; // what actually renders
-    this.game.renderer.backgroundDirty = true;
   }
 
   _fillPyramidSlot(floor, slot) {

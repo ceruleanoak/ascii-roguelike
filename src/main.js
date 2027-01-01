@@ -144,7 +144,6 @@ import { ShopSystem } from './systems/ShopSystem.js';
 import { JewelerSystem } from './systems/JewelerSystem.js';
 import { SmithSystem } from './systems/SmithSystem.js';
 import { AttunedSystem } from './systems/AttunedSystem.js';
-import { ChainedPairSystem } from './systems/ChainedPairSystem.js';
 import { WizardSystem } from './systems/WizardSystem.js';
 import { PearlSystem } from './systems/PearlSystem.js';
 import { CompanionSystem } from './systems/CompanionSystem.js';
@@ -364,7 +363,6 @@ class Game {
     this.jewelerSystem = new JewelerSystem(this);
     this.smithSystem = new SmithSystem(this);
     this.attunedSystem = new AttunedSystem(this);
-    this.chainedPairSystem = new ChainedPairSystem(this);
     this.wizardSystem = new WizardSystem(this);
     this.pearlSystem = new PearlSystem(this);
     this.pauseSystem = new PauseSystem(this);

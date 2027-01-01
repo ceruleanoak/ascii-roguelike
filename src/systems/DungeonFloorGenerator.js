@@ -1047,12 +1047,9 @@ export class DungeonFloorGenerator {
     const pyramidSlots = {};
     for (const def of slotDefs) {
       const requiredChar = legend?.[def.key] ?? null;
-      // A Slot behind a Pyramid quest stays blank until the quest is solved
-      // (DungeonPuzzleSystem.revealPyramidSlot).
-      const quest = (requiredChar && legend.quests?.[def.key]) || null;
       // An unauthored zone's Pyramid, or an unauthored register, still shows
       // its frame, just empty — dormant masonry rather than a missing edifice.
-      const shown = requiredChar && !quest ? requiredChar : ' ';
+      const shown = requiredChar ?? ' ';
       const slotObj = this._makeSlotCell(def.col, def.row, shown, SLOT_CHROME.PENDING);
       backgroundObjects.push(
         this._makeSlotCell(def.col - 1, def.row, SLOT_CHROME.BRACKET_LEFT,  SLOT_CHROME.STONE),
@@ -1062,14 +1059,9 @@ export class DungeonFloorGenerator {
       pyramidSlots[def.key] = {
         row: def.row, col: def.col, obj: slotObj,
         // An unauthored register is never filled, so it holds the Vault shut.
-        requiredChar, filled: false, quest, revealed: !quest,
+        requiredChar, filled: false,
       };
     }
-
-    // A Slot behind the chained creatures has their posts on either side of
-    // it (ChainedPairSystem); the creatures arrive with the player.
-    const chainedKey = slotDefs.find(def => pyramidSlots[def.key].quest === 'chainedPair')?.key;
-    const chainedPair = chainedKey ? this.game.chainedPairSystem.placePosts(backgroundObjects, chainedKey) : null;
 
     // The Engraved Stone, beside the way in. SPACE reads it in a DialogueBox
     // (DungeonPuzzleSystem.handleSpacePress); `engravedStone` is its speaker.
@@ -1092,7 +1084,6 @@ export class DungeonFloorGenerator {
       ascendTo: this._ascendToFor(ctx),
       descents, // the offering unlocks the descent into the Vault
       pyramidSlots,
-      chainedPair,
       engravedStone,
       // The zone's antithesis word, written on the floor in the cipher once
       // every Slot is named (DungeonPuzzleSystem._checkPyramidComplete);

@@ -1929,8 +1929,7 @@ identity, not standard programming terms.
   fixtures, struck through `onStapleHit`); the Cinder Hammer's `breaksChains` flag is what breaks a
   chain. Run flag `game.chainedEndingThisRun`, `'killed'` or `'pure'` (Reset Registry, `run`
   scope). Gate: `tools/check-dungeon-bosses.mjs`.
-- **Not:** the Hoardmaw (Green's); the two chained creatures of the set-aside Pyramid side quest
-  (branch `red-chained-pair-quest`).
+- **Not:** the Hoardmaw (Green's).
 
 ### Sacred Alloy
 - **Definition:** The ingredient the Chained drops in Red's pure ending, once it has broken the
@@ -4532,17 +4531,14 @@ identity, not standard programming terms.
   user ratified on 2026-12-22): a Pyramid Slot fills when the player, standing at it, types the
   wanted item's name (letters only, so FORTUNEDAGGER) and presses ENTER. The item stays with the
   player. Once all three are named, the zone's secret word, which points towards the pure ending,
-  is written on the floor in the Spectacles cipher (green: CHARITY; red: JUDGMENT). A Slot behind
-  one of the Pyramid's quests is blank, and can't be named, until that quest is solved; a Slot whose
-  item isn't chosen yet is blank for good and keeps the Vault shut (Red's armor and consumable). As with the Three Room's frame colors, a letter
+  is written on the floor in the Spectacles cipher (green: CHARITY; red: JUDGMENT). A Slot whose
+  item isn't chosen yet is blank and keeps the Vault shut (Red's armor and consumable). As with the Three Room's frame colors, a letter
   shows only inside a carried light's glow (`isInPlayerTorchLight`), so without a Torch or a Fire
   Berry the floor looks bare, save for the Secret Motes rising off it.
 - **In code:** `ENGRAVED_STONE` and `PYRAMID_FLOOR_WORDS` (`src/data/legendOfThree.js`);
   `floor.engravedStone` (a DialogueSystem speaker) and `floor.floorWriting`, built by
   `DungeonFloorGenerator._generatePyramid` and `DungeonPuzzleSystem._checkPyramidComplete`.
   Naming is `DungeonPuzzleSystem.onKeyDown`, a buffer kept apart from the 9-letter Spell buffer.
-  `quests` in a `LEGEND_OF_THREE` entry gates a Slot (`slot.revealed`); the quest's system calls
-  `DungeonPuzzleSystem.revealPyramidSlot`.
   `HutInteriorOverlay` draws the floor word.
 - **Not:** a Spell Sign (floor writing hidden in surface grass); an Offering (the Three Room's
   placed items). Typing a Slot's name is not a Spell, and the narrator never answers it.

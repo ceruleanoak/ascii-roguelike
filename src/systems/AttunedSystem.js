@@ -295,16 +295,13 @@ export class AttunedSystem {
 
   /**
    * Living hostile enemies on this floor: whatever a companion may fight
-   * (companionTargets.js), and that rule's two exceptions, which only the
+   * (companionTargets.js), and that rule's one exception, which only the
    * Attuned plays to: the Chained, Red's Dungeon Boss (TheChainedSystem; the
-   * player is the one it tricks into joining in), and the raging chained
-   * creature of Red's Pyramid while it is chained, the tell there
-   * (ChainedPairSystem).
+   * player is the one it tricks into joining in).
    */
   _enemies() {
-    const pair = this.game.chainedPairSystem;
     return this.game._activeEnemies().filter(e => e.hp > 0 && !e.isDying && !e.commanded
-      && (isCompanionTarget(e) || e.companionsLeaveAlone || pair.isHarpAudience(e)));
+      && (isCompanionTarget(e) || e.companionsLeaveAlone));
   }
 
   /**

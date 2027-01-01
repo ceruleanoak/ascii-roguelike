@@ -7,12 +7,8 @@
 // pyramid's three slots for a given zone.
 //
 // A register left null is not authored yet: its Slot stays empty and never
-// counts as named, so the Vault stays shut until it is (Red, while its other
-// two quests and its boss are unbuilt — claudedocs/dungeon-boss-red.md).
-//
-// `quests` names, per register, the Pyramid quest that must be solved before
-// that Slot shows its glyph and can be named. A register without one shows
-// its glyph from the start (all of Green's).
+// counts as named, so the Vault stays shut until it is (Red's
+// armor and consumable — claudedocs/dungeon-boss-red.md).
 //
 // Zones with no entry get DungeonFloorGenerator's dormant/inert pyramid
 // fallback (no crash, no content) — same shape as puzzles.js's
@@ -27,8 +23,7 @@ export const LEGEND_OF_THREE = {
   red: {
     justice: '⊥', // Hammer — a weapon
     truth:   null, // armor: the Ember Cloak is only a placeholder (dungeon-boss-red.md, Open 1)
-    help:    null, // Fire Berry ❋ once its quest is built
-    quests:  { justice: 'chainedPair' }, // ChainedPairSystem
+    help:    null, // Fire Berry ❋, not authored yet
   },
 };
 
@@ -50,7 +45,7 @@ export const PYRAMID_FLOOR_WORDS = {
   red: 'JUDGMENT',
 };
 
-/** Returns { justice, truth, help, quests? } for a zone, or null if unauthored. */
+/** Returns { justice, truth, help } for a zone, or null if unauthored. */
 export function getLegendOfThree(zone) {
   return LEGEND_OF_THREE[zone] || null;
 }

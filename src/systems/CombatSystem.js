@@ -879,8 +879,6 @@ export class CombatSystem {
             // The Cinder Hammer breaking one of the Chained's chains at its
             // staple; anything else glances off (TheChainedSystem).
             if (this.game.dungeonBossSystem?.theChained.onStapleHit(attack, obj)) continue;
-            // A hammer breaking a chained creature's chain at its post.
-            if (this.game.chainedPairSystem.onPostHit(attack, obj)) continue;
 
             // A whip latching onto a Tree or Stump; the Cinder Hammer felling a
             // tree or bush to dust (WeaponEffectsSystem.onObjectHit).

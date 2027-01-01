@@ -47,7 +47,6 @@ import { drawStatusPips } from './effects/StatusPipEffects.js';
 import { drawParryIndicator } from './ui/ParryIndicator.js';
 import { drawFairyKingOrbit } from './effects/FairyKingOrbit.js';
 import { drawAttuned } from './effects/AttunedDraw.js';
-import { drawChainedPair } from './effects/ChainedPairDraw.js';
 import { drawArmedGlyph, drawHeldGlyph } from './effects/ArmedGlyphDraw.js';
 import { drawPlayerFacingIndicator } from './ui/PlayerFacingIndicator.js';
 import { drawKnownSpellHints } from './ui/ContextHints.js';
@@ -121,7 +120,6 @@ const FOREST_ONLY = 'the Forest is a surface Room';
 const ZENITH_ONLY = 'the Zenith Platforms stand only in the Z Room (surface)';
 const ATTUNED_DUNGEON_ONLY = "the Attuned can't leave Red's Dungeon: outside it is seen only beside the door, on the surface";
 const OCEAN_ONLY = 'the Tidal Wave breaks only across a surface Ocean Room';
-const CHAINED_PAIR_ONLY = "the chained creatures are chained only in Red's Pyramid, a Dungeon floor";
 
 const everywhere = { surface: true, floor: true, maze: true, rest: true };
 const enemySide = { ...everywhere, rest: NO_ENEMIES };
@@ -149,8 +147,6 @@ export const FRAME_PASSES = {
     { id: 'items', on: everywhere, draw: (rc, game, owner) => er(rc).drawItems(game, isInterior(owner)) },
     // The red U room's Cave-in tell: dust falling where the roof will come down.
     { id: 'caveInTells', on: surfaceOnly('Cave-ins fall only in the U room\'s cave, a surface Room (CaveInSystem)'), draw: (rc, game) => game.caveInSystem?.drawTells(rc.renderer) },
-    // Red's chained creatures: the chains from their posts (ChainedPairSystem).
-    { id: 'chainedPair', on: { surface: CHAINED_PAIR_ONLY, floor: true, maze: CHAINED_PAIR_ONLY, rest: CHAINED_PAIR_ONLY }, draw: (rc, game) => drawChainedPair(rc.renderer, game) },
     { id: 'placedTraps', on: everywhere, draw: (rc, game, owner) => er(rc).drawPlacedTraps(game, isInterior(owner)) },
   ],
 
