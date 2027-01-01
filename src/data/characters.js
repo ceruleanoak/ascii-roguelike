@@ -69,5 +69,20 @@ export const CHARACTER_TYPES = {
       'gun': { fireRateBonus: 0.2 } // 20% faster gun fire rate
     },
     starterWeapon: '⚚' // Storm Staff — slot 1 when this character's loadout is first created
+  },
+  // Held in the Gray's Dungeon, and never announced: his gray barely differs
+  // from an uncolored staircase's. He fights with his hands (PunchSystem's
+  // scratch) and his leap, so he comes with no weapon.
+  'gray': {
+    name: 'Feral Gray',
+    color: '#8c8c8c',
+    rollType: 'leap', // A charged leap that pins and strikes (LeapSystem)
+    rollDuration: 0.25,
+    rollCooldown: 0.7,
+    rollSpeed: 650,
+    rollInvulnerable: false, // Damage lands on him in the air
+    rollIframes: 0,
+    weaponDamagePenalty: 1, // Every weapon lands 1 lower on enemies, down to 0 (weaponWeakness.js)
+    weaponAffinities: {}
   }
 };

@@ -22,6 +22,12 @@
 //   usurpers Z is offered in the Gray however few heroes are left and after the
 //            Zenith Gathering, while green's follows both; it opens onto the
 //            Three Usurpers, whose stone every exit reaches and SPACE reads.
+//   feral    Feral Gray, once a seed: a held direction charges the leap, a tap
+//            flies at the floor, neither is a dodge roll or spares him damage;
+//            it pins an enemy (never a Boss) for three hits of 1, and damage
+//            taken breaks the hold; held SPACE scratches left, right, left at
+//            twice the Punch's pace, each landing, and keeps the empty hand;
+//            weapons land 1 lower, down to 0.
 
 import { landingCellFor } from '../src/data/dungeon/footprints.js';
 import { readFileSync } from 'node:fs';
@@ -37,10 +43,13 @@ const SEEDS = single !== null ? [single]
 
 const { Game, modules } = await loadGame([
   '/src/entities/Item.js', '/src/data/characters.js', '/src/systems/characterLoadout.js',
+  '/src/entities/Enemy.js', '/src/entities/bossTest.js',
 ]);
 const { Item } = modules['/src/entities/Item.js'];
 const { CHARACTER_TYPES } = modules['/src/data/characters.js'];
 const { createCharacterLoadout } = modules['/src/systems/characterLoadout.js'];
+const { Enemy } = modules['/src/entities/Enemy.js'];
+const { canBeConsumed } = modules['/src/entities/bossTest.js'];
 const FOOTPRINT_CONTRACT = JSON.parse(readFileSync(new URL('../src/data/dungeon/footprintContract.json', import.meta.url)));
 const DT = 1 / 60;
 const stats = { floors: 0 };
@@ -136,7 +145,9 @@ function walkable(floor, row, col) {
   return seen;
 }
 
-const HEROES = ['default', 'green', 'red', 'cyan', 'yellow'];
+const PREY = 'o'; // a Slime, whose goo must not break the hold
+const LIGHT_PREY = 'r'; // a Rat, light enough to be shoved out of a pin
+const HEROES = ['default', 'green', 'red', 'cyan', 'yellow', 'gray'];
 function onFloor(g, nodeId) {
   g.dungeonSystem.debugWarpTo(nodeId);
   for (const e of [...g.activeFloor.enemies]) g.physicsSystem.removeEntity(e);
@@ -148,7 +159,136 @@ function standAt(g, obj) {
   g.player.position.y = obj.position.y + C;
 }
 
+/** Feral Gray in an open, enemy-free room, empty-handed. */
+function asFeralGray(seed, character = 'gray') {
+  const g = inGray(seed, ROSTERS[0], 5);
+  clearRoom(g);
+  tick(g, 4, () => !g.animationSystem.isAnimating(g.player));
+  g.currentRoom.backgroundObjects.length = 0;
+  for (let row = 1; row < 29; row++) for (let col = 1; col < 29; col++) g.currentRoom.collisionMap[row][col] = false;
+  g.items.length = 0;
+  g.activeCharacterType = character;
+  g.characterSystem.applyCharacterType(character);
+  g.player.quickSlots = [null, null, null];
+  place(g, 8 * C, MIDDLE);
+  return g;
+}
+function place(g, x, y) {
+  g.player.position.x = x;
+  g.player.position.y = y;
+  g.player.velocity.vx = g.player.velocity.vy = 0;
+  g.player.invulnerabilityTimer = 0;
+}
+/** A still enemy `gap` px to the right of the player. */
+function target(g, char, gap) {
+  const e = new Enemy(char, g.player.position.x + gap, g.player.position.y, 5);
+  e.setCollisionMap(g.currentRoom.collisionMap);
+  e.setBackgroundObjects([]);
+  e.setGame(g);
+  e.setRoom(g.currentRoom);
+  e.hp = e.maxHp = 50;
+  e.speed = 0;
+  // Its clocks run and it never acts: what hits it is the only thing under test.
+  const update = e.update.bind(e);
+  e.update = dt => { e.attackTimer = 9; update(dt); return {}; };
+  g.physicsSystem.addEntity(e);
+  g.currentRoom.enemies.push(e);
+  return e;
+}
+/** Holds → for `held` seconds, lets go, and reports the flight. */
+function leapRight(g, held) {
+  const from = g.player.position.x;
+  g.arrowKeys.ArrowRight = true;
+  tick(g, held);
+  g.arrowKeys.ArrowRight = false;
+  let flew = false;
+  let rolled = false;
+  tick(g, 0.6, () => {
+    flew ||= g.player.leap.phase === 'flying';
+    rolled ||= g.player.dodgeRoll.active;
+    return flew && g.player.leap.phase === null;
+  });
+  return { flew, rolled, distance: g.player.position.x - from };
+}
+
 const SCENARIOS = {
+  feral(seed, roster, expect) {
+    if (roster !== ROSTERS[0]) return;
+    let g = asFeralGray(seed);
+    const tap = leapRight(g, DT);
+    g = asFeralGray(seed);
+    const full = leapRight(g, 0.8);
+    expect(tap.flew && !tap.rolled && tap.distance > 2 * C, `a tap leaps (${JSON.stringify(tap)})`);
+    expect(full.distance > tap.distance * 1.5, `a charged leap goes further (${full.distance} against ${tap.distance})`);
+
+    g = asFeralGray(seed);
+    g.arrowKeys.ArrowRight = true;
+    tick(g, DT);
+    g.arrowKeys.ArrowRight = false;
+    tick(g, 1, () => g.player.leap.phase === 'flying');
+    g.player.invulnerabilityTimer = 0;
+    expect(g.player.takeDamage(1, {}) !== false && g.player.leap.phase === 'flying', 'damage lands in the air');
+    tick(g, DT);
+    expect(g.player.leap.phase === 'flying', 'and does not stop the leap');
+
+    for (const [char, isBoss] of [[PREY, false], [LIGHT_PREY, false], [PREY, true]]) {
+      g = asFeralGray(seed);
+      const e = target(g, char, 2 * C);
+      e.isBoss = e.isBossEntity = isBoss;
+      const who = isBoss ? 'a Boss' : e.data.name;
+      expect(canBeConsumed(e) === !isBoss, `${who} ${isBoss ? 'cannot' : 'can'} be pinned`);
+      leapRight(g, DT);
+      expect(50 - e.hp === 3, `the leap strikes ${who} three times for 1 (${50 - e.hp})`);
+      expect((e.pinnedDuration > 0) === !isBoss, `${who} pinned: ${e.pinnedDuration}`);
+    }
+
+    g = asFeralGray(seed);
+    let e = target(g, PREY, 2 * C);
+    g.arrowKeys.ArrowRight = true;
+    tick(g, DT);
+    g.arrowKeys.ArrowRight = false;
+    tick(g, 1, () => g.player.leap.phase === 'grapple');
+    expect(e.pinnedDuration > 0, 'the grapple pins at once');
+    g.player.invulnerabilityTimer = 0;
+    g.player.takeDamage(1, {});
+    g.update(DT);
+    expect(g.player.leap.phase === null && !(e.pinnedDuration > 0) && 50 - e.hp < 3, 'damage breaks the grapple and the pin');
+
+    const blows = character => {
+      g = asFeralGray(seed, character);
+      g.player.quickSlots[1] = new Item('†', 0, 0);
+      g.player.facing = { x: 1, y: 0 };
+      e = target(g, PREY, C);
+      e.hp = e.maxHp = 500;
+      const slot = g.player.activeSlotIndex;
+      const hands = [];
+      let last = null;
+      g.keys.space = true;
+      g.handleSpacePress();
+      tick(g, 1.5, () => {
+        e.position.x = g.player.position.x + C;
+        e.position.y = g.player.position.y;
+        const [punch] = g.punchSystem.punches.slice(-1);
+        if (punch && punch !== last) { last = punch; hands.push(punch.scratch); }
+      });
+      g.keys.space = false;
+      return { hands, hits: 500 - e.hp, kept: g.player.activeSlotIndex === slot };
+    };
+    const scratch = blows('gray');
+    expect(scratch.hands.length >= 9 && scratch.hands.every((h, i) => h === (i % 2 ? 'right' : 'left')), `held SPACE alternates hands (${scratch.hands})`);
+    expect(scratch.hits >= scratch.hands.length - 1, `every scratch lands (${scratch.hits} of ${scratch.hands.length})`);
+    expect(scratch.kept, 'the hand stays empty');
+    const punch = blows('default');
+    expect(punch.hands.length === 1 && punch.hands[0] === null && !punch.kept, `another hero punches once and the hand returns (${JSON.stringify(punch)})`);
+
+    for (const [damage, lands] of [[4, 3], [1, 0]]) {
+      g = asFeralGray(seed);
+      e = target(g, PREY, C);
+      g.combatSystem.createAttack({ type: 'melee', position: { ...e.position }, width: C, height: C, damage, duration: 0.1, owner: g.player, color: '#fff' }, [e]);
+      tick(g, 0.2);
+      expect(50 - e.hp === lands, `a weapon's ${damage} lands ${50 - e.hp}, not ${lands}`);
+    }
+  },
   heroes(seed, roster, expect) {
     if (roster.possible) return;
     const g = inGray(seed, roster, 8);

@@ -692,6 +692,13 @@ export const RESET_REGISTRY = [
     why: 'A Punch winding up when the room changes would land in the next room; it is dropped instead.',
   },
   {
+    path: 'leapSystem.reset',
+    scope: 'room',
+    call: (game) => game.leapSystem.reset(),
+    covers: ['player.leap'],
+    why: 'A leap in flight, or its grapple, belongs to the room and the enemy it was made at.',
+  },
+  {
     path: 'forgeSystem.reset',
     scope: 'room',
     call: (game) => game.forgeSystem.reset(),

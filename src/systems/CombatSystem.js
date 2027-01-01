@@ -40,6 +40,7 @@ import { shedMoss } from './MossyRock.js';
 import { markMining } from './miningMark.js';
 import { isFire } from './torchIgnition.js';
 import { drinkLife, playGuardSound, playHarvestBlow, playObjectEffectSounds, playShotWallSound } from './combatSounds.js';
+import { weakenDetectedHit, weakenWeaponHit } from './weaponWeakness.js';
 
 // Default maximum travel distance (in pixels) for gun bullets. Roughly 2/3 of a
 // room — keeps cross-room sniping in check while still feeling powerful.
@@ -652,15 +653,9 @@ export class CombatSystem {
           // Physical resistance (armored hides, stone bodies) softens every weapon hit.
           elementalMod *= enemy.getElementalModifier('physical');
           let adjustedDamage = Math.ceil(proj.damage * elementalMod * speedMultiplier);
-          // A 0-damage projectile (fizzled spark, Freeze Ray) stays harmless
-          // through the flat modifier below.
-          // Green Ranger penalty on an enemy that has detected the player (not
-          // scaled by speed falloff); excludes boomerangs. An unseen enemy
-          // takes a guaranteed crit instead (rollCrit).
-          if (proj.owner && proj.owner.characterType === 'green' && !proj.boomerang && adjustedDamage > 0
-              && hasDetectedPlayer(enemy)) {
-            adjustedDamage = Math.max(1, adjustedDamage - proj.owner.greenCombatDamagePenalty);
-          }
+          // Flat, so neither is scaled by speed falloff; a boomerang is spared the first.
+          if (!proj.boomerang) adjustedDamage = weakenDetectedHit(proj.owner, enemy, adjustedDamage);
+          adjustedDamage = weakenWeaponHit(proj.owner, adjustedDamage);
 
           // Handle immunity
           if (elementalMod === 0.0) {
@@ -765,7 +760,7 @@ export class CombatSystem {
             // Explosion effect (the Explosive Bow's arrow is a Bomb instead)
             if (proj.bombBlast) detonateBombArrow(this.game, proj, enemies);
             if (proj.explode) {
-              this.createExplosion(proj.position.x, proj.position.y, proj.explodeRadius || 30, proj.damage, enemies, backgroundObjects, 0, planeOf(proj));
+              this.createExplosion(proj.position.x, proj.position.y, proj.explodeRadius || 30, weakenWeaponHit(proj.owner, proj.damage), enemies, backgroundObjects, 0, planeOf(proj));
             }
             this.game?.weaponEffectsSystem?.onProjectileHit(proj, enemy, enemies);
 
@@ -1062,13 +1057,8 @@ export class CombatSystem {
             if (attack.distanceCrit) {
               totalDamage = Math.ceil(totalDamage * 1.5);
             }
-            // Green Ranger penalty on an enemy that has detected the player. An
-            // unseen enemy takes a guaranteed crit instead (rollCrit). A
-            // 0-damage swing (Flag) stays harmless.
-            if (attack.owner && attack.owner.characterType === 'green' && totalDamage > 0
-                && hasDetectedPlayer(enemy)) {
-              totalDamage = Math.max(1, totalDamage - attack.owner.greenCombatDamagePenalty);
-            }
+            totalDamage = weakenDetectedHit(attack.owner, enemy, totalDamage);
+            if (!attack.isPunch) totalDamage = weakenWeaponHit(attack.owner, totalDamage);
 
             // Backstab (assassin strike): multiplier when hitting an enemy that hasn't detected the player.
             // Cyan Rogue speciality — highest multiplier — but any character with backstabMultiplier > 1
@@ -1237,7 +1227,7 @@ export class CombatSystem {
               // not at the box's top-left corner.
               if (attack.explode) {
                 const inset = ((attack.width || GRID.CELL_SIZE) - GRID.CELL_SIZE) / 2;
-                this.createExplosion(attack.position.x + inset, attack.position.y + inset, attack.explodeRadius || 40, attack.damage, enemies, backgroundObjects, 0, attack.shooterPlane ?? 0, attack.explodeLabel);
+                this.createExplosion(attack.position.x + inset, attack.position.y + inset, attack.explodeRadius || 40, weakenWeaponHit(attack.owner, attack.damage), enemies, backgroundObjects, 0, attack.shooterPlane ?? 0, attack.explodeLabel);
               }
               this.game?.weaponEffectsSystem?.onMeleeHit(attack, enemy, isFrozen);
             }
@@ -1747,7 +1737,7 @@ export class CombatSystem {
           attackData.position.x,
           attackData.position.y,
           attackData.blastRadius,
-          attackData.damage,
+          weakenWeaponHit(this.game.player, attackData.damage),
           enemies,
           [],
           attackData.damageMin, // Pass damage falloff

@@ -7,6 +7,7 @@ import { getThrowProfile } from './TrapSystem.js';
 import { PlayerInputSystem } from './PlayerInputSystem.js';
 import { enemyNearestPoint } from './enemyHitTest.js';
 import { isRollReady } from './PlayerDodgeRollSystem.js';
+import { leapReach } from './leap.js';
 
 const CELL = GRID.CELL_SIZE;
 
@@ -417,7 +418,7 @@ export class FightSystem {
     const player = this.game.player;
     r.timer -= FRAME;
     if (r.kind === 'roll') {
-      if (r.timer > 0 || player.dodgeRoll.active || player.continuousRollActive) return true;
+      if (r.timer > 0 || player.dodgeRoll.active || player.continuousRollActive || player.leap.phase) return true;
     } else {
       const arrived = Math.hypot(player.position.x - r.x, player.position.y - r.y) < CELL * 0.25;
       if (!arrived && r.timer > 0 && !target.dead) return true;
@@ -515,6 +516,7 @@ export class FightSystem {
   // held. Never less than ROLL_CLEARANCE.
   _rollReach() {
     const player = this.game.player;
+    if (player.characterType === 'gray') return Math.max(ROLL_CLEARANCE, leapReach(player));
     const slide = player.characterType === 'green' ? ROLL_HOLD : 0;
     return Math.max(ROLL_CLEARANCE, player.getRollSpeed() * (player.dodgeRoll.duration + slide));
   }

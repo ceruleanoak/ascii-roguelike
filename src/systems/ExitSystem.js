@@ -1215,8 +1215,9 @@ export class ExitSystem {
           if (room.isMiniboss) game.audioSystem?.playSFX?.('miniboss_fanfare', 0.8, FANFARE_DELAY);
 
           // A hero the Labyrinth already gave back has no cage left to drop, so
-          // the miniboss's fall is all it takes to clear their zone.
-          if (room.isMiniboss && game.unlockedCharacters.includes(currentZone)) {
+          // the miniboss's fall is all it takes to clear their zone. The Gray
+          // drops no cage, whoever is on the roster.
+          if (room.isMiniboss && currentZone !== 'gray' && game.unlockedCharacters.includes(currentZone)) {
             game.zoneSystem.markZoneCleared(currentZone);
           }
 

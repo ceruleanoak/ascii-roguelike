@@ -1989,6 +1989,22 @@ identity, not standard programming terms.
   interactions; `game.captives` holds the room's Captives.
 - **Not:** a Companion (a Captive joins the playable roster); a Neutral Room NPC.
 
+### Feral Gray
+- **Definition:** The sixth, hidden hero, a gray `@` held in one of the Gray Dungeon's cells. The
+  stairs that lead there are marked in a gray that barely differs from an unmarked stair's. Feral
+  Gray has no dodge roll. Holding the roll direction charges a leap and letting go launches it; an
+  uncharged one still flies. Nothing stops it in the air, and damage still lands. The first enemy it
+  touches is pinned the way a Trident pins and struck three times for 1 HP, whatever is equipped; a
+  Boss is struck but not pinned. In that hold, damage or losing control lets the enemy go. Every
+  weapon does 1 less damage for Feral Gray, down to 0. With no weapon in hand the Punch is a scratch
+  at twice its pace, left hand then right, repeated while SPACE is held, and the hand stays on its
+  empty slot. In the Mist Battle a Flank leaps uncharged where others would roll.
+- **In code:** `CHARACTER_TYPES.gray` (`src/data/characters.js`); `LeapSystem` (the charge, flight
+  and hold; `player.leap`, `src/systems/leap.js`); `PunchSystem` (`SCRATCH_*`, `punch.scratch`) and
+  `drawScratch` (`MeleeAttackDraw.js`); `weakenWeaponHit` (`src/systems/weaponWeakness.js`,
+  `player.weaponDamagePenalty`).
+- **Not:** the Gray King; a Captive (a Cage in a cell holds one until rescued).
+
 ### Forest
 - **Definition:** The F room, in the green, cyan and gray zones. The bottom half is a clearing
   with an Axe in a stump; the top half is a wood that thickens toward the north wall. Wolves and one

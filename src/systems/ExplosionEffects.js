@@ -2,6 +2,7 @@ import { ITEMS } from '../data/items.js';
 import { planeOf, objectOnPlane } from './PlaneSystem.js';
 import { createExplosionAftermath, createBurstParticles } from './WorldEffectsSystem.js';
 import { enemyInRadius, enemyNearestPoint, enemyVisualAnchor } from './enemyHitTest.js';
+import { weakenWeaponHit } from './weaponWeakness.js';
 
 // Area-effect combat helpers — extracted from CombatSystem (proximity check,
 // AOE status application, explosion damage/knockback/object destruction).
@@ -65,7 +66,7 @@ export function detonateBomb(game, x, y, { damage, radius, enemies, particles, c
 export function detonateBombArrow(game, proj, enemies) {
   const bomb = ITEMS['⊗'];
   detonateBomb(game, proj.position.x, proj.position.y, {
-    damage: bomb.damage, radius: bomb.radius * 2, enemies, particles: game.particles, color: proj.color
+    damage: weakenWeaponHit(proj.owner, bomb.damage), radius: bomb.radius * 2, enemies, particles: game.particles, color: proj.color
   });
 }
 

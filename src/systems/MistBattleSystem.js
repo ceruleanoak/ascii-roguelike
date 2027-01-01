@@ -62,6 +62,7 @@ import { ZONES, ZONE_COLORS } from '../data/zones.js';
 import { GRAY_KING } from '../data/enemies.js';
 import { blendColors } from './ZoneSystem.js';
 import { Player } from '../entities/Player.js';
+import { isLeaping } from './leap.js';
 import { Enemy } from '../entities/Enemy.js';
 import { Item } from '../entities/Item.js';
 import { ITEMS, ITEM_TYPES, WEAPON_TYPES, AFFINITY_POOLS } from '../data/items.js';
@@ -1140,7 +1141,7 @@ export class MistBattleSystem {
     const body = this.game.player;
     glide.timer -= deltaTime;
     const dist = Math.hypot(glide.x - body.position.x, glide.y - body.position.y);
-    if (body.dodgeRoll.active) {
+    if (body.dodgeRoll.active || isLeaping(body)) {
       this.glide = null; // a roll takes over the body
       return;
     }
@@ -1175,7 +1176,7 @@ export class MistBattleSystem {
     if (direction) {
       const enemies = this.game._activeEnemies();
       for (const { body } of this.flanks()) {
-        if (body.dodgeRoll.active) continue;
+        if (body.dodgeRoll.active || isLeaping(body)) continue;
         if (!body.startDodgeRoll({ x: direction.x, y: direction.y }, enemies)) continue;
         if (body.pendingBlink) {
           this.game.warpSystem.resolveBlinkTeleport(body.pendingBlink, body);
@@ -1454,7 +1455,7 @@ export class MistBattleSystem {
         }
       }
       // A Dormant body is carried along in its corner so the Trine keeps its shape.
-      if (body.dodgeRoll.active) continue; // the roll owns velocity; drift back afterward
+      if (body.dodgeRoll.active || isLeaping(body)) continue; // the roll owns velocity; drift back afterward
       if (body.grabbed) continue; // a Great Hand holds it (GraspSystem)
 
       const slot = this._slotPosition(k);

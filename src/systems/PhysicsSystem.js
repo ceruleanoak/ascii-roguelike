@@ -1,3 +1,4 @@
+import { isLeaping } from './leap.js';
 import { DEATH_CAUSES } from '../data/deathCauses.js';
 import { PHYSICS, GRID, BACKGROUND_OBJECT_VARIANTS, WATER_COLORS } from '../game/GameConfig.js';
 import {
@@ -37,8 +38,9 @@ const DEFLECTOR_TRIANGLE_HITBOX_SCALE = 0.8;
 const SOFT_CONTACT_DIST = GRID.CELL_SIZE * 1.2;
 const SOFT_CONTACT_FORCE = 120;
 // A rolling player passes through what it would otherwise be pushed off,
-// except the red character's ramming 'damage' roll.
-const rollsThrough = (body) => body.dodgeRoll?.active && body.dodgeRoll.type !== 'damage';
+// except the red character's ramming 'damage' roll. A leap closes on its prey
+// and holds it, so it isn't pushed off either.
+const rollsThrough = (body) => (body.dodgeRoll?.active && body.dodgeRoll.type !== 'damage') || isLeaping(body);
 // Run `fn` with `entity` as game.player when it is a player body — game.player
 // or a Mist Battle Act 2 body, each wearing its own gear (bug #534). Returns
 // whether `fn` ran.
@@ -210,7 +212,8 @@ export class PhysicsSystem {
       if (!inSamePlane(player, enemy)) continue; // Cross-plane enemies are non-interactive
       // Fully knockback-immune enemies (the Training Dummy on its stick) are
       // rooted: the player slides off them instead of shoving them around.
-      this._softPush(player, enemy, (enemy.knockbackResistance ?? 0) < 1);
+      // So is a pinned one: the push would throw a light beast out of its pin.
+      this._softPush(player, enemy, (enemy.knockbackResistance ?? 0) < 1 && !(enemy.pinnedDuration > 0));
     }
   }
 
@@ -751,7 +754,7 @@ export class PhysicsSystem {
 
     // Apply velocity multiplier for liquid water, grass, mud, and slowing objects
     // Dodge roll ignores grass/terrain slowdown
-    const isDodgeRolling = entity.dodgeRoll && entity.dodgeRoll.active;
+    const isDodgeRolling = entity.dodgeRoll && (entity.dodgeRoll.active || entity.leap?.phase === 'flying');
     let velocityMultiplier = 1.0;
     if (inLiquid) {
       // swimAffinity entities (e.g. frog) glide through water at full speed —

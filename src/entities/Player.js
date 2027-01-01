@@ -3,6 +3,7 @@ import { StatusEffectSystem, createPlayerStatusSlots } from '../systems/StatusEf
 import { computePlayerPipRows, computePlayerDisplayColor } from '../systems/StatusEffectVisuals.js';
 import { PlayerDamageSystem } from '../systems/PlayerDamageSystem.js';
 import { PlayerDodgeRollSystem } from '../systems/PlayerDodgeRollSystem.js';
+import { freshLeap, isLeaping } from '../systems/leap.js';
 import { PlayerInputSystem } from '../systems/PlayerInputSystem.js';
 import { initParry } from './enemyMechanics/ParryMechanic.js';
 import { pickupIntoLoadout } from '../systems/characterLoadout.js';
@@ -351,7 +352,9 @@ export class Player {
     // (PoleVault.js) — the one time the player ignores solid objects.
     this.ignoreBackgroundCollision = false;
     this.pendingBlink = null; // Yellow mage: deferred teleport resolved in main.js
+    this.leap = freshLeap(); // Feral Gray
     this.greenCombatDamagePenalty = 0;
+    this.weaponDamagePenalty = 0; // Feral Gray
     this.backstabMultiplier = 1.0; // Cyan Rogue: multiplier applied when hitting undetected enemies
 
     // What landed the last hit on this player, for the tombstone: an attacker
@@ -570,19 +573,13 @@ export class Player {
     // which doesn't come through here) — never with whatever is in the slots.
     if (this.polymorphed) return false;
     if (this.attackBlockTimer > 0 || this.isLocked()) return false;
-    if (this.dodgeRoll.justEnded) return false;
+    if (this.dodgeRoll.justEnded || isLeaping(this)) return false;
     if (this.characterType === 'green' && this.actionCooldown > 0) return false;
     if (this.characterType === 'green' && this.continuousRollActive) return false;
     return true;
   }
 
-  // Returns current roll speed (matching startDodgeRoll calculation)
-  getRollSpeed() {
-    const baseMaxSpeed = PHYSICS.PLAYER_SPEED * this.getSprintMultiplier();
-    const armorModified = baseMaxSpeed * (1 + this.speedBoost - this.speedPenalty);
-    const currentMaxSpeed = this.speedBoostTimer > 0 ? armorModified * this.speedBoostMultiplier : armorModified;
-    return currentMaxSpeed * 1.1;
-  }
+  getRollSpeed() { return PlayerDodgeRollSystem.speedOf(this); }
 
   getVisibilityAlpha() {
     const base = this.invulnerabilityTimer > 0 ? 0.4 : 1;
@@ -789,6 +786,7 @@ export class Player {
     this.continuousRollActive = false;
     this.pendingBlink = null;
     this.greenCombatDamagePenalty = 0;
+    this.weaponDamagePenalty = 0;
     this.backstabMultiplier = 1.0;
     this._lastDamageCause = null;
 

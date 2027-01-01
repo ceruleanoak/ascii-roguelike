@@ -1,6 +1,7 @@
 import { GRID } from '../game/GameConfig.js';
 import { inSamePlane, canReachLoot } from './PlaneSystem.js';
 import { enemyInRadius, enemyNearestPoint, enemyVisualAnchor, enemyEffectSource } from './enemyHitTest.js';
+import { weakenWeaponHit } from './weaponWeakness.js';
 
 // Bounce-target search radius used only for puzzle-room switch chaining
 // (onObjectHit below) — deliberately its own constant rather than reusing
@@ -248,10 +249,11 @@ export const BoomerangMechanic = {
       if (other === enemy) continue;
       if (!inSamePlane(proj, other)) continue;
       if (!enemyInRadius(other, from.x, from.y, r)) continue;
-      const chainDamaged = other.takeDamage(proj.damage, proj.attackId);
+      const chainDamage = weakenWeaponHit(proj.owner, proj.damage);
+      const chainDamaged = other.takeDamage(chainDamage, proj.attackId);
       if (chainDamaged !== false) {
         const at = enemyVisualAnchor(other);
-        combat.createDamageNumber(proj.damage, at.x, at.y, other.color);
+        combat.createDamageNumber(chainDamage, at.x, at.y, other.color);
         combat.physicsSystem.applyHitstop(other, 0.04);
         proj._boomerangHitEnemies.add(other);
       }
@@ -269,10 +271,11 @@ export const BoomerangMechanic = {
     if (!proj._boomerangHitEnemies) proj._boomerangHitEnemies = new Set();
     proj._boomerangHitEnemies.add(enemy);
     if (proj.ricochetDamage) {
-      const damaged = enemy.takeDamage(proj.damage, proj.attackId);
+      const cut = weakenWeaponHit(proj.owner, proj.damage);
+      const damaged = enemy.takeDamage(cut, proj.attackId);
       if (damaged !== false && !damaged?.dodged) {
         const at = enemyVisualAnchor(enemy);
-        combat.createDamageNumber(proj.damage, at.x, at.y, enemy.color);
+        combat.createDamageNumber(cut, at.x, at.y, enemy.color);
       }
     }
     if (proj.knockback) combat.applyKnockback(enemy, proj);

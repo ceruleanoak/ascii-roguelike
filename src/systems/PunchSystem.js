@@ -1,6 +1,8 @@
 import { GRID, PHYSICS, COLORS } from '../game/GameConfig.js';
 import { entityCenter, updateEnemyMeleeAttack, activateWindupVisual } from '../game/Telegraph.js';
 import { playPunchSwing } from './combatSounds.js';
+import { isInputCaptured } from '../game/inputCapture.js';
+import { continueBurst } from './hitBurst.js';
 
 const CELL = GRID.CELL_SIZE;
 
@@ -32,6 +34,15 @@ const PUNCH_SHAPE = { kind: 'rect', length: 0.6, width: 0.6, offset: 0.5 };
 // it within the flash — a step, not a dash (the hammer's is 90).
 const PUNCH_LUNGE_SPEED = 50;
 
+// Feral Gray scratches instead: the Punch's box and damage at twice its pace,
+// the left hand then the right, for as long as SPACE is held. Each scratch
+// steps half as far, so the same second of it carries him no further, and
+// shoves too softly to push his prey out of reach of the next, or to break
+// the pin his leap leaves (PhysicsSystem: 80 px/s).
+const SCRATCH_COOLDOWN = PUNCH_COOLDOWN / 2;
+const SCRATCH_LUNGE_SPEED = PUNCH_LUNGE_SPEED / 2;
+const SCRATCH_KNOCKBACK = 60;
+
 /**
  * PunchSystem — SPACE with no weapon held (or a spent one, Item.isSpent): a
  * 1-damage jab in yellow that never misses and shoves what it hits. No windup: the blow lands on the
@@ -42,6 +53,10 @@ const PUNCH_LUNGE_SPEED = 50;
  * (a sub-cell box just ahead), which is what lands the damage. The flash is a
  * Telegraph-shaped record stepped by the Telegraph helpers and drawn by the
  * `punches` Frame Pass.
+ *
+ * Feral Gray's Punch is a scratch (SCRATCH_*): the same blow, with
+ * `punch.scratch` naming the hand, which the pass draws as claw marks. His
+ * hand never returns to a slot by itself.
  */
 export class PunchSystem {
   constructor(game) {
@@ -52,6 +67,12 @@ export class PunchSystem {
     // Double-seconds until each body's next Punch may start (PUNCH_COOLDOWN),
     // keyed by the body that threw the last one.
     this.cooldowns = new Map();
+    // Each scratching body's last scratch: { hand, attackId }.
+    this.scratches = new Map();
+    this._scratchCount = 0;
+    // SPACE went down with nothing usable in hand and hasn't come up since:
+    // Feral Gray scratches on.
+    this.holding = false;
   }
 
   /** Is a Punch of this body's still flashing? */
@@ -71,7 +92,9 @@ export class PunchSystem {
    * @returns {boolean} true when a Punch started
    */
   tryPunch(player = this.game.player) {
-    if (!player || this.isPunching(player) || this.isCoolingDown(player)) return false;
+    if (!player || this.isCoolingDown(player)) return false;
+    const scratches = player.characterType === 'gray';
+    if (!scratches && this.isPunching(player)) return false;
     // A frog has no fists; otherwise the same gate every weapon swing passes.
     if (player.polymorphed || !player.canAttack()) return false;
 
@@ -106,6 +129,7 @@ export class PunchSystem {
       beatElapsed: 0,
       beatElapsedPrev: 0,
       hutPlane: this.game.combatSystem.activeHutPlane(),
+      scratch: scratches ? this._nextHand(player) : null,
     };
     activateWindupVisual(punch);
     this.punches.push(punch);
@@ -113,18 +137,35 @@ export class PunchSystem {
     // Read now, while the thrower's armor is the one worn (an Act 2 body's
     // gear is only loaded while it acts): Dragon Gauntlets harden the blow.
     this._land(punch, this.game.inventorySystem?.equippedArmor?.data ?? null);
-    this.cooldowns.set(player, PUNCH_COOLDOWN);
+    this.cooldowns.set(player, scratches ? SCRATCH_COOLDOWN : PUNCH_COOLDOWN);
     return true;
   }
 
   /**
    * SPACE with nothing usable in hand. Empty slots stay selectable, but one is
    * a passing choice while another slot can fight: the first press Punches and
-   * the hand goes straight back to the weapon.
+   * the hand goes straight back to the weapon. Feral Gray chose his claws:
+   * his hand stays, and scratches on while SPACE is held.
    */
   handleEmptyHandedPress() {
     this.tryPunch();
-    this._returnToFilledSlot();
+    if (this.game.player.characterType === 'gray') this.holding = true;
+    else this._returnToFilledSlot();
+  }
+
+  // The left hand first, then each in turn.
+  _nextHand(player) {
+    return this.scratches.get(player)?.hand === 'left' ? 'right' : 'left';
+  }
+
+  _scratchOn() {
+    const { game } = this;
+    const held = game.player.heldItem;
+    if (!game.keys.space || isInputCaptured(game) || (held && !held.isSpent())) {
+      this.holding = false;
+      return;
+    }
+    this.tryPunch();
   }
 
   // Same search order as FightSystem._swapFromSpent, without its last resort:
@@ -158,12 +199,16 @@ export class PunchSystem {
     for (let i = this.punches.length - 1; i >= 0; i--) {
       if (updateEnemyMeleeAttack(this.punches[i], step)) this.punches.splice(i, 1);
     }
+
+    if (this.holding) this._scratchOn();
   }
 
   /** Drop any Punch in flight (Reset Registry, room scope). */
   reset() {
     this.punches = [];
     this.cooldowns.clear();
+    this.scratches.clear();
+    this.holding = false;
   }
 
   // Hand the blow to CombatSystem as a live player melee hitbox on the fist's
@@ -176,6 +221,7 @@ export class PunchSystem {
     // Dragon Gauntlets (or any armor authoring punchDamage/punchKnockback)
     // harden the blow; bare skin is PUNCH_DAMAGE and PUNCH_KNOCKBACK.
     const fist = PUNCH_SHAPE.width * CELL;
+    const lunge = punch.scratch ? SCRATCH_LUNGE_SPEED : PUNCH_LUNGE_SPEED;
     const center = entityCenter(player);
     const position = {
       x: center.x + Math.cos(punch.facing) * punch.reach - fist / 2,
@@ -184,19 +230,21 @@ export class PunchSystem {
     const hitPosition = this._hitPosition(player, punch.facing, punch.reach);
     this._strikeBrickWall(hitPosition);
     this._breakHusk(hitPosition);
+    const enemies = this.game._activeEnemies();
     this.game.combatSystem.createAttack({
       type: 'melee',
       char: '',
+      attackId: punch.scratch ? this._scratchId(punch, enemies) : undefined,
       telegraphDrawn: true,    // the Punch's Frame Pass draws it, not the melee pass
       position,
       width: fist,
       height: fist,
       lunge: {
-        vx: Math.cos(punch.facing) * PUNCH_LUNGE_SPEED,
-        vy: Math.sin(punch.facing) * PUNCH_LUNGE_SPEED,
+        vx: Math.cos(punch.facing) * lunge,
+        vy: Math.sin(punch.facing) * lunge,
       },
       damage: armor?.punchDamage ?? PUNCH_DAMAGE,
-      knockback: armor?.punchKnockback ?? PUNCH_KNOCKBACK,
+      knockback: armor?.punchKnockback ?? (punch.scratch ? SCRATCH_KNOCKBACK : PUNCH_KNOCKBACK),
       facing: { x: Math.cos(punch.facing), y: Math.sin(punch.facing) },
       color: punch.color,
       duration: 0.15,          // real seconds: one test frame, then the flash finishes here
@@ -205,7 +253,17 @@ export class PunchSystem {
       hasHitObject: true,
       isBlunt: true,
       isPunch: true,           // interior object passes (MazeSystem tombs) skip it too
-    }, this.game._activeEnemies());
+    }, enemies);
+  }
+
+  // Scratches come faster than an enemy's i-frames run out, so each goes on
+  // from the last as one burst (hitBurst.js). Records the hand for the next.
+  _scratchId(punch, enemies) {
+    const attackId = `scratch:${++this._scratchCount}`;
+    const last = this.scratches.get(punch.owner);
+    if (last) continueBurst(enemies, last.attackId, attackId);
+    this.scratches.set(punch.owner, { hand: punch.scratch, attackId });
+    return attackId;
   }
 
   // A Brick Wall is the one object a Punch reaches, and a thrown one always

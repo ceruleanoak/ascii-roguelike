@@ -1,6 +1,8 @@
 import { GRID } from '../../game/GameConfig.js';
 import { drawTelegraph } from '../../game/Telegraph.js';
 
+const SCRATCH_TRAVEL = 6; // px the claw marks slide over their flash
+
 /**
  * MeleeAttackDraw — the two melee passes, the player's and the enemies'.
  *
@@ -85,8 +87,30 @@ export function drawPlayerMeleeAttacks(renderer, game, hutPlane = false) {
 export function drawPunches(renderer, game, hutPlane = false) {
   for (const punch of game.punchSystem.punches) {
     if (!!punch.hutPlane !== hutPlane) continue;
-    drawTelegraph(renderer.fgCtx, punch);
+    if (punch.scratch) drawScratch(renderer.fgCtx, punch);
+    else drawTelegraph(renderer.fgCtx, punch);
   }
+}
+
+// Feral Gray's scratch: three claw marks, raked down from the outside of the
+// hand toward the middle of the blow. ⫻'s strokes lean like a slash, so the
+// glyph is turned to the facing, which leaves its top ahead of him and its
+// strokes running outer-far to inner-near for the right hand; the left hand
+// is its mirror.
+function drawScratch(ctx, punch) {
+  const progress = Math.min(1, punch.beatElapsed / punch.duration);
+  const side = punch.scratch === 'left' ? -1 : 1;
+  const travel = (0.5 - progress) * SCRATCH_TRAVEL;
+  ctx.save();
+  ctx.font = `${GRID.CELL_SIZE}px Unifont, monospace`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = punch.color;
+  ctx.translate(punch.position.x + GRID.CELL_SIZE / 2, punch.position.y + GRID.CELL_SIZE / 2);
+  ctx.rotate(punch.facing + Math.PI / 2);
+  ctx.scale(side, 1);
+  ctx.fillText('⫻', travel, -travel);
+  ctx.restore();
 }
 
 /** The enemies' melee attacks, which carry their own alpha and telegraphs. */

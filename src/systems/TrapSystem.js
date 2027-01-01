@@ -15,6 +15,7 @@ import { createExplosionAftermath, createGooBurst } from './WorldEffectsSystem.j
 import { applyExtraOnHitEffects } from './ExtraOnHitEffects.js';
 import { enemyDistance, enemyInRadius, enemyVisualAnchor } from './enemyHitTest.js';
 import { canBeConsumed } from '../entities/bossTest.js';
+import { weakenWeaponHit } from './weaponWeakness.js';
 
 // True when any quick slot holds a weapon — the "armed" test for the
 // thrown-weapon pointer.
@@ -793,7 +794,7 @@ export class TrapSystem {
       if (t.hitEnemies.has(enemy)) continue;
       if (!enemyInRadius(enemy, t.x, t.y, hitR, C / 2)) continue;
 
-      const dmg = this._thrownWeaponDamage(t, speed);
+      const dmg = weakenWeaponHit(game.player, this._thrownWeaponDamage(t, speed));
       if (dmg > 0) {
         const landed = enemy.takeDamage(dmg)?.actualDamage ?? dmg;
         const at = enemyVisualAnchor(enemy);

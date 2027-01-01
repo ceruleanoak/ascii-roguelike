@@ -11,6 +11,7 @@ import { aimFacingAtNearestEnemy, keenStrikeReach, updateKeenStrike } from './Ke
 import { stashEquipment, loadEquipment } from './characterLoadout.js';
 import { tryPoleVault } from './PoleVault.js';
 import { PlayerDodgeRollSystem } from './PlayerDodgeRollSystem.js';
+import { freshLeap } from './leap.js';
 
 export class CharacterSystem {
   constructor(game) {
@@ -273,8 +274,9 @@ export class CharacterSystem {
     // Disabled while Rusalka's charm is active or while polymorphed (frog form has no roll)
     const rusalkaActive = game.fishingSystem?.rusalka?.alive === true;
     // A Cursed Run's misfires may drop or delay a fresh press (CursedRunSystem.gateDodge).
+    const rollBlocked = rusalkaActive || player.polymorphed || player.hookedByTongue || player.hookedByWhip;
     const dodgeDirection = game.cursedRunSystem.gateDodge(game,
-      (rusalkaActive || player.polymorphed || player.hookedByTongue || player.hookedByWhip) ? { x: 0, y: 0 } : game.getDodgeRollDirection());
+      rollBlocked ? { x: 0, y: 0 } : game.getDodgeRollDirection());
 
     if (game.activeCharacterType === 'green') {
       // Green ranger: hold arrow keys for a continuous slide (no individual roll timers)
@@ -341,6 +343,8 @@ export class CharacterSystem {
         // Cooldown finished — restore charge to full
         player.rollCharge = player.actionCooldownMax;
       }
+    } else if (game.activeCharacterType === 'gray' && !player.batTransform && !player.whirlwindCape) {
+      this._updateLeap(dodgeDirection, rollBlocked, deltaTime);
     } else {
       // Standard dodge roll for all other characters
       if (dodgeDirection.x !== 0 || dodgeDirection.y !== 0) {
@@ -421,6 +425,26 @@ export class CharacterSystem {
         }
       }
     }
+  }
+
+  // Feral Gray: the held direction charges a leap and letting go launches it
+  // (LeapSystem). A Shadow Robe or Whirlwind Cape replaces the leap as it
+  // does any other character's roll.
+  _updateLeap(direction, blocked, deltaTime) {
+    const game = this.game;
+    const player = game.player;
+    const launch = game.leapSystem.charge(player, direction, blocked, deltaTime);
+    if (!launch) return;
+    // A Cape worn a moment ago left its own type behind.
+    player.dodgeRoll.type = CHARACTER_TYPES.gray.rollType;
+    // A drawn bow is let down, as for a roll; before the leap starts, which
+    // drops the charge without putting the arrow back.
+    if (player.heldItem?.isCharging) {
+      player.heldItem.cancelChargeAndReload();
+      game.audioSystem.stopSFXByName('charge_bow');
+    }
+    if (player.startDodgeRoll(launch, game._activeEnemies())) game.audioSystem.playSFX('roll');
+    else player.leap = freshLeap();
   }
 
   _struggleLock(player) {
@@ -646,6 +670,8 @@ export class CharacterSystem {
     body.characterType = type;
     body.actionCooldownMax = charData.actionCooldownMax || 0;
     body.greenCombatDamagePenalty = charData.combatDamagePenalty || 0;
+    body.weaponDamagePenalty = charData.weaponDamagePenalty || 0;
+    body.leap = freshLeap();
     body.backstabMultiplier = charData.backstabMultiplier || 1.0;
     // Reset green ranger state when switching characters
     body.actionCooldown = 0;

@@ -23,6 +23,8 @@ import { WEAPON_TYPES } from '../../data/items.js';
 import { steerToward } from '../npcSteering.js';
 import { PlayerInputSystem } from '../PlayerInputSystem.js';
 import { isRollReady } from '../PlayerDodgeRollSystem.js';
+import { isLeaping } from '../leap.js';
+import { weakenWeaponHit } from '../weaponWeakness.js';
 import { resolveAttacksOn, reportHit } from '../mirroredWeapon.js';
 
 const CELL = GRID.CELL_SIZE;
@@ -327,7 +329,7 @@ function think(game, member, rivals, arena, onSlotSwitch, seek) {
 function attack(member, dist, aligned, fire, punch) {
   const { body } = member;
   const item = body.heldItem;
-  if (body.dodgeRoll.active) return;
+  if (body.dodgeRoll.active || isLeaping(body)) return;
   // Nothing in hand, or a spent item: the Punch is the attack, as for the
   // player's SPACE (main.js handleSpacePress). Thrown from melee reach;
   // PunchSystem gates its own windup and cooldown.
@@ -347,7 +349,7 @@ function attack(member, dist, aligned, fire, punch) {
 
 function move(game, member, aligned) {
   const { body, brain } = member;
-  if (body.dodgeRoll.active || body.continuousRollActive) return; // the roll owns velocity
+  if (body.dodgeRoll.active || body.continuousRollActive || isLeaping(body)) return; // the roll owns velocity
   // The player's own attack rules hold here too: a drawn charge or a planted
   // stance stops the feet, a firing gun or a held windup slows them.
   if (!brain.goal || body.heldItem?.isCharging || body.isLocked() || PlayerInputSystem.plantsFeet(body)) {
@@ -445,10 +447,11 @@ export function resolveRivalHits(game, body, rivals, resolved) {
     skipMelee: notRival,
     meleeHits: (attack) => cs.checkMeleeCollision(attack, body),
   }, (damage, source, from, _knockbackForce, attackObj) => {
-    const result = body.takeDamage(damage ?? 1, source);
+    const dealt = attackObj.isPunch ? damage ?? 1 : weakenWeaponHit(attackObj.owner, damage ?? 1);
+    const result = body.takeDamage(dealt, source);
     if (result !== false) {
       const shove = attackObj.knockback ?? PHYSICS.DEFAULT_DAMAGE_KNOCKBACK;
-      reportHit(game, body, result, damage ?? 1, from, shove);
+      reportHit(game, body, result, dealt, from, shove);
     }
     return result;
   });

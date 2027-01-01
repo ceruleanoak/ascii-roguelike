@@ -18,6 +18,7 @@ import { tagInteriorPlane, planeOf } from './PlaneSystem.js';
 import { MAX_PIPS } from './StatusEffects.js';
 import { objectsMagicStrikes } from './magicPassage.js';
 import { enemyDistance, enemyNearestPoint, enemyVisualAnchor } from './enemyHitTest.js';
+import { weakenWeaponHit } from './weaponWeakness.js';
 
 // Mana yield per ingredient char. Phase 1 only Goo is exposed in the UI;
 // remaining entries are reserved for the Phase 2 conversion menu expansion.
@@ -605,7 +606,7 @@ export class MagicSystem {
     const enemies = this._activeEnemies();
     const objs = objectsMagicStrikes(this._activeBackgroundObjects());
     const { radius } = SPELL_AREAS.fire_aoe;
-    const damage = 6;
+    const damage = weakenWeaponHit(this.game.player, 6);
     const burnDuration = 3.0;
 
     // The blast lands on the caster's Plane only (a cast from a U-room
@@ -664,7 +665,7 @@ export class MagicSystem {
     }
     if (!nearest) return;
 
-    const damage = 3;
+    const damage = weakenWeaponHit(this.game.player, 3);
     nearest.takeDamage(damage);
     // 'zap', not 'stun' — chain lightning is electric; zap carries the shake
     // visual and electric-affinity auto-immunity (EFFECT_AFFINITY). The seed

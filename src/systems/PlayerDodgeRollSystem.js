@@ -7,6 +7,7 @@
 import { PHYSICS } from '../game/GameConfig.js';
 import { stepPoleVault, endPoleVault } from './PoleVault.js';
 import { dizzyVeerLimit } from './PlayerInputSystem.js';
+import { freshLeap, isLeaping, startLeap } from './leap.js';
 
 const DAGGER_POST_DODGE_CRIT_WINDOW = 0.6;
 
@@ -69,10 +70,11 @@ function rollIframesFor(player, rollTime = player.dodgeRoll.duration) {
  * Read this, not `dodgeRoll.active` alone, for anything a roll sets off: the
  * Yellow Mage's blink starts and ends inside one Player.update(), so it is
  * never seen active, only `justEnded`; Green Ranger's slide is
- * `continuousRollActive`.
+ * `continuousRollActive`, and Feral Gray's leap is `leap`.
  */
 export function isRollingThisFrame(player) {
-  return player.dodgeRoll.active || player.dodgeRoll.justEnded === true || player.continuousRollActive;
+  return player.dodgeRoll.active || player.dodgeRoll.justEnded === true
+    || player.continuousRollActive || player.leap.phase === 'flying';
 }
 
 /**
@@ -81,7 +83,7 @@ export function isRollingThisFrame(player) {
  * so it can roll again the moment it is seen.
  */
 export function isRollReady(player) {
-  return player.dodgeRoll.cooldownTimer <= 0 && player.dodgeRoll.hideTimer <= 0;
+  return player.dodgeRoll.cooldownTimer <= 0 && player.dodgeRoll.hideTimer <= 0 && !isLeaping(player);
 }
 
 export const PlayerDodgeRollSystem = {
@@ -123,16 +125,11 @@ export const PlayerDodgeRollSystem = {
       }
     }
 
-    // Calculate current max movement speed (from updateInput logic)
-    const baseMaxSpeed = PHYSICS.PLAYER_SPEED * player.getSprintMultiplier();
-    const armorModified = baseMaxSpeed * (1 + player.speedBoost - player.speedPenalty);
-    const currentMaxSpeed = player.speedBoostTimer > 0 ? armorModified * player.speedBoostMultiplier : armorModified;
+    const rollSpeed = this.speedOf(player);
 
-    // Dodge roll speed is 1.1x current max speed (always slightly faster)
-    const rollSpeed = currentMaxSpeed * 1.1;
-
-    // Activate roll
-    player.dodgeRoll.active = true;
+    // Activate roll. A leap is not one: LeapSystem moves it from here.
+    const leaps = player.dodgeRoll.type === 'leap';
+    player.dodgeRoll.active = !leaps;
     player.dodgeRoll.direction = direction;
     // Dizzy: the roll goes off course as far as walking can
     if (player.isDizzy()) {
@@ -159,6 +156,11 @@ export const PlayerDodgeRollSystem = {
     player.velocity.vy = 0;
     player.acceleration.ax = 0;
     player.acceleration.ay = 0;
+
+    if (leaps) {
+      startLeap(player, player.dodgeRoll.direction);
+      return true;
+    }
 
     // Apply roll-specific effects based on type
     switch (player.dodgeRoll.type) {
@@ -235,6 +237,14 @@ export const PlayerDodgeRollSystem = {
     return true;
   },
 
+  /** Roll speed: 1.1x the current max movement speed (updateInput's), so always slightly faster. */
+  speedOf(player) {
+    const baseMaxSpeed = PHYSICS.PLAYER_SPEED * player.getSprintMultiplier();
+    const armorModified = baseMaxSpeed * (1 + player.speedBoost - player.speedPenalty);
+    const currentMaxSpeed = player.speedBoostTimer > 0 ? armorModified * player.speedBoostMultiplier : armorModified;
+    return currentMaxSpeed * 1.1;
+  },
+
   // Clear every roll in flight or cooling down, and the hide window a Cyan
   // roll leaves behind (Player.reset). A Pole Vault is dropped where it is,
   // not landed — whoever resets the player also places them.
@@ -252,6 +262,7 @@ export const PlayerDodgeRollSystem = {
     roll.comboInput = null;
     roll.comboTurn = 0;
     roll.comboRollTime = 0;
+    player.leap = freshLeap();
     player.ignoreBackgroundCollision = false;
     player.hidden = false;
   },

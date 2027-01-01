@@ -98,6 +98,8 @@ import { EquipSpellSystem } from './systems/EquipSpellSystem.js';
 import { GetSpellSystem } from './systems/GetSpellSystem.js';
 import { settlePickup } from './systems/pickupSettlement.js';
 import { PunchSystem } from './systems/PunchSystem.js';
+import { LeapSystem } from './systems/LeapSystem.js';
+import { freshLeap, isLeaping } from './systems/leap.js';
 import { WishSystem } from './systems/WishSystem.js';
 import { ThreeVoiceSystem } from './systems/ThreeVoiceSystem.js';
 import { InfluenceSystem } from './systems/InfluenceSystem.js';
@@ -300,6 +302,7 @@ class Game {
     this.equipSpellSystem = new EquipSpellSystem(this); // EQUIP spell
     this.getSpellSystem = new GetSpellSystem(this);     // GETLAVA / GETWATER / GETMUD / GETFAIRY spells
     this.punchSystem = new PunchSystem(this);     // unarmed SPACE
+    this.leapSystem = new LeapSystem(this);       // Feral Gray
     this.wishSystem = new WishSystem();
     this.threeVoiceSystem = new ThreeVoiceSystem(this); // the Three answering for itself in its room
     this.influenceSystem = new InfluenceSystem(this); // Influence Wish Spells on the nearest NPC
@@ -1854,13 +1857,14 @@ class Game {
     this.cursedRunSystem.updateCurse(deltaTime, this); // misfires: before the dodge they may take
     this.consumeSystem.update(deltaTime); // Consume Pulls land as healing
     this.characterSystem.updateDodge(deltaTime);
+    this.leapSystem.update(deltaTime);
 
     // Update player movement (locked when menu is open, during dodge roll, or continuous rolling)
     if (this.animationSystem.isAnimating(this.player)) {
       // AnimationSystem owns position this frame — suppress input entirely
       this.player.updateInput({ up: false, down: false, left: false, right: false });
-    } else if (this.player.continuousRollActive) {
-      // Green ranger continuous roll: velocity is managed directly above, skip updateInput
+    } else if (this.player.continuousRollActive || isLeaping(this.player)) {
+      // Green ranger continuous roll, or a leap: velocity is managed directly above, skip updateInput
       // (calling updateInput would cap velocity to normal walk speed)
     } else if (!this.menuOpen && !this.bridgeMenuOpen && !this.errandSystem.isMenuOpen() && !this.player.dodgeRoll.active) {
       // Lock movement during fishing cast/wait
@@ -1906,7 +1910,7 @@ class Game {
     this.characterSystem.triggerQueuedRollAttack();
 
     // Emit dodge roll trail particles (also during green ranger continuous roll and a Beeline)
-    if (this.player.dodgeRoll.active || this.player.continuousRollActive || this.beelineSystem.isActive()) {
+    if (this.player.dodgeRoll.active || this.player.continuousRollActive || this.player.leap.phase === 'flying' || this.beelineSystem.isActive()) {
       const trail = createDodgeTrail(
         this.player.position.x + this.player.width / 2,
         this.player.position.y + this.player.height / 2,
@@ -3133,6 +3137,7 @@ class Game {
     dr.timer = 0;
     dr.justEnded = false;
     dr.hideTimer = 0;
+    p.leap = freshLeap();
     p.hidden = false;
     this.graspSystem.releaseHeld(p); // a Great Hand lets go through its own release
     p.grabbed = false;

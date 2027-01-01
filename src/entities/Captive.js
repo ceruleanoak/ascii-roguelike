@@ -65,7 +65,8 @@ export class Captive extends NeutralCharacter {
       'green': '#00ff00',
       'red': '#ff4444',
       'cyan': '#44ffff',
-      'yellow': '#ffff44'
+      'yellow': '#ffff44',
+      'gray': '#8c8c8c'
     };
     return colors[type] || '#ffffff';
   }
