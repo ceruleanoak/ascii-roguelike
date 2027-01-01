@@ -113,7 +113,7 @@ The user approved the quest itself. The details here are Claude's plan, and they
 - **Right choice:** the raging one turns harmless, walks to the up-stairs (`steerToward`) and is gone.
   The weapon Slot, empty until then, shows `⊥` and can be named.
 - **Wrong choice:** the calm one is freed and attacks, or the raging one dies. The Slot stays empty.
-  Leaving the floor and coming back restores the pair.
+  Leaving the floor and coming back restores the pair, until the Chained below has met its end.
 - **The harp** plays only to the raging one, never to the calm one. That is the tell, and it can kill the
   raging one if the player is slow. Tune HP for it (8 HP is about 24 seconds). Its notes must not hit the
   calm one or the freed one.
@@ -281,7 +281,7 @@ Checked in the code 2026-12-26.
   the raging one turns harmless, walks to the way up and is gone (or is gone after 15 seconds if
   something blocks it), and the Justice Slot shows `⊥` and can be named. The calm one freed, or the
   raging one dead, is the wrong choice: the Slot stays blank, and only leaving the floor and coming
-  back sets the pair up again. The first choice counts, so freeing the raging one after the calm one
+  back sets the pair up again (not once the Chained's fight is over: then only the posts are left). The first choice counts, so freeing the raging one after the calm one
   changes nothing. The harp plays only to the raging one while it is chained, and kills it in about
   22 seconds. Companions, Hex and the warband leave both alone (`isCompanionTarget`). Both are
   uncounted and drop nothing. Red's Truth and Help Slots are blank and never count as named, so the

@@ -89,14 +89,31 @@ export class ChainedPairSystem {
     return { slotKey, posts, creatures: [], outcome: null };
   }
 
-  /** A floor went live: the pair is put back unless the right choice was made. */
+  /**
+   * A floor went live: the pair is put back unless the right choice was made,
+   * or the Chained below has already met its end. Its Vault won't be fought
+   * again, so the two are gone and only their posts are left.
+   */
   onFloorActivated(floor) {
     const pair = floor.chainedPair;
     if (!pair || pair.outcome === 'right') return;
     for (const creature of pair.creatures) this._remove(floor, creature);
+    if (this._vaultSpent()) {
+      pair.creatures = [];
+      return;
+    }
     const ragingIndex = Math.random() < 0.5 ? 0 : 1;
     pair.creatures = pair.posts.map((post, i) => this._spawn(floor, post, i === ragingIndex ? 'raging' : 'calm'));
     pair.outcome = null;
+  }
+
+  // True once the Chained's fight is over in this Dungeon. The ending alone
+  // isn't enough: another Red Dungeon in the same run still needs its pair to
+  // open its Pyramid, and there the Vault floor doesn't exist yet.
+  _vaultSpent() {
+    if (!this.game.chainedEndingThisRun) return false;
+    const floors = this.game.dungeonSystem?.interiorState?.floors ?? {};
+    return Object.values(floors).some(floor => floor?.isVault);
   }
 
   // rest-parity: absent because the chained creatures only exist in Red's Pyramid

@@ -185,6 +185,32 @@ const SCENARIOS = {
     const engaged = tick(g, 6, () => crows.some(c => c.companionTarget === plain) || golems.some(m => m.target === plain));
     expect(engaged, 'control: a companion does target an ordinary enemy');
   },
+
+  // The Chained killed below: the two are gone from its Pyramid, but another
+  // Red Dungeon in the same run still gets its own pair.
+  afterTheChained(g, expect) {
+    const pyramid = g.activeFloor;
+    g.dungeonSystem.debugWarpTo('vault');
+    const boss = g.dungeonBossSystem.theChained;
+    for (let i = 0; i < 400 && boss.chained; i++) {
+      g.player.hp = g.player.maxHp;
+      boss.chained.invulnerabilityTimer = 0;
+      boss.chained.takeDamage(50, 'check', { kind: 'melee' });
+      g.update(DT);
+    }
+    expect(g.chainedEndingThisRun, 'the Chained could not be killed');
+    tick(g, 2);
+    g.dungeonSystem._ascend();
+    expect(g.activeFloor === pyramid, 'the way up does not lead back to the Pyramid');
+    expect(pyramid.enemies.length === 0 && pyramid.chainedPair.creatures.length === 0,
+      'the pair is back after the Chained met its end');
+
+    g.roomGenerator.generateDungeonRoom(g.currentRoom);
+    g.dungeonSystem.rollVisit();
+    g.dungeonSystem.debugWarpTo('pyramid');
+    expect(g.activeFloor !== pyramid && g.activeFloor.chainedPair.creatures.length === 2,
+      'the next Red Dungeon has no pair');
+  },
 };
 
 const failures = [];
