@@ -57,6 +57,7 @@ export class Player {
     this.wingsDodge = false;       // Wings worn: projected by EquipmentEffectsSystem
     this.wingsDodgeSpent = false;  // this room's Wings dodge is used (room-scoped, Reset Registry)
     this.wingsDodgePending = false; // one-frame signal consumed by WingsSystem.update
+    this.lastHpLost = 0;      // HP the last hit actually took, 0 if it didn't land (PlayerDamageSystem)
     this.hurtPending = false; // survived a hit since the last consumable check (healOnHit; InventorySystem)
     this.speedBoost = 0;
     this.speedPenalty = 0;

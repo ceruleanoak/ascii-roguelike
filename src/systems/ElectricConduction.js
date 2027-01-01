@@ -1,3 +1,4 @@
+import { floatHpLost } from './DamageNumberQueue.js';
 import { DEATH_CAUSES } from '../data/deathCauses.js';
 import { inSamePlane } from './PlaneSystem.js';
 import { MAX_PIPS } from './StatusEffects.js';
@@ -55,7 +56,7 @@ export function conductElectricity(combatSystem, sourceObj, damage, enemies, pla
       player.applyStatusEffect('zap', 3.5, CONDUCTED_PIPS);
       const dead = player.takeDamage(Math.ceil(damage * WET_MULT), { element: 'electric', cause: DEATH_CAUSES.electricity });
       if (dead === true) {
-        combatSystem.createDamageNumber(Math.ceil(damage * WET_MULT), player.position.x, player.position.y, player.color);
+        floatHpLost(combatSystem, player);
         return { playerDead: true };
       }
     }

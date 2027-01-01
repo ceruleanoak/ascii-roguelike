@@ -1,3 +1,4 @@
+import { floatHpLost } from './DamageNumberQueue.js';
 import { GRID, PHYSICS } from '../game/GameConfig.js';
 import { ThiefMechanic } from '../entities/enemyMechanics/ThiefMechanic.js';
 import { QuiverRechargeMechanic } from '../entities/enemyMechanics/QuiverRechargeMechanic.js';
@@ -372,7 +373,7 @@ export class EnemyUpdateSystem {
         } else if (result?.immune) {
           game.combatSystem.createDamageNumber('IMMUNE', player.position.x, player.position.y, '#00ffff');
         } else if (result !== false && result !== true) {
-          game.combatSystem.createDamageNumber(damage, player.position.x, player.position.y, player.color);
+          floatHpLost(game.combatSystem, player);
           const knockback = 450 * (enemy.knockbackMultiplier ?? 1.0);
           game.physicsSystem.applyKnockback(player, ex, ey, knockback);
           game.physicsSystem.applyHitstop(player, 0.06);
@@ -545,7 +546,7 @@ export class EnemyUpdateSystem {
       const pcy = player.position.y + GRID.CELL_SIZE / 2;
       if (Math.hypot(pcx - ld.x, pcy - ld.y) <= cfg.landRadius) {
         player.takeDamage(cfg.landDamage, { attacker: enemy });
-        game.combatSystem.createDamageNumber(cfg.landDamage, player.position.x, player.position.y, player.color);
+        floatHpLost(game.combatSystem, player);
         game.physicsSystem.applyKnockback(player, ld.x, ld.y, cfg.landKnockback ?? cfg.shockwaveKnockback, 0.12);
         hitEntities.add(player);
       }
@@ -583,7 +584,7 @@ export class EnemyUpdateSystem {
       const pcy = player.position.y + GRID.CELL_SIZE / 2;
       if (Math.hypot(pcx - ed.x, pcy - ed.y) <= cfg.detonateRange) {
         player.takeDamage(cfg.detonateDamage, { attacker: enemy });
-        game.combatSystem.createDamageNumber(cfg.detonateDamage, player.position.x, player.position.y, player.color);
+        floatHpLost(game.combatSystem, player);
         game.physicsSystem.applyKnockback(player, ed.x, ed.y, cfg.shockwaveKnockback, 0.12);
         if (cfg.burnDuration > 0) player.applyStatusEffect('burn', cfg.burnDuration);
         hitEntities.add(player);

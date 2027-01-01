@@ -4,6 +4,7 @@ Archive of fixed bugs from `known-bugs.md`. Migrated here on resolution so the a
 
 ---
 
+| 661 | **Floating damage numbers showed the raw hit, not the HP lost** — about a dozen hit sites floated the attack's own damage, before armor, and every killing blow did, since a lethal `takeDamage` returns a bare `true` | user bug-inbox 2027-01-01 | ✅ fixed — 2027-01-01 — `PlayerDamageSystem` records `player.lastHpLost` (after armor, never more than was left) and every site floats that, through `floatHpLost` or the shared reporter; a hit that took nothing floats no number |
 | 660 | **Recipe and Spell Signs in zone boss arenas** — `generateBackgroundObjects` rolled both signs for every room with grass, the zone boss's included | user bug-inbox 2027-01-01 | ✅ fixed — 2027-01-01 — neither rolls when the generator is building a zone boss room |
 | 659 | **The Shore Fisherman sold a second Fishing Pole** — the sale only checked that his one rod was unsold, never what the player carried | user bug-inbox 2027-01-01 | ✅ fixed — 2027-01-01 — with a Fishing Pole in a quick slot the sale is refused and SPACE falls through to his line |
 | 658 | **A 0-damage hit still split a slime off the Giant Slime** — `SplitOnDamageMechanic.onDamaged` ran on every hit that landed and gave the child at least 1 HP | user bug-inbox 2027-01-01 | ✅ fixed — 2027-01-01 — a hit that took no HP splits nothing off |

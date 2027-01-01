@@ -140,6 +140,6 @@ export function updateSpikedWalls(game, floor) {
   // armored dodge is still thrown clear, or the next frame's push would land.
   if (!result || result.roll) return;
   game.physicsSystem.applyKnockbackDir(player, contact.awayX, contact.awayY, PHYSICS.DEFAULT_DAMAGE_KNOCKBACK);
-  const [text, color] = result.dodged ? [dodgeWord(result), '#ffffff'] : [result.actualDamage ?? PLAYER_DAMAGE, '#ff4444'];
+  const [text, color] = result.dodged ? [dodgeWord(result), '#ffffff'] : [player.lastHpLost, '#ff4444'];
   game.combatSystem.createDamageNumber(text, player.position.x, player.position.y, color);
 }

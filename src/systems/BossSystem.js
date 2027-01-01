@@ -10,6 +10,7 @@
  *  - Mark zone boss defeated and broadcast zone-lock on kill
  */
 
+import { floatHpLost } from './DamageNumberQueue.js';
 import { GooDragon, PHASE2_HP_THRESHOLD, PHASE3_HP_THRESHOLD } from '../entities/GooDragon.js';
 import { GooHead } from '../entities/GooHead.js';
 import { GRID } from '../game/GameConfig.js';
@@ -490,7 +491,7 @@ export class BossSystem {
       : Math.abs(px - x) <= halfW && Math.abs(py - y) <= halfH;
     if (!inside) return;
     const result = player.takeDamage(damage, { attacker: boss });
-    combatSystem._reportDamageResult(result, damage, player);
+    combatSystem._reportDamageResult(result, player);
     physicsSystem.applyDamageKnockback(player, result, x, y);
   }
 
@@ -1082,8 +1083,7 @@ export class BossSystem {
         // into the swirl, which carries it off across the arena.
         const result = game.player.takeDamage(ev.damage, { attacker: eye });
         if (result && !result.dodged && !result.immune) {
-          game.combatSystem.createDamageNumber(result.actualDamage ?? ev.damage,
-            game.player.position.x, game.player.position.y, game.player.color);
+          floatHpLost(game.combatSystem, game.player);
         }
         game.physicsSystem.applyDamageKnockback(game.player, result, ev.x, ev.y);
         this._scatterEquippedGear(ev.x, ev.y);
@@ -1098,8 +1098,7 @@ export class BossSystem {
         // eye's calm follows at once (StormEye.catchPending).
         const result = game.player.takeDamage(STORM_EYE_CATCH_DAMAGE, { attacker: eye });
         if (result && !result.dodged && !result.immune) {
-          game.combatSystem.createDamageNumber(result.actualDamage ?? STORM_EYE_CATCH_DAMAGE,
-            game.player.position.x, game.player.position.y, game.player.color);
+          floatHpLost(game.combatSystem, game.player);
         }
         game.physicsSystem.applyKnockback(game.player, ev.x, ev.y, STORM_EYE_CATCH_FLING, 0.35);
         game.audioSystem?.playSFX?.('storm_eye_catch');

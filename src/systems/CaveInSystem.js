@@ -1,3 +1,4 @@
+import { floatHpLost } from './DamageNumberQueue.js';
 import { GRID } from '../game/GameConfig.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
 import { DEATH_CAUSES } from '../data/deathCauses.js';
@@ -210,10 +211,8 @@ export class CaveInSystem {
     const cellOf = e => key(Math.floor((e.position.x + CS / 2) / CS), Math.floor((e.position.y + CS / 2) / CS));
     const player = game.player;
     if (planeOf(player) === PLANE_TUNNEL && keys.has(cellOf(player))) {
-      const result = player.takeDamage(DAMAGE, { type: 'caveIn', cause: DEATH_CAUSES.caveIn });
-      if (result === true || result?.damaged) {
-        game.combatSystem?.createDamageNumber(DAMAGE, player.position.x, player.position.y, '#ff4400');
-      }
+      player.takeDamage(DAMAGE, { type: 'caveIn', cause: DEATH_CAUSES.caveIn });
+      floatHpLost(game.combatSystem, player, '#ff4400');
     }
     for (const enemy of game._activeEnemies()) {
       if (enemy.hp <= 0 || planeOf(enemy) !== PLANE_TUNNEL || !keys.has(cellOf(enemy))) continue;

@@ -38,6 +38,7 @@ export const PlayerDamageSystem = {
   // Returns false (no damage), an object describing what happened
   // (dodged/blocked/immune/damaged/reflect), or true (lethal hit).
   applyDamage(player, amount, damageSource = {}) {
+    player.lastHpLost = 0;
     // God mode — absorb all damage
     if (player.godMode) {
       return false;
@@ -148,8 +149,11 @@ export const PlayerDamageSystem = {
       actualDamage = Math.min(actualDamage, player.freezeDamageCap);
     }
 
-    player.hp -= actualDamage;
-    if (player.hp < 0) player.hp = 0;
+    // What the floating number shows: the HP that really went, after armor and
+    // no more than was left. Kept on the player because a killing blow returns
+    // a bare `true`.
+    player.lastHpLost = Math.min(actualDamage, player.hp);
+    player.hp -= player.lastHpLost;
 
     // Track what landed this hit, for the tombstone: the attacker, or the
     // environmental death cause (src/data/deathCauses.js) a source with no

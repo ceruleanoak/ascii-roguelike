@@ -62,17 +62,19 @@ export function applyLavaContact(game, entity, damage, deltaTime) {
     ? entity.takeDamage(damage, { cause: DEATH_CAUSES.lava })
     : entity.takeDamage(damage);
 
+  const shown = entity === game.player ? entity.lastHpLost : damage;
+
   // Visual feedback for whichever entity took the hit — player or
   // enemy (enemies used to take lava damage silently, no damage
   // number and no hit flash).
   if (damageResult === true) {
     // Lethal hit
     if (entity === game.player) killedPlayer = true;
-    game.combatSystem.createDamageNumber(damage, entity.position.x, entity.position.y, '#ff4400');
+    game.combatSystem.createDamageNumber(shown, entity.position.x, entity.position.y, '#ff4400');
     entity.hitFlashTimer = 0.15;
   } else if (damageResult && damageResult.damaged) {
     // Damage was dealt successfully
-    game.combatSystem.createDamageNumber(damage, entity.position.x, entity.position.y, '#ff4400');
+    game.combatSystem.createDamageNumber(shown, entity.position.x, entity.position.y, '#ff4400');
     entity.hitFlashTimer = 0.15;
   } else if (damageResult && damageResult.dodged) {
     game.combatSystem.createDamageNumber('DODGE', entity.position.x, entity.position.y, '#ffff00');

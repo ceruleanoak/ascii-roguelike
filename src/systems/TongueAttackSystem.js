@@ -106,7 +106,7 @@ export class TongueAttackSystem {
                                         player.position.x, player.position.y,
                                         result.lucky ? '#ffff66' : '#ffff00');
               } else if (result !== false) {
-                cs.createDamageNumber(result.actualDamage ?? tongue.damage, player.position.x, player.position.y, player.color);
+                cs.createDamageNumber(player.lastHpLost, player.position.x, player.position.y, player.color);
                 cs.physicsSystem.applyDamageKnockback(player, result, sx, sy);
                 // Slows instead of stopping — frog's recover no longer hard-locks the player (see enemies.js).
                 player.applyStatusEffect?.('freeze', 0.5);

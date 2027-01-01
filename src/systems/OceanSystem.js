@@ -22,6 +22,7 @@
  * `room.oceanLowTide`), so it dies with the room.
  */
 
+import { floatHpLost } from './DamageNumberQueue.js';
 import { GRID } from '../game/GameConfig.js';
 import { DEATH_CAUSES } from '../data/deathCauses.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
@@ -137,7 +138,7 @@ export class OceanSystem {
         const result = player.takeDamage(spines, { cause: DEATH_CAUSES.urchin });
         if (result !== false) {
           game.physicsSystem.applyDamageKnockback(player, result, urchin.position.x, urchin.position.y);
-          game.combatSystem.createDamageNumber(spines, player.position.x, player.position.y, '#ff4444');
+          floatHpLost(game.combatSystem, player, '#ff4444');
         }
       }
       for (const enemy of game._activeEnemies()) {

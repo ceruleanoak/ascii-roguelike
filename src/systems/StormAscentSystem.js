@@ -21,6 +21,7 @@
  * pickaxe, whip, bat, metal_bat] is conductive.
  */
 
+import { floatHpLost } from './DamageNumberQueue.js';
 import { DEATH_CAUSES } from '../data/deathCauses.js';
 import { GRID } from '../game/GameConfig.js';
 import { MAX_PIPS } from './StatusEffects.js';
@@ -181,7 +182,7 @@ export class StormAscentSystem {
           // the same as an enemy touching it.
           player.applyStatusEffect('zap', CHARGE_STUN_DURATION, MAX_PIPS);
           this.game.physicsSystem.applyDamageKnockback(player, result, obj.position.x, obj.position.y);
-          this.game.combatSystem.createDamageNumber(CHARGE_DAMAGE, player.position.x, player.position.y, '#ffff00');
+          floatHpLost(this.game.combatSystem, player, '#ffff00');
           this.game.combatSystem.createDamageNumber('\u26A1', player.position.x, player.position.y - 12, '#ffff00');
         }
         break; // one hit per frame

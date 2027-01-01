@@ -16,6 +16,15 @@ export function dodgeWord(result) {
   return result.lucky ? 'LUCKY DODGE' : 'DODGE';
 }
 
+// Floats the HP the player just lost (player.lastHpLost), for hit sites with
+// their own color and placement. Call right after player.takeDamage(); a hit
+// that took nothing (dodged, blocked, iframes) floats nothing.
+export function floatHpLost(combatSystem, player, color = player.color) {
+  if (player.lastHpLost > 0) {
+    combatSystem?.createDamageNumber(player.lastHpLost, player.position.x, player.position.y, color);
+  }
+}
+
 // Shared dodge/block/reflect damage-number reporting for enemy-initiated hits
 // that bypass the standard attack-object pipeline (sap, sniper beam/dagger).
 // Numbers spawn a cell above the player's head (not at player.position, which
@@ -30,13 +39,15 @@ export function dodgeWord(result) {
 // additionally shows "CAN'T BLOCK" when the player was actively staff-blocking
 // at the moment a piercing hit landed (block doesn't stop it, but the player
 // should know their block attempt didn't help).
-export function reportDamageResult(combatSystem, result, fallbackDamage, player, opts = {}) {
+export function reportDamageResult(combatSystem, result, player, opts = {}) {
   const dmgY = player.position.y - GRID.CELL_SIZE;
   if (result.dodged) {
     queueDamageNumber(combatSystem, player, dodgeWord(result),
                        player.position.x, dmgY, result.lucky ? '#ffff66' : '#ffff00');
   } else if (result.blocked) {
     queueDamageNumber(combatSystem, player, 'BLOCK', player.position.x, dmgY, '#aaaaaa');
+  } else if (result.immune) {
+    queueDamageNumber(combatSystem, player, 'IMMUNE', player.position.x, dmgY, '#00ffff');
   } else if (result !== false) {
     if (opts.pierceBlocked) {
       queueDamageNumber(combatSystem, player, "CAN'T BLOCK", player.position.x, dmgY, '#ff6666');
@@ -44,7 +55,7 @@ export function reportDamageResult(combatSystem, result, fallbackDamage, player,
     if (opts.pierce) {
       queueDamageNumber(combatSystem, player, 'PIERCE', player.position.x, dmgY, '#ffff66');
     }
-    queueDamageNumber(combatSystem, player, result.actualDamage ?? fallbackDamage, player.position.x, dmgY, '#cc0000');
+    queueDamageNumber(combatSystem, player, player.lastHpLost, player.position.x, dmgY, '#cc0000');
     if (result.reflect && result.attacker) {
       result.attacker.takeDamage(result.reflect);
       combatSystem.createDamageNumber(result.reflect, result.attacker.position.x, result.attacker.position.y, '#ff8800');

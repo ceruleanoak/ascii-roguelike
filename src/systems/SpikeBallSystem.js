@@ -1,3 +1,4 @@
+import { floatHpLost } from './DamageNumberQueue.js';
 import { GRID } from '../game/GameConfig.js';
 import { DEATH_CAUSES } from '../data/deathCauses.js';
 import { MAX_PIPS } from './StatusEffects.js';
@@ -301,7 +302,7 @@ export class SpikeBallSystem {
     if (result !== true && !result.damaged) return;
 
     const { combatSystem, physicsSystem } = this.game;
-    combatSystem.createDamageNumber(PLAYER_DAMAGE, player.position.x, player.position.y, player.color);
+    floatHpLost(combatSystem, player);
     physicsSystem.applyKnockbackDir(player, dx, dy, PLAYER_KNOCKBACK);
     if (ball.charge > 0 && !player.electricImmune) {
       player.applyStatusEffect('zap', CHARGE_STUN, MAX_PIPS);

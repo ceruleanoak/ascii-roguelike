@@ -92,8 +92,8 @@ export class CombatSystem {
   // hits that bypass the standard attack-object pipeline (sap, sniper beam/dagger).
   // See DamageNumberQueue.js for the full behavior — kept here as a thin
   // dispatch to stay under the architecture budget.
-  _reportDamageResult(result, fallbackDamage, player, opts = {}) {
-    return reportDamageResultImpl(this, result, fallbackDamage, player, opts);
+  _reportDamageResult(result, player, opts = {}) {
+    return reportDamageResultImpl(this, result, player, opts);
   }
 
   // Staff-block-respecting damage application for enemy-initiated hits outside
@@ -107,7 +107,7 @@ export class CombatSystem {
     }
     const result = player.takeDamage(damage, damageSource);
     if (onLanded && result?.damaged) onLanded();
-    return this._reportDamageResult(result, damage, player);
+    return this._reportDamageResult(result, player);
   }
 
   update(deltaTime, player, enemies, backgroundObjects = [], room = null) {
@@ -1388,7 +1388,7 @@ export class CombatSystem {
           } else if (result.immune) {
             this.createDamageNumber('IMMUNE', player.position.x, player.position.y, '#00ffff');
           } else {
-            this.createDamageNumber(result.actualDamage ?? proj.damage, player.position.x, player.position.y, player.color);
+            this.createDamageNumber(player.lastHpLost, player.position.x, player.position.y, player.color);
 
             // Rock projectiles tune their own force; everything else gets the default
             this.physicsSystem.applyKnockback(player, proj.position.x, proj.position.y, proj.knockbackForce || PHYSICS.DEFAULT_DAMAGE_KNOCKBACK);
@@ -1512,7 +1512,7 @@ export class CombatSystem {
                 if (attack.steal) {
                   ThiefMechanic.resolveTheft(attack, player, this);
                 } else {
-                  this.createDamageNumber(result.actualDamage ?? attack.damage, player.position.x, player.position.y, player.color);
+                  this.createDamageNumber(player.lastHpLost, player.position.x, player.position.y, player.color);
                 }
 
                 // Apply knockback to player

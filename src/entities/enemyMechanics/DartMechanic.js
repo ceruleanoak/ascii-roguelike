@@ -125,7 +125,7 @@ export const DartMechanic = {
 
     const damage = enemy.getEffectiveDamage();
     const result = player.takeDamage(damage, { isMelee: true, attacker: enemy });
-    reportDamageResult(game.combatSystem, result, damage, player);
+    reportDamageResult(game.combatSystem, result, player);
     if (result !== false && !result?.dodged && !result?.blocked) {
       game.physicsSystem.applyKnockback(player, enemy.position.x, enemy.position.y, enemy.data.dart.knockback ?? 300);
     }

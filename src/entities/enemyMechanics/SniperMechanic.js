@@ -77,7 +77,7 @@ export const SniperMechanic = {
       // followed by another beam/dagger hit before the player can react.
       const damageSource = { isBullet: true, isImpact: true, element: null, attacker: enemy, iframeDuration: 2.0 };
       const result = player.takeDamage(updateResult.sniperBeamHit.damage, damageSource);
-      if (combatSystem._reportDamageResult(result, updateResult.sniperBeamHit.damage, player,
+      if (combatSystem._reportDamageResult(result, player,
           { pierce: true, pierceBlocked: wasBlocking })) return true;
     }
     if (updateResult.sniperDaggerHit) {

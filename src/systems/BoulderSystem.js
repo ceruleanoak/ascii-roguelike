@@ -1,3 +1,4 @@
+import { floatHpLost } from './DamageNumberQueue.js';
 import { DEATH_CAUSES } from '../data/deathCauses.js';
 import { GRID, ROOM_TYPES } from '../game/GameConfig.js';
 import { isInteriorActive, activeInteriorFloor, planeOf, objectOnPlane, PLANE_SURFACE, PLANE_TUNNEL } from './PlaneSystem.js';
@@ -291,10 +292,8 @@ export class BoulderSystem {
           r.hitCooldowns.set(game.player, HIT_COOLDOWN);
         } else if (dx * dx + dy * dy < HIT_RADIUS * HIT_RADIUS) {
           const dmg = BOULDER_DAMAGE;
-          const damageResult = game.player.takeDamage(dmg, { type: 'boulder', cause: DEATH_CAUSES.boulder });
-          if (damageResult === true || (damageResult && damageResult.damaged)) {
-            game.combatSystem.createDamageNumber(dmg, game.player.position.x, game.player.position.y, '#ff4400');
-          }
+          game.player.takeDamage(dmg, { type: 'boulder', cause: DEATH_CAUSES.boulder });
+          floatHpLost(game.combatSystem, game.player, '#ff4400');
           r.hitCooldowns.set(game.player, HIT_COOLDOWN);
           // Knock player in the rock's travel direction (harder when empowered)
           game.physicsSystem.applyKnockbackDir(game.player, r.vx, r.vy, r.empowered ? 400 : 250);
@@ -456,10 +455,8 @@ export class BoulderSystem {
         const dy = (player.position.y + cs / 2) - f.y;
         if (dx * dx + dy * dy < FRAGMENT_HIT_RADIUS * FRAGMENT_HIT_RADIUS) {
           f.hits.add(player);
-          const result = player.takeDamage(FRAGMENT_DAMAGE, { type: 'boulder', cause: DEATH_CAUSES.boulder });
-          if (result === true || (result && result.damaged)) {
-            game.combatSystem.createDamageNumber(FRAGMENT_DAMAGE, player.position.x, player.position.y, '#ff4400');
-          }
+          player.takeDamage(FRAGMENT_DAMAGE, { type: 'boulder', cause: DEATH_CAUSES.boulder });
+          floatHpLost(game.combatSystem, player, '#ff4400');
         }
       }
 
