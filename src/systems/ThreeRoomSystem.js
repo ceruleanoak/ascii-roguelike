@@ -164,10 +164,12 @@ export class ThreeRoomSystem {
    * from the other side: its north is the boss, and the gate lifted any
    * Barricade across that lane (BarricadeSystem.liftForGate). Answering it
    * with the source room would skip the boss and reach the Three unguarded,
-   * so leaving through the gate breaks the streak too.
+   * so leaving through the gate breaks the streak too. The Gray's own forced
+   * norths (GrayZoneSystem.applyForcedNorth) are no insistence of the player's
+   * either, and `exit.gate` marks every one of them.
    */
   recordNorthTraversal(game) {
-    if (game?.currentRoom?.isZoneBossRoom || game?.preBossGateActive || game?.preMinibossGateActive) {
+    if (game?.currentRoom?.isZoneBossRoom || game?.currentRoom?.exits?.north?.gate) {
       this.breakStreak();
       return false;
     }

@@ -543,6 +543,8 @@ export class ZoneSystem {
     if (!game.currentRoom?.cleared) return;
     this.applyPreBossGate(game);
     this.applyPreMinibossGate(game);
+    // A hero lost since this room was cleared can turn its north into the Dungeon.
+    game.grayZoneSystem.applyForcedNorth();
   }
 
   /**

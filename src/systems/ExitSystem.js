@@ -1264,6 +1264,9 @@ export class ExitSystem {
           // Pre-miniboss gate: depth 8 cleared → north-only 'B' exit steering
           // toward the depth-9 mandatory miniboss.
           game.zoneSystem.applyPreMinibossGate(game);
+
+          // The Gray has no boss to gate: its last two rooms force north too.
+          game.grayZoneSystem.applyForcedNorth();
         }
 
         // Unlock exits (letters are already generated). A standing Cage leaves

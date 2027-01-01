@@ -26,6 +26,7 @@ import { GRID } from '../game/GameConfig.js';
 import { ZONES } from '../data/zones.js';
 import { isInteriorActive } from './PlaneSystem.js';
 import { MIST_BATTLE_LOST } from './MistBattleSystem.js';
+import { livingCharacters } from './ZenithSystem.js';
 import { ENDINGS } from './EndingSystem.js';
 import { buildMistMotes, motePosition, moteShimmer, prepareMoteFont } from '../rendering/effects/MistMotes.js';
 
@@ -120,6 +121,40 @@ export class GrayZoneSystem {
       this.mistOutPhase = 'grace';
       this.mistOutTimer = GRACE_DURATION;
     }
+  }
+
+  /**
+   * Can three heroes still be taken by the mist? Those it has already taken,
+   * plus those still playable. A hero lost at 0 HP counts for neither.
+   */
+  isMistBattlePossible() {
+    const game = this.game;
+    return game.lostCharacters.length + livingCharacters(game).length >= MIST_BATTLE_LOST;
+  }
+
+  /**
+   * The Gray's last two rooms before the mist (L8 and L9), once cleared, lead
+   * only north. L8's north is a Dungeon while too few heroes are left for the
+   * Mist Battle: the way back is set in the player's path. Otherwise it keeps
+   * the letter it rolled, and L9's north always does.
+   */
+  applyForcedNorth() {
+    const game = this.game;
+    const room = game.currentRoom;
+    if (room?.zone !== 'gray') return;
+    const depth = game.zoneDepths.gray || 0;
+    const roomsLeft = ZONES.gray.maxDepth - depth;
+    if (roomsLeft !== 1 && roomsLeft !== 2) return;
+
+    const leadsToDungeon = roomsLeft === 2 && !this.isMistBattlePossible();
+    const letter = leadsToDungeon ? 'D'
+      : room.exits.north?.letter ?? game.exitSystem.selectExitLetter(depth, 'gray');
+    room.exits.east = null;
+    room.exits.west = null;
+    room.exits.north = { letter, color: ZONES.gray.exitColor, gate: true };
+    // The room may have raised a Barricade across this lane (as the boss gates
+    // do, ZoneSystem.applyPreBossGate).
+    game.barricadeSystem.liftForGate(room);
   }
 
   update(deltaTime) {
