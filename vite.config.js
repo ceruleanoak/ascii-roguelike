@@ -1,6 +1,12 @@
 import { defineConfig } from 'vite';
 import fs from 'fs';
 import path from 'path';
+import { execSync } from 'child_process';
+
+// Stamped on every Beta Notebook report so a note can be matched to the build it came from.
+function buildId() {
+  try { return execSync('git rev-parse --short HEAD').toString().trim(); } catch { return 'unknown'; }
+}
 
 function deathLedgerPlugin() {
   return {
@@ -81,6 +87,7 @@ function enemyEditorPlugin() {
 export default defineConfig({
   base: process.env.NODE_ENV === 'production' ? '/ascii-roguelike/' : '/',
   plugins: [deathLedgerPlugin(), enemyEditorPlugin()],
+  define: { __PURE_ROGUE_BUILD__: JSON.stringify(buildId()) },
   server: {
     port: 3000,
     open: true

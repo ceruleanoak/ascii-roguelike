@@ -19,10 +19,17 @@
  * One modal at a time; openModal() returns false if another is active.
  * First consumer: SlotReplacementSystem (full-quick-slot pickup prompt).
  */
+// The Beta Notebook (beta/notebook.js) lives outside the game, in the page
+// frame, and freezes the world through this host while a tester writes. It is
+// the only reader; nothing in src/ calls betaPauseHost().
+let betaHost = null;
+export function betaPauseHost() { return betaHost; }
+
 export class PauseSystem {
   constructor(game) {
     this.game = game;
     this.activeModal = null;
+    betaHost = this;
   }
 
   isPaused() {
