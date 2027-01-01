@@ -795,23 +795,15 @@ export class TrapSystem {
       if (t.oilOnHits?.length) applyExtraOnHitEffects(game.combatSystem, enemy, t.oilOnHits, t.color);
 
       // Pinning spear (Trident only): carry the enemy with the spear instead of landing immediately.
-      // It pins only what CONSUME could take; off anything else it strikes and drops.
-      const pinning = !!t.weaponItem?.data?.pinning;
-      if (pinning && canBeConsumed(enemy)) {
+      // It pins only what CONSUME could take; off anything else it strikes and drops, as every
+      // other thrown weapon does.
+      if (t.weaponItem?.data?.pinning && canBeConsumed(enemy)) {
         t.carriedEnemy = enemy;
         enemy.carriedBySpear = true;
         return;
       }
 
-      // All other spears root the hit enemy in place on impact — no carry, just pin.
-      // Never shorten a longer pin: a snared beast (Infinity, Enemy.isSnared)
-      // stays snared, so it isn't freed 2s later and a spear kill still
-      // drops the snare's Meat (LootSystem.spawnLoot).
-      if (!pinning && t.weaponItem?.data?.weaponSubtype === 'spear') {
-        enemy.pinnedDuration = Math.max(enemy.pinnedDuration || 0, 2.0);
-      }
-
-      t.landed = true; // spear/non-spear alike stop on first enemy hit
+      t.landed = true; // everything else stops on the first enemy hit
       t.x = enemy.position.x + C / 2;
       t.y = enemy.position.y + C / 2;
       return;

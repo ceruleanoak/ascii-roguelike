@@ -4,6 +4,7 @@ Archive of fixed bugs from `known-bugs.md`. Migrated here on resolution so the a
 
 ---
 
+| 657 | **A thrown Spear pinned what it hit** — every spear without the Trident's carry rooted its target for 2s, bosses included, though only the Trident was ever meant to pin | user 2027-01-01 | ✅ fixed — 2027-01-01 — a thrown Spear or War Spear strikes and drops like any other thrown weapon (`TrapSystem._checkThrownWeaponHit`); the Trident still carries and pins, and a snared beast hit by one stays snared |
 | 656 | **Green's layer 3 was cut short on the way into REST** — the swap to the REST music pulled every outgoing source in to its 2-bar line, layer 3 with them, though its phrase is 8 bars | user bug-inbox 2026-12-30 | ✅ fixed — 2026-12-30 — an audible layer 3 is left to play its phrase out over the new music (`AudioSystem._releaseMusicSourcesAt`); one silent in its cooldown still stops at the line, and a boss or the title still cuts it |
 | 655 | **The Ancient Shell stuck on walls inside its arena** — physics pushed the rolling shell back out of the wall every frame, but its heading never turned | user bug-inbox 2026-12-30 | ✅ fixed — 2026-12-30 — `TurtleShell._bounceOffWall` turns the heading when a wall has pushed the shell back |
 | 654 | **On a Cursed Run every character shared one HP** — characters share one Player, and a decayed REST doesn't heal, so the last one's damage carried over to the next | user bug-inbox 2026-12-30 | ✅ fixed — 2026-12-30 — each character's HP is kept on its loadout (`restHp`) and swapped with it at a decayed REST |
