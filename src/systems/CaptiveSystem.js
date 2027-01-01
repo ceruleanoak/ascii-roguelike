@@ -34,6 +34,10 @@ export class CaptiveSystem {
     const game = this.game;
     for (const captive of this._cagesHere()) {
       captive.update(deltaTime);
+      if (captive.holdsPlayer) {
+        if (!captive.cageDestroyed) game.breakoutSystem.confine(captive);
+        continue;
+      }
       if (captive.dropDelay > 0) {
         if (captive.updateDropDelay(deltaTime)) this._aimCage(captive);
       } else if (captive.falling) {
@@ -143,13 +147,13 @@ export class CaptiveSystem {
     let opened = false;
     for (const captive of this._cagesHere()) {
       if (captive.freed || captive.falling || captive.cageDestroyed) continue;
-      this._breakCage(captive);
+      this.breakCage(captive);
       opened = true;
     }
     return opened;
   }
 
-  _breakCage(captive) {
+  breakCage(captive) {
     const game = this.game;
     const centerX = captive.position.x + C / 2;
     const centerY = captive.position.y + C / 2;
@@ -180,12 +184,13 @@ export class CaptiveSystem {
     game.audioSystem.playSFX('cage_break');
 
     captive.breakOpen();
+    if (captive.holdsPlayer) game.breakoutSystem.onCageBroken(captive);
   }
 
   checkCaptiveInteraction() {
     const game = this.game;
     for (const captive of this._cagesHere()) {
-      if (captive.freed || captive.falling) continue;
+      if (captive.freed || captive.falling || captive.holdsPlayer) continue;
 
       const dist = Math.hypot(
         game.player.position.x - captive.position.x,
@@ -195,7 +200,7 @@ export class CaptiveSystem {
       if (dist < INTERACTION_RANGE * 2) {
         if (!captive.cageDestroyed) {
           // First interaction: destroy the cage
-          this._breakCage(captive);
+          this.breakCage(captive);
 
           game.captiveInteractionThisFrame = true;
           return true;

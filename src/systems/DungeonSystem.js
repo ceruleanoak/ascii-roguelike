@@ -613,6 +613,43 @@ export class DungeonSystem {
     game.renderer.backgroundDirty = true;
   }
 
+  // ─── Arriving Without the Walk ──────────────────────────────────────────
+
+  // _enterDungeon()'s one-time setup for a way in that isn't the door — same
+  // exit-position snapshot + visit roll a real door entry would produce, so
+  // ascend-to-exterior and the key hunt still behave normally afterward.
+  _openVisit() {
+    const { game } = this;
+    if (!game.player.inDungeon) {
+      game.player.dungeonExitPosition = { x: game.player.position.x, y: game.player.position.y };
+    }
+    this.rollVisit();
+    game.labyrinthSystem.refreshCells();
+    return this.interiorState;
+  }
+
+  // Marks `floor` as come down to by the first descent the graph leads into it
+  // by, so its way up works. Returns that edge.
+  _arriveAsIfWalked(floor) {
+    const entry = edgeInto(this.interiorState.graph, floor.nodeId);
+    this._noteArrival(floor, { from: entry.from, viaId: DESCENT_ID_FOR[entry.dir], backDir: entry.backDir });
+    return entry;
+  }
+
+  /**
+   * The player wakes at `spawn` on a floor they never walked to, from outside
+   * in the D room (BreakoutSystem). `pickNode` names the floor once the visit
+   * is rolled. Returns the floor.
+   */
+  wakeOnFloor(pickNode, spawn) {
+    this._openVisit();
+    const floor = this.ensureFloorGenerated(pickNode());
+    beginDelve(this.game);
+    this._arriveAsIfWalked(floor);
+    this._activateFloor(floor, spawn);
+    return floor;
+  }
+
   // ─── Debug Warp (Cheat Menu) ────────────────────────────────────────────
 
   /**
@@ -634,16 +671,7 @@ export class DungeonSystem {
     const { game } = this;
     if (!game.currentRoom?.dungeon || !game.player) return false;
 
-    // Mirror _enterDungeon()'s one-time setup when jumping in from outside
-    // the interior — same exit-position snapshot + visit roll a real door
-    // entry would produce, so ascend-to-exterior and the key hunt still
-    // behave normally after a debug jump.
-    if (!game.player.inDungeon) {
-      game.player.dungeonExitPosition = { x: game.player.position.x, y: game.player.position.y };
-    }
-    this.rollVisit();
-    this.game.labyrinthSystem.refreshCells();
-    const state = this.interiorState;
+    const state = this._openVisit();
     const node = state.graph.nodes[nodeId];
     if (!node) return false;
 
@@ -660,8 +688,7 @@ export class DungeonSystem {
       this._activateFloor(floor, { x: floor.exitCol * GRID.CELL_SIZE, y: (floor.exitRow - 2) * GRID.CELL_SIZE });
       return true;
     }
-    const entry = edgeInto(state.graph, nodeId);
-    this._noteArrival(floor, { from: entry.from, viaId: DESCENT_ID_FOR[entry.dir], backDir: entry.backDir });
+    const entry = this._arriveAsIfWalked(floor);
     const anchor = this._landingAnchorFor(floor, entry.backDir);
     const spawnCell = this._spawnOffsetFor(anchor.row, anchor.col);
     this._activateFloor(floor, { x: spawnCell.col * GRID.CELL_SIZE, y: spawnCell.row * GRID.CELL_SIZE });

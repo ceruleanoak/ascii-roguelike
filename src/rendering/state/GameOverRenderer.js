@@ -8,10 +8,10 @@
  * - Show "Press SPACE to continue" after delay
  */
 
-import { GRID, COLORS } from '../../game/GameConfig.js';
+import { GRID } from '../../game/GameConfig.js';
 import { objectOnPlane, planeOf, isDeathHeldOffSurface, PLANE_SURFACE } from '../../systems/PlaneSystem.js';
 import { drawVisionFogOverlay } from '../ui/torchLight.js';
-import { endingScreen, drawEndingGround, drawEndingLine } from './endingScreens.js';
+import { endingScreen, drawEndingGround, drawEndingLine, drawContinuePrompt } from './endingScreens.js';
 
 export class GameOverRenderer {
   constructor(renderer, renderController) {
@@ -171,14 +171,7 @@ export class GameOverRenderer {
 
     // Draw "Press SPACE to continue" text (only after 2-second delay)
     if (timerExpired) {
-      const continueText = 'Press SPACE to continue';
-      this.renderer.fgCtx.save();
-      this.renderer.fgCtx.font = `${GRID.CELL_SIZE}px 'VentureArcade', monospace`;
-      this.renderer.fgCtx.textAlign = 'center';
-      this.renderer.fgCtx.textBaseline = 'middle';
-      this.renderer.fgCtx.fillStyle = COLORS.TEXT;
-      this.renderer.fgCtx.fillText(continueText, GRID.WIDTH / 2, GRID.HEIGHT / 2 + GRID.CELL_SIZE * promptCells);
-      this.renderer.fgCtx.restore();
+      drawContinuePrompt(this.renderer.fgCtx, GRID.HEIGHT / 2 + GRID.CELL_SIZE * promptCells);
     }
   }
 

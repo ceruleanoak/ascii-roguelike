@@ -23,6 +23,8 @@ const PACE_STEP_DURATION = 0.1; // seconds to slide one cell
 const PACE_TOWARD_PLAYER_CHANCE = 0.75;
 const PACE_LIMIT = 1; // the 3x3 hollow of the 5x5 cage
 
+const RATTLE_DURATION = 0.25; // seconds the bars shake after a struggle
+
 export class Captive extends NeutralCharacter {
   constructor(characterType, x, y) {
     const color = Captive.getColorForType(characterType);
@@ -34,6 +36,10 @@ export class Captive extends NeutralCharacter {
     this.cageDestroyed = false; // First interaction: destroy cage
     this.freed = false; // Second interaction: recruit character
     this.inLabyrinth = false; // Held in a Labyrinth cell, on its floor's own list (LabyrinthSystem)
+    this.holdsPlayer = false; // The player is the one inside (BreakoutSystem): no character drawn, no SPACE
+    this.strain = 0; // Struggles against it so far
+    this.rattleTimer = 0;
+    this.rattleSize = 0;
 
     // Cage Drop: `position` is the landing spot from the start; the cage draws
     // `fallOffset` px above it until it lands.
@@ -74,6 +80,7 @@ export class Captive extends NeutralCharacter {
   update(deltaTime) {
     // Update base pulse animation
     super.update(deltaTime);
+    this.rattleTimer = Math.max(0, this.rattleTimer - deltaTime);
   }
 
   // Counts down to the Cage Drop. Returns true on the frame it begins.
@@ -166,6 +173,17 @@ export class Captive extends NeutralCharacter {
     };
   }
 
+  /** The bars jump about by up to `size` px. */
+  rattle(size) {
+    this.rattleSize = size;
+    this.rattleTimer = RATTLE_DURATION;
+  }
+
+  _rattleOffset() {
+    const reach = this.rattleSize * this.rattleTimer / RATTLE_DURATION;
+    return { x: Math.sin(this.rattleTimer * 90) * reach, y: Math.cos(this.rattleTimer * 70) * reach / 2 };
+  }
+
   /** Skips the Cage Drop: the cage has been standing here all along (LabyrinthSystem). */
   stand() {
     this.falling = false;
@@ -190,13 +208,19 @@ export class Captive extends NeutralCharacter {
       // Cage bars are solid; only the captive character pulses
       ctx.globalAlpha = 1.0;
       ctx.fillStyle = CAGE_COLOR;
+      const jolt = this._rattleOffset();
       for (const bar of this.getCageBars()) {
         ctx.fillText(
           bar.char,
-          bar.x - this.position.x + centerPixelPos.x,
-          bar.y - this.position.y + centerPixelPos.y - this.fallOffset
+          bar.x - this.position.x + centerPixelPos.x + jolt.x,
+          bar.y - this.position.y + centerPixelPos.y - this.fallOffset + jolt.y
         );
       }
+    }
+
+    if (this.holdsPlayer) {
+      ctx.restore();
+      return;
     }
 
     // Mid-step, the character slides from its last cell to its new one

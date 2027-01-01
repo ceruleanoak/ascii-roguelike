@@ -1930,6 +1930,7 @@ export class AudioSystem {
     this.loadSFX('tidal_wave_crash', [`${base}assets/audio/sfx-tidal-wave-crash-1.wav`, `${base}assets/audio/sfx-tidal-wave-crash-2.wav`, `${base}assets/audio/sfx-tidal-wave-crash-3.wav`, `${base}assets/audio/sfx-tidal-wave-crash-4.wav`]);  // the red Ocean's Tidal Wave hits the west wall (oceanTide.js)
     this.loadSFX('crusher_slam', [`${base}assets/audio/sfx-crusher-slam-1.wav`, `${base}assets/audio/sfx-crusher-slam-2.wav`]);  // a Crusher Lane's jaws close (dungeonCrusherLanes.js)
     this.loadSFX('divider_shatter', [`${base}assets/audio/sfx-divider-shatter-1.wav`, `${base}assets/audio/sfx-divider-shatter-2.wav`]);  // the Graveyard Divider breaks as REST gives way
+    this.loadSFX('cage_rattle', null);   // the player struggles against the bars (BreakoutSystem)
     this.loadSFX('cage_break', `${base}assets/audio/sfx-cage-break.wav`);  // a Captive's cage is broken apart
     // Hoardmaw (green dungeon boss).
     this.loadSFX('boss_roar', [`${base}assets/audio/sfx-boss-roar-1.wav`, `${base}assets/audio/sfx-boss-roar-2.wav`]);       // ambush wake / phase-3 pile heaved back out

@@ -106,6 +106,8 @@ export function drawWellCoinHint(renderer, game) {
  */
 export function drawDoorPrompts(renderer, game) {
   if (!game.player) return;
+  // The Breakout's framing shot: nobody stands at the door yet.
+  if (game.breakoutSystem.hidesPlayer) return;
 
   let doorPosition = null;
   if (game.hutSystem?.nearExteriorDoor()) {

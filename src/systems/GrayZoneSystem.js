@@ -16,7 +16,8 @@
  *    closes to black and the mist takes the character. Their loadout is
  *    snapshotted to game.graySnapshots, the character joins
  *    game.lostCharacters, and play resumes at REST with the next living
- *    character. The third lost character opens the Mist Battle
+ *    character, or in the Labyrinth as Feral Gray, if never met before
+ *    (BreakoutSystem). The third lost character opens the Mist Battle
  *    (MistBattleSystem.enterArena) instead; losing the last living character
  *    before that ends the run on the Mist Ending (EndingSystem). The closing
  *    fog is the ceremony; GAME OVER is the only text, after it.
@@ -37,6 +38,7 @@ const SIGN_ASIDE = 3;
 
 const GRACE_DURATION = 1.0;   // See the tenth room before the mist moves
 const SHRINK_DURATION = 5.0;  // Vision radius 10 → 0 cells
+const PART_DURATION = 3.0;    // Vision radius 0 → 10 cells, as it recedes from the breakout
 const HOLD_DURATION = 0.8;    // Full-mist hold before the cut to REST
 
 // Death swallow (game over in gray): the vision hole lingers over the death
@@ -247,6 +249,13 @@ export class GrayZoneSystem {
       return;
     }
 
+    if (this.mistOutPhase === 'part') {
+      const t = 1 - Math.max(0, this.mistOutTimer) / PART_DURATION;
+      this.currentRadiusCells = this.baseRadiusCells * Math.pow(t, 1.5);
+      if (this.mistOutTimer <= 0) this.mistOutPhase = null;
+      return;
+    }
+
     if (this.mistOutPhase === 'hold' && this.mistOutTimer <= 0) {
       const onClosed = this.onMistClosed;
       if (!onClosed) {
@@ -271,6 +280,13 @@ export class GrayZoneSystem {
     this.mistOutPhase = 'shrink';
     this.mistOutTimer = SHRINK_DURATION;
     this.game.audioSystem?.playSFX('mist_take', 0.6);
+  }
+
+  /** The close run backward over the current room: the breakout's first sight of the Gray Dungeon. */
+  recede() {
+    this.mistOutPhase = 'part';
+    this.mistOutTimer = PART_DURATION;
+    this.currentRadiusCells = 0;
   }
 
   _finalizeMistOut() {
@@ -319,6 +335,10 @@ export class GrayZoneSystem {
       game.mistBattleSystem.enterArena(game.graySnapshots.slice(-MIST_BATTLE_LOST));
       return;
     }
+
+    // While Feral Gray has never been met, the next to wake is Feral Gray, in
+    // the Labyrinth's cage instead of at REST.
+    if (game.breakoutSystem.begin()) return;
 
     const living = game.unlockedCharacters.filter(
       type => !game.deadCharacters.includes(type) && !game.lostCharacters.includes(type)

@@ -158,6 +158,13 @@ export class LabyrinthSystem {
     return chests;
   }
 
+  /** A cell nobody is held in: the one the breakout wakes in. There is always one (five cells, and at most five others missing). */
+  emptyCell() {
+    const { graph, cellHeroes } = this.state;
+    const empty = Object.keys(graph.nodes).filter(id => graph.nodes[id].kind === 'heroCell' && !cellHeroes[id]);
+    return empty[Math.floor(Math.random() * empty.length)];
+  }
+
   // Heroes a cell can hold: never found, or fallen. Those the mist took are
   // the Mist Battle's, not the Labyrinth's.
   _missingHeroes() {

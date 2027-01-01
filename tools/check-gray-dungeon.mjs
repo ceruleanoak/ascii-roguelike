@@ -28,6 +28,13 @@
 //            taken breaks the hold; held SPACE scratches left, right, left at
 //            twice the Punch's pace, each landing, and keeps the empty hand;
 //            weapons land 1 lower, down to 0.
+//   breakout a mist-out with Feral Gray never met: the mist stays shut until
+//            SPACE, recedes from a Gray Dungeon at L1 with nobody at its door,
+//            then the player is Feral Gray in a cage in an empty cell, 20 HP
+//            and bare-handed. The bars stop a step and a leap; any keys break
+//            them, a held one doesn't; the stairs lead out to that door. With
+//            Feral Gray found, fallen or taken, or a third hero taken, a
+//            mist-out goes where it always did.
 
 import { landingCellFor } from '../src/data/dungeon/footprints.js';
 import { readFileSync } from 'node:fs';
@@ -153,6 +160,19 @@ function onFloor(g, nodeId) {
   for (const e of [...g.activeFloor.enemies]) g.physicsSystem.removeEntity(e);
   g.activeFloor.enemies.length = 0;
   return g.activeFloor;
+}
+/** The staircase ids that lead from the floor underfoot to `goal`, shortest way. */
+function stairsTo(g, goal) {
+  const start = g.activeFloor.nodeId;
+  const ways = new Map([[start, []]]);
+  for (const nodeId of ways.keys()) {
+    if (nodeId === goal) break;
+    for (const stair of g.dungeonSystem.ensureFloorGenerated(nodeId).descents) {
+      const next = stair.destination.node;
+      if (!ways.has(next)) ways.set(next, [...ways.get(nodeId), stair.id]);
+    }
+  }
+  return ways.get(goal) ?? [];
 }
 function standAt(g, obj) {
   g.player.position.x = obj.position.x;
@@ -305,6 +325,85 @@ const SCENARIOS = {
       tick(g, 0.2);
       expect(50 - e.hp === lands, `a weapon's ${damage} lands ${50 - e.hp}, not ${lands}`);
     }
+  },
+  breakout(seed, roster, expect) {
+    const takenBefore = roster.taken.length;
+    const mistOut = (known = {}) => {
+      const g = inGray(seed, roster, 10);
+      for (const [list, hero] of Object.entries(known)) g[list].push(hero);
+      tick(g, 12, () => g.pauseSystem.isPaused() || g.stateMachine.currentState !== 'EXPLORE' || g.currentRoom.zone !== 'gray' || g.mistBattleSystem.active);
+      return g;
+    };
+
+    // Feral Gray already met: no breakout, whatever became of them.
+    for (const list of ['unlockedCharacters', 'deadCharacters']) {
+      expect(!mistOut({ [list]: 'gray' }).breakoutSystem.hidesPlayer, `no breakout with gray in ${list}`);
+    }
+    if (!takenBefore) expect(!mistOut({ lostCharacters: 'gray' }).breakoutSystem.hidesPlayer, 'no breakout with gray taken');
+
+    const g = mistOut();
+    if (takenBefore >= 2) {
+      expect(!g.breakoutSystem.hidesPlayer, 'a third hero taken opens the Mist Battle instead');
+      return;
+    }
+    const taken = g.activeCharacterType;
+    expect(g.breakoutSystem.stage === 'closed', `the mist stays shut (${g.breakoutSystem.stage})`);
+    const space = { key: ' ', repeat: false, preventDefault() {} };
+    g.pauseSystem.handleKeydown(space);
+    expect(g.breakoutSystem.stage === 'closed', 'a SPACE mashed at the close does not skip it');
+    tick(g, 2);
+    g.pauseSystem.handleKeydown(space);
+    expect(g.breakoutSystem.stage === 'parting', 'SPACE goes on');
+    expect(g.currentRoom.zone === 'gray' && !!g.currentRoom.dungeon && g.zoneDepths.gray === 1, 'to a Gray Dungeon at L1');
+    const door = { ...g.player.position };
+    expect(!g.currentRoom.collisionMap[door.y / C][door.x / C], 'the ground below its door is open');
+    expect(tick(g, 8, () => !g.pauseSystem.isPaused()), 'the framing shot ends by itself');
+
+    const floor = g.activeFloor;
+    const { cage } = g.breakoutSystem;
+    expect(!!cage && floor.kind === 'heroCell', 'the player wakes in a cage in a cell');
+    expect(floor.captives.length === 1, 'nobody else is held there');
+    expect(g.activeCharacterType === 'gray' && g.player.characterType === 'gray', 'as Feral Gray');
+    expect(g.lostCharacters.includes(taken), `${taken} stays taken`);
+    expect(g.player.hp === 20 && g.player.maxHp === 20, `at 20 HP (${g.player.hp}/${g.player.maxHp})`);
+    expect(g.player.quickSlots.every(slot => !slot) && !g.inventorySystem.equippedArmor, 'with nothing in hand');
+    const inside = () => ['x', 'y'].every(axis => Math.abs(g.player.position[axis] - cage.position[axis]) <= C);
+    for (const key of ['w', 'a', 's', 'd']) {
+      g.keys[key] = true;
+      let held = true;
+      tick(g, 0.6, () => { held = held && inside(); return false; });
+      expect(held, `the bars stop ${key}`);
+      g.keys[key] = false;
+    }
+    expect(!g.captiveSystem.checkCaptiveInteraction(), 'SPACE does not simply open it');
+    for (let i = 0; i < 40; i++) g.breakoutSystem.struggle({ key: 'd', repeat: true });
+    expect(!cage.cageDestroyed, 'a held key does not break it');
+    expect(!g.unlockedCharacters.includes('gray'), 'not acquired until it breaks');
+    let said = null;
+    const show = g.showPickupMessage.bind(g);
+    g.showPickupMessage = text => { said = text; show(text); };
+    const keys = ['w', 'q', ' ', 'ArrowUp', 'Shift'];
+    for (let i = 0; i < 14; i++) {
+      expect(!cage.cageDestroyed, `it holds for ${i}`);
+      g.breakoutSystem.struggle({ key: keys[i % keys.length], repeat: false });
+      tick(g, 0.05);
+    }
+    expect(cage.cageDestroyed && g.unlockedCharacters.includes('gray'), 'fourteen struggles break it');
+    expect(said === 'Acquired Feral Gray', `and say so (${said})`);
+
+    const reach = walkable(floor, Math.round(cage.position.y / C), Math.round(cage.position.x / C));
+    for (const stair of floor.descents) {
+      const landing = landingCellFor(stair.row, stair.col, FOOTPRINT_CONTRACT);
+      expect(reach.has(`${landing.row},${landing.col}`), `${stair.letter} can be walked to`);
+    }
+    for (const id of stairsTo(g, 'entrance')) {
+      g.dungeonSystem._descend(g.activeFloor.descents.find(d => d.id === id));
+    }
+    expect(g.activeFloor.nodeId === 'entrance', 'the stairs lead back to the Entrance');
+    g.dungeonSystem._exitDungeon();
+    expect(!g.player.inDungeon && g.player.position.x === door.x && g.player.position.y === door.y, 'and out below the door');
+    tick(g, 0.5);
+    expect(g.stateMachine.currentState === 'EXPLORE', 'the run goes on');
   },
   heroes(seed, roster, expect) {
     if (roster.possible) return;

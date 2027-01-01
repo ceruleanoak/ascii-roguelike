@@ -103,7 +103,10 @@ const deathHeld = (game, owner) => isInterior(owner) && isDeathHeldOffSurface(ga
 // A Stair Transition fades the player glyph out and back in; everything else
 // drawn on the player (cues, pips, orbits) is gone for the whole transition.
 const stairBound = (game, owner) => owner === 'floor' && !!game.dungeonSystem?.stairTransition?.isActive();
-const playerHeld = (game, owner) => deathHeld(game, owner) || stairBound(game, owner);
+
+// The breakout's framing shot shows the Gray Dungeon with nobody at its door.
+const playerUnseen = (game, owner) => deathHeld(game, owner) || !!game.breakoutSystem?.hidesPlayer;
+const playerHeld = (game, owner) => playerUnseen(game, owner) || stairBound(game, owner);
 
 const NO_LIGHTNING = 'no lightning falls at REST, so no Mana Spike is struck there (StormAscentSystem rest-parity)';
 const NO_ENEMIES = 'REST has no enemies (Game State: REST)';
@@ -218,7 +221,7 @@ export const FRAME_PASSES = {
     {
       id: 'playerGlyph', on: everywhere,
       draw: (rc, game, owner) => {
-        if (deathHeld(game, owner)) return;
+        if (playerUnseen(game, owner)) return;
         const conceal = owner === 'surface' ? er(rc).playerConcealAlpha(game)
           : stairBound(game, owner) ? game.dungeonSystem.stairTransition.playerAlpha() : 1;
         drawPlayerGlyph(rc.renderer, game, conceal);

@@ -129,6 +129,7 @@ import { CompassSystem } from './systems/CompassSystem.js';
 import { LightningStrikeSystem } from './systems/LightningStrikeSystem.js';
 import { SandstormSystem } from './systems/SandstormSystem.js';
 import { GrayZoneSystem } from './systems/GrayZoneSystem.js';
+import { BreakoutSystem } from './systems/BreakoutSystem.js';
 import { ElectricitySystem } from './systems/ElectricitySystem.js';
 import { FireSystem } from './systems/FireSystem.js';
 import { FountainSystem } from './systems/FountainSystem.js';
@@ -333,6 +334,7 @@ class Game {
     this.lightningStrikeSystem = new LightningStrikeSystem(this);
     this.sandstormSystem = new SandstormSystem(this);
     this.grayZoneSystem = new GrayZoneSystem(this);
+    this.breakoutSystem = new BreakoutSystem(this);
     this.electricitySystem = new ElectricitySystem(this);
     this.fireSystem = new FireSystem(this);
     this.demoSystem = new DemoSystem(this);
@@ -578,6 +580,8 @@ class Game {
         e.preventDefault();
         return;
       }
+
+      this.breakoutSystem.struggle(e);
 
       // A letter, SPACE, Shift or Enter hands a FIGHT or a harvest back
       // (takesBackSpellDrive) — checked before Spell detection so the SPACE

@@ -1,4 +1,4 @@
-import { GRID } from '../../game/GameConfig.js';
+import { GRID, COLORS } from '../../game/GameConfig.js';
 import { ENDINGS } from '../../systems/EndingSystem.js';
 
 /**
@@ -64,4 +64,15 @@ export function drawEndingLine(ctx, game) {
   ctx.fillText(line(game), GRID.WIDTH / 2, GRID.HEIGHT / 2 + GRID.CELL_SIZE * LINE_CELLS);
   ctx.restore();
   return true;
+}
+
+/** What a screen with nothing else to do waits on: the death screens, and the breakout's closed mist. */
+export function drawContinuePrompt(ctx, y) {
+  ctx.save();
+  ctx.font = `${GRID.CELL_SIZE}px 'VentureArcade', monospace`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = COLORS.TEXT;
+  ctx.fillText('Press SPACE to continue', GRID.WIDTH / 2, y);
+  ctx.restore();
 }

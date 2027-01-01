@@ -44,6 +44,39 @@ export class CharacterSystem {
   // without killing them.
   switchToCharacterAtRest(nextType) {
     const game = this.game;
+    this._handOffTo(nextType);
+    // No audioSystem.play() here — enterRestState() (triggered by the
+    // transition below) is mode-aware and always loads the correct zone/REST
+    // track itself. Calling play() first used to resume whatever buffers were
+    // still loaded (e.g. a maze/hut interior override, since the death path's
+    // audioSystem.stop() only halts playback, it doesn't clear the loaded
+    // buffers) as if they were legitimate music, which then tricked
+    // enterRestState()'s switchRestMusic() into treating them as "already
+    // playing" and cross-fading at their loop boundary instead of cutting
+    // over immediately — the maze track would audibly keep playing past
+    // death until its loop finished. Bug #184.
+    game.stateMachine.transition(GAME_STATES.REST);
+  }
+
+  /**
+   * The same handoff without the walk home: the player becomes `type` where
+   * they are, with the loadout that hero would hold on first arriving at REST
+   * and full health. REST's rebuild does this half for
+   * switchToCharacterAtRest; the breakout (BreakoutSystem) never goes there.
+   */
+  wakeAs(type) {
+    const { inventorySystem, player } = this.game;
+    this._handOffTo(type);
+    this.applyCharacterType(type);
+    player.quickSlots = [...inventorySystem.restQuickSlots];
+    player.activeSlotIndex = inventorySystem.restActiveSlotIndex;
+    inventorySystem.applyEquipmentEffectsToPlayer(player);
+    player.hp = player.maxHp;
+  }
+
+  // The departing character's gear goes with them, and `nextType` is the one playing.
+  _handOffTo(nextType) {
+    const game = this.game;
     game.gameOverWaitingForSpace = false;
     game._resetEnvironmentalEffects();
 
@@ -65,17 +98,6 @@ export class CharacterSystem {
     if (game.player) {
       game.player.reset();
     }
-    // No audioSystem.play() here — enterRestState() (triggered by the
-    // transition below) is mode-aware and always loads the correct zone/REST
-    // track itself. Calling play() first used to resume whatever buffers were
-    // still loaded (e.g. a maze/hut interior override, since the death path's
-    // audioSystem.stop() only halts playback, it doesn't clear the loaded
-    // buffers) as if they were legitimate music, which then tricked
-    // enterRestState()'s switchRestMusic() into treating them as "already
-    // playing" and cross-fading at their loop boundary instead of cutting
-    // over immediately — the maze track would audibly keep playing past
-    // death until its loop finished. Bug #184.
-    game.stateMachine.transition(GAME_STATES.REST);
   }
 
   // REST: swap with the first character NPC within interaction range.
