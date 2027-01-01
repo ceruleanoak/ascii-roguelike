@@ -3160,7 +3160,7 @@ identity, not standard programming terms.
 ### Shore Fisherman
 - **Definition:** The Fisherman standing on the bank of a peaceful Lake or Ocean Room. Once his
   tips have been heard, two coins buy his one Fishing Pole, or a Pearl when the wallet is short;
-  he sets it down beside him. Whenever a catch
+  he sets it down beside him. He won't sell it to a player already carrying one. Whenever a catch
   that needs a blade lands by the player, he walks over, cuts it open, and walks back to his
   spot. He leaves a Fish alone (the player grabs it whole). The hut Fisherman instead sells
   the cutting demonstration. Every fisherman, hut or shore, buys carried Clams (`C`) and Fish

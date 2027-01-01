@@ -55,6 +55,8 @@ export class ShoreFishermanSystem {
     if (!fisherman.spokenOnce) return false;
     if (sellCatchToFisherman(game)) return true;
     if (!fisherman.sellsRod || fisherman.rodSold) return false;
+    // One rod is all anyone needs: carrying one, the press falls through to his line.
+    if (player.quickSlots.some(item => item?.data?.isFishingRod)) return false;
     const payment = this._takeRodPrice();
     if (!payment) return false;
 
