@@ -811,7 +811,7 @@ export class CharacterSystem {
     }
 
     if (game.deadCharacters.includes(newType)) {
-      game.showPickupMessage('This character has already died');
+      game.showPickupMessage('This character is lost');
       return;
     }
 
