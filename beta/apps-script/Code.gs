@@ -13,6 +13,11 @@
  * or changes anything else in the spreadsheet.
  */
 
+// Leave empty when the script was opened from the Sheet (Extensions > Apps
+// Script). For a script made on its own at script.google.com, put the Sheet's
+// id here: the long part of its address between /d/ and /edit.
+const SHEET_ID = '';
+
 const MAX_BODY = 60000;           // characters; anything longer is refused
 const KINDS = ['margin', 'bug', 'debrief'];
 
@@ -26,7 +31,8 @@ function doPost(e) {
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try {
-      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      const ss = targetSheet();
+      if (!ss) return reply('no sheet');
       if (report.kind === 'debrief') {
         appendRow(ss, 'debrief', debriefRow(report));
       } else {
@@ -39,6 +45,20 @@ function doPost(e) {
   } catch (err) {
     return reply('error');
   }
+}
+
+// Opening the web app address in a browser answers with this status line, so
+// the setup can be checked without sending anything.
+function doGet() {
+  let ss = null;
+  try { ss = targetSheet(); } catch (err) { ss = null; }
+  return reply(ss
+    ? 'Beta Notebook sheet script is running. Reports go to the sheet "' + ss.getName() + '".'
+    : 'The script is running, but it is not attached to a sheet. Open it from the Sheet (Extensions > Apps Script), or put the Sheet\'s id in SHEET_ID, then deploy a new version.');
+}
+
+function targetSheet() {
+  return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
 }
 
 function reply(text) {
