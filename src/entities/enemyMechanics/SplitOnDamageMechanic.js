@@ -25,6 +25,7 @@ export const SplitOnDamageMechanic = {
   onDamaged(enemy, damageAmount = 1) {
     const cfg = enemy.data.splitOnDamage;
     if (!cfg?.enabled) return;
+    if (!(damageAmount > 0)) return; // a 0-damage hit took no HP, so nothing splits off
     if (!enemy.splitChildren) enemy.splitChildren = new Set();
     if (!enemy.game?.enemySpawnSystem) return;
 
