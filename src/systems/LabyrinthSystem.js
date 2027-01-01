@@ -12,6 +12,8 @@ const C = GRID.CELL_SIZE;
 // What a Familiar Chest holds when it has no Lost Loadout to give back: the
 // heroes' Starter Weapons, or something that changes a run.
 const GAME_CHANGERS = ['🜛', ']', '⬢']; // Mana Potion, Tesla Coil, Onyx Hammer
+const BOTTOM_HERO = 'gray';
+
 const chestFallbacks = () => [
   ...Object.values(CHARACTER_TYPES).map(type => type.starterWeapon).filter(Boolean),
   ...GAME_CHANGERS,
@@ -51,10 +53,18 @@ export class LabyrinthSystem {
       if (!missing.includes(hero)) delete state.cellHeroes[cell];
     }
     const cells = Object.keys(state.graph.nodes).filter(id => state.graph.nodes[id].kind === 'heroCell');
+    const bottom = this._bottomCell(state.graph);
     const empty = cells.filter(cell => !state.cellHeroes[cell]);
-    for (const hero of missing) {
-      if (Object.values(state.cellHeroes).includes(hero) || !empty.length) continue;
-      const [cell] = empty.splice(Math.floor(Math.random() * empty.length), 1);
+    // Feral Gray is kept on the bottom floor. Anyone else is held there only
+    // when every other cell is taken, so the breakout finds it empty.
+    const unheld = missing.filter(hero => !Object.values(state.cellHeroes).includes(hero));
+    unheld.sort((a, b) => (b === BOTTOM_HERO) - (a === BOTTOM_HERO));
+    for (const hero of unheld) {
+      const others = empty.filter(cell => cell !== bottom);
+      const pool = (hero === BOTTOM_HERO && empty.includes(bottom)) || !others.length ? empty.filter(cell => cell === bottom) : others;
+      if (!pool.length) continue;
+      const cell = pool[Math.floor(Math.random() * pool.length)];
+      empty.splice(empty.indexOf(cell), 1);
       state.cellHeroes[cell] = hero;
     }
     if (!state.familiarChests) state.familiarChests = this._layChests(state, cells);
@@ -158,11 +168,17 @@ export class LabyrinthSystem {
     return chests;
   }
 
-  /** A cell nobody is held in: the one the breakout wakes in. There is always one (five cells, and at most five others missing). */
-  emptyCell() {
-    const { graph, cellHeroes } = this.state;
-    const empty = Object.keys(graph.nodes).filter(id => graph.nodes[id].kind === 'heroCell' && !cellHeroes[id]);
-    return empty[Math.floor(Math.random() * empty.length)];
+  /**
+   * The cell on the bottom floor, where the breakout wakes. Nobody else is held
+   * there then: Feral Gray is the one playing and the mist has just taken a
+   * hero, so at most four are missing and the other four cells hold them.
+   */
+  bottomCell() {
+    return this._bottomCell(this.state.graph);
+  }
+
+  _bottomCell({ nodes }) {
+    return Object.keys(nodes).reduce((deepest, id) => (nodes[id].basement > nodes[deepest].basement ? id : deepest));
   }
 
   // Heroes a cell can hold: never found, or fallen. Those the mist took are

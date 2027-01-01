@@ -828,7 +828,8 @@ export class DungeonSystem {
       if (this.stairBlocked(obj)) return true;
     }
     if (transition?.kind === 'descend' && transition.descent.active && !transition.descent.locked) {
-      this.stairTransition.begin('down', () => this._descend(transition.descent));
+      const { descent } = transition;
+      this.stairTransition.begin(descent.climbs ? 'up' : 'down', () => this._descend(descent));
       return true;
     }
     if (transition?.kind === 'ascend' && !game.activeFloor.stairsUpLocked) {

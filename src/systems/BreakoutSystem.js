@@ -26,7 +26,7 @@ const RATTLE_MAX = 4; // ...and at the last
  *   framing  the exterior stands clear for a beat, then the cut
  *
  * All three run as one PauseSystem modal, the world frozen behind it. The cut
- * puts the player in a cage in an empty cell of the Labyrinth as Feral Gray,
+ * puts the player in a cage on the Labyrinth's bottom floor as Feral Gray,
  * bare-handed, and the world runs again: every key pressed is a struggle, and
  * enough of them break the cage. From there they walk out by the stairs.
  *
@@ -113,7 +113,7 @@ export class BreakoutSystem {
   _wakeInCage() {
     const { game } = this;
     const center = { x: HERO_CELL_CENTER.col * C, y: HERO_CELL_CENTER.row * C };
-    const floor = game.dungeonSystem.wakeOnFloor(() => game.labyrinthSystem.emptyCell(), center);
+    const floor = game.dungeonSystem.wakeOnFloor(() => game.labyrinthSystem.bottomCell(), center);
     const cage = new Captive(HERO, center.x, center.y);
     cage.inLabyrinth = true;
     cage.holdsPlayer = true;

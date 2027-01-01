@@ -1,6 +1,6 @@
 {
   "shape": "labyrinth",
-  "delveDepth": 9,
+  "pressure": { "enemies": [1, 2], "enemiesPerBasement": 0.25 },
   "hidingPlace": "tomb",
   "heroCache": { "kinds": ["sealed", "timed"], "watched": true, "prize": "blessing", "chance": 0.25 },
   "crusherLane": { "chance": 0.4, "crushers": [3, 6] },

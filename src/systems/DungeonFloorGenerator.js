@@ -543,7 +543,8 @@ export class DungeonFloorGenerator {
   // outside was when the player went in. Its enemies roll from the zone band
   // at that depth (and the zone's Dungeon Band), and the Enemy depth stat
   // multiplier reads it, as do the floor's Spawn Vents. Each Floor Kind's
-  // B-1 enemy count is below, [min, max]; a floor deeper than B-1 adds the
+  // B-1 enemy count is below, [min, max], unless the recipe's
+  // pressure.enemies sets one for the whole Dungeon; a floor deeper than B-1 adds the
   // recipe's pressure.enemiesPerBasement for every Basement below the
   // Entrance. So going down always costs more than the floor above.
   static DELVE_DEPTH_PER_BASEMENT = 3;
@@ -556,6 +557,7 @@ export class DungeonFloorGenerator {
     const pressure = getDungeonRecipe(ctx.zone)?.pressure ?? {};
     return {
       enemiesPerBasement: pressure.enemiesPerBasement ?? 0,
+      enemies: pressure.enemies ?? null,
     };
   }
 
@@ -565,9 +567,10 @@ export class DungeonFloorGenerator {
   }
 
   _enemyCount(kind, ctx) {
-    const [min, max] = DungeonFloorGenerator.ENEMY_COUNTS[kind];
+    const { enemies, enemiesPerBasement } = this._pressure(ctx);
+    const [min, max] = enemies ?? DungeonFloorGenerator.ENEMY_COUNTS[kind];
     const base = min + Math.floor(Math.random() * (max - min + 1));
-    return base + Math.floor(this._basementsDown(ctx) * this._pressure(ctx).enemiesPerBasement);
+    return base + Math.floor(this._basementsDown(ctx) * enemiesPerBasement);
   }
 
   _makeViewport(cols, rows) {
@@ -627,9 +630,12 @@ export class DungeonFloorGenerator {
       });
       descent.reveal = edge.reveal;
       // A Labyrinth's staircases only (labyrinthGraph.js): the letter both ends
-      // share, the side it comes out on, and the cell its way leads to.
+      // share, the side it comes out on, whether it goes up, and the cell its
+      // way leads to.
       descent.letter = edge.letter ?? null;
       descent.backDir = edge.backDir ?? null;
+      descent.climbs = !!edge.climbs;
+      if (descent.climbs) descent.obj = this._makeStairsUp(false, row, col);
       descent.trailTo = edge.trailTo ?? null;
       backgroundObjects.push(descent.obj);
       return descent;
@@ -638,8 +644,8 @@ export class DungeonFloorGenerator {
 
   /**
    * The floor's up-stairs, on the footprint the graph gives its node
-   * (node.upDir — the South footprint). A Labyrinth floor has none: every
-   * staircase there is a two-way descent, so `obj` is null.
+   * (node.upDir — the South footprint). A Labyrinth floor has none: its
+   * staircases, up or down, are all two-way descents, so `obj` is null.
    */
   _makeGraphStairsUp(ctx, locked) {
     if (!ctx.node.upDir) return { row: null, col: null, obj: null };
@@ -781,8 +787,7 @@ export class DungeonFloorGenerator {
     const ctx = {
       nodeId, node,
       // Delve Depth: the Basement sets it, never the zone depth outside.
-      // A Labyrinth's floors have no Basement and carry their own.
-      depth: node.delveDepth ?? (node.basement ?? 1) * DungeonFloorGenerator.DELVE_DEPTH_PER_BASEMENT,
+      depth: (node.basement ?? 1) * DungeonFloorGenerator.DELVE_DEPTH_PER_BASEMENT,
       zone: this.game.currentRoom?.zone || 'gray',
       edges: edgesFrom(graph, nodeId),
       upFrom: node.upDir ? edgeInto(graph, nodeId)?.from ?? null : null,

@@ -4284,8 +4284,9 @@ identity, not standard programming terms.
   (`{ chance, reveals }` — the per-visit chance of one Hidden Descent, and the Reveals that may
   open it); `keyGate` (`{ pushChance }` — the per-visit chance that the Skull Key's door gets a
   Push Rock alternative: a hidden `push` edge from the same floor to the same floor, on another
-  footprint, under a gate rock); `spurs` (`{ count, depth, keyBias }` — see Spur); `pressure` (`{ enemiesPerBasement }` — what
-  each Basement below B-1 adds to a floor's enemy count; its enemy depth is its Delve Depth); `trapRoomRewards` (the
+  footprint, under a gate rock); `spurs` (`{ count, depth, keyBias }` — see Spur); `pressure` (`{ enemiesPerBasement, enemies }` — what
+  each Basement below B-1 adds to a floor's enemy count, and optionally the B-1 count every floor
+  starts from (Gray: 1 to 2, fewer than any other Dungeon); its enemy depth is its Delve Depth); `trapRoomRewards` (the
   weapons the Trap Room may give). Every recipe
   is batch-checked by `npm run check:graphs` (`tools/check-dungeon-graphs.mjs`).
 - **Not:** a Dungeon Graph (the concrete layout one visit rolls from it); a crafting recipe.
@@ -4503,9 +4504,11 @@ identity, not standard programming terms.
   middle of its north wall. The Entrance is B-1; every other floor is one deeper than the deepest
   floor with a descent into it. A descent always leads to a higher Basement and the way up (`Ʌ`)
   always to a lower one, though a shortcut can skip a number and the way up need not reach the
-  exit.
+  exit. In the Gray Dungeon every staircase runs both ways and goes exactly one Basement, down or
+  up (`Ʌ`), and a floor can have several of each. Its one bottom floor is B-7.
 - **In code:** `assignBasements(graph)` in `src/systems/dungeonGraphBuilder.js` sets
-  `node.basement` when the Dungeon Graph is rolled; `generateNode` copies it to
+  `node.basement` when the Dungeon Graph is rolled (the Gray's: `rollBasements` in
+  `labyrinthGraph.js`); `generateNode` copies it to
   `floor.basement`; `HutInteriorOverlay` draws the label.
 - **Not:** Depth (the Zone's room count); a Floor Kind; the old `floorIndex` stack.
 

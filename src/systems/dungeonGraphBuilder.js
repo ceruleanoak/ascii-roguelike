@@ -121,6 +121,14 @@ function floorFeatureErrors(recipe) {
       errors.push('crusherDoorway.count must be [min, max] with 1 <= min <= max');
     }
   }
+  if (recipe.pressure !== undefined) {
+    const { enemiesPerBasement, enemies } = recipe.pressure ?? {};
+    if (!(enemiesPerBasement >= 0)) errors.push('pressure.enemiesPerBasement must be a number >= 0');
+    if (enemies !== undefined && !(Array.isArray(enemies) && enemies.length === 2 && enemies.every(Number.isInteger)
+      && enemies[0] >= 0 && enemies[0] <= enemies[1])) {
+      errors.push('pressure.enemies must be [min, max] with 0 <= min <= max');
+    }
+  }
   if (recipe.spikedWall !== undefined) {
     const { chance, runs, length } = recipe.spikedWall ?? {};
     const range = r => Array.isArray(r) && Number.isInteger(r[0]) && Number.isInteger(r[1]) && r[0] >= 1 && r[0] <= r[1];
@@ -208,10 +216,6 @@ export function validateRecipe(recipe) {
     if (!range(depth, 1, 2)) errors.push('spurs.depth must be [min, max] with 1 <= min <= max <= 2');
     if (!(keyBias >= 0 && keyBias <= 1)) errors.push('spurs.keyBias must be between 0 and 1');
   }
-  if (recipe.pressure !== undefined) {
-    const { enemiesPerBasement } = recipe.pressure ?? {};
-    if (!(enemiesPerBasement >= 0)) errors.push('pressure.enemiesPerBasement must be a number >= 0');
-  }
   return errors;
 }
 
@@ -226,7 +230,7 @@ function pickWeighted(weights, rng) {
 
 /** Roll one visit's Dungeon Graph from `recipe`. `rng` returns [0, 1). */
 export function buildDungeonGraph(recipe, rng = Math.random) {
-  if (recipe.shape === 'labyrinth') return buildLabyrinth(recipe, rng);
+  if (recipe.shape === 'labyrinth') return buildLabyrinth(rng);
   const pick = list => list[Math.floor(rng() * list.length)];
   const nodes = {};
   const edges = [];

@@ -363,6 +363,8 @@ const SCENARIOS = {
     const { cage } = g.breakoutSystem;
     expect(!!cage && floor.kind === 'heroCell', 'the player wakes in a cage in a cell');
     expect(floor.captives.length === 1, 'nobody else is held there');
+    const basements = Object.values(g.dungeonSystem.interiorState.graph.nodes).map(n => n.basement);
+    expect(floor.basement === Math.max(...basements) && floor.basement === 7, `on the bottom floor (B-${floor.basement})`);
     expect(g.activeCharacterType === 'gray' && g.player.characterType === 'gray', 'as Feral Gray');
     expect(g.lostCharacters.includes(taken), `${taken} stays taken`);
     expect(g.player.hp === 20 && g.player.maxHp === 20, `at 20 HP (${g.player.hp}/${g.player.maxHp})`);
@@ -396,6 +398,22 @@ const SCENARIOS = {
       const landing = landingCellFor(stair.row, stair.col, FOOTPRINT_CONTRACT);
       expect(reach.has(`${landing.row},${landing.col}`), `${stair.letter} can be walked to`);
     }
+    // SPACE on a staircase up from the bottom floor, then back down the same one.
+    const played = [];
+    const { stairTransition } = g.dungeonSystem;
+    const begin = stairTransition.begin.bind(stairTransition);
+    stairTransition.begin = (direction, land) => { played.push(direction); begin(direction, land); };
+    let stair = floor.descents[0];
+    for (const [direction, basement] of [['up', 6], ['down', 7]]) {
+      tick(g, 1);
+      for (const e of g._activeEnemies()) e.hp = 0;
+      Object.assign(g.player.position, stair.obj.position);
+      const { letter } = stair;
+      g.handleSpacePress();
+      expect(tick(g, 4, () => !stairTransition.isActive() && g.activeFloor.basement === basement), `SPACE goes ${direction} to B-${basement} (${g.activeFloor.basement})`);
+      expect(played.at(-1) === direction, `and plays as going ${direction} (${played})`);
+      stair = g.activeFloor.descents.find(d => d.letter === letter);
+    }
     for (const id of stairsTo(g, 'entrance')) {
       g.dungeonSystem._descend(g.activeFloor.descents.find(d => d.id === id));
     }
@@ -424,6 +442,10 @@ const SCENARIOS = {
     expect(Object.values(cellHeroes).sort().join() === missing.sort().join(),
       `cells hold ${Object.values(cellHeroes)}, missing are ${missing}`);
 
+    for (const [cell, hero] of Object.entries(cellHeroes)) {
+      const { basement } = graph.nodes[cell];
+      expect(hero === 'gray' ? basement === 7 : basement >= 5, `${hero} is held on B-${basement}`);
+    }
     for (const [cell, hero] of Object.entries({ ...cellHeroes })) {
       const color = CHARACTER_TYPES[hero].color;
       const colored = id => g.dungeonSystem.ensureFloorGenerated(id).descents.filter(d => g.labyrinthSystem.trailColor(d) === color);
@@ -514,7 +536,15 @@ const SCENARIOS = {
     expect(graph.shape === 'labyrinth', 'L9 is a Labyrinth');
     for (const nodeId of Object.keys(graph.nodes)) {
       const floor = g.dungeonSystem.ensureFloorGenerated(nodeId);
-      expect(floor.kind !== 'vault' && !floor.stairsUpObj, `${nodeId} has no Vault and no way up`);
+      expect(floor.kind !== 'vault' && !floor.stairsUpObj, `${nodeId} has no Vault and no one-way stairs up`);
+      expect(floor.basement === graph.nodes[nodeId].basement, `${nodeId} shows its Basement (${floor.basement})`);
+      for (const d of floor.descents) {
+        const step = graph.nodes[d.destination.node].basement - floor.basement;
+        const drawn = d.obj.getRenderPosition().char;
+        expect(step === (d.climbs ? -1 : 1) && drawn === (d.climbs ? 'Ʌ' : 'v'), `${nodeId}'s ${d.letter} goes ${step}, drawn ${drawn}`);
+      }
+      const most = 2 + Math.floor((floor.basement - 1) * 0.25);
+      expect(floor.enemies.length <= most, `${nodeId} on B-${floor.basement} holds ${floor.enemies.length} enemies, not over ${most}`);
       const landings = floor.descents.map(d => landingCellFor(d.row, d.col, FOOTPRINT_CONTRACT));
       const reached = walkable(floor, landings[0].row, landings[0].col);
       landings.forEach((cell, i) => expect(reached.has(`${cell.row},${cell.col}`),

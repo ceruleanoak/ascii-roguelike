@@ -1,16 +1,19 @@
 // The Labyrinth — the Gray Dungeon's graph shape (claudedocs/gray-dungeon.md,
 // "The maze's graph"). Where every other Dungeon Graph runs one way down from
-// the Entrance, the Labyrinth interlocks: its staircases run both ways, its
-// rooms loop back on each other, and nothing in it is "deeper" than anything
-// else, so no floor has a Basement number or an up-stairs.
+// the Entrance, the Labyrinth interlocks: its staircases run both ways and its
+// rooms loop back on each other. It is still a delve. Every staircase goes
+// exactly one Basement down or up, so the way to a cell may have to climb
+// before it can go deeper, and each floor costs more than the one above.
 //
-// Each of the five cells sits behind two rooms of its own (near, then far).
-// The far rooms, three junctions and the Entrance interlock. The broken
-// Pyramid hangs off that core as a dead end.
+// Each of the five cells lies two Basements below the interlocking core,
+// behind two rooms of its own (far, then near). The core is the far rooms and
+// three junctions, B-2 to B-5, under the Entrance at B-1. One cell alone is the
+// bottom floor, B-7; the others are on B-5 or B-6. The broken Pyramid hangs
+// off the core as a dead end, one Basement down.
 //
 // A staircase is stored as two directed edges, one per end, that share a
 // `letter` (drawn in cipher below each end) and name each other's side with
-// `backDir`. An edge whose far end is one step nearer a cell, within
+// `backDir`; the end that goes up is marked `climbs`. An edge whose far end is one step nearer a cell, within
 // TRAIL_REACH staircases of it, names that cell in `trailTo`; the stairs wear
 // the color of whichever hero the cell holds (LabyrinthSystem.trailColor).
 //
@@ -18,6 +21,14 @@
 
 const CELLS = 5;
 const JUNCTIONS = 3;
+// The Basements of the core. Two junctions sit right under the Entrance; the
+// other rooms roll between the two middle ones, except the far room over the
+// bottom floor.
+const TOP_JUNCTIONS = 2;
+const TOP_BASEMENT = 2;
+const MIDDLE_BASEMENTS = [3, 4];
+const LOWEST_CORE_BASEMENT = 5;
+const CELL_DROP = 2; // a cell's Basements below its far room
 // Stair pairs among the 19 rooms, before the broken Pyramid's own.
 const TARGET_PAIRS = 24;
 const MIN_PAIRS = 22;
@@ -43,9 +54,6 @@ function shuffled(list, rng) {
 /** Errors in a Labyrinth's Dungeon Recipe (empty array when it is sound). */
 export function validateLabyrinthRecipe(recipe) {
   const errors = [];
-  if (!(Number.isInteger(recipe.delveDepth) && recipe.delveDepth > 0)) {
-    errors.push('a labyrinth needs a delveDepth (a positive integer): its floors have no Basement to take one from');
-  }
   if (recipe.boss) errors.push('a labyrinth has no Vault, so it takes no boss');
   return errors;
 }
@@ -65,12 +73,27 @@ function distancesFrom(graph, start) {
   return dist;
 }
 
-/** Undirected stair pairs for one attempt, as [a, b] node ids. */
-function rollPairs(rng) {
+/** The Basement of every room but the Pyramid, which goes under its host. */
+function rollBasements(rng) {
+  const middle = () => MIDDLE_BASEMENTS[Math.floor(rng() * MIDDLE_BASEMENTS.length)];
+  const basements = { entrance: 1 };
+  for (let i = 0; i < JUNCTIONS; i++) basements[`junction${i}`] = i < TOP_JUNCTIONS ? TOP_BASEMENT : middle();
+  for (let i = 0; i < CELLS; i++) {
+    const far = i === CELLS - 1 ? LOWEST_CORE_BASEMENT : middle();
+    basements[`far${i}`] = far;
+    basements[`near${i}`] = far + 1;
+    basements[`cell${i}`] = far + CELL_DROP;
+  }
+  return basements;
+}
+
+/** Undirected stair pairs for one attempt, as [a, b] node ids. Every pair is one Basement apart. */
+function rollPairs(rng, basements) {
   const pairs = [];
   const capacity = id => sidesOf(id).length - pairs.filter(p => p.includes(id)).length;
   const join = (a, b) => pairs.push([a, b]);
   const joined = (a, b) => pairs.some(p => p.includes(a) && p.includes(b));
+  const adjacent = (a, b) => Math.abs(basements[a] - basements[b]) === 1;
   const pick = list => list[Math.floor(rng() * list.length)];
 
   const core = [];
@@ -81,28 +104,36 @@ function rollPairs(rng) {
   }
   for (let i = 0; i < JUNCTIONS; i++) core.push(`junction${i}`);
 
-  // A spanning tree over the core, so it is one piece…
-  const order = shuffled(core, rng);
-  order.forEach((id, i) => {
-    const earlier = order.slice(0, i).filter(other => capacity(other) > 0);
-    if (earlier.length) join(id, pick(earlier));
-  });
-  // …two ways in from the Entrance…
-  order.filter(id => capacity(id) > 0).slice(0, 2).forEach(id => join('entrance', id));
+  // Two ways down from the Entrance…
+  for (let i = 0; i < TOP_JUNCTIONS; i++) join('entrance', `junction${i}`);
+  // …a tree grown from there over the core, so it is one piece…
+  const placed = core.filter(id => basements[id] === TOP_BASEMENT);
+  const waiting = shuffled(core.filter(id => !placed.includes(id)), rng);
+  while (waiting.length) {
+    const hostsOf = id => placed.filter(other => adjacent(id, other) && capacity(other) > 0);
+    const i = waiting.findIndex(id => hostsOf(id).length);
+    if (i === -1) break; // stranded: validateLabyrinth turns this roll down
+    const [id] = waiting.splice(i, 1);
+    join(id, pick(hostsOf(id)));
+    placed.push(id);
+  }
   // …and loops until the stairs run out.
   for (let tries = 0; tries < 400 && pairs.length < TARGET_PAIRS; tries++) {
     const a = pick(core);
     const b = pick(core);
-    if (a !== b && !joined(a, b) && capacity(a) > 0 && capacity(b) > 0) join(a, b);
+    if (adjacent(a, b) && !joined(a, b) && capacity(a) > 0 && capacity(b) > 0) join(a, b);
   }
-  // The core's slots never divide evenly, so at least one side is always free.
-  const host = pick(core.filter(id => capacity(id) > 0));
-  if (host) join(host, 'pyramid');
+  const hosts = core.filter(id => capacity(id) > 0);
+  if (hosts.length) {
+    const host = pick(hosts);
+    basements.pyramid = basements[host] + 1;
+    join(host, 'pyramid');
+  }
   return pairs;
 }
 
-function rollOnce(rng, delveDepth) {
-  const node = kind => ({ kind, basement: null, delveDepth });
+function rollOnce(rng) {
+  const node = kind => ({ kind });
   const nodes = { entrance: node('entrance') };
   for (let i = 0; i < CELLS; i++) {
     nodes[`cell${i}`] = node('heroCell');
@@ -112,7 +143,9 @@ function rollOnce(rng, delveDepth) {
   for (let i = 0; i < JUNCTIONS; i++) nodes[`junction${i}`] = node('corridor');
   nodes.pyramid = node('brokenPyramid');
 
-  const pairs = rollPairs(rng);
+  const basements = rollBasements(rng);
+  const pairs = rollPairs(rng, basements);
+  for (const id of Object.keys(nodes)) nodes[id].basement = basements[id];
   const letters = shuffled([...LETTERS], rng);
   const sides = {};
   for (const id of Object.keys(nodes)) sides[id] = shuffled(sidesOf(id), rng);
@@ -121,8 +154,8 @@ function rollOnce(rng, delveDepth) {
     const letter = letters[i];
     const sideA = sides[a].pop();
     const sideB = sides[b].pop();
-    edges.push({ from: a, dir: sideA, to: b, backDir: sideB, reveal: 'open', letter });
-    edges.push({ from: b, dir: sideB, to: a, backDir: sideA, reveal: 'open', letter });
+    edges.push({ from: a, dir: sideA, to: b, backDir: sideB, climbs: basements[b] < basements[a], reveal: 'open', letter });
+    edges.push({ from: b, dir: sideB, to: a, backDir: sideA, climbs: basements[a] < basements[b], reveal: 'open', letter });
   });
 
   const graph = { shape: 'labyrinth', nodes, edges };
@@ -136,11 +169,11 @@ function rollOnce(rng, delveDepth) {
   return graph;
 }
 
-/** Roll one visit's Labyrinth. About 1 roll in 600 strands a room and is rolled again. */
-export function buildLabyrinth(recipe, rng = Math.random) {
+/** Roll one visit's Labyrinth. A roll that strands a room or runs short of loops is rolled again. */
+export function buildLabyrinth(rng = Math.random) {
   let graph;
   for (let tries = 0; tries < 50; tries++) {
-    graph = rollOnce(rng, recipe.delveDepth);
+    graph = rollOnce(rng);
     if (validateLabyrinth(graph).length === 0) break;
   }
   return graph;
@@ -164,8 +197,17 @@ export function validateLabyrinth(graph) {
     if (used.some(dir => !sidesOf(id).includes(dir))) errors.push(`${id}: a staircase on a side it doesn't have`);
   }
 
+  const basementOf = id => graph.nodes[id].basement;
+  if (basementOf('entrance') !== 1) errors.push('the Entrance is not B-1');
+  const bottom = Math.max(...ids.map(basementOf));
+  const onBottom = ids.filter(id => basementOf(id) === bottom);
+  if (onBottom.length !== 1 || !cells.includes(onBottom[0])) errors.push(`the bottom floor is not one cell alone: ${onBottom}`);
+
   const letters = {};
   for (const e of graph.edges) {
+    if (basementOf(e.to) - basementOf(e.from) !== (e.climbs ? -1 : 1)) {
+      errors.push(`${e.from}→${e.to}: a staircase goes one Basement ${e.climbs ? 'up' : 'down'}`);
+    }
     (letters[e.letter] ??= []).push(e);
     if (e.reveal !== 'open') errors.push(`${e.from}→${e.to}: a labyrinth's stairs are always open`);
   }

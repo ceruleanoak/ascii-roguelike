@@ -6,13 +6,11 @@
 //
 // Recipe fields (all read by src/systems/dungeonGraphBuilder.js):
 //   shape         'labyrinth' (Gray only): the graph is a Labyrinth
-//                 (src/systems/labyrinthGraph.js), which takes `delveDepth`
-//                 and the fields that fill a floor (hidingPlace, heroCache,
+//                 (src/systems/labyrinthGraph.js), which takes the
+//                 fields that fill a floor (pressure, hidingPlace, heroCache,
 //                 crusherLane, crusherDoorway, spikedWall), and none of the
 //                 fields that wire a descent: no corridors, shapes, Branch,
 //                 side rooms, keys or boss
-//   delveDepth    the Labyrinth's one Delve Depth, for every floor: its
-//                 rooms have no Basement to take one from
 //   boss          which Dungeon Boss guards the Vault: 'green' (the
 //                 Hoardmaw) or 'red' (the Chained, claudedocs/dungeon-boss-red.md)
 //   corridors     [min, max] corridors between the Entrance and the Branch
@@ -37,7 +35,9 @@
 //                 beside the Skull Key's door (a hidden 'push' edge)
 //   trapRoomRewards  the weapons a Trap Room may leave for clearing it
 //                 (item chars; npm run check:data checks each is a weapon)
-//   pressure      { enemiesPerBasement } — how many extra enemies each
+//   pressure      { enemiesPerBasement, enemies } — `enemies` ([min, max],
+//                 optional) replaces every Floor Kind's own B-1 count: Gray's
+//                 rooms are many, so each holds few. enemiesPerBasement: how many extra enemies each
 //                 Basement below B-1 adds (fractions accumulate;
 //                 DungeonFloorGenerator._enemyCount). A floor's enemy depth
 //                 is its Delve Depth, set by the Basement, not by the recipe
