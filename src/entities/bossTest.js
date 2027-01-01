@@ -16,3 +16,11 @@ export function countsAsBoss(enemy) {
   return !!(enemy.isBoss || enemy.isBossEntity ||
             enemy.data?.isBoss || enemy.data?.tier === 'boss');
 }
+
+// What CONSUME will take, and what the Trident can carry and pin: any tier but
+// boss, and never a Boss-owned body. Narrower than countsAsBoss on purpose — a
+// room's leader wears `isBoss` on the instance, but one of a lesser tier can
+// still be consumed, so it can be pinned too.
+export function canBeConsumed(enemy) {
+  return !(enemy.isBossEntity || enemy.data?.tier === 'boss');
+}

@@ -1,6 +1,7 @@
 import { GRID } from '../game/GameConfig.js';
 import { ENEMIES } from '../data/enemies.js';
 import { Enemy } from '../entities/Enemy.js';
+import { canBeConsumed } from '../entities/bossTest.js';
 
 /**
  * DeathFightSystem — the Death Fight: what happens behind the Three Room's
@@ -540,7 +541,7 @@ export class DeathFightSystem {
     const game = this.game;
     const f = this.fight;
     const target = f.current;
-    if (!this._alive(target) || target.data?.tier === 'boss') return null;
+    if (!this._alive(target) || !canBeConsumed(target)) return null;
 
     game.consumeSystem.consumeEnemy(target);
     f.current = null;

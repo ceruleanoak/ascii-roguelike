@@ -2,6 +2,7 @@ import { GRID } from '../game/GameConfig.js';
 import { findEnemyDataByTrueName } from '../data/enemies.js';
 import { tagInteriorPlane } from './PlaneSystem.js';
 import { ZONE_COLORS } from '../data/zones.js';
+import { canBeConsumed } from '../entities/bossTest.js';
 
 // Seconds a consumed enemy's glyph takes to reach the player.
 const PULL_DURATION = 0.55;
@@ -54,7 +55,7 @@ export class ConsumeSystem {
     this.pending = null;
     const data = findEnemyDataByTrueName(trueName);
     if (!data || !game.player) return 'THE NAME ECHOES.';
-    if (data.tier === 'boss') return 'IT WILL NOT YIELD.';
+    if (!canBeConsumed({ data })) return 'IT WILL NOT YIELD.';
 
     const target = this._nearestBearer(data.trueName);
     if (!target) return 'THE NAME ECHOES.';

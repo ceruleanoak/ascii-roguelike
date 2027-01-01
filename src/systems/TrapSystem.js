@@ -13,6 +13,7 @@ import { fillSpireWithMana } from './ManaSpike.js';
 import { createExplosionAftermath, createGooBurst } from './WorldEffectsSystem.js';
 import { applyExtraOnHitEffects } from './ExtraOnHitEffects.js';
 import { enemyDistance, enemyInRadius, enemyVisualAnchor } from './enemyHitTest.js';
+import { canBeConsumed } from '../entities/bossTest.js';
 
 // True when any quick slot holds a weapon — the "armed" test for the
 // thrown-weapon pointer.
@@ -793,8 +794,10 @@ export class TrapSystem {
       t.hitEnemies.add(enemy);
       if (t.oilOnHits?.length) applyExtraOnHitEffects(game.combatSystem, enemy, t.oilOnHits, t.color);
 
-      // Pinning spear (Trident only): carry the enemy with the spear instead of landing immediately
-      if (t.weaponItem?.data?.pinning) {
+      // Pinning spear (Trident only): carry the enemy with the spear instead of landing immediately.
+      // It pins only what CONSUME could take; off anything else it strikes and drops.
+      const pinning = !!t.weaponItem?.data?.pinning;
+      if (pinning && canBeConsumed(enemy)) {
         t.carriedEnemy = enemy;
         enemy.carriedBySpear = true;
         return;
@@ -804,7 +807,7 @@ export class TrapSystem {
       // Never shorten a longer pin: a snared beast (Infinity, Enemy.isSnared)
       // stays snared, so it isn't freed 2s later and a spear kill still
       // drops the snare's Meat (LootSystem.spawnLoot).
-      if (t.weaponItem?.data?.weaponSubtype === 'spear') {
+      if (!pinning && t.weaponItem?.data?.weaponSubtype === 'spear') {
         enemy.pinnedDuration = Math.max(enemy.pinnedDuration || 0, 2.0);
       }
 
