@@ -3218,10 +3218,8 @@ class Game {
       this.fishingSystem.releaseCharge(this);
     }
 
-    // SPACE release fires the deploy throw (mode='deploy', started by SPACE press).
-    if (this.trapCharging && this.trapCharging.mode === 'deploy') {
-      this.trapSystem.releaseTrapThrow();
-    }
+    // SPACE release fires the throw a SPACE press began (a trap, a Snipe Charm).
+    this.trapSystem.releaseSpaceThrow();
 
     if (this.player && this.player.heldItem && this.player.heldItem.isCharging) {
       if (this.player.heldItem.data?.gemWand) {

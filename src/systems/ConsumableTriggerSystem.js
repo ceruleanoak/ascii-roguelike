@@ -6,6 +6,7 @@ import { entityCenter } from '../game/Telegraph.js';
 import { enemyDistance, enemyInRadius, enemyNearestPoint } from './enemyHitTest.js';
 import { Item } from '../entities/Item.js';
 import { EMPTY_BOTTLE_CHAR } from './BottlesSystem.js';
+import { isBirdLure } from './feed.js';
 
 // Every consumable use is a throw: the item arcs up and lands before its
 // effect resolves (checkTriggerCondition only gates whether it CAN fire;
@@ -169,6 +170,10 @@ export class ConsumableTriggerSystem {
       game.updateUI();
       return true;
     }
+
+    // A Snipe Charm is used by putting it down, so SPACE tosses it exactly as
+    // SHIFT does: hold to throw farther, release lets go (and disarms).
+    if (isBirdLure(ref.item)) return game.tossSystem.startToss('space');
 
     if (ref.source === 'slot') this.manualTrigger(ref.index, game.player, game.currentRoom);
     else this.manualTriggerBottle(ref.item, game.player, game.currentRoom);

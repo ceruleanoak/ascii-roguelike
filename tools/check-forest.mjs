@@ -13,7 +13,7 @@
 //   fire     one tree alight brings the Ent at once, and only one Ent.
 //   ent      every non-fire hit deals 0, fire and burn hurt it; its steps are
 //            large and delayed, land on the player, and no hit or push stops one.
-//   charm    dropped, it brings a falcon, a crow and a Thunder Hawk; one that
+//   charm    SPACE and SHIFT both toss it; down, it brings a falcon, a crow and a Thunder Hawk; one that
 //            fell from the tree lures nothing; the falcon ignores Bread.
 //   portal   walked into going north: green and cyan lead to the Gray, the
 //            Gray to Cyan, with no bounce back; not from above; the Compass
@@ -83,6 +83,12 @@ function fell(g, tree) {
   return tree.destroyed;
 }
 const plainTrees = g => trees(g).filter(t => t !== g.currentRoom.forest.glintTree && t !== g.currentRoom.forest.portalTree);
+// Open ground across the clearing, for a toss that nothing should stop.
+const clearTreesInRow = g => {
+  for (const o of g.currentRoom.backgroundObjects) {
+    if (Math.abs(o.position.y - 22 * C) < 2 * C) o.destroyed = true;
+  }
+};
 const dropCharm = (g, x, y) => {
   const charm = new Item('❧', x, y);
   charm.droppedByPlayer = true;
@@ -213,7 +219,28 @@ const SCENARIOS = {
 
     const crow = new Crow(10 * C, 20 * C);
     g.currentRoom.crows.push(crow);
-    dropCharm(g, 12 * C, 20 * C);
+    // Either key tosses an armed charm; a longer hold throws it farther.
+    const toss = (press, release, hold) => {
+      g.items.length = 0;
+      g.player.position.x = 15 * C; g.player.position.y = 22 * C;
+      g.player.facing = { x: -1, y: 0 };
+      g.player.equippedConsumables[0] = g.inventorySystem.equippedConsumables[0] = new Item('❧', 0, 0);
+      g.consumableTriggerSystem.selectSlot(0);
+      g[press]();
+      expect(!g.items.some(i => i.char === '❧') && g.trapCharging, `${press} starts the toss`);
+      for (let t = 0; t < hold; t += DT) g.trapSystem.update(DT);
+      g[release]();
+      expect(!g.player.equippedConsumables[0] && !g.consumableTriggerSystem.armed(), `${release} empties the slot`);
+      for (let t = 0; t < 3 && g.inFlightTraps.length; t += DT) g.trapSystem.update(DT);
+      const down = g.items.find(i => i.char === '❧');
+      expect(down?.droppedByPlayer, `${release} puts the charm down`);
+      return g.player.position.x - (down?.position.x ?? 0);
+    };
+    clearTreesInRow(g);
+    const shift = toss('handleShiftPress', 'handleShiftRelease', 0);
+    const far = toss('handleSpacePress', 'handleSpaceRelease', 1);
+    const near = toss('handleSpacePress', 'handleSpaceRelease', 0);
+    expect(Math.abs(near - shift) < 1 && far > near, `SPACE throws as SHIFT does (${shift}, ${near}, ${far})`);
     expect(tick(g, 12, () => g.companionCrows.includes(crow)), 'a crow takes a charm');
 
     const hawk = new Enemy('h', 8 * C, 20 * C, 1);

@@ -444,6 +444,13 @@ export class TrapSystem {
     game.updateUI();
   }
 
+  // SPACE release: let go of a throw SPACE began. That is a trap's deploy, or
+  // the Toss of an item SPACE tosses (TossSystem.startToss, `button`).
+  releaseSpaceThrow() {
+    const charge = this.game.trapCharging;
+    if (charge?.mode === 'deploy' || charge?.source?.button === 'space') this.releaseTrapThrow();
+  }
+
   // Toss release: take the armed consumable from its slot and throw it as a
   // harmless projectile that lands as a ground pickup. Reuses the weapon-kind
   // flight so walls, deflection and the landing path behave identically —

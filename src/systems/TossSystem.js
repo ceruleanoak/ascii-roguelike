@@ -43,15 +43,17 @@ export class TossSystem {
 
   // SHIFT press with a consumable armed: begin the toss
   // charge. Returns false when there's nothing to toss so the dispatcher can
-  // fall through.
-  startToss() {
+  // fall through. `button` is the key whose release lets go: SPACE for the
+  // Snipe Charm, whose only use is being put down
+  // (ConsumableTriggerSystem.fireSelected).
+  startToss(button = 'shift') {
     const game = this.game;
     const player = game.player;
     const state = game.stateMachine.getCurrentState();
     if (state !== GAME_STATES.EXPLORE && state !== GAME_STATES.REST && state !== GAME_STATES.ARCADE_DEMO) return false;
     const ref = game.consumableTriggerSystem.armed();
     if (!ref) return false;
-    game.trapSystem.startTrapCharge('drop', { kind: 'consumable', ref });
+    game.trapSystem.startTrapCharge('drop', { kind: 'consumable', ref, button });
     return true;
   }
 }

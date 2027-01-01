@@ -3161,7 +3161,7 @@ export const ITEMS = {
     color: '#8b4513'
   },
   // Snipe Charm: hangs in the one tree of a Forest that glints, never crafted.
-  // It does nothing in the hand. Dropped (SHIFT), it brings a crow, a falcon or
+  // It does nothing in the hand. Tossed (SPACE or SHIFT), it brings a crow, a falcon or
   // a Thunder Hawk to the player's side (systems/feed.js, snipeCharm.js).
   '❧': {
     rarity: 'rare',

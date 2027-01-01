@@ -2021,7 +2021,7 @@ identity, not standard programming terms.
 - **Not:** the Leshy; a Boss.
 
 ### Snipe Charm
-- **Definition:** What a Forest's glinting tree drops (❧). Once the player has dropped it, a wild
+- **Definition:** What a Forest's glinting tree drops (❧). Once the player has tossed it (SPACE or SHIFT), a wild
   crow, a Falcon or a Thunder Hawk comes to it and joins the player as a Companion. The charm is spent.
 - **In code:** `birdLure` on its ITEMS entry, tested with `isBirdLure` (`src/systems/feed.js`);
   `CompanionSystem` for crows and Falcons, `src/systems/snipeCharm.js` for the Thunder Hawk.
@@ -2360,7 +2360,8 @@ identity, not standard programming terms.
   mode extended with a source descriptor carrying the Armed Consumable's Bottle Ref — a slot
   or a Bottle in Bottles). Lands via the standard
   pickup path with its cooldown. Weapon-held SHIFT behavior (drop) is unchanged — the Toss
-  exists only with hands free. In the Alchemy Lab an armed potion neither tosses nor fires
+  exists only with hands free. SPACE tosses an armed Snipe Charm the same way, since being put
+  down is its only use. In the Alchemy Lab an armed potion neither tosses nor fires
   (`AlchemySystem.armedPotionInLab`); the Condenser reads it instead.
 - **Not:** the held-item SHIFT drop; a trap deploy (that's SPACE); the Gold Breath coin
   discharge (which reuses the same gesture while cursed).
