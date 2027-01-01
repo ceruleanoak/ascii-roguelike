@@ -550,6 +550,12 @@ export const RESET_REGISTRY = [
     why: 'Reset character system for new run.',
   },
   {
+    path: 'lostLoadouts',
+    scope: 'run',
+    fresh: () => [],
+    why: "What this run's fallen heroes carried, for the Labyrinth's Familiar Chests (LabyrinthSystem).",
+  },
+  {
     path: 'graySnapshots',
     scope: 'run',
     fresh: () => [],

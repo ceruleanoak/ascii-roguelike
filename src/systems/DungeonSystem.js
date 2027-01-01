@@ -320,6 +320,7 @@ export class DungeonSystem {
     this._reofferGuaranteedTrial();
     // A hero who died in here left the harp joined on this room's state.
     game.attunedSystem.returnToPedestal();
+    game.labyrinthSystem.refreshCells();
     const entrance = this.ensureFloorGenerated('entrance');
     beginDelve(game);
 
@@ -641,6 +642,7 @@ export class DungeonSystem {
       game.player.dungeonExitPosition = { x: game.player.position.x, y: game.player.position.y };
     }
     this.rollVisit();
+    this.game.labyrinthSystem.refreshCells();
     const state = this.interiorState;
     const node = state.graph.nodes[nodeId];
     if (!node) return false;

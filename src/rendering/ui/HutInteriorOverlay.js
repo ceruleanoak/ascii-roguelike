@@ -237,7 +237,7 @@ export class HutInteriorOverlay {
     for (const descent of game.activeFloor.descents ?? []) {
       if (!descent.letter) continue;
       const cell = landingCellFor(descent.row, descent.col, FOOTPRINT_CONTRACT);
-      ctx.fillStyle = STAIR_LETTER_COLOR;
+      ctx.fillStyle = game.labyrinthSystem.trailColor(descent) ?? STAIR_LETTER_COLOR;
       ctx.fillText(spectaclesTransform(applyCipher(descent.letter), isSpectaclesActive(game)),
         cell.col * GRID.CELL_SIZE + GRID.CELL_SIZE / 2, cell.row * GRID.CELL_SIZE + GRID.CELL_SIZE / 2);
     }
@@ -247,6 +247,9 @@ export class HutInteriorOverlay {
     // One an enemy stands on shows red (DungeonSystem.stairBlocked).
     const armedStair = game.player.inDungeon ? game.dungeonSystem.armedStairObj() : null;
     const blockedStairs = game.dungeonSystem.blockedStairObjs();
+    // A Labyrinth staircase on the way to a caged hero wears that hero's color.
+    const trailColors = new Map((game.activeFloor.descents ?? [])
+      .map(descent => [descent.obj, game.labyrinthSystem.trailColor(descent)]));
     for (const obj of game.activeFloor.backgroundObjects) {
       if (obj.destroyed) continue;
       if (obj.onFire && !obj.isCampfire) continue; // drawn by the shared flicker pass below
@@ -266,7 +269,7 @@ export class HutInteriorOverlay {
       if (drawCustomSprite(ctx, cx, cy, obj, renderData.color)) continue;
       ctx.fillStyle = obj === armedStair ? ARMED_STAIR_COLOR
         : blockedStairs.has(obj) ? BLOCKED_STAIR_COLOR
-        : renderData.color;
+        : trailColors.get(obj) ?? renderData.color;
       ctx.fillText(renderData.char, cx, cy);
     }
 
@@ -303,6 +306,7 @@ export class HutInteriorOverlay {
     // Delegate to each NPC's own render() so ErrandCharacter draws its hop
     // animation and stage-colored requested-item indicator, matching E-rooms.
     const npcGridToPixel = (gx, gy) => ({ x: gx * GRID.CELL_SIZE, y: gy * GRID.CELL_SIZE });
+    for (const captive of game.activeFloor.captives ?? []) captive.render(ctx, npcGridToPixel);
     for (const npc of game.activeFloor.npcs) {
       npc.render(ctx, npcGridToPixel);
       // Restore overlay font in case the NPC's render() swapped it.

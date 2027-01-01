@@ -12,6 +12,11 @@
 //   maze     every floor of the L9 Dungeon is built; each staircase comes out
 //            beside its other end, which has the same letter; every staircase
 //            on a floor can be walked to from every other; nothing is a Vault.
+//   heroes   every missing hero is caged, none else; following their color from
+//            any colored staircase reaches them; SPACE twice frees them, unhurt,
+//            still trained, with only their Starter Weapon; the color is gone.
+//   chests   every cell has one chest on its way, which can be walked to; those
+//            off a hero's way give back what fallen heroes carried, and say so.
 //   streak   three forced norths in a row never call the Three Room.
 
 import { landingCellFor } from '../src/data/dungeon/footprints.js';
@@ -26,7 +31,12 @@ const single = arg('--seed', null);
 const SEEDS = single !== null ? [single]
   : Array.from({ length: arg('--seeds', 15) }, (_, i) => arg('--from', 1) + i);
 
-const { Game } = await loadGame([]);
+const { Game, modules } = await loadGame([
+  '/src/entities/Item.js', '/src/data/characters.js', '/src/systems/characterLoadout.js',
+]);
+const { Item } = modules['/src/entities/Item.js'];
+const { CHARACTER_TYPES } = modules['/src/data/characters.js'];
+const { createCharacterLoadout } = modules['/src/systems/characterLoadout.js'];
 const FOOTPRINT_CONTRACT = JSON.parse(readFileSync(new URL('../src/data/dungeon/footprintContract.json', import.meta.url)));
 const DT = 1 / 60;
 const stats = { floors: 0 };
@@ -122,7 +132,121 @@ function walkable(floor, row, col) {
   return seen;
 }
 
+const HEROES = ['default', 'green', 'red', 'cyan', 'yellow'];
+function onFloor(g, nodeId) {
+  g.dungeonSystem.debugWarpTo(nodeId);
+  for (const e of [...g.activeFloor.enemies]) g.physicsSystem.removeEntity(e);
+  g.activeFloor.enemies.length = 0;
+  return g.activeFloor;
+}
+function standAt(g, obj) {
+  g.player.position.x = obj.position.x;
+  g.player.position.y = obj.position.y + C;
+}
+
 const SCENARIOS = {
+  heroes(seed, roster, expect) {
+    if (roster.possible) return;
+    const g = inGray(seed, roster, 8);
+    const trained = { sword: true };
+    for (const hero of roster.dead) {
+      g.inventorySystem.characterInventories[hero] = {
+        ...createCharacterLoadout(hero), quickSlots: [new Item('⬢', 0, 0), null, null], trainedWeapons: trained, bossMaxHp: 5,
+      };
+    }
+    clearRoom(g);
+    goNorth(g);
+    tick(g, 4, () => !g.animationSystem.isAnimating(g.player));
+    g.dungeonSystem.debugWarpTo('entrance');
+    const { graph, cellHeroes } = g.dungeonSystem.interiorState;
+    const missing = HEROES.filter(h => h !== g.activeCharacterType && !roster.taken.includes(h)
+      && (!roster.unlocked.includes(h) || roster.dead.includes(h)));
+    expect(Object.values(cellHeroes).sort().join() === missing.sort().join(),
+      `cells hold ${Object.values(cellHeroes)}, missing are ${missing}`);
+
+    for (const [cell, hero] of Object.entries({ ...cellHeroes })) {
+      const color = CHARACTER_TYPES[hero].color;
+      const colored = id => g.dungeonSystem.ensureFloorGenerated(id).descents.filter(d => g.labyrinthSystem.trailColor(d) === color);
+      const starts = Object.keys(graph.nodes).filter(id => id !== cell && colored(id).length);
+      expect(starts.length >= 1, `${hero} has a trail`);
+      for (const start of starts) {
+        let at = start;
+        for (let step = 0; step < 6 && at !== cell; step++) at = colored(at)[0]?.destination.node;
+        expect(at === cell, `the ${hero} trail from ${start} reaches the cell (${at})`);
+      }
+      const floor = onFloor(g, cell);
+      const [captive] = floor.captives;
+      expect(floor.captives.length === 1 && captive.characterType === hero, `${hero} is caged in ${cell}`);
+      standAt(g, captive);
+      g.handleSpacePress();
+      expect(captive.cageDestroyed && !g.unlockedCharacters.includes(hero) === !roster.unlocked.includes(hero), `the first SPACE breaks ${hero}'s cage`);
+      tick(g, 0.5);
+      standAt(g, captive);
+      g.handleSpacePress();
+      expect(captive.freed && g.unlockedCharacters.includes(hero) && !g.deadCharacters.includes(hero), `the second SPACE frees ${hero}`);
+      expect(!starts.some(id => colored(id).length), `${hero}'s trail is gone`);
+      const loadout = g.inventorySystem.characterInventories[hero];
+      if (roster.dead.includes(hero)) {
+        expect(loadout.trainedWeapons === trained && loadout.bossMaxHp === 5, `${hero} keeps what they learned`);
+        expect((loadout.quickSlots[0]?.char ?? null) === (CHARACTER_TYPES[hero].starterWeapon ?? null)
+          && !loadout.quickSlots[1], `${hero} comes back with only a Starter Weapon`);
+      }
+    }
+    expect(HEROES.every(h => g.unlockedCharacters.includes(h)) && !g.deadCharacters.length, 'every hero can be freed in one visit');
+  },
+  chests(seed, roster, expect) {
+    if (roster.possible) return;
+    const g = inGray(seed, roster, 8);
+    const hero = g.activeCharacterType;
+    // Two heroes' worth, through the real handoff's recorder.
+    const lost = [['⬢', '🜛'], [']']].map(chars => chars.map(c => new Item(c, 0, 0)));
+    for (const items of lost) {
+      g.player.quickSlots = [items[0], items[1] ?? null, null];
+      g.labyrinthSystem.recordLostLoadout();
+    }
+    g.player.quickSlots = [CHARACTER_TYPES[hero].starterWeapon ? new Item(CHARACTER_TYPES[hero].starterWeapon, 0, 0) : null, null, null];
+    g.labyrinthSystem.recordLostLoadout();
+    expect(g.lostLoadouts.length === 2, `two Lost Loadouts are kept (${g.lostLoadouts.length})`);
+    clearRoom(g);
+    goNorth(g);
+    tick(g, 4, () => !g.animationSystem.isAnimating(g.player));
+    // All but two heroes are home, so some ways lead to nobody.
+    g.unlockedCharacters = HEROES.filter(h => h !== 'red' && h !== 'cyan');
+    g.deadCharacters = [];
+    g.dungeonSystem.debugWarpTo('entrance');
+    const chests = Object.entries(g.dungeonSystem.interiorState.familiarChests);
+    expect(chests.length === 5, `five Familiar Chests (${chests.length})`);
+    const empties = chests.filter(([, c]) => !c.onHeroWay);
+    expect(empties.length === 3, `three are off a hero's way (${empties.length})`);
+    const messages = [];
+    const show = g.menuSystem.showPickupMessage;
+    g.menuSystem.showPickupMessage = text => messages.push(text);
+    const back = [];
+    for (const [nodeId, record] of [...chests].sort((a, b) => b[1].onHeroWay - a[1].onHeroWay)) {
+      const floor = onFloor(g, nodeId);
+      const chest = floor.backgroundObjects.filter(o => o.familiarChest);
+      expect(chest.length === 1, `${nodeId} has its chest`);
+      if (!chest.length) continue;
+      const d = floor.descents[0];
+      const landing = landingCellFor(d.row, d.col, FOOTPRINT_CONTRACT);
+      const reached = walkable(floor, landing.row, landing.col);
+      const row = chest[0].position.y / C, col = chest[0].position.x / C;
+      expect([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([r, c]) => reached.has(`${row + r},${col + c}`)), `${nodeId}'s chest can be walked to`);
+      const before = new Set(g.items);
+      const said = messages.length;
+      standAt(g, chest[0]);
+      g.interactionSystem.openContainer(chest[0]);
+      tick(g, 1.2);
+      const dropped = [...g.items].filter(i => !before.has(i));
+      const familiar = messages.slice(said).includes('These contents are familiar.');
+      expect(dropped.length > 0, `${nodeId}'s chest holds something`);
+      if (record.onHeroWay) expect(!familiar, `${nodeId}, on a hero's way, leaves the loadouts to the others`);
+      if (familiar) back.push(...dropped);
+    }
+    g.menuSystem.showPickupMessage = show;
+    expect(lost.flat().every(item => back.includes(item)) && back.length === 3, `the very items come back (${back.map(i => i.char)})`);
+    expect(g.lostLoadouts.length === 0, 'no Lost Loadout is left over');
+  },
   maze(seed, roster, expect) {
     if (roster.possible) return;
     const g = enterMaze(seed, roster);

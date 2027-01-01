@@ -58,6 +58,7 @@ import { AlchemySystem } from './systems/AlchemySystem.js';
 import { DungeonSystem } from './systems/DungeonSystem.js';
 import { DungeonFloorGenerator } from './systems/DungeonFloorGenerator.js';
 import { DungeonPuzzleSystem } from './systems/DungeonPuzzleSystem.js';
+import { LabyrinthSystem } from './systems/LabyrinthSystem.js';
 import { DungeonGhostSystem } from './systems/DungeonGhostSystem.js';
 import { DungeonBossSystem } from './systems/DungeonBossSystem.js';
 import { MazeSystem } from './systems/MazeSystem.js';
@@ -262,6 +263,7 @@ class Game {
     // puzzle-gating, and Tomb Ghost logic don't default back into the orchestrator).
     this.dungeonFloorGenerator = new DungeonFloorGenerator(this);
     this.dungeonPuzzleSystem = new DungeonPuzzleSystem(this);
+    this.labyrinthSystem = new LabyrinthSystem(this);
     this.dungeonGhostSystem = new DungeonGhostSystem(this);
     this.dungeonBossSystem = new DungeonBossSystem(this);
     this.mazeSystem = new MazeSystem(this);

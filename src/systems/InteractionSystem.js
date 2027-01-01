@@ -1103,7 +1103,9 @@ export class InteractionSystem {
       game.audioSystem?.playSFX('chest_open');
 
       // A chest with fixed contents (the Rod Chest) holds that and nothing else.
-      if (obj.chestContents) {
+      if (obj.familiarChest) {
+        game.labyrinthSystem.openFamiliarChest(obj);
+      } else if (obj.chestContents) {
         game.lootSystem.spawnItemDrop(obj.chestContents, obj.position.x, obj.position.y, null, obj);
       } else {
         const drops = generateEnemyDrops('generic', 'normal', 2);

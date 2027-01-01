@@ -3,7 +3,7 @@ import { CHARACTER_TYPES } from '../data/characters.js';
 import { Captive, CAGE_COLOR } from '../entities/Captive.js';
 import { createDebris } from '../entities/Debris.js';
 import { isCellProtected } from './roomFeatures.js';
-import { tagInteriorPlane } from './PlaneSystem.js';
+import { activeInteriorFloor, tagInteriorPlane } from './PlaneSystem.js';
 import { createDustCloud } from './WorldEffectsSystem.js';
 
 const C = GRID.CELL_SIZE;
@@ -23,9 +23,16 @@ export class CaptiveSystem {
     this.game = game;
   }
 
+  // The cages where the player is: a Labyrinth cell's stand on its floor, every
+  // other on the surface room. An Interior without any has none to open.
+  _cagesHere() {
+    const floor = activeInteriorFloor(this.game);
+    return floor ? floor.captives ?? [] : this.game.captives ?? [];
+  }
+
   update(deltaTime) {
     const game = this.game;
-    for (const captive of game.captives) {
+    for (const captive of this._cagesHere()) {
       captive.update(deltaTime);
       if (captive.dropDelay > 0) {
         if (captive.updateDropDelay(deltaTime)) this._aimCage(captive);
@@ -134,7 +141,7 @@ export class CaptiveSystem {
    */
   openCages() {
     let opened = false;
-    for (const captive of this.game.captives || []) {
+    for (const captive of this._cagesHere()) {
       if (captive.freed || captive.falling || captive.cageDestroyed) continue;
       this._breakCage(captive);
       opened = true;
@@ -177,9 +184,7 @@ export class CaptiveSystem {
 
   checkCaptiveInteraction() {
     const game = this.game;
-    if (!game.captives || game.captives.length === 0) return false;
-
-    for (const captive of game.captives) {
+    for (const captive of this._cagesHere()) {
       if (captive.freed || captive.falling) continue;
 
       const dist = Math.hypot(
@@ -197,7 +202,8 @@ export class CaptiveSystem {
         } else {
           // Second interaction: recruit the character
           captive.freed = true;
-          game.characterSystem.unlockCharacter(captive.characterType);
+          if (captive.inLabyrinth) game.labyrinthSystem.rescue(captive.characterType);
+          else game.characterSystem.unlockCharacter(captive.characterType);
           game.audioSystem.playSFX('character_join');
           const charData = CHARACTER_TYPES[captive.characterType];
           game.showPickupMessage(`${charData.name} obtained`);

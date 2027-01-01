@@ -1212,6 +1212,12 @@ export class ExitSystem {
           game.zoneSystem.recordMinibossRoomClear(room);
           if (room.isMiniboss) game.audioSystem?.playSFX?.('miniboss_fanfare', 0.8, FANFARE_DELAY);
 
+          // A hero the Labyrinth already gave back has no cage left to drop, so
+          // the miniboss's fall is all it takes to clear their zone.
+          if (room.isMiniboss && game.unlockedCharacters.includes(currentZone)) {
+            game.zoneSystem.markZoneCleared(currentZone);
+          }
+
           // Check if we should spawn a captive (miniboss just defeated in this zone)
           if (game.zoneSystem.shouldSpawnCaptive(currentZone, room)) {
             const captive = game.captiveSystem.spawnCaptive(currentZone); // Spawn captive matching zone

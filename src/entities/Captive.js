@@ -33,6 +33,7 @@ export class Captive extends NeutralCharacter {
     this.height = GRID.CELL_SIZE * 3; // Taller for cage
     this.cageDestroyed = false; // First interaction: destroy cage
     this.freed = false; // Second interaction: recruit character
+    this.inLabyrinth = false; // Held in a Labyrinth cell, on its floor's own list (LabyrinthSystem)
 
     // Cage Drop: `position` is the landing spot from the start; the cage draws
     // `fallOffset` px above it until it lands.
@@ -162,6 +163,13 @@ export class Captive extends NeutralCharacter {
       width: this.width,
       height: this.height
     };
+  }
+
+  /** Skips the Cage Drop: the cage has been standing here all along (LabyrinthSystem). */
+  stand() {
+    this.falling = false;
+    this.dropDelay = 0;
+    this.fallOffset = 0;
   }
 
   render(ctx, gridToPixel) {

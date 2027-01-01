@@ -3322,6 +3322,8 @@ export class RoomGenerator {
         keyUsed: false,         // Skull Key spent on its door
         templatesUsed: new Set(), // floor layouts already used in this Dungeon (no repeats)
         attuned: null,          // { nodeId, joined }: the harp's pedestal floor, and whether it is with the player (AttunedSystem)
+        cellHeroes: {},         // Labyrinth: the missing hero held in each cell, by node id (LabyrinthSystem)
+        familiarChests: null,   // Labyrinth: { [node id]: { onHeroWay, opened } }; null = not laid yet
       },
     };
 

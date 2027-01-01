@@ -33,6 +33,7 @@ export class CharacterSystem {
     // The room a scripted room was entered from now belongs to the REST capture
     // (RoomStatePersistence.captureEntryRoomForRest); no revive can want it.
     game.savedExploreState = null;
+    game.labyrinthSystem.recordLostLoadout();
     this.switchToCharacterAtRest(next);
   }
 

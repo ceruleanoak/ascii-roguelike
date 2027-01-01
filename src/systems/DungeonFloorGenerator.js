@@ -256,7 +256,8 @@ export class DungeonFloorGenerator {
     // already holding a background object). Used for decor/enemy/skull
     // placement so templates never trap entities or bury the staircases.
     // `spaced` (the default) also keeps the cell clear of every interactive
-    // element by the spacing rule; enemies, which walk anyway, opt out.
+    // element by the spacing rule, and out of any passage it would plug
+    // (_keepsFloorWhole); enemies, which walk anyway, opt out.
     const pickOpenCell = (minRow, maxRow, minCol, maxCol, { spaced = true } = {}) => {
       for (let attempt = 0; attempt < 40; attempt++) {
         const r = minRow + Math.floor(Math.random() * (maxRow - minRow + 1));
@@ -267,6 +268,8 @@ export class DungeonFloorGenerator {
         const y = r * GRID.CELL_SIZE;
         if (backgroundObjects.some(o => o.position.x === x && o.position.y === y)) continue;
         if (spaced && !isSpaced({ row: r, col: c })) continue;
+        if (spaced && !this._keepsFloorWhole({ row: r, col: c }, { collisionMap, backgroundObjects },
+          { row: STAIRS_UP_ROW, col: STAIRS_COL })) continue;
         return { row: r, col: c };
       }
       return null;
@@ -287,6 +290,17 @@ export class DungeonFloorGenerator {
       if (map[row]) map[row][col] = true;
     }
     return map;
+  }
+
+  // Whether something solid could stand on `cell` and leave every other cell
+  // walkable from `start` still walkable. A rock or a Tomb in a one-wide
+  // passage would seal off whatever staircase lies past it.
+  _keepsFloorWhole(cell, { collisionMap, backgroundObjects }, start) {
+    const map = this._withSolidObjects(collisionMap, backgroundObjects);
+    const walkable = () => this._reachableCells(map, map.length, map[0].length, start.row, start.col);
+    const before = walkable();
+    map[cell.row][cell.col] = true;
+    return walkable().size === before.size - (before.has(`${cell.row},${cell.col}`) ? 1 : 0);
   }
 
   // Cavern Rocks ('cavern_rock', the unbreakable rock look) scattered on a
@@ -798,7 +812,9 @@ export class DungeonFloorGenerator {
     const darkFrom = getDungeonRecipe(ctx.zone)?.dark?.basement ?? Infinity;
     if (node.basement >= darkFrom && !LIT_FLOOR_KINDS.has(node.kind)) floor.caveFogRadius = DARK_FLOOR_RADIUS;
     // basement: the B-N number carved in the floor's north wall (GLOSSARY Basement).
-    return Object.assign(floor, { kind: node.kind, nodeId, basement: node.basement ?? null });
+    Object.assign(floor, { kind: node.kind, nodeId, basement: node.basement ?? null });
+    this.game.labyrinthSystem.furnish(floor, this);
+    return floor;
   }
 
   _generateEntrance(ctx) {

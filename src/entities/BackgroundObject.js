@@ -273,6 +273,8 @@ export class BackgroundObject {
     // the ordinary chest roll).
     this.rodChestGrass = false;
     this.chestContents = null;
+    // Familiar Chest: one of the Labyrinth's, filled as it opens (LabyrinthSystem).
+    this.familiarChest = false;
     // Lily pad (lakeShape.js): a shallow water tile that draws as a pad. It
     // stays water in every other way (wading, fishing, freezing).
     this.lilyPad = false;
