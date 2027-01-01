@@ -1,6 +1,6 @@
 # Gray Dungeon — the lost heroes
 
-Design notes, not a build plan. **Decided** is the user's (2027-01-01); **Proposed** and **To design** are not ratified. Needs its own planning session before any code. Queue entry: `planning-inbox.md`.
+Design and plan. **Decided** is the user's (2027-01-01); **Proposed** and **To design** are not ratified. Queue entry: `planning-inbox.md`.
 
 **The problem:** a player who understands the mist has no reason to go on once they enter Gray with too few heroes for the Mist Battle (three must be taken). The Gray Dungeon has no purpose of its own yet. It becomes the way back: a hard, complex maze of interlocking rooms whose reward is a hero.
 
@@ -38,8 +38,25 @@ Design notes, not a build plan. **Decided** is the user's (2027-01-01); **Propos
 - **One SPACE press is one scratch; holding SPACE repeats it.** The 3 lines are one scratch-like glyph, drawn by the strike renderer already in the game.
 - Every equipped weapon does 1 less damage.
 
+## Build order
+1. **The way in: built 2027-01-01**, except the sign. L8 and L9 force north, L8's north is a `D` while the Mist Battle is out of reach (`GrayZoneSystem.applyForcedNorth`, gate `tools/check-gray-dungeon.mjs`). Behind that `D` is still Gray's ordinary Dungeon. The sign waits for its words.
+2. **The maze:** graph shape, its validation in `check-dungeon-graphs.mjs`, paired stairs with their letters.
+3. **The cells and the rescue:** hero cells, empty cells, colored stairs, Captives and rescued heroes excluding each other.
+4. **Gray's `Z` room.**
+5. **Feral Gray:** the sixth hero and the kit. Before this slice the maze can hold only the five.
+
+## The maze's graph (proposed)
+Tried on 20,000 seeds in a throwaway script (30 left a room unreachable, so the builder rerolls those); not in the game yet.
+- **19 rooms, 22 to 24 stair pairs**, inside the 26-letter limit. At most four stairs per room, which every floor template already connects (N, S, W, E).
+- **5 cells.** One hero is always the one playing, so of six at most five can be missing.
+- **Each cell sits behind two rooms of its own** (near, then far). The five far rooms, three junctions and the Entrance interlock, with 4 to 6 loops.
+- **Colors never overlap.** Cells are always at least 5 staircases apart, and two can only claim the same stair at 4 or less. This settles the overlapping paths question.
+- **No color shows at the Entrance:** the nearest cell is at least 4 staircases away, so the player must first choose blind.
+- Stairs go both ways. Today a floor has one way up and its graph never loops, so this is a second graph shape beside chain and triangle.
+
 ## What the code says today
-- **Forced norths:** colored zones already do this at L8 and L9 (`ZoneSystem.applyPreMinibossGate`, ExitSystem's pre-boss gate). Gray is excluded from the first, so this extends a known shape.
+- **What a lost hero keeps:** training, max HP and magic stay in their loadout. Worn armor and equipped consumables are cleared when the next hero takes over (`CharacterSystem.switchToCharacterAtRest`).
+- **A `D` already turns up in Gray** before L8: it is rolled at L3 and one is guaranteed at L6 (`ExitSystem._guaranteeDungeonExit`), whatever the roster.
 - **Gray's `Z`:** its boost in Gray is 0, its weight is multiplied by the number of living heroes, and the letter retires after the Zenith Gathering. As is, the hint would be rarest for the players who need it, so Gray needs its own weight.
 - **Layout:** `dungeonGraphBuilder.js` builds only a chain or a triangle of corridors. Interlocking rooms with paired stairs need a new shape.
 - **Letters:** each stair pair needs its own letter, so a visit holds at most 26 pairs. The Greek capitals that look Latin (Α, Β, Ε...) still pair, but don't read as cipher.
@@ -50,13 +67,12 @@ Design notes, not a build plan. **Decided** is the user's (2027-01-01); **Propos
 - **Held SPACE:** the Punch lands on the press only; repeating while held is new, and Feral Gray's alone.
 
 ## To design
-- **Overlapping paths:** which color shows on a stair within 3 of two heroes. Proposed: cells sit far enough apart that it can't happen.
 - **Scratch glyph:** proposed `⫻` (three slashes), unused in the game so far; its mirror leans the other way for the other hand. Check it in game at the Punch's size (rulebook G3).
 - **Hands:** proposed, each scratch is one hand and one 1 HP hit, and they alternate, so holding SPACE reads left, right, left.
-- **With 3 heroes or more:** whether a `D` still turns up in Gray by chance, so those players can find Feral Gray.
-- **A rescue:** whether it plays like a Captive's Cage; the hero's HP and gear; what a lost hero comes back with.
-- **After a rescue:** whether the player can go on for a second hero in the same visit.
-- **Pyramid and Vault:** whether this Dungeon keeps them. Its Pyramid would write ESCAPE, and its Vault holds the Hoardmaw until Gray has a boss.
+- **With 3 heroes or more:** proposed, every `D` in Gray is this maze, so the L6 one already lets those players find Feral Gray.
+- **A rescue:** proposed, it plays like a Captive's Cage (SPACE breaks it, SPACE again recruits). The hero returns at full HP with their training, max HP and magic, and only their starter weapon.
+- **After a rescue:** proposed, the player can go on for another in the same visit.
+- **Pyramid and Vault:** whether this Dungeon keeps them. Proposed: the maze has neither, and ESCAPE and Gray's boss wait for the Dungeon Bosses entry. Its Pyramid would write ESCAPE, and its Vault holds the Hoardmaw until Gray has a boss.
 - **Help:** whether the rescue is Gray's missing Help item (`legend-of-three.md`), which is "something that pulls a companion back before the mist claims them".
 - **Leap against bosses:** proposed, the 3 hits land without the pin.
 - **Leap in the Mist Battle:** how a Flank leaps when the Primary rolls, and how Act 2's auto-battle uses it.
