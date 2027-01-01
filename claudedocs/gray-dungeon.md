@@ -34,7 +34,8 @@ Design notes, not a build plan. **Decided** is the user's (2027-01-01); **Propos
 - The leap can't be interrupted, but damage still lands during it.
 - Leaping into an enemy pins it like a Trident and lands 3 rapid hits of 1 HP, whatever weapon is equipped. In this grapple Feral Gray can be damaged and interrupted.
 - It pins only enemies that can be consumed: `canBeConsumed` (`src/entities/bossTest.js`), shared with CONSUME and the Trident since 2027-01-01. Other spears don't pin.
-- **Melee (the Punch) is a scratch**, twice as fast as other heroes' and clearly drawn as something else: a left-handed then a right-handed sweep, 3 lines each, with the Punch's hitbox and size. The hand doesn't switch back to a weapon slot by itself, so melee can be chosen on purpose.
+- **Melee (the Punch) is a scratch**, twice as fast as other heroes' and clearly drawn as something else: a sweep of 3 lines with the Punch's hitbox and size, left hand then right. The hand doesn't switch back to a weapon slot by itself, so melee can be chosen on purpose.
+- **One SPACE press is one scratch; holding SPACE repeats it.** The 3 lines are one scratch-like glyph, drawn by the strike renderer already in the game.
 - Every equipped weapon does 1 less damage.
 
 ## What the code says today
@@ -45,11 +46,13 @@ Design notes, not a build plan. **Decided** is the user's (2027-01-01); **Propos
 - **Captives:** a hero rescued here must not also appear as their zone's Captive, and the reverse.
 - **Six heroes:** anything built around five needs checking, starting with the Zenith's five platforms.
 - **Punch:** `PunchSystem` returns the hand to an armed slot after a jab.
-- **Scratch:** the Telegraph Animation `doubleSweep` (`TelegraphAnimation.js`, in the enemy editor) already sweeps across, pauses and comes back. It draws one line per pass, so the 3 lines are new, and its pause (0.5 double-seconds) is longer than a whole Punch. It is listed only for the horizontal slices; the scratch needs the Punch's own box.
+- **Scratch:** a Telegraph's Attack Shape (`TelegraphAnimation.js`, in the enemy editor) already stretches one glyph across a moving strike and mirrors it on a return beat, which is the other hand. One scratch is one pass, so it is the `sweep` animation, not `doubleSweep`, with the direction and mirror flipped every other scratch. `sweep` is listed only for the horizontal slices and the Punch plays no animation today, so it needs the Punch's own box.
+- **Held SPACE:** the Punch lands on the press only; repeating while held is new, and Feral Gray's alone.
 
 ## To design
 - **Overlapping paths:** which color shows on a stair within 3 of two heroes. Proposed: cells sit far enough apart that it can't happen.
-- **Scratch damage:** whether each hand's sweep is its own 1 HP hit or the pair is one. Proposed: one hit per hand, which is what makes it twice as fast.
+- **Scratch glyph:** proposed `⫻` (three slashes), unused in the game so far; its mirror leans the other way for the other hand. Check it in game at the Punch's size (rulebook G3).
+- **Hands:** proposed, each scratch is one hand and one 1 HP hit, and they alternate, so holding SPACE reads left, right, left.
 - **With 3 heroes or more:** whether a `D` still turns up in Gray by chance, so those players can find Feral Gray.
 - **A rescue:** whether it plays like a Captive's Cage; the hero's HP and gear; what a lost hero comes back with.
 - **After a rescue:** whether the player can go on for a second hero in the same visit.
