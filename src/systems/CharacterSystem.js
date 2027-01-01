@@ -672,6 +672,7 @@ export class CharacterSystem {
     body.greenCombatDamagePenalty = charData.combatDamagePenalty || 0;
     body.weaponDamagePenalty = charData.weaponDamagePenalty || 0;
     body.leap = freshLeap();
+    this._applyCharacterMaxHp(body, charData.maxHpBonus ?? 0);
     body.backstabMultiplier = charData.backstabMultiplier || 1.0;
     // Reset green ranger state when switching characters
     body.actionCooldown = 0;
@@ -684,6 +685,19 @@ export class CharacterSystem {
     if (type === 'yellow') {
       game.magicSystem?.grantYellowFreeManaSlot(body);
     }
+  }
+
+  // A character who starts with more max HP than the rest (Feral Gray), by
+  // the same change-since-last-call shape as the Boss bonus in
+  // EquipmentEffectsSystem. HP he was never without comes along full; going
+  // back to a smaller character takes off whatever no longer fits.
+  _applyCharacterMaxHp(body, bonus) {
+    const change = bonus - body.characterMaxHpBonus;
+    if (change === 0) return;
+    body.maxHp += change;
+    body.characterMaxHpBonus = bonus;
+    if (change > 0) body.hp += change;
+    else body.hp = Math.min(body.hp, body.maxHp + body.overhealHp);
   }
 
   // Snapshot the player's magic meter (+ owning character) before a room

@@ -22,7 +22,7 @@
 //   usurpers Z is offered in the Gray however few heroes are left and after the
 //            Zenith Gathering, while green's follows both; it opens onto the
 //            Three Usurpers, whose stone every exit reaches and SPACE reads.
-//   feral    Feral Gray, once a seed: a held direction charges the leap, a tap
+//   feral    Feral Gray, once a seed: 20 max HP, his alone; a held direction charges the leap, a tap
 //            flies at the floor, neither is a dodge roll or spares him damage;
 //            it pins an enemy (never a Boss) for three hits of 1, and damage
 //            taken breaks the hold; held SPACE scratches left, right, left at
@@ -214,7 +214,24 @@ function leapRight(g, held) {
 const SCENARIOS = {
   feral(seed, roster, expect) {
     if (roster !== ROSTERS[0]) return;
-    let g = asFeralGray(seed);
+    let g = construct(Game, seed);
+    seedAll(seed);
+    g.enterRestState();
+    g.characterSystem.unlockCharacter('gray');
+    const health = () => `${g.player.hp}/${g.player.maxHp}`;
+    const base = health();
+    g.characterSystem.swapWithCharacter('gray');
+    expect(health() === '20/20', `20 HP in REST (${health()})`);
+    g.player.hp = 15;
+    g.enterExploreState('north');
+    g.enterExploreState('north');
+    expect(g.player.maxHp === 20 && g.player.hp === 15, `kept from room to room (${health()})`);
+    g.enterRestState();
+    expect(health() === '20/20', `healed to 20 by REST (${health()})`);
+    g.characterSystem.swapWithCharacter('default');
+    expect(health() === base, `and not left to the next hero (${health()})`);
+
+    g = asFeralGray(seed);
     const tap = leapRight(g, DT);
     g = asFeralGray(seed);
     const full = leapRight(g, 0.8);

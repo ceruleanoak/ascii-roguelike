@@ -64,6 +64,7 @@ export const RestSystem = {
       newPlayer.passiveMaxHpBonus = priorPlayer.passiveMaxHpBonus;
       newPlayer.bossMaxHpBonus = priorPlayer.bossMaxHpBonus;
       newPlayer.zenithMaxHpBonus = priorPlayer.zenithMaxHpBonus;
+      newPlayer.characterMaxHpBonus = priorPlayer.characterMaxHpBonus;
     }
   }
 };

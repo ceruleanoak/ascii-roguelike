@@ -1992,7 +1992,7 @@ identity, not standard programming terms.
 ### Feral Gray
 - **Definition:** The sixth, hidden hero, a gray `@` held in one of the Gray Dungeon's cells. The
   stairs that lead there are marked in a gray that barely differs from an unmarked stair's. Feral
-  Gray has no dodge roll. Holding the roll direction charges a leap and letting go launches it; an
+  Gray has 20 max HP, where the others start at 10, and no dodge roll. Holding the roll direction charges a leap and letting go launches it; an
   uncharged one still flies. Nothing stops it in the air, and damage still lands. The first enemy it
   touches is pinned the way a Trident pins and struck three times for 1 HP, whatever is equipped; a
   Boss is struck but not pinned. In that hold, damage or losing control lets the enemy go. Every

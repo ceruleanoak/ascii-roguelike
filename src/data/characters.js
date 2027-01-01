@@ -82,6 +82,7 @@ export const CHARACTER_TYPES = {
     rollSpeed: 650,
     rollInvulnerable: false, // Damage lands on him in the air
     rollIframes: 0,
+    maxHpBonus: 10, // 20 max HP from the start: no Boss can raise his the way one raises the others'
     weaponDamagePenalty: 1, // Every weapon lands 1 lower on enemies, down to 0 (weaponWeakness.js)
     weaponAffinities: {}
   }
