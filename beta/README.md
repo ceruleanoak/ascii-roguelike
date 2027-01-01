@@ -5,7 +5,7 @@ The open beta's feedback collection. It sits in the page beside the game, never 
 | Part | What it is |
 |---|---|
 | **Margin** | A note in the moment. The `` ` `` key or the pencil tab opens it, the world freezes, and the note is stamped with where the tester is (zone, depth, state, run time, HP, last death). Tagged **bug**, it asks what they expected, how often and how bad. |
-| **Notebook** | The tester's own notes, recipes (`[a] + [b] = [c]`) and letters (glyph and what it does), kept in this browser. The game never reads it. It leaves only if the tester ticks "hand in my notebook". |
+| **Notebook** | The tester's own notes, recipes (`[a] + [b] = [c]`) and letters (glyph and what it does), kept in this browser. The game never reads it. It leaves only when the tester ticks "share my notes with my feedback as raw text", on a margin note or the Debrief, and then goes as plain text in that report's `shared_notes` column. |
 | **Debrief** | The formal feedback, seven pages, each filling a slot when anything on it is answered. Every word is in `questions.js`. |
 
 The pencil tab lifts after a death or a first step into a new zone, at most every four minutes. After three deaths it points at the Debrief.
@@ -31,7 +31,7 @@ Until `ENDPOINT` is set, everything a tester sends waits in their outbox and goe
 3. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
 4. Copy the web app URL into `ENDPOINT` in `config.js`.
 
-The tabs `margin`, `bug`, `debrief` and `notebook` appear on first use.
+The tabs `margin`, `bug` and `debrief` appear on first use.
 
 ## Checking it by hand
 

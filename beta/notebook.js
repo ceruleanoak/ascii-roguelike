@@ -6,7 +6,8 @@
 //             the tester is; tagged "bug" it becomes a bug report.
 //   NOTEBOOK  the tester's own notes, recipes and letters. Kept in this
 //             browser's storage (never in a run, never read by the game),
-//             sent only if the tester hands it in with the Debrief.
+//             sent only when the tester ticks "share my notes with my
+//             feedback as raw text" on a margin note or the Debrief.
 //   DEBRIEF   the formal feedback, page by page (beta/questions.js).
 //
 // While the notebook is open the world is frozen through the PauseSystem's
@@ -113,6 +114,34 @@ function formatMs(ms) {
   const s = Math.floor(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
+
+// The tester's notebook as plain text, for "share my notes with my feedback
+// as raw text": what they wrote, as they wrote it, in one block.
+const MAX_SHARED = 40000;
+function notesAsText() {
+  const parts = [];
+  if (store.notes.trim()) parts.push(`NOTES\n${store.notes.trim()}`);
+  const recipes = store.recipes.filter(r => r.a || r.b || r.out || r.note);
+  if (recipes.length) parts.push(`RECIPES\n${recipes.map(r => `[${r.a}] + [${r.b}] = [${r.out}]${r.note ? `  ${r.note}` : ''}`).join('\n')}`);
+  const letters = store.letters.filter(l => l.glyph || l.note);
+  if (letters.length) parts.push(`LETTERS\n${letters.map(l => `[${l.glyph}] ${l.note}`).join('\n')}`);
+  const kept = store.margins.filter(m => !m.sent);
+  if (kept.length) parts.push(`KEPT MARGIN NOTES\n${kept.map(m => `${stampText(m.context)}${m.tags.length ? ` (${m.tags.join(', ')})` : ''}: ${m.text}`).join('\n')}`);
+  return parts.join('\n\n').slice(0, MAX_SHARED);
+}
+
+function hasNotes() {
+  return notesAsText() !== '';
+}
+
+function shareToggle() {
+  if (!hasNotes()) return null;
+  return el('label', { class: 'bn-check' },
+    el('input', { type: 'checkbox', checked: shareNotes, onchange: e => { shareNotes = e.target.checked; } }),
+    ' share my notes with my feedback as raw text');
+}
+
+let shareNotes = false;
 
 // ── Sending ─────────────────────────────────────────────────────────────────
 // Every report goes through the outbox, so nothing is lost when the endpoint
@@ -306,7 +335,7 @@ function privacyNote() {
   return el('details', { class: 'bn-privacy' },
     el('summary', {}, 'what gets sent'),
     el('p', {}, 'Only what you send or hand in: your words, where you were in the game (zone, depth, run time, last death), the game build, your browser and screen size, and a random tester id so your notes can be read together. No name unless you give one.'),
-    el('p', {}, 'Your notebook stays in this browser unless you tick "hand in my notebook". Clearing site data erases it.'));
+    el('p', {}, 'Your notebook stays in this browser unless you tick "share my notes with my feedback as raw text". Clearing site data erases it.'));
 }
 
 // ── MARGIN ──────────────────────────────────────────────────────────────────
@@ -340,6 +369,7 @@ function marginView() {
       ctx.lastDeath && el('label', { class: 'bn-check' },
         el('input', { type: 'checkbox', checked: marginDraft.withDeath, onchange: e => { marginDraft.withDeath = e.target.checked; } }),
         ` include my last death (${ctx.lastDeath.killedBy ?? 'unknown'}, ${ctx.lastDeath.zone ?? '?'} L${ctx.lastDeath.depth ?? '?'})`)),
+    shareToggle(),
     el('div', { class: 'bn-actions' },
       el('button', { type: 'button', class: 'bn-btn primary', onclick: sendMargin }, isBug ? 'pin the bug' : 'send'),
       el('button', { type: 'button', class: 'bn-btn', onclick: keepMargin }, 'keep in my notebook')),
@@ -367,7 +397,7 @@ function sendMargin() {
   const entry = takeMargin();
   if (!entry) return;
   store.margins.push({ ...entry, sent: true, at: new Date().toISOString() });
-  queue(entry.tags.includes('bug') ? 'bug' : 'margin', entry);
+  queue(entry.tags.includes('bug') ? 'bug' : 'margin', shareNotes ? { ...entry, sharedNotes: notesAsText() } : entry);
   flashDone(entry.tags.includes('bug') ? 'pinned' : 'sent');
 }
 
@@ -569,14 +599,9 @@ function plotView(q, marks) {
   return grid;
 }
 
-let attachNotebook = false;
-
 function handInExtras() {
-  const hasNotebook = store.notes.trim() || store.recipes.length || store.letters.length || store.margins.some(m => !m.sent);
   return el('div', { class: 'bn-q' },
-    hasNotebook && el('label', { class: 'bn-check' },
-      el('input', { type: 'checkbox', checked: attachNotebook, onchange: e => { attachNotebook = e.target.checked; } }),
-      ' hand in my notebook too (notes, recipes, letters and kept margin notes)'),
+    shareToggle(),
     el('div', { class: 'bn-hint' }, `You've died ${sessionDeaths.length} time${sessionDeaths.length === 1 ? '' : 's'} this visit. That goes with your answers.`));
 }
 
@@ -585,14 +610,7 @@ function handIn() {
     answers: { ...store.debrief },
     pagesAnswered: DEBRIEF_PAGES.filter(answered).map(p => p.id),
     context: context(),
-    ...(attachNotebook ? {
-      notebook: {
-        notes: store.notes,
-        recipes: store.recipes,
-        letters: store.letters,
-        keptMargins: store.margins.filter(m => !m.sent),
-      },
-    } : {}),
+    ...(shareNotes && hasNotes() ? { sharedNotes: notesAsText() } : {}),
   };
   store.handedIn = new Date().toISOString();
   queue('debrief', payload);

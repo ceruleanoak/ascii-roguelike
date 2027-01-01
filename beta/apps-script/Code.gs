@@ -5,7 +5,9 @@
  *   margin   — notes written in the moment
  *   bug      — margin notes tagged "bug"
  *   debrief  — the formal Debrief, one row per hand-in, one column per answer
- *   notebook — testers' handed-in notebooks (notes, recipes, letters)
+ *
+ * A tester who ticks "share my notes with my feedback as raw text" sends their
+ * notebook as plain text; it lands in that row's shared_notes column.
  *
  * Setup is in beta/README.md. This script only appends rows; it never reads
  * or changes anything else in the spreadsheet.
@@ -27,7 +29,6 @@ function doPost(e) {
       const ss = SpreadsheetApp.getActiveSpreadsheet();
       if (report.kind === 'debrief') {
         appendRow(ss, 'debrief', debriefRow(report));
-        if (report.notebook) appendRow(ss, 'notebook', notebookRow(report));
       } else {
         appendRow(ss, report.kind, marginRow(report));
       }
@@ -75,6 +76,7 @@ function marginRow(r) {
     row.how_often = r.often || '';
     row.how_bad = r.bad || '';
   }
+  row.shared_notes = sharedNotes(r);
   return row;
 }
 
@@ -82,7 +84,7 @@ function debriefRow(r) {
   const row = common(r);
   row.handle = (r.answers && r.answers.handle) || '';
   row.pages_answered = (r.pagesAnswered || []).join(', ');
-  row.notebook_attached = r.notebook ? 'yes' : 'no';
+  row.shared_notes = sharedNotes(r);
   const answers = r.answers || {};
   Object.keys(answers).forEach(function (id) {
     if (id === 'handle') return;
@@ -97,16 +99,9 @@ function debriefRow(r) {
   return row;
 }
 
-function notebookRow(r) {
-  const n = r.notebook || {};
-  return {
-    received: new Date(),
-    tester: r.testerId || '',
-    notes: n.notes || '',
-    recipes: (n.recipes || []).map(function (x) { return '[' + x.a + '] + [' + x.b + '] = [' + x.out + ']' + (x.note ? '  ' + x.note : ''); }).join('\n'),
-    letters: (n.letters || []).map(function (x) { return '[' + x.glyph + '] ' + (x.note || ''); }).join('\n'),
-    kept_margin_notes: (n.keptMargins || []).map(function (m) { return (m.tags || []).join(', ') + ' | ' + (m.text || ''); }).join('\n'),
-  };
+// Raw text, as the tester wrote it. One cell holds up to 50,000 characters.
+function sharedNotes(r) {
+  return typeof r.sharedNotes === 'string' ? r.sharedNotes.slice(0, 45000) : '';
 }
 
 // Appends a row under headers that grow as new answer ids appear, so a
