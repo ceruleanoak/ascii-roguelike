@@ -189,37 +189,83 @@ export class GlyphLog {
   }
 
   _shapeAt(entry, p) {
-    const left = entry.x - entry.w / 2;
-    const top = entry.y - entry.h / 2;
-    if (p.x < left || p.x >= left + entry.w || p.y < top || p.y >= top + entry.h) return null;
-    return { glyph: entry.text, entry, left, top, width: entry.w };
+    const hit = this._shapeHit(entry);
+    if (p.x < hit.left || p.x >= hit.left + entry.w || p.y < hit.top || p.y >= hit.top + entry.h) return null;
+    return hit;
   }
 
   // The single character of a drawn string under local point `p`. Blanks are not glyphs.
   _glyphIn(entry, p) {
     const top = topOf(entry);
     if (p.y < top || p.y >= top + entry.size) return null;
+    this.ctx.save();
+    const hit = this._glyphsOf(entry).find(h => p.x >= h.left && p.x < h.left + h.width) ?? null;
+    this.ctx.restore();
+    return hit;
+  }
+
+  /**
+   * Every solid glyph that shows on this layer, newest first, each as a hit
+   * (see `at`) with its `index` in the drawn string and its `box` in buffer space.
+   */
+  glyphs() {
+    const found = [];
+    const hidden = []; // boxes of whatever was painted over older glyphs
+    const boxOf = (m, x, y, w, h) => {
+      const xs = [m.a * x + m.c * y, m.a * (x + w) + m.c * y, m.a * x + m.c * (y + h), m.a * (x + w) + m.c * (y + h)];
+      const ys = [m.b * x + m.d * y, m.b * (x + w) + m.d * y, m.b * x + m.d * (y + h), m.b * (x + w) + m.d * (y + h)];
+      return {
+        left: m.e + Math.min(...xs), right: m.e + Math.max(...xs),
+        top: m.f + Math.min(...ys), bottom: m.f + Math.max(...ys),
+      };
+    };
     const ctx = this.ctx;
     ctx.save();
+    for (let i = this.entries.length - 1; i >= 0; i--) {
+      const entry = this.entries[i];
+      if (entry.kind === 'cover' || entry.kind === 'clear') {
+        hidden.push(boxOf(entry.m, entry.x, entry.y, entry.w, entry.h));
+        continue;
+      }
+      if (entry.faint) continue;
+      const mine = [];
+      for (const hit of entry.kind === 'text' ? this._glyphsOf(entry) : [this._shapeHit(entry)]) {
+        const box = boxOf(entry.m, hit.left, hit.top, hit.width, entry.size);
+        const x = (box.left + box.right) / 2;
+        const y = (box.top + box.bottom) / 2;
+        if (hidden.some(b => x >= b.left && x < b.right && y >= b.top && y < b.bottom)) continue;
+        mine.push({ ...hit, box });
+      }
+      found.push(...mine);
+      // The same text painted again beneath (a shadow, last frame's copy) is one glyph to a reader.
+      hidden.push(...mine.map(g => g.box));
+    }
+    ctx.restore();
+    return found;
+  }
+
+  _shapeHit(entry) {
+    return { glyph: entry.text, entry, index: 0, left: entry.x - entry.w / 2, top: entry.y - entry.h / 2, width: entry.w };
+  }
+
+  // The glyphs of a drawn string, left to right. Leaves the font set on the context.
+  _glyphsOf(entry) {
+    const ctx = this.ctx;
     ctx.font = entry.font;
     const natural = ctx.measureText(entry.text).width;
     const squeeze = Math.min(1, entry.maxWidth / natural);
     const left = leftOf(entry, natural * squeeze);
-    let hit = null;
-    let before = '';
+    const top = topOf(entry);
+    const hits = [];
+    let index = 0;
     let start = left;
     for (const glyph of entry.text) {
-      if (start > p.x) break;
-      before += glyph;
-      const end = left + ctx.measureText(before).width * squeeze;
-      if (p.x < end) {
-        if (glyph.trim()) hit = { glyph, entry, left: start, top, width: end - start };
-        break;
-      }
+      const end = left + ctx.measureText(entry.text.slice(0, index + glyph.length)).width * squeeze;
+      if (glyph.trim()) hits.push({ glyph, entry, index, left: start, top, width: end - start });
+      index += glyph.length;
       start = end;
     }
-    ctx.restore();
-    return hit;
+    return hits;
   }
 
   /** Draw a hit in reverse video on `ctx`, a layer that shares this one's space. */
