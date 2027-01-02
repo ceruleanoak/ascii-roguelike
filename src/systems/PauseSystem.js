@@ -65,11 +65,10 @@ export class PauseSystem {
   handleKeyup(e) {
     const game = this.game;
     const key = e.key.toLowerCase();
-    if (key === 'w' || key === 'a' || key === 's' || key === 'd') game.keys[key] = false;
+    game.keySwapSystem.setHeld(e.key, false);
     if (e.key === 'Tab') game.keys.tab = false;
     if (key === ' ') { game.keys.space = false; game.spacePressed = false; }
     if (key === 'shift') { game.keys.shift = false; game.shiftPressed = false; }
-    if (e.key.startsWith('Arrow')) game.arrowKeys[e.key] = false;
   }
 
   render(renderer) {

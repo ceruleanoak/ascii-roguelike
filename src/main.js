@@ -182,6 +182,7 @@ import { ITEM_TYPES, INGREDIENTS, ITEMS, getItemData } from './data/items.js';
 import { CHARACTER_TYPES } from './data/characters.js';
 import { exitDestination } from './data/exitLetters.js';
 import { freshZoneDepths } from './data/zones.js';
+import { KeySwapSystem } from './systems/KeySwapSystem.js';
 import { GAME_STATES, GRID, CRAFTING, INTERACTION_RANGE, ROOM_TYPES } from './game/GameConfig.js';
 import { captureDeath, epitaphOf, newRunId } from './systems/DeathLedgerSystem.js';
 import{DiagonalInputSystem as DIS}from'./systems/DiagonalInputSystem.js';
@@ -512,6 +513,7 @@ class Game {
 
     this.launchButtonSystem = new LaunchButtonSystem(this);
     this.glyphCopySystem = new GlyphCopySystem(this);
+    this.keySwapSystem = new KeySwapSystem(this);
 
     // Setup
     this.setupInput();
@@ -566,11 +568,12 @@ class Game {
       // movement logic lives in MenuSystem. Menus consume every key.
       if (this.menuOpen) {
         const key = e.key.toLowerCase();
+        const walk = this.keySwapSystem.roleOf(e.key);
         const intent = menuIntent(e);
 
         // Movement-exit: close menu on A/D when flagged (e.g. chest retrieval menu)
         // W/S are reserved for up/down navigation and must not close the menu
-        if (this.menuSystem.closeOnMovement && (key === 'a' || key === 'd')) {
+        if (this.menuSystem.closeOnMovement && (walk === 'a' || walk === 'd')) {
           this.menuSystem.closeOnMovement = false;
           this.menuSystem.dismissMenu();
         } else if (intent === 'left' || intent === 'right') {
@@ -591,17 +594,17 @@ class Game {
       // A letter, SPACE, Shift or Enter hands a FIGHT or a harvest back
       // (takesBackSpellDrive) — checked before Spell detection so the SPACE
       // that casts one doesn't end what it starts.
-      if (takesBackSpellDrive(e)) {
+      const role = this.keySwapSystem.roleOf(e.key); // Key Swap: what this key does now
+      if (takesBackSpellDrive({ key: role, repeat: e.repeat })) {
         this.fightSystem.onPlayerInput();
         this.harvestSystem.onPlayerInput();
       }
 
       const key = e.key.toLowerCase();
-      if (key === 'w' || key === 'a' || key === 's' || key === 'd') {
-        this.keys[key] = true;
-      }
+      const walksColumn = this.keys.tab && e.key.startsWith('Arrow'); // TAB's arrows stay arrows
+      if (!walksColumn) this.keySwapSystem.setHeld(e.key, true);
       if (e.key === 'Tab') {
-        if (!this.keys.tab) this.bottlesColumnSystem.begin();
+        if (!this.keys.tab) { this.bottlesColumnSystem.begin(); this.keySwapSystem.park(); }
         this.keys.tab = true;
         e.preventDefault();
       }
@@ -638,12 +641,10 @@ class Game {
         if (key === 'r') this.player?.heldItem?.startManualReload?.(); // gun reload (Item)
       }
 
-      // Arrow keys for dodge rolling — suppressed when polymorphed. While TAB
-      // is held they walk the Bottles column instead (BottlesColumnSystem).
+      // While TAB is held the arrows walk the Bottles column (BottlesColumnSystem).
       if (e.key === 'ArrowUp' || e.key === 'ArrowDown' ||
           e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-        if (this.keys.tab) this.bottlesColumnSystem.stepArrow(e.key);
-        else if (!this.player?.polymorphed) this.arrowKeys[e.key] = true;
+        if (walksColumn) this.bottlesColumnSystem.stepArrow(e.key);
         e.preventDefault();
       }
     });
@@ -665,11 +666,10 @@ class Game {
         return;
       }
       const key = e.key.toLowerCase();
-      if (key === 'w' || key === 'a' || key === 's' || key === 'd') {
-        this.keys[key] = false;
-      }
+      this.keySwapSystem.setHeld(e.key, false);
       if (e.key === 'Tab') {
         this.keys.tab = false;
+        this.keySwapSystem.unpark();
         this.bottlesColumnSystem.commit();
       }
       if (key === ' ') {
@@ -681,11 +681,6 @@ class Game {
         this.keys.shift = false;
         this.shiftPressed = false;
         this.handleShiftRelease();
-      }
-
-      // Arrow key releases
-      if (e.key.startsWith('Arrow')) {
-        this.arrowKeys[e.key] = false;
       }
     });
 
@@ -2989,6 +2984,8 @@ class Game {
       // pick them up before other REST interactions, same as EXPLORE mode.
       const hasNearbyRestItem = this.inventorySystem.hasNearbyGroundItem(this.items, this.player, this.physicsSystem);
       if (hasNearbyRestItem) { this.tryPickupItem(); return; }
+
+      if (this.keySwapSystem.trySpacePress()) return;
 
       const nearestSlot = this.getNearestInteractiveSlot();
 

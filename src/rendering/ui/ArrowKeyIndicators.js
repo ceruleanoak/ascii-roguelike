@@ -1,7 +1,8 @@
 /**
  * ArrowKeyIndicators - Visual feedback for dodge roll controls
  *
- * Displays arrow keys with bracket styling on right side of REST screen.
+ * Displays arrow keys with bracket styling on right side of REST screen. After a
+ * Key Swap the arrows walk, so they take the walking keys' look and the word MOVE.
  * Shows three states:
  * - Pressed: Yellow (ready color)
  * - Cooldown: Red (dodge roll on cooldown)
@@ -15,11 +16,37 @@ import { TextSwapDissolve } from '../effects/TextEffects.js';
 import { craftingShiver } from '../effects/ShiverDraw.js';
 import { isRollReady } from '../../systems/PlayerDodgeRollSystem.js';
 
+const PRESSED_SIZE = GRID.CELL_SIZE * 1.4;
+
+function idleColor(game) {
+  const chrome = game.cursedRunSystem.restChromeColor(game);
+  return game.inactivityTimer >= game.INACTIVITY_THRESHOLD && game.wasdBlinkState ? '#FFFFFF' : chrome;
+}
+
+/** How a key that walks looks in REST, whichever key that is (Key Swap). */
+export function moveKeyStyle(game, isPressed) {
+  return isPressed
+    ? { fontSize: PRESSED_SIZE, color: COLORS.ITEM }
+    : { fontSize: GRID.CELL_SIZE, color: idleColor(game) };
+}
+
+/** How a key that dodges looks in REST: it also shows the roll's cooldown. */
+export function dodgeKeyStyle(game, isPressed) {
+  if (isPressed) return { fontSize: PRESSED_SIZE, color: COLORS.ITEM };
+  const player = game.player;
+  let color = idleColor(game);
+  if (player && !isRollReady(player)) color = '#ff6666';
+  // Cyan rogue: only the invisibility is recharging; the roll itself works.
+  else if (player?.characterType === 'cyan' && player.dodgeRoll.invisRecoveryTimer > 0) color = '#44ffff';
+  return { fontSize: GRID.CELL_SIZE, color };
+}
+
 export class ArrowKeyIndicators {
   constructor(renderer) {
     this.renderer = renderer;
     // Dissolve transition for the dynamic SHIFT label (THROW/DISMANTLE/DROP)
     this._shiftLabelDissolve = new TextSwapDissolve({ speed: 8, blockSize: 4 });
+    this._roleLabelDissolve = new TextSwapDissolve({ speed: 8, blockSize: 4 }); // DODGE, or MOVE after a Key Swap
   }
 
   render(game) {
@@ -31,23 +58,6 @@ export class ArrowKeyIndicators {
 
     // REST's chrome goes gray once a Cursed run has run far enough.
     const chrome = game.cursedRunSystem.restChromeColor(game);
-
-    // Determine inactivity blinking state
-    const isInactive = game.inactivityTimer >= game.INACTIVITY_THRESHOLD;
-    const blinkWhite = isInactive && game.wasdBlinkState;
-    const inactiveColor = blinkWhite ? '#FFFFFF' : chrome;
-
-    // Check if on cooldown for color theming
-    const onCooldown = game.player && !isRollReady(game.player);
-    const cooldownColor = '#ff6666'; // Dim red when on cooldown
-    const readyColor = COLORS.ITEM; // Bright yellow when ready
-
-    // Cyan rogue: invisibility recharge is a distinct cooldown from the roll cooldown itself —
-    // dodge still works, only the invis effect is down — so it gets its own color, not red.
-    const invisRecovering = game.player
-      && game.player.characterType === 'cyan'
-      && game.player.dodgeRoll.invisRecoveryTimer > 0;
-    const invisRecoveryColor = '#44ffff';
 
     // Check if player has an item to throw
     const hasItemToThrow = game.player && game.player.heldItem;
@@ -77,31 +87,23 @@ export class ArrowKeyIndicators {
     const slotBlinkOn = (performance.now() % 1000) < 500;
     const slotBlinkColor = slotBlinkOn ? '#FFFFFF' : chrome;
 
-    // Determine font sizes: pressed keys get larger font
-    const getArrowStyle = (isPressed, isShift = false) => {
-      if (isShift && !hasItemToThrow && isPressed) {
-        return { fontSize: GRID.CELL_SIZE * 1.4, color: cooldownColor };
-      }
-      if (isPressed) {
-        return { fontSize: GRID.CELL_SIZE * 1.4, color: readyColor };
-      } else if (isShift && shiftSlotAvailable) {
-        return { fontSize: GRID.CELL_SIZE, color: slotBlinkColor };
-      } else if (onCooldown) {
-        return { fontSize: GRID.CELL_SIZE, color: cooldownColor };
-      } else if (invisRecovering) {
-        return { fontSize: GRID.CELL_SIZE, color: invisRecoveryColor };
-      } else if (isInactive) {
-        return { fontSize: GRID.CELL_SIZE, color: inactiveColor };
-      } else {
-        return { fontSize: GRID.CELL_SIZE, color: chrome };
-      }
+    // SHIFT: red when pressed with nothing to throw, blinking when a slot here
+    // takes what is held, otherwise like the dodge keys.
+    const getShiftStyle = (isPressed) => {
+      if (isPressed && !hasItemToThrow) return { fontSize: PRESSED_SIZE, color: '#ff6666' };
+      if (!isPressed && shiftSlotAvailable) return { fontSize: GRID.CELL_SIZE, color: slotBlinkColor };
+      return dodgeKeyStyle(game, isPressed);
     };
 
-    const upStyle = getArrowStyle(game.arrowKeys.ArrowUp);
-    const downStyle = getArrowStyle(game.arrowKeys.ArrowDown);
-    const leftStyle = getArrowStyle(game.arrowKeys.ArrowLeft);
-    const rightStyle = getArrowStyle(game.arrowKeys.ArrowRight);
-    const shiftStyle = getArrowStyle(game.keys.shift, true);
+    const swapped = game.keySwapSystem.swapped;
+    const arrowStyle = (walk, dodge) => swapped
+      ? moveKeyStyle(game, game.keys[walk])
+      : dodgeKeyStyle(game, game.arrowKeys[dodge]);
+    const upStyle = arrowStyle('w', 'ArrowUp');
+    const downStyle = arrowStyle('s', 'ArrowDown');
+    const leftStyle = arrowStyle('a', 'ArrowLeft');
+    const rightStyle = arrowStyle('d', 'ArrowRight');
+    const shiftStyle = getShiftStyle(game.keys.shift);
 
     // Draw using foreground context for proper layering with variable font sizes
     const ctx = this.renderer.fgCtx;
@@ -151,11 +153,15 @@ export class ArrowKeyIndicators {
 
     // Draw "D O D G E" label below arrow keys
     const dodgeY = arrowY + GRID.CELL_SIZE * 2.5;
-    ctx.font = spectaclesOn
-      ? `${Math.round(GRID.CELL_SIZE * 0.7 * CIPHER_FONT_SCALE)}px 'Unifont', monospace`
-      : `${GRID.CELL_SIZE * 0.7}px 'VentureArcade', 'Unifont', monospace`;
-    ctx.fillStyle = '#666666';
-    ctx.fillText(spectaclesTransformString('D O D G E', spectaclesOn), centerCol * GRID.CELL_SIZE + half, dodgeY);
+    this._roleLabelDissolve.render(ctx, {
+      text: spectaclesTransformString(swapped ? 'M O V E' : 'D O D G E', spectaclesOn),
+      font: spectaclesOn
+        ? `${Math.round(GRID.CELL_SIZE * 0.7 * CIPHER_FONT_SCALE)}px 'Unifont', monospace`
+        : `${GRID.CELL_SIZE * 0.7}px 'VentureArcade', 'Unifont', monospace`,
+      color: '#666666',
+      x: centerCol * GRID.CELL_SIZE + half,
+      y: dodgeY,
+    });
 
     // SHIFT key with THROW label (grouped together)
     const shiftY = dodgeY + GRID.CELL_SIZE * 1.5;

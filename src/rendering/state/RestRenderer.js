@@ -21,6 +21,8 @@ import { drawUndead } from '../ui/UndeadRenderer.js';
 import { spectaclesTransform, spectaclesTransformString, isSpectaclesActive, CIPHER_FONT_SCALE, cipherFont } from '../../data/cipher.js';
 import { drawTamedRats, drawGolems } from '../ui/CompanionRenderers.js';
 import { drawFramePasses } from '../framePasses.js';
+import { dodgeKeyStyle, moveKeyStyle } from '../ui/ArrowKeyIndicators.js';
+import { KEY_SWAP_X, KEY_SWAP_Y } from '../../systems/KeySwapSystem.js';
 import { craftingShiver, isAtCraftingSlot } from '../effects/ShiverDraw.js';
 
 const IDLE_ECHO_DURATION = 0.5;          // seconds — must match WorldEffectsSystem's IDLE_ECHO_DURATION
@@ -34,6 +36,8 @@ export class RestRenderer {
     this._craftDissolve = new PixelatedDissolve({ speed: 1.5, blockSize: 6 });
     // Dissolve transition for the dynamic SPACE label (INTERACT/PICK UP/SELECT)
     this._spaceLabelDissolve = new TextSwapDissolve({ speed: 8, blockSize: 4 });
+    // The word under WASD: MOVE, or DODGE after a Key Swap
+    this._roleLabelDissolve = new TextSwapDissolve({ speed: 8, blockSize: 4 });
     // Vacuum particle state — pixel motes cycling upward into the north exit
     this._vacuumParticles = [];
     this._lastVacuumTime = 0;
@@ -395,23 +399,6 @@ export class RestRenderer {
     const wasdY = GRID.HEIGHT - GRID.CELL_SIZE * 7.5;
     const wasdCenterX = GRID.WIDTH / 4; // Left quarter of screen
 
-    // Determine colors and sizes based on key state (highlight when pressed) and inactivity blinking
-    const isInactive = game.inactivityTimer >= game.INACTIVITY_THRESHOLD;
-    const blinkWhite = isInactive && game.wasdBlinkState;
-    const inactiveColor = blinkWhite ? '#FFFFFF' : chrome;
-
-    const getWasdStyle = (isPressed, slotAvailable = false) => {
-      if (isPressed) {
-        return { fontSize: GRID.CELL_SIZE * 1.4, color: COLORS.ITEM };
-      } else if (slotAvailable) {
-        return { fontSize: GRID.CELL_SIZE, color: slotBlinkColor };
-      } else if (isInactive) {
-        return { fontSize: GRID.CELL_SIZE, color: inactiveColor };
-      } else {
-        return { fontSize: GRID.CELL_SIZE, color: chrome };
-      }
-    };
-
     // Dynamic SPACE label: default INTERACT, swaps to draw the player's eye to
     // a slot action (crafted item ready to grab, or an ingredient slot to pick).
     const hasNearbyRestItem = game.items.some(
@@ -419,10 +406,14 @@ export class RestRenderer {
     );
     const centerHasContent = nearestSlot && nearestSlot.type === 'crafting-center'
       && game.craftingSystem.hasCenterContent();
+    const atKeySwap = game.keySwapSystem.isPlayerAtSquare();
     let spaceLabel = 'INTERACT';
     let spaceSlotAvailable = false;
     if (hasNearbyRestItem || centerHasContent) {
       spaceLabel = 'PICK UP';
+      spaceSlotAvailable = true;
+    } else if (atKeySwap) {
+      spaceLabel = 'SWAP';
       spaceSlotAvailable = true;
     } else if (nearestSlot && nearestSlot.type === 'crafting-left') {
       spaceLabel = game.craftingSystem.leftSlot ? 'PICK UP' : 'SELECT';
@@ -465,11 +456,17 @@ export class RestRenderer {
     const slotBlinkOn = (performance.now() % 1000) < 500;
     const slotBlinkColor = slotBlinkOn ? '#FFFFFF' : chrome;
 
-    const wStyle = getWasdStyle(game.keys.w);
-    const aStyle = getWasdStyle(game.keys.a);
-    const sStyle = getWasdStyle(game.keys.s);
-    const dStyle = getWasdStyle(game.keys.d);
-    const spaceStyle = getWasdStyle(game.keys.space, spaceSlotAvailable);
+    const swapped = game.keySwapSystem.swapped;
+    const letterStyle = (walk, dodge) => swapped
+      ? dodgeKeyStyle(game, game.arrowKeys[dodge])
+      : moveKeyStyle(game, game.keys[walk]);
+    const wStyle = letterStyle('w', 'ArrowUp');
+    const aStyle = letterStyle('a', 'ArrowLeft');
+    const sStyle = letterStyle('s', 'ArrowDown');
+    const dStyle = letterStyle('d', 'ArrowRight');
+    const spaceStyle = spaceSlotAvailable && !game.keys.space
+      ? { fontSize: GRID.CELL_SIZE, color: slotBlinkColor }
+      : moveKeyStyle(game, game.keys.space);
 
     // Draw using foreground context for proper layering with variable font sizes
     const wasdCtx = this.renderer.fgCtx;
@@ -519,11 +516,20 @@ export class RestRenderer {
 
     // Draw "M O V E" label below WASD
     const moveY = wasdY + GRID.CELL_SIZE * 2.5;
-    wasdCtx.font = spectaclesOn
-      ? `${Math.round(GRID.CELL_SIZE * 0.7 * CIPHER_FONT_SCALE)}px 'Unifont', monospace`
-      : `${GRID.CELL_SIZE * 0.7}px 'VentureArcade', 'Unifont', monospace`;
-    wasdCtx.fillStyle = '#666666';
-    wasdCtx.fillText(spectaclesTransformString('M O V E', spectaclesOn), wasdCenterCol * GRID.CELL_SIZE + half, moveY);
+    this._roleLabelDissolve.render(wasdCtx, {
+      text: spectaclesTransformString(swapped ? 'D O D G E' : 'M O V E', spectaclesOn),
+      font: spectaclesOn
+        ? `${Math.round(GRID.CELL_SIZE * 0.7 * CIPHER_FONT_SCALE)}px 'Unifont', monospace`
+        : `${GRID.CELL_SIZE * 0.7}px 'VentureArcade', 'Unifont', monospace`,
+      color: '#666666',
+      x: wasdCenterCol * GRID.CELL_SIZE + half,
+      y: moveY,
+    });
+
+    // The Key Swap square, between the two words it trades
+    wasdCtx.font = `${GRID.CELL_SIZE}px 'Unifont', monospace`;
+    wasdCtx.fillStyle = atKeySwap ? slotBlinkColor : chrome;
+    wasdCtx.fillText(swapped ? '■' : '□', KEY_SWAP_X, KEY_SWAP_Y);
 
     // SPACE key with INTERACT label (on same line or very close)
     const spaceY = moveY + GRID.CELL_SIZE * 1.5;
