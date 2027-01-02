@@ -51,6 +51,9 @@ export class CraftingSystem {
     // { pool, predeterminedResult, cyclingStartTime } — predeterminedResult is
     // null when the tier-up rolled a fizzle (see TIER_UP_CHANCE).
     this.cycleState = null;
+    // The player has claimed a craft this run. Until then the REST station shows
+    // its centre slot only while there is something in it (showsCenterSlot).
+    this.hasCrafted = false;
     // REST only: the pair is a Forge Recipe. Drawn as a dim, unclaimable ember
     // in the centre slot — the pair means something, just not here. Not
     // centre content: claiming does nothing.
@@ -230,6 +233,15 @@ export class CraftingSystem {
   resetDiscoveries() {
     this.discoveredPairs.clear();
     this.failedPairs.clear();
+  }
+
+  /**
+   * Is the centre slot there at all? Before the run's first craft the station
+   * is two slots, and the third arrives with what they make: an empty centre
+   * slot that answers nothing reads as the place to start.
+   */
+  showsCenterSlot() {
+    return this.hasCrafted || this.hasCenterContent() || this.emberTell;
   }
 
   hasCenterContent() {

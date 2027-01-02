@@ -17,6 +17,7 @@ import { inSamePlane, planeOf, objectOnPlane, tagInteriorPlane, tagLootLayer } f
 import { WiseFellow } from '../entities/WiseFellow.js';
 import { consumeKeyItem, hasKeyItem } from './keyItems.js';
 import { revealRodChest } from './rodChest.js';
+import { logOpen, logTouch } from './objectLog.js';
 
 // Refusal singletons for resolveSmashRefusal — the melee loop tests every
 // object a swing overlaps, so a refusal is not worth an allocation.
@@ -836,6 +837,7 @@ export class InteractionSystem {
     }
     const effect = obj.data.dropEffect;
     if (!effect) return;
+    logOpen(this.game, obj);
 
     if (obj.originalChar === 'T') {
       // Tomb is a stateful container — glyph flips closed→open in place via
@@ -896,6 +898,7 @@ export class InteractionSystem {
     const heldItemChar = game.player.heldItem ? game.player.heldItem.char : null;
 
     const result = obj.interact(heldItemChar);
+    logTouch(game, obj);
 
     // A Mossy Rock's Moss comes off at a touch.
     shedMoss(game, obj);

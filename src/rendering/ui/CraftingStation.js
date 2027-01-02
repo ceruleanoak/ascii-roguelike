@@ -3,7 +3,8 @@
  *
  * Displays three slots: [Left] [Center] [Right]
  * - Left and Right slots: Input ingredients
- * - Center slot: Output result (appears when valid recipe matched)
+ * - Center slot: Output result. Not there until the run's first craft
+ *   (CraftingSystem.showsCenterSlot): it arrives with the first result
  * - Cycling animation (gold) when two identical weapons are placed
  * - "CRAFT" label rendered in dark gray below the slots
  */
@@ -29,9 +30,11 @@ export class CraftingStation {
     this.renderer.drawCell(CRAFTING.LEFT_SLOT_X + 1, CRAFTING.STATION_Y, ' ', chrome);
     this.renderer.drawCell(CRAFTING.LEFT_SLOT_X + 2, CRAFTING.STATION_Y, ']', chrome);
 
-    this.renderer.drawCell(CRAFTING.CENTER_SLOT_X,     CRAFTING.STATION_Y, '[', chrome);
-    this.renderer.drawCell(CRAFTING.CENTER_SLOT_X + 1, CRAFTING.STATION_Y, ' ', chrome);
-    this.renderer.drawCell(CRAFTING.CENTER_SLOT_X + 2, CRAFTING.STATION_Y, ']', chrome);
+    if (game.craftingSystem.showsCenterSlot()) {
+      this.renderer.drawCell(CRAFTING.CENTER_SLOT_X,     CRAFTING.STATION_Y, '[', chrome);
+      this.renderer.drawCell(CRAFTING.CENTER_SLOT_X + 1, CRAFTING.STATION_Y, ' ', chrome);
+      this.renderer.drawCell(CRAFTING.CENTER_SLOT_X + 2, CRAFTING.STATION_Y, ']', chrome);
+    }
 
     this.renderer.drawCell(CRAFTING.RIGHT_SLOT_X,     CRAFTING.STATION_Y, '[', chrome);
     this.renderer.drawCell(CRAFTING.RIGHT_SLOT_X + 1, CRAFTING.STATION_Y, ' ', chrome);

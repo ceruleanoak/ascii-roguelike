@@ -598,6 +598,12 @@ export const RESET_REGISTRY = [
     why: 'Clear crafting slots and wipe localStorage save.',
   },
   {
+    path: 'craftingSystem.hasCrafted',
+    scope: 'run',
+    value: false,
+    why: "The REST station's centre slot arrives with each run's first craft.",
+  },
+  {
     path: 'craftingSystem.resetDiscoveries',
     scope: 'run',
     call: (game) => game.craftingSystem.resetDiscoveries(),

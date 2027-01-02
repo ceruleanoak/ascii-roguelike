@@ -38,6 +38,7 @@ import { countsAsBoss } from '../entities/bossTest.js';
 import { hasDetectedPlayer } from '../entities/enemyVision.js';
 import { shedMoss } from './MossyRock.js';
 import { markMining } from './miningMark.js';
+import { logBlow, logShot } from './objectLog.js';
 import { isFire } from './torchIgnition.js';
 import { drinkLife, playGuardSound, playHarvestBlow, playObjectEffectSounds, playShotWallSound } from './combatSounds.js';
 import { weakenDetectedHit, weakenWeaponHit } from './weaponWeakness.js';
@@ -388,6 +389,7 @@ export class CombatSystem {
           if (obj.data?.boulderDeflector) continue;
           if (magicPassesThrough(proj, obj)) continue;
           const result = obj.handleBulletCollision(proj);
+          logShot(this.game, proj, obj, result);
 
           // Handle bullet behavior
           // Boomerangs ignore terrain slow (grass) — constant flight speed is core to the return loop.
@@ -858,6 +860,7 @@ export class CombatSystem {
               }
               playHarvestBlow(this.audioSystem, obj);
               const result = obj.takeDamage(damage);
+              logBlow(this.game, attack, obj, result);
               if (result.effect) {
                 this.objectDestroyEvents.push({ obj, effect: result.effect });
               }
@@ -895,6 +898,7 @@ export class CombatSystem {
             // feedback, because the damage number belongs to combat.
             const refusal = this.game.interactionSystem.resolveSmashRefusal(attack, obj);
             if (refusal) {
+              logBlow(this.game, attack, obj);
               // Fire talks its way past exactly one refusal: a Tree burns even
               // though it will not chop.
               if (refusal.fireBypass && attack.onHit === 'burn' && obj.isFlammable() && this._ignite(obj)) {
@@ -914,6 +918,7 @@ export class CombatSystem {
               const smashDamage = this.game.interactionSystem.resolveSmashDamage(attack, obj);
               playHarvestBlow(this.audioSystem, obj);
               const result = obj.takeDamage(smashDamage, attack.isBlade);
+              logBlow(this.game, attack, obj, result);
 
               // Queue any effect (destructive or not — non-destructive effects like
               // 'cutGrass' need to reach handleObjectEffect to roll pollen / fairy spawns).

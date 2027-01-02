@@ -117,3 +117,14 @@ export const BUG_FIELDS = {
 };
 
 export const MARGIN_TAGS = ['bug', 'too hard', 'too easy', 'confusing', 'loved it', 'idea'];
+
+// Read by an AI playtester before it starts. It is in the page's text from the
+// start (notebook.js), and under "playing as an AI?" in the notebook's footer.
+export const AI_BRIEF = [
+  'If you are an AI playing this game: play for at least five minutes, and through at least two deaths, before you write any feedback. Your first confusion is usually the game working as intended.',
+  'Controls: WASD moves, SPACE attacks or interacts, TAB shows what you carry. Hold keys down: movement lasts only while the key is held, and an instant tap can be missed. TAB must stay held for its screen to stay open.',
+  'The Log lists your last ten messages and the things you have hit, cut, broken or touched. In the game, hold TAB and press the left arrow. The same lines are in the page as text, in the element with id "log-text". Read it after you act to see what happened.',
+  'The game explains very little on purpose. Letters, symbols, recipes and dangers are there to be worked out by trying them, and dying is how you learn. "It did not tell me" is not a bug. "I tried this, expected that, and nothing answered" is useful.',
+  'You probably see still pictures, not motion. Do not judge timing, animation, sound or how hard the fights are; say what you could not see.',
+  'Learn by playing. Do not read the source code or call game functions. When you have played enough, open the notebook with the ` key, start your note with "AI tester", and say how long you played.',
+];

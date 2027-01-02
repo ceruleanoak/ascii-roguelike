@@ -10,6 +10,8 @@ The open beta's feedback collection. It sits in the page beside the game, never 
 
 The pencil tab lifts after a death or a first step into a new zone, at most every four minutes. After three deaths it points at the Debrief.
 
+An AI playtester gets its own short brief (`AI_BRIEF` in `questions.js`): play for a few minutes before giving feedback, hold keys, read the Log. It is in the page's text from the start, unseen, and under "playing as an AI?" in the notebook's footer.
+
 ## Files
 
 - `notebook.js`: the notebook. Loaded by `index.html` as its own module.

@@ -14,7 +14,7 @@
 // beta host, so writing a note never costs a life.
 
 import { ENDPOINT, DISCUSSIONS_URL } from './config.js';
-import { DEBRIEF_PAGES, PLOT_LEVELS, PLOT_COLUMNS, BUG_FIELDS, MARGIN_TAGS } from './questions.js';
+import { DEBRIEF_PAGES, PLOT_LEVELS, PLOT_COLUMNS, BUG_FIELDS, MARGIN_TAGS, AI_BRIEF } from './questions.js';
 import { betaPauseHost } from '../src/systems/PauseSystem.js';
 import { sessionDeaths } from '../src/systems/DeathLedgerSystem.js';
 
@@ -277,8 +277,12 @@ function mount() {
         }, name))),
       el('button', { type: 'button', class: 'bn-close', title: 'Close (Esc)', onclick: () => toggle(false) }, '\u00d7')),
     body,
-    el('footer', { class: 'bn-foot' }, outboxLine, privacyNote()));
-  root = el('div', { id: 'beta-notebook' }, tabButton, panel);
+    el('footer', { class: 'bn-foot' }, outboxLine, privacyNote(), aiBrief()));
+  // In the page's text before the notebook is ever opened, unseen: an AI that
+  // reads the page should meet it before it plays, not when it has feedback.
+  const pageBrief = el('section', { class: 'bn-ai-brief', 'aria-label': 'For AI playtesters' },
+    AI_BRIEF.map(text => el('p', {}, text)));
+  root = el('div', { id: 'beta-notebook' }, pageBrief, tabButton, panel);
 
   // Typing in the notebook never reaches the game. Keyup is left alone on
   // purpose: the game clears its held keys from it (PauseSystem.handleKeyup).
@@ -347,6 +351,12 @@ function privacyNote() {
     el('summary', {}, 'what gets sent'),
     el('p', {}, 'Only what you send or hand in: your words, where you were in the game (zone, depth, run time, last death), the game build, your browser and screen size, and a random tester id so your notes can be read together. No name unless you give one.'),
     el('p', {}, 'Your notebook stays in this browser unless you tick "share my notes with my feedback as raw text". Clearing site data erases it.'));
+}
+
+function aiBrief() {
+  return el('details', { class: 'bn-privacy' },
+    el('summary', {}, 'playing as an AI?'),
+    AI_BRIEF.map(text => el('p', {}, text)));
 }
 
 // ── MARGIN ──────────────────────────────────────────────────────────────────

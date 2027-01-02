@@ -1594,7 +1594,8 @@ identity, not standard programming terms.
 ### Satchel
 - **Definition:** The bundle of starter ingredients (`ට`) lying in REST at the start of a run.
   SPACE beside it bursts it and scatters what was inside; TAKE and TAKEALL burst it from anywhere in REST
-  and take what was inside. LOOKHERE lists it (YOU SEE A SATCHEL) until it is opened.
+  and take what was inside. LOOKHERE lists it (YOU SEE A SATCHEL) until it is opened. When the last
+  of what it held is in hand the pickup box says so and points at TAB.
 - **In code:** `game.restBundle` (`{char, position, chars}`); burst by
   `LootSystem.scatterRestBundle()` (SPACE, range-checked) or `LootSystem.burstRestBundle()`
   (any range; TAKE and TAKEALL via `TakeAllSystem`).
@@ -2427,13 +2428,19 @@ identity, not standard programming terms.
 - **Not:** the slot equip menu; not a Frame Pass (HUD on the UI layer).
 
 ### Log
-- **Definition:** The last 10 alerts the pickup box showed this run, newest first. The pickup box
+- **Definition:** The last 10 lines of what this run told the player and what the player did to
+  Background Objects, newest first. The first kind are the alerts the pickup box showed. The pickup box
   shows only the newest alert, replacing the one before it; the Log is where a replaced one can
   still be read. While TAB is held, the left arrow opens it over the inventory (from the second
   Bottles column, left steps back to the first instead) and the right arrow closes it. An item's
   line always carries its name, even where the box showed a bare glyph or `×N`; an alert identical
-  to the newest line isn't written twice.
-- **In code:** `src/systems/LogSystem.js` (`record`, called by `MenuSystem._showAlert`; `isOpen`);
+  to the newest line isn't written twice. The second kind are the player's own blows, shots, touches
+  and openings (SEARCHED A SHRUB, BROKE A BUSH, CUT TALL GRASS ×6, HIT A ROCK), which no box shows. They use LOOKHERE's
+  names, so they tell no more than the glyph does; repeats count up on one line, and when the Log
+  is full the oldest of them goes before any alert does. The lines are also in the page as unseen text, for
+  screen readers and AI playtesters.
+- **In code:** `src/systems/LogSystem.js` (`record`, called by `MenuSystem._showAlert`;
+  `recordInteraction`, called by `objectLog.js`; `isOpen`; page text `#log-text`);
   arrows in `BottlesColumnSystem.stepArrow`; drawn by `InventoryOverlay._renderLog`.
 - **Not:** floating words over the player, NPC speech or the narrator's text, none of which it
   records; not saved between runs.

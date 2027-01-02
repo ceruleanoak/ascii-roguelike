@@ -9,6 +9,8 @@ import { trapAlreadyEquipped } from './TrapSystem.js';
 
 // The pickup box's line under a Bottle's name (announceItem).
 const BOTTLE_PICKUP_HINT = 'Hold TAB to select bottles';
+// The user's wording (2027-01-01).
+const SATCHEL_HINT = 'Press TAB to view.';
 // Below the other menu sounds: it is heard far more often than any of them.
 const MENU_OPEN_VOLUME = 0.35;
 
@@ -193,7 +195,7 @@ export class MenuSystem {
     const game = this.game;
     const cs = game.craftingSystem;
     if (cs.hasCenterContent()) return true;
-    if (cs.leftSlot || cs.rightSlot) return false;
+    if (!cs.showsCenterSlot() || cs.leftSlot || cs.rightSlot) return false;
 
     // The same sources the centre menu lists, under the same test, so the slot
     // never offers a menu with nothing in it.
@@ -302,6 +304,11 @@ export class MenuSystem {
    */
   showPickupMessage(text, color = null, duration = null) {
     this._showAlert({ glyph: null, text: text.toUpperCase(), color, duration });
+  }
+
+  /** Everything the Satchel held is in hand; the TAB line says where it went. */
+  announceSatchel() {
+    this._showAlert({ glyph: null, text: 'Ingredients collected.', hint: SATCHEL_HINT, color: null, duration: null });
   }
 
   /**
@@ -1193,6 +1200,7 @@ export class MenuSystem {
 
   claimCenter(cs) {
     const game = this.game;
+    if (cs.hasCenterContent()) game.craftingSystem.hasCrafted = true;
     game.audioSystem.stopSFXByName('craft_cycle');
 
     // Golem-result recipes (e.g. Slag + Mana) summon a companion

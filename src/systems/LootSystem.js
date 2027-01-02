@@ -98,6 +98,7 @@ export class LootSystem {
     game.physicsSystem.removeEntity(ingredient);
     const idx = game.ingredients.indexOf(ingredient);
     if (idx !== -1) game.ingredients.splice(idx, 1);
+    if (ingredient.fromSatchel && !game.ingredients.some(i => i.fromSatchel)) game.menuSystem.announceSatchel();
     return true;
   }
 
@@ -133,6 +134,7 @@ export class LootSystem {
         cy + Math.sin(angle) * r
       );
       ing.pickupCooldown = 0.25;
+      ing.fromSatchel = true;
       game.ingredients.push(ing);
       game.physicsSystem.addEntity(ing);
       scattered.push(ing);
