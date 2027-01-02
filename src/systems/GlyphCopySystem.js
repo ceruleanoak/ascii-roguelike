@@ -1,3 +1,4 @@
+import { GAME_STATES } from '../game/GameConfig.js';
 import { GlyphLog } from '../rendering/GlyphLog.js';
 import { nearestGlyph, runTo } from '../rendering/glyphText.js';
 
@@ -22,10 +23,14 @@ function contains(rect, x, y) {
  * The mouse never plays the game, so this only runs while the mouse is the
  * thing being used: any key puts the highlight away until the mouse moves
  * again. A mouse left resting on the screen never lights up passing enemies.
+ *
+ * It waits for the game proper: on the title, and the demo that plays behind
+ * it, the mouse only works the launch button.
  */
 export class GlyphCopySystem {
   constructor(game) {
     this.game = game;
+    this.pointer = null; // { x, y } where the mouse last was, in use or not
     this.mouse = null; // { x, y } in page space while the mouse is in use, else null
     this.press = null; // { x, y, dragging } from mousedown to mouseup over the game
     this.dragged = false; // the click that ends a drag is not a click on a glyph
@@ -52,8 +57,7 @@ export class GlyphCopySystem {
       this.press = null;
       if (run) this._copy(run.text);
     });
-    // Ahead of every other click handler: letting go of a drag over the launch
-    // button must not start the game.
+    // Ahead of every other click handler.
     window.addEventListener('click', (e) => {
       if (!this.dragged) return;
       this.dragged = false;
@@ -80,7 +84,14 @@ export class GlyphCopySystem {
     ];
   }
 
+  get _gameRunning() {
+    const state = this.game.stateMachine.getCurrentState();
+    return state !== GAME_STATES.TITLE && state !== GAME_STATES.ARCADE_DEMO;
+  }
+
   _follow(e) {
+    this.pointer = { x: e.clientX, y: e.clientY };
+    if (!this._gameRunning) { this._rest(); return; }
     if (this.press) { // a drag keeps the mouse wherever it goes
       this.mouse = { x: e.clientX, y: e.clientY };
       if (Math.hypot(e.clientX - this.press.x, e.clientY - this.press.y) >= DRAG_PX) this.press.dragging = true;
@@ -111,7 +122,6 @@ export class GlyphCopySystem {
     if (!this.mouse) return null;
     const { x, y } = this.mouse;
     const { ui } = this.game;
-    if (this.game.launchButtonSystem.isOver(x, y)) return null; // that click starts the game
 
     if (contains(ui.menu.getBoundingClientRect(), x, y)) return this._textGlyphAt(ui.menu, x, y);
     if (!contains(this.canvasClip.getBoundingClientRect(), x, y)) return this._textGlyphAt(ui.overlay, x, y);
@@ -176,7 +186,6 @@ export class GlyphCopySystem {
   _grabbed() {
     const { x, y } = this.press;
     const { ui } = this.game;
-    if (this.game.launchButtonSystem.isOver(x, y)) return null;
     const pick = (glyphs) => {
       const start = nearestGlyph(glyphs, x, y, GRAB_REACH);
       return start && { glyphs, start };
@@ -208,7 +217,16 @@ export class GlyphCopySystem {
 
   /** Light the glyph under the mouse. Runs after the whole frame is drawn. */
   render() {
-    if (!this.mouse) return;
+    if (!this._gameRunning) {
+      this._rest(); // the run ended under the mouse
+      const onLaunch = this.pointer && this.game.launchButtonSystem.isOver(this.pointer.x, this.pointer.y);
+      this.game.renderer.fgCanvas.style.cursor = onLaunch ? 'pointer' : 'default';
+      return;
+    }
+    if (!this.mouse) {
+      this.game.renderer.fgCanvas.style.cursor = 'default';
+      return;
+    }
     if (this.press?.dragging) {
       const run = this._dragRun()?.glyphs ?? [];
       this._lightText(run.filter(g => g.range).map(g => g.range));
@@ -219,8 +237,7 @@ export class GlyphCopySystem {
     const hit = this._glyphAtMouse();
     this._lightText(hit?.range ? [hit.range] : []);
     if (hit?.litOn) GlyphLog.drawHighlight(hit.litOn, hit);
-    const clickable = hit || this.game.launchButtonSystem.isOver(this.mouse.x, this.mouse.y);
-    this.game.renderer.fgCanvas.style.cursor = clickable ? 'pointer' : 'default';
+    this.game.renderer.fgCanvas.style.cursor = hit ? 'pointer' : 'default';
   }
 
   async _copy(text) {
