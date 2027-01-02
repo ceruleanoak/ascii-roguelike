@@ -145,8 +145,10 @@ let shareNotes = false;
 
 // ── Sending ─────────────────────────────────────────────────────────────────
 // Every report goes through the outbox, so nothing is lost when the endpoint
-// isn't set yet or the tester is offline. The Apps Script answers opaquely
-// (no-cors), so a report counts as sent once the request goes out.
+// isn't set yet, the tester is offline or the sheet turns it away. A report
+// leaves the outbox only when the sheet script answers "ok" (a text/plain POST
+// is a simple request, so its answer can be read). "refused" means the sheet
+// will never take it (malformed or too long), so it is set aside, not retried.
 
 function queue(kind, body) {
   const report = {
@@ -162,6 +164,7 @@ function queue(kind, body) {
 }
 
 let flushing = false;
+let lastSend = null; // 'sent' | 'failed' | null, for the footer line
 async function flush() {
   if (!ENDPOINT || flushing || store.outbox.length === 0) return { sent: 0, waiting: store.outbox.length };
   flushing = true;
@@ -169,16 +172,22 @@ async function flush() {
   try {
     while (store.outbox.length) {
       const report = store.outbox[0];
-      await fetch(ENDPOINT, {
+      const res = await fetch(ENDPOINT, {
         method: 'POST',
-        mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain' },
         body: JSON.stringify({ ...report, sentAt: new Date().toISOString() }),
       });
+      const answer = res.ok ? (await res.text()).trim() : '';
+      if (answer === 'refused') {
+        (store.refused ??= []).push(store.outbox.shift());
+        continue;
+      }
+      if (answer !== 'ok') { lastSend = 'failed'; break; }
       store.outbox.shift();
       sent++;
+      lastSend = 'sent';
     }
-  } catch { /* offline: the rest wait for next time */ }
+  } catch { lastSend = 'failed'; /* offline or blocked: the rest wait for next time */ }
   flushing = false;
   save();
   renderOutbox();
@@ -325,10 +334,12 @@ function renderOutbox() {
   if (!outboxLine) return;
   const n = store.outbox.length;
   outboxLine.textContent = n === 0
-    ? 'Nothing waiting to send.'
-    : ENDPOINT
-      ? `${n} waiting to send. They go out when you're back online.`
-      : `${n} saved here. Sending isn't switched on yet, so they'll go out once it is.`;
+    ? (lastSend === 'sent' ? 'Sent. Everything you sent has arrived.' : 'Nothing waiting to send.')
+    : !ENDPOINT
+      ? `${n} saved here. Sending isn't switched on yet, so they'll go out once it is.`
+      : lastSend === 'failed'
+        ? `${n} saved here. They didn't get through, so they'll go out next time you open the notebook.`
+        : `${n} waiting to send.`;
 }
 
 function privacyNote() {
@@ -398,7 +409,7 @@ function sendMargin() {
   if (!entry) return;
   store.margins.push({ ...entry, sent: true, at: new Date().toISOString() });
   queue(entry.tags.includes('bug') ? 'bug' : 'margin', shareNotes ? { ...entry, sharedNotes: notesAsText() } : entry);
-  flashDone(entry.tags.includes('bug') ? 'pinned' : 'sent');
+  flashDone(entry.tags.includes('bug') ? 'pinned, sending' : 'sending');
 }
 
 function keepMargin() {
@@ -424,7 +435,7 @@ function recentMargins() {
       el('span', { class: 'bn-recent-where' }, stampText(m.context)),
       m.tags.length ? el('span', { class: 'bn-recent-tags' }, m.tags.join(', ')) : null,
       el('span', { class: 'bn-recent-text' }, m.text || '\u2026'),
-      el('span', { class: 'bn-recent-sent' }, m.sent ? 'sent' : 'kept'))));
+      el('span', { class: 'bn-recent-sent' }, m.sent ? 'shared' : 'kept'))));
 }
 
 // ── NOTEBOOK ────────────────────────────────────────────────────────────────

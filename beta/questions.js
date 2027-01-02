@@ -39,7 +39,7 @@ export const DEBRIEF_PAGES = [
       { id: 'drop_vs_enemy', type: 'chips', label: 'Did you ever take something dropped on the floor for an enemy, or an enemy for a drop?', options: ['never', 'once or twice', 'often'] },
       { id: 'telegraphs', type: 'chips', label: 'Could you see attacks coming?', options: ['always', 'mostly', 'not the ones that hit me'] },
       { id: 'unseen_attack', type: 'text', label: 'Which attack didn\u2019t you see coming?' },
-      { id: 'screen', type: 'text', label: 'Anything on screen you never worked out, or any control that fought you?' },
+      { id: 'screen_trouble', type: 'text', label: 'Anything on screen you never worked out, or any control that fought you?' },
     ],
   },
   {
