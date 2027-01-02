@@ -4580,6 +4580,18 @@ identity, not standard programming terms.
 - **Not:** a Spell Sign (floor writing hidden in surface grass); an Offering (the Three Room's
   placed items). Typing a Slot's name is not a Spell, and the narrator never answers it.
 
+### WIP Marker
+- **Definition:** The letters `WIP` in amber, standing where the open beta's content runs out. SPACE
+  reads: "Look forward to additional content soon. Thank you for participating in the beta." It
+  stands between the Slots of a Pyramid with an unauthored register (yellow, red, cyan), whose
+  Engraved Stone, blank Slots and shut way down read the same notice; above the Witch once she has
+  set her errand; and in the Three Room's doorway once the true 3 open it.
+- **In code:** `WipMarker` (`src/entities/WipMarker.js`), an `Inscription`; `floor.wipNotices`, read
+  by `DungeonPuzzleSystem._tryReadWipNotice`. A Pyramid's goes by itself once `isLegendFinished`
+  (`src/data/legendOfThree.js`) holds for its zone; the other two are removed by hand.
+- **Not:** the Gray Dungeon's broken Pyramid, which is finished and broken on purpose; an Engraved
+  Stone.
+
 ### Secret Mote
 - **Definition:** A faint fleck of stone-grey dust (`·`) drifting slowly up off something that is
   hidden until torch light reaches it: the sign that a carried light has something to show there.

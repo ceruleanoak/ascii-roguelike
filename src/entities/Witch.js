@@ -1,6 +1,7 @@
 import { GRID } from '../game/GameConfig.js';
 import { NeutralCharacter } from './NeutralCharacter.js';
 import { CAMP_NPC_STATE } from './CampNPC.js';
+import { WipMarker } from './WipMarker.js';
 
 const CONTACT_RANGE = GRID.CELL_SIZE * 0.9;
 
@@ -66,5 +67,7 @@ export class Witch extends NeutralCharacter {
     if (this.released) return;
     this.released = true;
     game.polymorphSystem?.deactivatePolymorph(game);
+    // Her errand can't be handed in yet: no heart drops, and she takes none.
+    game.activeFloor?.npcs?.push(new WipMarker(this.position.x, this.position.y - GRID.CELL_SIZE));
   }
 }

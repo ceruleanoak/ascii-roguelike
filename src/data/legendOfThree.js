@@ -57,3 +57,9 @@ export const PYRAMID_FLOOR_WORDS = {
 export function getLegendOfThree(zone) {
   return LEGEND_OF_THREE[zone] || null;
 }
+
+/** Whether all three of a zone's registers are authored, so its Pyramid can be solved. */
+export function isLegendFinished(zone) {
+  const legend = getLegendOfThree(zone);
+  return !!legend && [legend.justice, legend.truth, legend.help].every(Boolean);
+}

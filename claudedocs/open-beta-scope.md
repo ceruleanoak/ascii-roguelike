@@ -20,6 +20,8 @@ Bug numbers point to `known-bugs.md`. Those rows were read, not reproduced again
 | **Pure ending** | The True 3 should unseal South of REST. That phase is unbuilt, so one of the three endings is missing. | Every Dungeon and the pure three finished first. Then design what South is and how it teaches EXITGAME. |
 | **Gray Vault key** | Opens with the Skull Key, which has no source outside a Dungeon. A Bomb does open it. | A key source, or accept bomb-only. |
 
+Until they ship, the unfinished Pyramids, the Witch's errand and the pure ending's doorway each carry a WIP Marker (`src/entities/WipMarker.js`, GLOSSARY). Take the marker out with the change that finishes the item; a Pyramid's goes by itself.
+
 ## 2. Sound
 
 The full catalogue is `sound-backlog.md`: the sounds to replace, the placeholders, and the silent events that have no placeholder yet. The user makes and picks the sounds over time.

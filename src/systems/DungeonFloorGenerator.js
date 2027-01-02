@@ -22,7 +22,7 @@ import {
   getTemplateSpawnCells, getReservedFootprintCells, paintDescentVisual, paintStairsUpVisual,
   STAIRS_COL, STAIRS_UP_ROW, EXIT_ROW,
 } from '../data/dungeonFloorTemplates.js';
-import { getLegendOfThree, ENGRAVED_STONE, PYRAMID_FLOOR_WORDS } from '../data/legendOfThree.js';
+import { getLegendOfThree, isLegendFinished, ENGRAVED_STONE, PYRAMID_FLOOR_WORDS } from '../data/legendOfThree.js';
 import { SLOT_CHROME } from '../data/slotChrome.js';
 import { pickWeaponTutorial } from '../data/dungeon/weaponTutorials.js';
 import {
@@ -35,6 +35,7 @@ import { hasKeyItem } from './keyItems.js';
 import { FORGE_MAP, FORGE_PROPS, FORGE_SMITH_CHAR } from '../data/dungeon/forgeRoom.js';
 import { Smith } from '../entities/Smith.js';
 import { buildHeroCell, buildBrokenPyramid } from './labyrinthFloors.js';
+import { WipMarker } from '../entities/WipMarker.js';
 import FOOTPRINT_CONTRACT from '../data/dungeon/footprintContract.json';
 import { footprintCellFor, landingCellFor, DIAGONAL_DIRS } from '../data/dungeon/footprints.js';
 import { FLOOR_KINDS } from './dungeonFloorKinds.js';
@@ -110,6 +111,9 @@ const BRANCH_PANEL_B_COL = 17;
 // Underground's own cave radius — and the Floor Kinds that are never dark.
 const DARK_FLOOR_RADIUS = 5;
 const LIT_FLOOR_KINDS = new Set(['pyramid', 'vault']);
+
+// Where an unfinished Pyramid's WIP Marker stands: between the three Slots.
+const WIP_MARKER_ROW = 11;
 
 export class DungeonFloorGenerator {
   constructor(game) {
@@ -1133,10 +1137,25 @@ export class DungeonFloorGenerator {
       getDialogueLines: () => [ENGRAVED_STONE.text],
     };
 
+    // A Pyramid with a register still unauthored can't be solved. A WIP Marker
+    // stands between its Slots, and its stone, its blank Slots and its shut way
+    // down all read the same notice (DungeonPuzzleSystem._tryReadWipNotice).
+    const npcs = [];
+    const wipNotices = [];
+    if (!isLegendFinished(zone)) {
+      npcs.push(new WipMarker(STAIRS_COL * GRID.CELL_SIZE, WIP_MARKER_ROW * GRID.CELL_SIZE));
+      const unfinished = [
+        stoneObj,
+        ...Object.values(pyramidSlots).filter(slot => !slot.requiredChar).map(slot => slot.obj),
+        ...descents.filter(descent => descent.locked && !descent.hidden).map(descent => descent.obj),
+      ];
+      wipNotices.push(...unfinished.map(({ position }) => new WipMarker(position.x, position.y)));
+    }
+
     return {
       type: 'DUNGEON_FLOOR',
       gridCols: cols, gridRows: rows, collisionMap, backgroundObjects, enemies: [],
-      items: [], ingredients: [], npcs: [], doors: [], tombGhosts: [], spawnVents: [],
+      items: [], ingredients: [], npcs, doors: [], tombGhosts: [], spawnVents: [],
       viewport: this._makeViewport(cols, rows),
       exitRow: null, exitCol: null,
       stairsUpRow: up.row, stairsUpCol: up.col, stairsUpObj: up.obj, stairsUpLocked: false,
@@ -1144,6 +1163,7 @@ export class DungeonFloorGenerator {
       descents, // the offering unlocks the descent into the Vault
       pyramidSlots,
       engravedStone,
+      wipNotices,
       // The zone's antithesis word, written on the floor in the cipher once
       // every Slot is named (DungeonPuzzleSystem._checkPyramidComplete);
       // floorWriting is null until then.

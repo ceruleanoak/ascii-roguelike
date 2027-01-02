@@ -420,6 +420,7 @@ export class DungeonPuzzleSystem {
 
     if (this._tryOpenLockBlock(floor)) return true;
     if (this._tryUnlockKeyGate(floor)) return true;
+    if (this._tryReadWipNotice(floor)) return true;
     if (this._tryReadEngravedStone(floor)) return true;
     return false;
   }
@@ -555,6 +556,13 @@ export class DungeonPuzzleSystem {
       if (dist < nearestDist) { nearest = slot; nearestDist = dist; }
     }
     return nearest;
+  }
+
+  /** SPACE beside an unfinished object reads the beta's notice (WipMarker). */
+  _tryReadWipNotice(floor) {
+    const notice = floor.wipNotices?.find(({ position }) =>
+      this._nearCell(this.game.player, position.x, position.y, INTERACT_RADIUS));
+    return notice ? this.game.dialogueSystem.talk(notice) : false;
   }
 
   /** SPACE beside the Pyramid's Engraved Stone reads it. */

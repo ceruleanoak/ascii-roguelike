@@ -1,5 +1,6 @@
 import { GRID, GAME_STATES } from '../game/GameConfig.js';
 import { BackgroundObject } from '../entities/BackgroundObject.js';
+import { WipMarker } from '../entities/WipMarker.js';
 import { captureDeath } from './DeathLedgerSystem.js';
 import { breakOnDeathPassives } from './ConsumableSlotBreaks.js';
 import { ITEM_TYPES } from '../data/items.js';
@@ -451,7 +452,9 @@ export class ThreeRoomSystem {
   handleDoorPress(game) {
     const room = game.currentRoom;
     const door = room?.backgroundObjects?.find(o => o.threeDoor);
-    if (!door || door._opened) return false;
+    if (!door) return false;
+    // Open, it holds nothing of its own; the true 3's WIP Marker stands in it.
+    if (door._opened) return game.dialogueSystem.tryOpenNearby();
 
     // Refused silently while the pattern is unfinished, like every other
     // non-instructive gate in the game.
@@ -470,7 +473,14 @@ export class ThreeRoomSystem {
     // buys the north answer, and the north answer is Death.
     // The true 3 is the one set that opens the door and is spared — its way
     // out was never north; it is south of REST, which Phase 2 unseals.
-    if (this.readOffering(room) !== 'true-three') this._beginCinematic(game);
+    // Until then a WIP Marker stands in the open doorway.
+    if (this.readOffering(room) === 'true-three') {
+      door.char = ' ';
+      door.animationChar = ' ';
+      game.neutralCharacters.push(new WipMarker(door.position.x, door.position.y));
+    } else {
+      this._beginCinematic(game);
+    }
 
     game.renderer.markBackgroundDirty();
     return true;
