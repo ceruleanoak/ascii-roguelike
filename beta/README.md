@@ -15,6 +15,7 @@ An AI playtester gets its own short brief (`AI_BRIEF` in `questions.js`): play f
 ## Files
 
 - `notebook.js`: the notebook. Loaded by `index.html` as its own module.
+- `fresh-build.js`: on the title screen, reloads the page once if the server has a newer build than the one the browser kept.
 - `questions.js`: every question, chip and label a tester reads. Rewrite freely: the sheet grows a column for any new question id.
 - `notebook.css`: graph paper and pencil.
 - `config.js`: the response endpoint and an optional public discussion link. Both empty to begin with.

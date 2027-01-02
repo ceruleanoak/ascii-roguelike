@@ -15,6 +15,7 @@
 
 import { ENDPOINT, DISCUSSIONS_URL } from './config.js';
 import { DEBRIEF_PAGES, PLOT_LEVELS, PLOT_COLUMNS, BUG_FIELDS, MARGIN_TAGS, AI_BRIEF } from './questions.js';
+import './fresh-build.js';
 import { betaPauseHost } from '../src/systems/PauseSystem.js';
 import { sessionDeaths } from '../src/systems/DeathLedgerSystem.js';
 
