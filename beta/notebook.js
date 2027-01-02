@@ -16,6 +16,7 @@
 import { ENDPOINT, DISCUSSIONS_URL } from './config.js';
 import { DEBRIEF_PAGES, PLOT_LEVELS, PLOT_COLUMNS, BUG_FIELDS, MARGIN_TAGS, AI_BRIEF } from './questions.js';
 import './fresh-build.js';
+import { isAiPlayOn, toggleAiPlay } from './ai-play.js';
 import { betaPauseHost } from '../src/systems/PauseSystem.js';
 import { sessionDeaths } from '../src/systems/DeathLedgerSystem.js';
 
@@ -321,6 +322,7 @@ function toggle(force, toSection) {
     freezeWorld();
     clearNudge();
     show(section);
+    panel.querySelector('.bn-ai-play').textContent = aiPlayLabel();
     flush();
   } else {
     thawWorld();
@@ -354,9 +356,12 @@ function privacyNote() {
     el('p', {}, 'Your notebook stays in this browser unless you tick "share my notes with my feedback as raw text". Clearing site data erases it.'));
 }
 
+const aiPlayLabel = () => (isAiPlayOn() ? 'turn off AI Play' : 'turn on AI Play');
+
 function aiBrief() {
   return el('details', { class: 'bn-privacy' },
     el('summary', {}, 'playing as an AI?'),
+    el('button', { type: 'button', class: 'bn-btn bn-ai-play', onclick: () => { toggle(false); toggleAiPlay(); } }, aiPlayLabel()),
     AI_BRIEF.map(text => el('p', {}, text)));
 }
 

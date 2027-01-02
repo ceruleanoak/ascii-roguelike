@@ -2418,7 +2418,7 @@ identity, not standard programming terms.
 - **Definition:** The `↕ BOTTLES` column of the TAB overlay, under the run timer: one glyph per
   stack of every carried Bottle — Bottles and equipped slot Bottles alike (stacked by glyph; Hot
   Water by rooms left) — a label under the title naming the highlighted stack, wrapping into a
-  second column when long. While TAB is held the arrow keys walk it instead of dodging;
+  second column when long. While TAB is held the arrow keys walk it, and nothing moves or dodges the player;
   releasing TAB arms the highlighted stack: an equipped one arms its slot, otherwise the Bottle
   moves into a free consumable slot first when one can take it (that slot is armed), else it is
   armed from Bottles. A TAB peek with no
@@ -2444,6 +2444,16 @@ identity, not standard programming terms.
   arrows in `BottlesColumnSystem.stepArrow`; drawn by `InventoryOverlay._renderLog`.
 - **Not:** floating words over the player, NPC speech or the narrator's text, none of which it
   records; not saved between runs.
+
+### AI Play
+- **Definition:** The game in turns, for an AI playtester that sees screenshots instead of motion.
+  The world stands still until a turn is sent with `.`; keys pressed meanwhile are saved, then
+  played back in order, and the world stands still again. A turn is cut short when the player is
+  hurt, changes room or dies. On the title and after a death nothing pauses. F2 or the Beta
+  Notebook turns it on; `AI_BRIEF` tells an AI how.
+- **In code:** `beta/ai-play.js` (holds `performance.now()` still); status line `#ai-play-status`;
+  brief in `beta/questions.js`.
+- **Not:** a modal pause (`PauseSystem`); not the demo, which plays a recording.
 
 ### Armed Consumable
 - **Definition:** What SPACE uses next instead of the weapon: a consumable slot armed with keys

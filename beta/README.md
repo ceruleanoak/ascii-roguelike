@@ -10,11 +10,12 @@ The open beta's feedback collection. It sits in the page beside the game, never 
 
 The pencil tab lifts after a death or a first step into a new zone, at most every four minutes. After three deaths it points at the Debrief.
 
-An AI playtester gets its own short brief (`AI_BRIEF` in `questions.js`): play for a few minutes before giving feedback, hold keys, read the Log. It is in the page's text from the start, unseen, and under "playing as an AI?" in the notebook's footer.
+An AI playtester gets its own short brief (`AI_BRIEF` in `questions.js`): turn on AI Play, play enough turns before giving feedback, read the Log. It is in the page's text from the start, unseen, and under "playing as an AI?" in the notebook's footer.
 
 ## Files
 
 - `notebook.js`: the notebook. Loaded by `index.html` as its own module.
+- `ai-play.js`: AI Play. F2 or the notebook's button turns it on. The world stands still between turns; keys pressed meanwhile are saved and played back when `.` is pressed. It holds `performance.now()` still, so anything in the game timed by another clock (`Date.now`, `setTimeout`, sound) is not paused.
 - `fresh-build.js`: on the title screen, reloads the page once if the server has a newer build than the one the browser kept.
 - `questions.js`: every question, chip and label a tester reads. Rewrite freely: the sheet grows a column for any new question id.
 - `notebook.css`: graph paper and pencil.

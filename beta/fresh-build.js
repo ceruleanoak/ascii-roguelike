@@ -1,10 +1,11 @@
 // A browser may keep this page for ten minutes after a deploy (GitHub Pages
 // says so in its headers), and then starts the build before. So the title
 // screen asks the server which build is current, and reloads once if this
-// isn't it. Never during a run, the intro or an open notebook.
+// isn't it. Never during a run, the intro, AI Play or an open notebook.
 
 import { betaPauseHost } from '../src/systems/PauseSystem.js';
 import { GAME_STATES } from '../src/game/GameConfig.js';
+import { isAiPlayOn } from './ai-play.js';
 
 const TRIED_KEY = 'pure-rogue-reloaded-for';
 const bundleOf = doc => doc.querySelector('script[type="module"][src]')?.getAttribute('src');
@@ -12,7 +13,7 @@ const bundleOf = doc => doc.querySelector('script[type="module"][src]')?.getAttr
 function onUntouchedTitle() {
   const host = betaPauseHost();
   const state = host?.game.stateMachine.getCurrentState();
-  return !!host && !host.isPaused() && !host.game.introAnimationStarted && !host.game.screenFade &&
+  return !!host && !host.isPaused() && !isAiPlayOn() && !host.game.introAnimationStarted && !host.game.screenFade &&
     (state === GAME_STATES.TITLE || state === GAME_STATES.ARCADE_DEMO);
 }
 

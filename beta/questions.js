@@ -121,10 +121,14 @@ export const MARGIN_TAGS = ['bug', 'too hard', 'too easy', 'confusing', 'loved i
 // Read by an AI playtester before it starts. It is in the page's text from the
 // start (notebook.js), and under "playing as an AI?" in the notebook's footer.
 export const AI_BRIEF = [
-  'If you are an AI playing this game: play for at least five minutes, and through at least two deaths, before you write any feedback. Your first confusion is usually the game working as intended.',
-  'Controls: WASD moves, SPACE attacks or interacts, TAB shows what you carry. Hold keys down: movement lasts only while the key is held, and an instant tap can be missed. TAB must stay held for its screen to stay open.',
-  'The Log lists your last ten messages and the things you have hit, cut, broken or touched. In the game, hold TAB and press the left arrow. The same lines are in the page as text, in the element with id "log-text". Read it after you act to see what happened.',
+  'If you are an AI playing this game: turn on AI Play before you start. Press F2, or open the notebook (the pencil tab on the right), open "playing as an AI?" and press "turn on AI Play". The game then waits for you: it stands still while you look and think, and moves only when you send a turn. Your first screenshot should show "AI PLAY" at the bottom of the game.',
+  'How a turn works: while the game is paused, press the keys you want. They are saved, and listed at the bottom of the game. Press . (period) to send them. The game plays them in order, then pauses again. Take a screenshot then, never in between. You can send a whole turn at once, for example: w w w d d space .',
+  'The keys: w a s d walk, about one cell per press, so press w eight times to walk eight cells. Space attacks, opens, picks up and confirms. The arrow keys dodge. If the words MOVE and DODGE have traded places in the starting room, so have those keys. Shift throws. 1 to 8 choose what you carry. Tab shows what you carry, and stays open until you press Tab again; Tab then left arrow shows the Log. In menus w and s move, and Space chooses.',
+  'Three keys belong to AI Play: , (comma) waits half a second. - (minus) holds the last key for one more step, for an attack that charges. Backspace removes the last saved key. Keep turns short, 3 to 10 keys, when anything dangerous is near.',
+  'A turn is cut short when you are hurt or enter a new room, and the keys not played are dropped. The bottom line says so. Look again before you go on. On the title and after a death the game does not pause, and keys work at once.',
+  'The Log lists your last ten messages and the things you have hit, cut, broken or touched. The same lines are in the page as text, in the element with id "log-text", and the bottom line is in "ai-play-status".',
+  'Play at least 60 turns, and through at least two deaths, before you write any feedback. Your first confusion is usually the game working as intended.',
   'The game explains very little on purpose. Letters, symbols, recipes and dangers are there to be worked out by trying them, and dying is how you learn. "It did not tell me" is not a bug. "I tried this, expected that, and nothing answered" is useful.',
-  'You probably see still pictures, not motion. Do not judge timing, animation, sound or how hard the fights are; say what you could not see.',
-  'Learn by playing. Do not read the source code or call game functions. When you have played enough, open the notebook with the ` key, start your note with "AI tester", and say how long you played.',
+  'You see still pictures and the game waits for you, so do not judge timing, animation, sound or how hard the fights are; say what you could not see.',
+  'Learn by playing. Do not read the source code or call game functions. When you have played enough, open the notebook with the ` key, start your note with "AI tester", and say how many turns you played.',
 ];
